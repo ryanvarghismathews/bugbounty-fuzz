@@ -13,6 +13,15 @@ on:
   schedule:
     - cron: "0 * * * *"      # hourly; encrypt any new findings into drops/
   workflow_dispatch:
+    inputs:
+      backlog_repos:
+        description: "repos to deep-scan this run (prime: set high, e.g. 40)"
+        required: false
+        default: ""
+      deepread_files:
+        description: "max files to deep-read this run (prime: set high, e.g. 1500)"
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -63,6 +72,8 @@ jobs:
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
           SCAN_PAT: ${{ secrets.SCAN_PAT }}
+          BACKLOG_PER_RUN: ${{ inputs.backlog_repos }}
+          DEEPREAD_MAX_FILES: ${{ inputs.deepread_files }}
         run: |
           D="$(date -u +%F)"
           # every byte of scan output goes into the log, which is encrypted into the drop.
