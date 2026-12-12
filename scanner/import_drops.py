@@ -23,7 +23,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from scanner.common import ROOT, Finding, load_json, log, save_json  # noqa: E402
+from scanner.common import ROOT, Finding, load_json, load_toml, log, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 from scanner import report as report_mod  # noqa: E402
 
@@ -77,6 +77,15 @@ def main() -> int:
 
     state = load_json(STATE_FILE, {})
     done = set(state.setdefault("imported_drops", []))
+    imported_fps = set(state.setdefault("imported_fps", []))
+    known = load_toml("known_findings.toml").get("known", [])
+
+    def is_known(fd: dict) -> bool:
+        for k in known:
+            if k.get("repo") == fd.get("repo") and (not k.get("path") or k["path"] in fd.get("path", "")) \
+                    and (not k.get("rule") or k["rule"].lower() in (fd.get("rule", "") + " " + fd.get("message", "")).lower()):
+                return True
+        return False
     own = GitHub(token=os.environ.get("GITHUB_TOKEN"))
     own_repo = os.environ.get("GITHUB_REPOSITORY")
     can_issue = bool(own_repo)
@@ -87,6 +96,7 @@ def main() -> int:
         key_file.write_text(key_env if key_env.endswith("\n") else key_env + "\n", encoding="utf-8")
 
         new_issues = 0
+        imported = 0
         drops = sorted(p for p in drops_dir.glob("*.age") if p.name not in done)
         for drop in drops:
             with tempfile.TemporaryDirectory() as ext:
@@ -98,15 +108,20 @@ def main() -> int:
                     data = load_json(fj, {})
                     for fd in data.get("reported", []):
                         fp = fd.get("fingerprint")
-                        if not fp or fp in seen_fps:
+                        if not fp or fp in seen_fps or fp in imported_fps or is_known(fd):
                             continue
-                        # copy the report folder for this finding into reports/imported/
+                        # always copy the report folder into reports/imported/ (the private-repo
+                        # record of the finding); opening an Issue is a separate, best-effort step
                         src_folder = _folder_for(fj.parent, fp)
-                        if src_folder and can_issue:
-                            dest = ROOT / "reports" / "imported" / src_folder.name
-                            shutil.rmtree(dest, ignore_errors=True)
-                            shutil.copytree(src_folder, dest)
-                            rel = str(dest.relative_to(ROOT)).replace("\\", "/")
+                        if not src_folder:
+                            continue
+                        dest = ROOT / "reports" / "imported" / src_folder.name
+                        shutil.rmtree(dest, ignore_errors=True)
+                        shutil.copytree(src_folder, dest)
+                        rel = str(dest.relative_to(ROOT)).replace("\\", "/")
+                        imported_fps.add(fp)
+                        imported += 1
+                        if can_issue:
                             f = _finding_from(fd)
                             body = report_mod.issue_body(f, rel,
                                                          f"https://github.com/{own_repo}" if own_repo else None)
@@ -117,8 +132,9 @@ def main() -> int:
                                 seen_fps.add(fp)
             done.add(drop.name)
             state["imported_drops"] = sorted(done)
+            state["imported_fps"] = sorted(imported_fps)
             save_json(STATE_FILE, state)
-    log(f"import: {new_issues} new issues from {len(drops)} drops")
+    log(f"import: {imported} findings imported ({new_issues} new issues) from {len(drops)} drops")
     return 0
 
 

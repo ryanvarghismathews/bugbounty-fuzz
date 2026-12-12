@@ -169,7 +169,7 @@ class DeepReader:
                 evidence={"reasoning": v.get("reasoning", ""), "attacker": v.get("attacker", ""),
                           "provider": prov.name, "chain_parts": 3},
                 ai={"exploitable": v.get("exploitable", "unclear"),
-                    "score": 75 if sev == "critical" else 65 if sev == "high" else 50,
+                    "score": 85 if sev == "critical" else 72 if sev == "high" else 55,
                     "title": v.get("title", ""), "reasoning": v.get("reasoning", ""),
                     "repro_steps": v.get("repro") if isinstance(v.get("repro"), list) else None,
                     "attacker": v.get("attacker", ""), "model": f"{prov.name}:{prov.model}"}))

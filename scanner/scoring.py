@@ -120,8 +120,12 @@ def final_score(f: Finding) -> int:
     s = f.rule_score
     ai = f.ai or {}
     if isinstance(ai.get("score"), (int, float)):
-        blended = round(0.4 * s + 0.6 * float(ai["score"]))
-        blended = min(blended, s + 15)       # AI may not inflate a weak rule hit much
+        if f.source == "ai-deepread":
+            # the AI reasoning IS the whole signal here (no rule corroborates), so weight it heavily
+            blended = round(0.2 * s + 0.8 * float(ai["score"]))
+        else:
+            blended = round(0.4 * s + 0.6 * float(ai["score"]))
+            blended = min(blended, s + 15)   # AI may not inflate a weak rule hit much
         if str(ai.get("exploitable", "")).lower() == "no":
             blended = min(blended, 40)
         f.score_notes.append(f"AI {ai['score']} -> blended {blended}")
