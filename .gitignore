@@ -1,0 +1,3 @@
+.fuzz-corpus/
+reports/
+__pycache__/
