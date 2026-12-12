@@ -1,0 +1,47 @@
+rules:
+  # R6-style: privileged trigger + checkout/clone of fork code
+  - id: gha-privileged-trigger-checks-out-fork-code
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      Workflow runs on a privileged trigger (workflow_run / pull_request_target)
+      and checks out code from the PR head or fork. If that code is then executed
+      (build, install, scripts), secrets and write tokens are exposed to attackers.
+    metadata:
+      category: ci-cd
+      bounty_class: "CI/CD untrusted code execution"
+    pattern-regex: (?s)(workflow_run|pull_request_target).*?(github\.event\.(workflow_run|pull_request)\.head\.(sha|ref|repository)|head_repository\.full_name|HEAD_REPO)
+
+  - id: gha-token-in-git-remote-url
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      A token is embedded in a git remote URL. It is persisted in .git/config and
+      readable by any later step, including code from the checked-out repository.
+    metadata:
+      category: ci-cd
+      bounty_class: "Token exposure"
+    pattern-regex: https://(x-access-token|oauth2|[A-Za-z0-9_-]+):\$\{\{?\s*[^}@]*(TOKEN|PAT|SECRET)[^}@]*\}?\}?@
+
+  - id: gha-checkout-persist-credentials-with-pr-head
+    languages: [yaml]
+    severity: WARNING
+    message: >-
+      actions/checkout of a PR head ref without persist-credentials: false.
+      The GITHUB_TOKEN stays in .git/config for later steps.
+    metadata:
+      category: ci-cd
+    patterns:
+      - pattern-regex: (?s)uses:\s*actions/checkout@[^\n]+\n(?:(?!uses:).)*?ref:\s*\$\{\{\s*github\.event\.(pull_request|workflow_run)\.head
+      - pattern-not-regex: persist-credentials:\s*false
+
+  - id: gha-expression-injection-in-run
+    languages: [yaml]
+    severity: ERROR
+    message: >-
+      Attacker-controlled GitHub context is interpolated directly into a run:
+      script. Pass it through an env: variable instead.
+    metadata:
+      category: ci-cd
+      bounty_class: "Expression injection"
+    pattern-regex: (?m)^\s*run:.*\$\{\{\s*github\.(event\.(issue|pull_request|comment|review|review_comment|discussion|head_commit|commits|workflow_run)\.[^}]*(title|body|message|name|ref|label|head_branch|email)|head_ref)[^}]*\}\}

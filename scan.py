@@ -1,0 +1,772 @@
+#!/usr/bin/env python3
+"""Meta bug bounty lead scanner.
+
+Daily flow:
+  1. read Issue-label feedback          5. variant hunting on recent security fixes
+  2. watch orgs: new repos + workflows  6. score, duplicate-check, AI triage
+  3. incremental clone + code scans     7. write Meta-form report folders + summary
+  4. external tools if installed        8. open GitHub Issues for new high-score leads
+
+Safety: target code is only ever READ. Nothing from a target repo is built or executed,
+and no token is ever placed in a clone URL.
+"""
+from __future__ import annotations
+
+import argparse
+import re
+import datetime as dt
+import json
+import os
+import shutil
+import sys
+import tempfile
+from pathlib import Path
+
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+
+from scanner import ai as ai_mod  # noqa: E402
+from scanner import ci, codechecks, depconf, deepread as deepread_mod, dupcheck, feedback, report, scoring, tools, variants  # noqa: E402
+from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
+from scanner.gh import GitHub  # noqa: E402
+
+STATE_FILE = ROOT / "state" / "state.json"
+
+
+VALUE_RE = re.compile(r"(auth|token|secret|login|oauth|payment|pay|wallet|crypto|key|cred|"
+                      r"release|deploy|publish|ci|infra|server|api|gateway|sdk|security|admin|"
+                      r"session|account|identity|sign|cert|tls|ssl)", re.I)
+
+
+def _repo_value(full: str) -> int:
+    return len(VALUE_RE.findall(full))
+
+
+def parse_args():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--offline", action="store_true", help="no GitHub API / network (use with --local-target)")
+    ap.add_argument("--local-target", action="append", default=[], metavar="PATH=owner/name",
+                    help="scan an existing local checkout instead of cloning (repeatable)")
+    ap.add_argument("--full", action="store_true", help="ignore saved state and rescan everything as baseline")
+    ap.add_argument("--no-issues", action="store_true", help="do not open GitHub Issues")
+    ap.add_argument("--skip-orgs", action="store_true", help="skip org-wide workflow watch")
+    ap.add_argument("--skip-clones", action="store_true", help="skip cloning targets.toml repos")
+    ap.add_argument("--skip-variants", action="store_true")
+    ap.add_argument("--ai", choices=["groq", "ollama", "none", "github"], help="override [ai] provider")
+    ap.add_argument("--date", default=dt.date.today().isoformat())
+    ap.add_argument("--ai-selftest", action="store_true", help="send one test request to the AI and exit")
+    ap.add_argument("--backlog", action="store_true", help="also deep-scan in-scope repos not yet scanned (existing code)")
+    return ap.parse_args()
+
+
+def days_since(iso: str | None) -> float:
+    if not iso:
+        return 1e9
+    try:
+        t = dt.datetime.fromisoformat(iso.replace("Z", "+00:00"))
+    except ValueError:
+        return 1e9
+    return (dt.datetime.now(dt.timezone.utc) - t).total_seconds() / 86400
+
+
+# ---------------------------------------------------------------- org watch
+def org_watch(api: GitHub, cfg: dict, state: dict, targets: dict, meta: dict, file_texts: dict,
+              wf_tmp: Path) -> list[Finding]:
+    out: list[Finding] = []
+    gen = cfg.get("general", {})
+    max_inactive = int(gen.get("max_inactive_days", 180))
+    budget = int(gen.get("max_workflow_repos_with_pat", 600) if os.environ.get("SCAN_PAT")
+                 else gen.get("max_workflow_repos_per_run", 150))
+    org_repos = state.setdefault("org_repos", {})
+    pushed = state.setdefault("pushed", {})
+    wf_sha = state.setdefault("wf_sha", {})
+    todo = []
+    backfill = not state.get("wf_uses_done")   # one-time: record action refs for repo-jacking checks
+    wf_uses = state.setdefault("wf_uses", {})
+    backfilled = set(state.setdefault("wf_backfilled", []))
+    for org in cfg.get("orgs", {}).get("watch", []):
+        repos = api.org_repos(org)
+        if not repos:
+            meta["errors"].append(f"could not list repos for org {org} ({api.disabled_reason or 'empty'})")
+            continue
+        names = {r["full_name"] for r in repos}
+        known = set(org_repos.get(org, []))
+        if known:
+            for r in repos:
+                if r["full_name"] not in known and not r.get("fork") and not r.get("archived"):
+                    meta["new_repos"].append(r["full_name"])
+        org_repos[org] = sorted(names)
+        for r in repos:
+            if r.get("archived") or r.get("fork") or r.get("disabled"):
+                continue
+            if days_since(r.get("pushed_at")) > max_inactive:
+                continue
+            if pushed.get(r["full_name"]) == r.get("pushed_at") and \
+                    (not backfill or r["full_name"] in backfilled):
+                continue
+            todo.append(r)
+    todo.sort(key=lambda r: r.get("pushed_at") or "", reverse=True)
+    for r in todo[:budget]:
+        full = r["full_name"]
+        first_time = full not in pushed
+        files = api.workflow_files(full)
+        complete = not api.disabled_reason
+        for wf in files:
+            key = f"{full}/{wf['path']}"
+            if wf_sha.get(key) == wf.get("sha") and key in wf_uses:
+                continue
+            text = api.file_text(full, wf["path"])
+            if text is None:
+                complete = False
+                continue
+            changed = key in wf_sha  # existed before with a different sha
+            new_file = not first_time and key not in wf_sha
+            wf_sha[key] = wf.get("sha")
+            meta["workflows"] += 1
+            if changed or new_file:
+                meta["changed_workflows"].append(f"https://github.com/{full}/blob/HEAD/{wf['path']}")
+            fs = ci.analyze_workflow(full, wf["path"], text, commit=r.get("default_branch", "HEAD"))
+            state.setdefault("wf_uses", {})[key] = [list(u) for u in ci.extract_uses(text)]
+            # zizmor on downloaded copies
+            d = wf_tmp / full.replace("/", "__") / ".github" / "workflows"
+            d.mkdir(parents=True, exist_ok=True)
+            (d / wf["name"]).write_text(text, encoding="utf-8")
+            for f in fs:
+                f.new_code = changed or new_file or full in meta["new_repos"]
+                file_texts[(full, wf["path"])] = text
+            out.extend(fs)
+        if complete and not api.disabled_reason:
+            pushed[full] = r.get("pushed_at")
+            if backfill and full not in backfilled:
+                backfilled.add(full)
+                state["wf_backfilled"].append(full)
+        if api.disabled_reason:
+            break
+    if backfill and len(todo) <= budget and not api.disabled_reason:
+        state["wf_uses_done"] = True
+        state.pop("wf_backfilled", None)
+    if len(todo) > budget:
+        meta["errors"].append(f"workflow watch: {len(todo) - budget} repos deferred to next run (API budget)")
+    # zizmor over all downloaded workflows
+    if tools.have("zizmor"):
+        for repo_dir in wf_tmp.iterdir() if wf_tmp.exists() else []:
+            full = repo_dir.name.replace("__", "/", 1)
+            for f in tools.run_zizmor(full, repo_dir / ".github" / "workflows", repo_dir, "HEAD"):
+                f.new_code = any(full in w and w.endswith(f.path) for w in meta["changed_workflows"])
+                wf_file = repo_dir / f.path
+                if wf_file.is_file():
+                    lines = read_lines(wf_file)
+                    from scanner.common import snippet_around
+                    f.snippet = snippet_around(lines, f.line)
+                    file_texts.setdefault((full, f.path), "\n".join(lines) + "\n")
+                out.append(f)
+    return out
+
+
+# ---------------------------------------------------------------- clone scans
+def clone_repo(full: str, dest: Path) -> bool:
+    p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
+             "clone", "--filter=blob:none", "--no-tags", "--single-branch", "--quiet",
+             f"https://github.com/{full}.git", str(dest)], timeout=900)
+    if p.returncode != 0:
+        log(f"clone failed {full}: {p.stderr.strip()[-200:]}")
+    return p.returncode == 0
+
+
+def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: dict,
+                  file_texts: dict, deepreader=None) -> list[Finding]:
+    heads = state.setdefault("heads", {})
+    head = run(["git", "rev-parse", "HEAD"], cwd=path).stdout.strip()
+    if not head:
+        meta["errors"].append(f"{full}: not a git checkout")
+        return []
+    old = None if full_rescan else heads.get(full)
+    dep_done = state.setdefault("depconf_done", [])
+    if old == head:
+        if full in dep_done:
+            log(f"{full}: unchanged since last scan")
+            return []
+        all_files = [f for f in run(["git", "ls-files"], cwd=path).stdout.splitlines() if (path / f).is_file()]
+        res = depconf.check(full, path, all_files, all_files, head, state.setdefault("pkg_exists", {}),
+                            meta.setdefault("_dep_budget", [400]))
+        if meta["_dep_budget"][0] > 0:
+            dep_done.append(full)
+        for f in res:
+            fp = path / f.path
+            file_texts[(full, f.path)] = "\n".join(read_lines(fp)) + "\n"
+        return res
+    if old and run(["git", "cat-file", "-e", f"{old}^{{commit}}"], cwd=path).returncode != 0:
+        old = None  # history rewritten
+    baseline = old is None
+    if baseline:
+        files = run(["git", "ls-files"], cwd=path).stdout.splitlines()
+    else:
+        files = [f for f in run(["git", "diff", "--name-only", "--diff-filter=AMR", old, head],
+                                cwd=path).stdout.splitlines() if f]
+    files = [f for f in files if (path / f).is_file()]
+    log(f"{full}: {'baseline' if baseline else 'incremental'} scan, {len(files)} files")
+
+    out: list[Finding] = []
+    out += codechecks.python_checks(full, path, files, head)
+    out += (codechecks.secrets_in_tree(full, path, files, head) if baseline
+            else codechecks.secrets_in_diff(full, path, old, head))
+    for wf in files:
+        if wf.startswith(".github/workflows/") and wf.endswith((".yml", ".yaml")):
+            wtext = (path / wf).read_text(encoding="utf-8", errors="replace")
+            out += ci.analyze_workflow(full, wf, wtext, head)
+            state.setdefault("wf_uses", {})[f"{full}/{wf}"] = [list(u) for u in ci.extract_uses(wtext)]
+    all_files = files if baseline else run(["git", "ls-files"], cwd=path).stdout.splitlines()
+    out += depconf.check(full, path, all_files, files, head, state.setdefault("pkg_exists", {}),
+                         meta.setdefault("_dep_budget", [400]))
+    out += tools.run_semgrep(full, path, head, None if baseline else files)
+    out += tools.run_gitleaks(full, path, head, old)
+    out += tools.run_zizmor(full, path / ".github" / "workflows", path, head)
+
+    # AI deep-read of changed code files (reason over whole files, not just rule hits)
+    if deepreader is not None and getattr(deepreader, "enabled", False):
+        code = [f for f in files if Path(f).suffix.lower() in deepread_mod.CODE_EXT
+                and not codechecks.is_test_like(f)]
+        code.sort(key=lambda f: 0 if re.search(r"(server|provider|api|route|handler|auth|tool|endpoint|webhook|upload|exec|deserial|pickle)", f, re.I) else 1)
+        for rel in code:
+            if deepreader.files_done >= deepreader.max_files or deepreader.exhausted():
+                break
+            fp = path / rel
+            try:
+                if fp.stat().st_size > deepreader.max_bytes * 2:
+                    continue
+            except OSError:
+                continue
+            txt = "\n".join(read_lines(fp))
+            out += deepreader.scan_file(full, rel, txt, head)
+
+    changed = set(files)
+    for f in out:
+        f.commit = f.commit or head
+        f.new_code = (not baseline) and (f.path in changed or f.source == "gitleaks")
+        fp = path / f.path
+        if (full, f.path) not in file_texts and fp.is_file() and fp.stat().st_size < 300_000:
+            file_texts[(full, f.path)] = "\n".join(read_lines(fp)) + "\n"
+    heads[full] = head
+    if full not in dep_done and meta.get("_dep_budget", [1])[0] > 0:
+        dep_done.append(full)
+    meta["scanned"] += 1
+    return out
+
+
+# ---------------------------------------------------------------- repo-jacking
+def repojacking_pass(api: GitHub, state: dict, file_texts: dict, meta: dict) -> list[Finding]:
+    owners_db = state.setdefault("owner_exists", {})      # owner -> [exists, iso-date]
+    wf_uses = state.get("wf_uses", {})
+    owners = sorted({u[0].lower() for uses in wf_uses.values() for u in uses})
+    today = dt.date.today()
+    budget = 150
+    for o in owners:
+        rec = owners_db.get(o)
+        if rec and (today - dt.date.fromisoformat(rec[1])).days < 7:
+            continue
+        if budget <= 0 or api.disabled_reason:
+            break
+        budget -= 1
+        ex = api.user_exists(o)
+        if ex is not None:
+            owners_db[o] = [ex, today.isoformat()]
+    missing = {o for o, (ex, _) in owners_db.items() if ex is False}
+    out: list[Finding] = []
+    if not missing:
+        return out
+    for key, uses in wf_uses.items():
+        if not any(u[0].lower() in missing for u in uses):
+            continue
+        parts = key.split("/", 2)
+        full, path = f"{parts[0]}/{parts[1]}", parts[2]
+        text = file_texts.get((full, path)) or api.file_text(full, path)
+        if not text:
+            continue
+        file_texts[(full, path)] = text
+        for f in ci.repojacking_findings(full, path, text, missing, "HEAD"):
+            f.new_code = True
+            out.append(f)
+    log(f"repo-jacking: {len(owners)} action owners known, {len(missing)} missing, {len(out)} findings")
+    return out
+
+
+def still_present(api: GitHub, f: Finding, file_texts: dict) -> bool:
+    """Re-fetch the file at the default branch: is the flagged line still there?"""
+    if f.source == "variant":
+        return True
+    old = file_texts.get((f.repo, f.path)) or ""
+    old_lines = old.splitlines()
+    key = old_lines[f.line - 1].strip() if 0 < f.line <= len(old_lines) else ""
+    new = api.file_text(f.repo, f.path)
+    if new is None:
+        return api.last_status != 404   # unknown -> keep; 404 -> file gone
+    return (key in new) if key else True
+
+
+SEV_ORDER = {"low": 0, "medium": 1, "high": 2, "critical": 3}
+
+
+def strict_fail_reason(f: Finding, strict: dict) -> str:
+    """Empty string if the finding may open an Issue in strict mode, else the reason it may not."""
+    if f.evidence.get("out_of_scope_cap"):
+        return "org not in Meta's listed scope"
+    if f.source != "ai-deepread" and not any(
+            f.rule == r or (r.endswith(".") and f.rule.startswith(r)) for r in strict.get("rules", [])):
+        return "not a full-chain rule"
+    if SEV_ORDER.get(f.severity, 0) < SEV_ORDER.get(strict.get("min_severity", "high"), 2):
+        return f"severity {f.severity}"
+    if f.evidence.get("placeholder"):
+        return "looks like a placeholder"
+    if f.evidence.get("fork_approval", {}).get("verdict") == "approval-required":
+        return "fork PRs require maintainer approval (not outsider-triggerable)"
+    if f.dup.get("likely"):
+        return "possible duplicate"
+    if strict.get("require_ai_yes", True):
+        ai = f.ai or {}
+        if not ai:
+            return "no AI review (AI unavailable or call cap reached)"
+        if str(ai.get("exploitable", "")).lower() != "yes":
+            return f"AI verdict: {ai.get('exploitable', 'unknown')}"
+        if int(ai.get("score", 0) or 0) < int(strict.get("min_ai_score", 70)):
+            return f"AI score {ai.get('score')}"
+    return ""
+
+
+def post_weekly_digest(own: GitHub, own_repo: str, watch: list, meta: dict, state: dict) -> None:
+    """Once a week (Monday), open one Issue summarizing the top watch/held-back leads."""
+    today = dt.date.today()
+    if today.weekday() != 0:   # Monday only
+        return
+    wk = f"{today.isocalendar()[0]}-W{today.isocalendar()[1]:02d}"
+    if state.get("last_digest") == wk:
+        return
+    own.ensure_label(own_repo, "digest", "5319e7")
+    held = meta.get("held_back", [])
+    lines = [f"# Weekly digest — {wk}", "",
+             "Leads that scored high but did not meet the strict bar for their own Issue. "
+             "Skim these; ask me about any you want checked.", ""]
+    if held:
+        lines.append("## Held back by strict mode")
+        lines += [f"- {x}" for x in held[:25]]
+    lines.append("\n## Watch list (top 25)")
+    lines += [f"- {f.score} `{f.rule}` {f.repo} `{f.path}:{f.line}`" for f in watch[:25]] or ["- none"]
+    lines.append("\n<!-- weekly-digest -->")
+    res = own.create_issue(own_repo, f"Weekly digest — {wk}", "\n".join(lines), ["digest"])
+    if res and res.get("html_url"):
+        state["last_digest"] = wk
+        log(f"posted weekly digest {wk}")
+
+
+def mirror_public_fuzz(own: GitHub, own_repo: str, public_repo: str, state: dict) -> int:
+    """Copy new fuzz-lead Issues from the public fuzz repo into this repo, so all leads live here.
+    Reads public data with the built-in token (no secret). Deduped by crash fingerprint."""
+    if not public_repo or own.offline:
+        return 0
+    import re as _re
+    seen = set(state.setdefault("fuzz_mirrored", []))
+    # also treat fingerprints already present in local fuzz-lead issues as seen
+    for it in own.labeled_issues(own_repo, "fuzz-lead"):
+        m = _re.search(r"fuzzfp:([0-9a-f]{16})", it.get("body") or "")
+        if m:
+            seen.add(m.group(1))
+    pub = own.paginate(f"/repos/{public_repo}/issues?state=all&labels=fuzz-lead&per_page=50", limit=100)
+    if pub is None:
+        return 0
+    own.ensure_label(own_repo, "fuzz-lead", "b60205")
+    n = 0
+    for it in pub:
+        if it.get("pull_request"):
+            continue
+        body = it.get("body") or ""
+        m = _re.search(r"fuzzfp:([0-9a-f]{16})", body)
+        if not m or m.group(1) in seen:
+            continue
+        fp = m.group(1)
+        res = own.create_issue(own_repo, it.get("title", "[fuzz] crash"),
+                               body + f"\n\nMirrored from {it.get('html_url', public_repo)}", ["fuzz-lead"])
+        if res and res.get("html_url"):
+            n += 1
+            seen.add(fp)
+            state["fuzz_mirrored"].append(fp)
+    if n:
+        log(f"mirrored {n} fuzz leads from {public_repo}")
+    return n
+
+
+def move_finished(state: dict) -> list:
+    """Move report folders whose Issue is labeled submitted/paid into <date>/finished/.
+    Feedback already recorded those fingerprints in state['suppressed']. Returns moved names."""
+    done = {fp for fp, kind in state.get("suppressed", {}).items() if kind in ("submitted", "paid")}
+    moved_log = state.setdefault("finished_moved", [])
+    out = []
+    for fp in done:
+        if fp in moved_log:
+            continue
+        for folder in ROOT.glob(f"reports/*/F*_{fp[:6]}"):
+            if "finished" in folder.parts or not folder.is_dir():
+                continue
+            dest = folder.parent / "finished"
+            dest.mkdir(exist_ok=True)
+            target = dest / folder.name
+            if target.exists():
+                shutil.rmtree(target)
+            shutil.move(str(folder), str(target))
+            out.append(folder.name)
+            log(f"moved {folder.name} -> finished/")
+        moved_log.append(fp)
+    return out
+
+
+def slim(f: Finding) -> dict:
+    return {k: v for k, v in f.to_dict().items() if k in (
+        "repo", "rule", "path", "line", "score", "rule_score", "severity", "source", "message",
+        "fingerprint", "suppressed_by")}
+
+
+def existing_issue_fingerprints(own: GitHub, own_repo: str) -> set[str]:
+    """Fingerprints of every lead Issue already opened (open or closed).
+
+    Rebuilt from each Issue body (repo, rule, file, line, code block), so it also covers
+    Issues created by older versions of the scanner. Fingerprints use the flagged line's
+    text, so the same bug is matched even after line numbers shift, while a different
+    bug in the same file (different line text) is still alerted.
+    """
+    import re as _re
+    fps = set()
+    for it in own.labeled_issues(own_repo, "lead"):
+        body = it.get("body") or ""
+        m = _re.search(r"<!--\s*fp:([0-9a-f]{16})", body)
+        m1 = _re.search(r"\| `([^`]+)` \| ([\w.-]+/[\w.-]+) \|", body)
+        m2 = _re.search(r"- File: `([^`]+)` line (\d+)", body)
+        m3 = _re.search(r"## Vulnerable code\s*```\n(.*?)\n```", body, _re.S)
+        if m1 and m2:
+            f = Finding(repo=m1.group(2), rule=m1.group(1), bug_class="", path=m2.group(1),
+                        line=int(m2.group(2)), message="", snippet=m3.group(1) if m3 else "")
+            fps.add(f.fingerprint)
+        if m:
+            fps.add(m.group(1))
+    return fps
+
+
+# ---------------------------------------------------------------- fork-PR approval check
+FORK_CLASSES = ("ci.pwn-request", "ci.comment-command", "ci.token-in-git-url", "ci.self-hosted-fork-pr")
+
+
+def fork_approval_check(api: GitHub, f: Finding) -> None:
+    """Empirically infer whether fork-triggered runs of this workflow execute without maintainer
+    approval. The repo setting itself is not readable without admin, so we read public run history:
+    a fork run that completed (success/failure) means approval did not block it; action_required
+    means it waited for approval. Result goes in f.evidence['fork_approval']."""
+    if f.rule not in FORK_CLASSES or api.offline or api.disabled_reason:
+        return
+    wf = f.path.split("/")[-1]
+    runs = api.workflow_runs(f.repo, wf, limit=60)
+    executed, gated, ex_urls = 0, 0, []
+    for r in runs or []:
+        base = (r.get("repository") or {}).get("full_name")
+        head = (r.get("head_repository") or {}).get("full_name")
+        if not base or not head or head == base:
+            continue  # not a fork-originated run
+        concl = r.get("conclusion")
+        if concl == "action_required" or r.get("status") == "waiting":
+            gated += 1
+        elif concl in ("success", "failure", "timed_out", "startup_failure"):
+            executed += 1
+            if len(ex_urls) < 3 and r.get("html_url"):
+                ex_urls.append(r["html_url"])
+    if executed > 0:
+        verdict = "executes"      # fork runs ran without an approval gate blocking them
+    elif gated > 0:
+        verdict = "approval-required"
+    else:
+        verdict = "unknown"       # no fork-originated runs found to judge from
+    f.evidence["fork_approval"] = {"verdict": verdict, "executed_fork_runs": executed,
+                                   "gated_fork_runs": gated, "examples": ex_urls}
+
+
+# ---------------------------------------------------------------- main
+def main() -> int:
+    args = parse_args()
+    cfg = load_toml("config.toml")
+    gen = cfg.get("general", {})
+    # kill switch
+    if (ROOT / "STOP").exists() or os.environ.get("KILL_SWITCH") == "1":
+        log("STOP flag present; exiting without scanning")
+        return 0
+    if args.ai_selftest:
+        ai_cfg = dict(cfg.get("ai", {}))
+        if args.ai:
+            ai_cfg["provider"] = args.ai
+        t = ai_mod.Triage(ai_cfg)
+        log(f"AI selftest: provider={t.provider} model={getattr(t, 'model', None)} "
+            f"endpoint={getattr(t, 'endpoint', None)} disabled={t.disabled} {t.reason}")
+        demo = Finding(repo="example/repo", rule="ci.pwn-request", bug_class="CI test", path=".github/workflows/x.yml",
+                       line=1, message="selftest", snippet="on: pull_request_target\n# test")
+        res = t.judge(demo)
+        log(f"AI selftest result: {json.dumps(res)[:500] if res else 'NO RESULT'} | reason: {t.reason or '-'}")
+        print("AI_SELFTEST_OK" if res else "AI_SELFTEST_FAILED")
+        return 0 if res else 1
+    targets = {t["repo"]: t.get("priority", "medium") for t in load_toml("targets.toml").get("target", [])}
+    known = load_toml("known_findings.toml").get("known", [])
+    state = load_json(STATE_FILE, {})
+    if args.full:  # rescan everything, but keep alert history and learned data
+        keep = ("issued", "suppressed", "rule_stats", "owner_exists", "pkg_exists")
+        state = {k: v for k, v in state.items() if k in keep}
+    meta = {"scanned": 0, "workflows": 0, "new_repos": [], "changed_workflows": [], "errors": [],
+            "tools": tools.available_tools()}
+
+    # read-only API client may use a PAT; writes (issues) always use the workflow token
+    api = GitHub(token=os.environ.get("SCAN_PAT") or None, offline=args.offline)
+    own = GitHub(token=os.environ.get("GITHUB_TOKEN"), offline=args.offline)
+    own_repo = os.environ.get("GITHUB_REPOSITORY")
+
+    feedback.collect(own, own_repo, cfg.get("feedback", {}), state)
+    fp_rates = feedback.fp_rates(state)
+
+    findings: list[Finding] = []
+    file_texts: dict = {}
+    deepreader = deepread_mod.DeepReader(dict(cfg.get("deepread", {})))
+    work = ROOT / gen.get("work_dir", ".work")
+    shutil.rmtree(work, ignore_errors=True)
+    work.mkdir(parents=True, exist_ok=True)
+
+    try:
+        if not args.skip_orgs and not args.offline:
+            log("org watch: checking workflows across orgs")
+            findings += org_watch(api, cfg, state, targets, meta, file_texts, work / "workflows")
+
+        for spec in args.local_target:
+            p, _, full = spec.partition("=")
+            findings += scan_checkout(full or Path(p).name, Path(p).resolve(), state, args.full, meta, file_texts, deepreader)
+
+        if not args.skip_clones and not args.offline:
+            queue = list(targets) + [r for r in meta["new_repos"] if r not in targets]
+            queue = queue[: int(gen.get("max_clones_per_run", 15))]
+            if args.backlog:
+                scope = cfg.get("scope", {})
+                eligible = {o.lower() for o in scope.get("eligible_orgs", [])}
+                heads = state.get("heads", {})
+                backlog = [r for org in state.get("org_repos", {})
+                           if org.lower() in eligible
+                           for r in state["org_repos"][org]
+                           if r not in heads and r not in queue and r not in targets]
+                backlog.sort(key=_repo_value, reverse=True)   # scan high-value repos first
+                n_back = int(gen.get("backlog_per_run", 5))
+                if backlog:
+                    meta["backlog_remaining"] = len(backlog)
+                    queue += backlog[:n_back]
+            for full in queue:
+                dest = work / "clones" / full.replace("/", "__")
+                if clone_repo(full, dest):
+                    findings += scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
+                shutil.rmtree(dest, ignore_errors=True)
+
+        if not args.offline:
+            findings += repojacking_pass(api, state, file_texts, meta)
+
+        leads = []
+        if not args.skip_variants and not args.offline:
+            log("variant hunting")
+            vf, leads = variants.hunt(api, cfg.get("orgs", {}).get("watch", []), cfg.get("variants", {}))
+            for f in vf:
+                f.new_code = True
+            findings += vf
+    finally:
+        shutil.rmtree(work, ignore_errors=True)
+
+    # ---- dedupe: same rule at the same location from several tools -> keep the most severe
+    by_loc: dict[tuple, Finding] = {}
+    for f in findings:
+        k = (f.repo, f.path, f.line, f.rule)
+        if k not in by_loc or scoring.SEV_BASE.get(f.severity, 0) > scoring.SEV_BASE.get(by_loc[k].severity, 0):
+            by_loc[k] = f
+    # identical flagged lines at different places in one file are separate bugs: number them
+    groups: dict[str, list[Finding]] = {}
+    for f in by_loc.values():
+        f.occurrence = 1
+        groups.setdefault(f.fingerprint, []).append(f)
+    for same in groups.values():
+        for n, f in enumerate(sorted(same, key=lambda x: x.line), 1):
+            f.occurrence = n
+    findings = list(by_loc.values())
+
+    # ---- suppressions
+    suppressed_state = state.get("suppressed", {})
+    issued = state.setdefault("issued", {})
+    active, suppressed = [], []
+    for f in findings:
+        for k in known:
+            if k.get("repo") == f.repo and (not k.get("path") or k["path"] in f.path) and \
+                    (not k.get("rule") or k["rule"].lower() in (f.rule + " " + f.message).lower()):
+                f.suppressed_by = f"known:{k.get('id')}"
+                break
+        if not f.suppressed_by and f.fingerprint in suppressed_state:
+            f.suppressed_by = f"label:{suppressed_state[f.fingerprint]}"
+        (suppressed if f.suppressed_by else active).append(f)
+
+    # ---- scoring, dup check, AI
+    org_weight = cfg.get("orgs", {}).get("weight", {})
+    fp_start = float(cfg.get("feedback", {}).get("fp_rate_penalty_start", 0.5))
+    scope = cfg.get("scope", {})
+    eligible = {o.lower() for o in scope.get("eligible_orgs", [])}
+    for f in active:
+        if eligible and f.repo.split("/")[0].lower() not in eligible:
+            f.evidence["out_of_scope_cap"] = int(scope.get("unlisted_org_cap", 60))
+    # fork-PR approval inference, only for the top in-scope fork-class candidates (API budget)
+    if not args.offline:
+        pre = sorted([f for f in active if f.rule in FORK_CLASSES
+                      and not f.evidence.get("out_of_scope_cap")],
+                     key=lambda x: scoring.SEV_BASE.get(x.severity, 0), reverse=True)[:15]
+        for f in pre:
+            try:
+                fork_approval_check(api, f)
+            except Exception as e:  # noqa: BLE001
+                log(f"fork-approval check skipped: {e}")
+    for f in active:
+        scoring.rule_score(f, org_weight, targets, fp_rates, fp_start)
+    active.sort(key=lambda f: f.rule_score, reverse=True)
+
+    thr = int(gen.get("score_threshold", 70))
+    sthr = int(gen.get("summary_threshold", 45))
+    if cfg.get("dupcheck", {}).get("enabled", True):
+        adv_cache: dict = {}
+        for f in [f for f in active if f.rule_score >= sthr and f.fingerprint not in issued][:25]:
+            f.dup = dupcheck.check(api, f, adv_cache)
+            if f.dup.get("likely"):
+                scoring.rule_score(f, org_weight, targets, fp_rates, fp_start)
+
+    meta["deepread"] = deepreader.status()
+    ai_cfg = dict(cfg.get("ai", {}))
+    if args.ai:
+        ai_cfg["provider"] = args.ai
+    if args.offline and ai_cfg.get("provider") == "github":
+        ai_cfg["provider"] = "none"
+    triage = ai_mod.Triage(ai_cfg)
+    min_ai = int(ai_cfg.get("min_rule_score_for_ai", 40))
+    for f in sorted(active, key=lambda f: f.rule_score, reverse=True):
+        if f.rule_score >= min_ai and f.fingerprint not in issued and f.source not in scoring.SOURCE_CAPS \
+                and f.source != "ai-deepread" and not f.evidence.get("out_of_scope_cap"):
+            f.ai = triage.judge(f, file_texts.get((f.repo, f.path)))
+        scoring.final_score(f)
+    meta["ai"] = f"{triage.provider} ({triage.calls} calls{'; ' + triage.reason if triage.reason else ''})"
+
+    active.sort(key=lambda f: f.score, reverse=True)
+    reported = [f for f in active if f.score >= thr]
+    watch = [f for f in active if sthr <= f.score < thr]
+    strict = cfg.get("strict", {})
+    if strict.get("enabled"):
+        passed = []
+        for f in reported:
+            why = strict_fail_reason(f, strict)
+            if why:
+                f.score_notes.append(f"strict mode: held back ({why})")
+                meta.setdefault("held_back", []).append(f"{f.score} `{f.rule}` {f.repo} `{f.path}:{f.line}` - {why}")
+                watch.insert(0, f)
+            else:
+                passed.append(f)
+        reported = passed
+
+    # ---- outputs
+    day_dir = ROOT / "reports" / args.date
+    day_dir.mkdir(parents=True, exist_ok=True)
+    repo_url = f"https://github.com/{own_repo}" if own_repo else None
+    new_issues = 0
+    if own_repo and not args.no_issues and not args.offline:
+        own.ensure_label(own_repo, "lead", "d93f0b")
+        for lbl, col in (("false-positive", "cccccc"), ("duplicate", "cfd3d7"),
+                         ("submitted", "0e8a16"), ("paid", "fbca04")):
+            own.ensure_label(own_repo, lbl, col)
+    if not args.offline:
+        still = []
+        for f in reported:
+            if still_present(api, f, file_texts):
+                still.append(f)
+            else:
+                f.suppressed_by = "fixed-upstream"
+                suppressed.append(f)
+                meta.setdefault("fixed_before_alert", []).append(f"{f.repo} {f.path}:{f.line} ({f.rule})")
+        reported = still
+    can_issue = bool(own_repo and not args.no_issues and not args.offline)
+    state.pop("issued_locs", None)   # replaced by fingerprint matching
+    known_fps = set(issued)
+    if can_issue:
+        known_fps |= existing_issue_fingerprints(own, own_repo)
+    max_new = int(gen.get("max_issues_per_run", 5))
+    idx = 0
+    for f in reported:
+        if f.fingerprint in known_fps:
+            issued.setdefault(f.fingerprint, "already-alerted")
+            continue
+        if can_issue and new_issues >= max_new:
+            meta.setdefault("deferred_alerts", []).append(f"{f.repo} {f.path}:{f.line} ({f.rule}, {f.score})")
+            continue  # not marked as issued: retried next run
+        idx += 1
+        folder = report.write_folder(day_dir, idx, f, file_texts.get((f.repo, f.path)))
+        rel = str(folder.relative_to(ROOT)).replace("\\", "/")
+        if can_issue:
+            res = own.create_issue(own_repo, f"[{f.score}] {f.bug_class} - {f.repo} ({Path(f.path).name})",
+                                   report.issue_body(f, rel, repo_url), ["lead", f.severity])
+            if res and res.get("html_url"):
+                issued[f.fingerprint] = res["html_url"]
+                known_fps.add(f.fingerprint)
+                new_issues += 1
+                # safe real-runner PoC for injection findings: trigger the poc-injection
+                # workflow in THIS repo (own token, benign payload, no Meta, no extra secret)
+                ref = os.environ.get("GITHUB_REF_NAME", "main")
+                num = str(res.get("number", ""))
+                try:
+                    if f.rule == "ci.expression-injection" and f.evidence.get("context"):
+                        own.dispatch_workflow(own_repo, "poc-injection.yml", ref,
+                                              {"fp": f.fingerprint,
+                                               "context": str(f.evidence["context"])[:200],
+                                               "issue": num})
+                    elif f.rule in ("ci.pwn-request", "ci.comment-command", "ci.token-in-git-url"):
+                        own.dispatch_workflow(own_repo, "poc-pwn.yml", ref,
+                                              {"fp": f.fingerprint, "kind": f.rule,
+                                               "target": f.repo, "issue": num})
+                except Exception as e:  # PoC is best-effort
+                    log(f"poc dispatch skipped: {e}")
+        else:
+            issued[f.fingerprint] = rel
+            known_fps.add(f.fingerprint)
+
+    # a second run on the same day keeps the first run's files
+    suffix = "" if not (day_dir / "SUMMARY.md").exists() else "-" + dt.datetime.now().strftime("%H%M%S")
+    summary_path = report.write_summary(day_dir, reported, watch, suppressed, leads, meta, suffix)
+    save_json(day_dir / f"findings{suffix}.json", {
+        "date": args.date, "meta": meta,
+        "reported": [f.to_dict() for f in reported],
+        "watch": [slim(f) for f in watch[:300]],
+        "suppressed": [slim(f) for f in suppressed],
+        "counts": {"active": len(active), "watch": len(watch), "below": len(active) - len(reported) - len(watch)},
+    })
+    if not args.offline:
+        done = move_finished(state)
+        if done:
+            meta["moved_to_finished"] = done
+        if own_repo and not args.no_issues:
+            try:
+                mirror_public_fuzz(own, own_repo, cfg.get("general", {}).get("public_fuzz_repo", ""), state)
+            except Exception as e:  # mirroring is best-effort
+                log(f"fuzz mirror skipped: {e}")
+    pushes = [v for v in (state.get("pushed") or {}).values() if v]
+    if pushes:
+        state["last_push_seen"] = max(pushes + [state.get("last_push_seen", "")])
+    state["last_run"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    if own_repo and not args.no_issues and not args.offline and gen.get("weekly_digest", True):
+        try:
+            post_weekly_digest(own, own_repo, watch, meta, state)
+        except Exception as e:  # digest is best-effort; never fail the run over it
+            log(f"weekly digest skipped: {e}")
+    save_json(STATE_FILE, state)
+
+    log(f"done: {len(reported)} reported ({new_issues} new issues), {len(watch)} watch, "
+        f"{len(suppressed)} suppressed, {len(active)} total active")
+    log(f"summary: {summary_path}")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+            fh.write(summary_path.read_text(encoding="utf-8"))
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

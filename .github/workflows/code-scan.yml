@@ -1,0 +1,88 @@
+name: code-scan
+
+# Continuous encrypted code scan on this PUBLIC repo (unlimited Actions minutes).
+# Runs hourly, works through the backlog of in-scope code, and encrypts every finding into an
+# age 'drop' with the owner's PUBLIC key before anything could leak. ALL scan output is redirected
+# into the encrypted drop, so public Actions logs never show a finding. Only ciphertext (drops/),
+# scan progress (state/), and a heartbeat are committed here. The private repo decrypts the drops.
+#
+# Until scan_pubkey.txt holds a real age1... key, encryption fails safe: no drop is written, so
+# nothing ever leaks. Set the key (see the private repo's SETUP_TOMORROW.md) to activate.
+
+on:
+  schedule:
+    - cron: "0 * * * *"      # hourly ~= continuous backlog scanning
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: code-scan
+  cancel-in-progress: false
+
+env:
+  GITLEAKS_VERSION: "8.21.2"
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Kill switch
+        id: gate
+        run: |
+          if [ -f STOP ]; then echo "go=false" >> "$GITHUB_OUTPUT"; echo "STOP flag present; skipping"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
+
+      - uses: actions/setup-python@v5
+        if: steps.gate.outputs.go == 'true'
+        with:
+          python-version: "3.12"
+
+      - name: Install tools
+        if: steps.gate.outputs.go == 'true'
+        run: |
+          python -m pip install --disable-pip-version-check --quiet pyyaml semgrep zizmor pillow
+          sudo apt-get update -qq && sudo apt-get install -y -qq age || true
+          if ! command -v age >/dev/null; then
+            curl -sSfL https://github.com/FiloSottile/age/releases/download/v1.2.1/age-v1.2.1-linux-amd64.tar.gz | tar -xz -C /tmp
+            sudo mv /tmp/age/age /usr/local/bin/age
+          fi
+          mkdir -p "$HOME/bin" && cd "$HOME/bin"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -sSfLO "$base/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks && echo "$HOME/bin" >> "$GITHUB_PATH"
+
+      - name: Scan and encrypt (no plaintext to console)
+        if: steps.gate.outputs.go == 'true'
+        env:
+          GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || secrets.BUGBOUNTY }}
+          CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          SCAN_PAT: ${{ secrets.SCAN_PAT }}
+        run: |
+          D="$(date -u +%F)"
+          # every byte of scan output goes into the log, which is encrypted into the drop.
+          # nothing finding-related reaches the public console.
+          python scan.py --backlog --no-issues --skip-variants --date "$D" > /tmp/run.log 2>&1 || true
+          python scanner/encrypt_out.py "reports/$D" scan_pubkey.txt drops /tmp/run.log || echo "encrypt step skipped"
+          date -u +%FT%TZ > heartbeat.txt
+          rm -rf reports   # never let plaintext findings be committed
+
+      - name: Commit ciphertext drops + progress + heartbeat
+        if: always()
+        run: |
+          git config user.name "code-scan-bot"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          rm -rf reports 2>/dev/null || true
+          git add drops state heartbeat.txt 2>/dev/null || true
+          if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
+          git commit -m "scan drop $(date -u +%FT%TZ)"
+          for i in 1 2 3; do
+            git pull --rebase --autostash --quiet origin "${GITHUB_REF_NAME}" && git push && exit 0
+            sleep 5
+          done
+          echo "push failed after 3 attempts"; exit 1

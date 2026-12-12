@@ -1,0 +1,196 @@
+"""Dependency confusion: dependencies that nobody has registered on the public registry.
+
+Only LOOKS UP names (HTTP GET on pypi.org / registry.npmjs.org). Never registers anything.
+"""
+from __future__ import annotations
+
+import json
+import re
+import time
+import tomllib
+import urllib.error
+import urllib.parse
+import urllib.request
+from pathlib import Path
+
+from .common import Finding, is_test_like, log, read_lines, snippet_around
+
+UA = {"User-Agent": "meta-bounty-scanner/1.0 (+https://github.com)"}
+REQ_LINE_RE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(\[[^\]]*\])?\s*([<>=!~;].*)?$")
+NORMALIZE = re.compile(r"[-_.]+")
+
+
+def _norm_py(name: str) -> str:
+    return NORMALIZE.sub("-", name).lower()
+
+
+def _exists(url: str) -> bool | None:
+    req = urllib.request.Request(url, headers=UA, method="GET")
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return r.status == 200
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return False
+        return None
+    except (urllib.error.URLError, TimeoutError, OSError):
+        return None
+
+
+def pypi_exists(name: str) -> bool | None:
+    return _exists(f"https://pypi.org/pypi/{urllib.parse.quote(name)}/json")
+
+
+def npm_exists(name: str) -> bool | None:
+    return _exists("https://registry.npmjs.org/" + urllib.parse.quote(name, safe="@"))
+
+
+def npm_scope_exists(scope: str) -> bool | None:
+    # an npm org/user page exists if the scope is claimed
+    return _exists(f"https://www.npmjs.com/org/{urllib.parse.quote(scope.lstrip('@'))}") or \
+        _exists(f"https://www.npmjs.com/~{urllib.parse.quote(scope.lstrip('@'))}")
+
+
+def _python_deps(clone: Path, rel: str) -> tuple[list[tuple[str, int]], bool]:
+    """returns ([(name, line)], uses_extra_index)"""
+    lines = read_lines(clone / rel)
+    deps, extra = [], False
+    name = Path(rel).name
+    if name.startswith("requirements") and name.endswith((".txt", ".in")):
+        for i, ln in enumerate(lines, 1):
+            s = ln.split("#", 1)[0].strip()
+            if not s:
+                continue
+            if s.startswith(("--extra-index-url", "--index-url", "-i ")):
+                extra = True
+                continue
+            if s.startswith(("-", "git+", "http", ".", "/")) or "@" in s or "://" in s:
+                continue
+            m = REQ_LINE_RE.match(s)
+            if m:
+                deps.append((m.group(1), i))
+    elif name == "pyproject.toml":
+        try:
+            data = tomllib.loads("\n".join(lines))
+        except tomllib.TOMLDecodeError:
+            return [], False
+        raw = list((data.get("project") or {}).get("dependencies") or [])
+        for grp in ((data.get("project") or {}).get("optional-dependencies") or {}).values():
+            raw += list(grp)
+        for grp in (data.get("dependency-groups") or {}).values():
+            raw += [x for x in grp if isinstance(x, str)]
+        text = "\n".join(lines)
+        extra = "extra-index-url" in text or "[[tool.uv.index]]" in text or "[[tool.poetry.source]]" in text
+        for r in raw:
+            if "@" in r or "://" in r:
+                continue
+            m = REQ_LINE_RE.match(r.strip())
+            if m:
+                line = next((i for i, l in enumerate(lines, 1) if m.group(1) in l), 1)
+                deps.append((m.group(1), line))
+    return deps, extra
+
+
+def _npm_deps(clone: Path, rel: str) -> list[tuple[str, int]]:
+    lines = read_lines(clone / rel)
+    try:
+        data = json.loads("\n".join(lines))
+    except json.JSONDecodeError:
+        return []
+    out = []
+    for key in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
+        for name, ver in (data.get(key) or {}).items():
+            v = str(ver)
+            if v.startswith(("file:", "link:", "workspace:", "git", "http", "github:", "npm:", "portal:")) or "/" in v:
+                continue
+            line = next((i for i, l in enumerate(lines, 1) if f'"{name}"' in l), 1)
+            out.append((name, line))
+    return out
+
+
+def _local_package_names(clone: Path, files: list[str]) -> set[str]:
+    """Names of packages defined inside the repo (monorepo workspaces are not confusion)."""
+    names = set()
+    for rel in files:
+        n = Path(rel).name
+        try:
+            if n == "package.json":
+                d = json.loads((clone / rel).read_text(encoding="utf-8", errors="replace"))
+                if d.get("name"):
+                    names.add(str(d["name"]).lower())
+            elif n == "pyproject.toml":
+                d = tomllib.loads((clone / rel).read_text(encoding="utf-8", errors="replace"))
+                nm = (d.get("project") or {}).get("name") or ((d.get("tool") or {}).get("poetry") or {}).get("name")
+                if nm:
+                    names.add(_norm_py(nm))
+            elif n == "setup.py":
+                m = re.search(r"name\s*=\s*['\"]([^'\"]+)['\"]", (clone / rel).read_text(encoding="utf-8", errors="replace"))
+                if m:
+                    names.add(_norm_py(m.group(1)))
+        except (OSError, json.JSONDecodeError, tomllib.TOMLDecodeError):
+            continue
+    return names
+
+
+def check(repo: str, clone: Path, all_files: list[str], changed: list[str], commit: str,
+          cache: dict, budget: list[int]) -> list[Finding]:
+    """cache: name-key -> bool (exists). budget: [remaining lookups] shared across repos."""
+    out: list[Finding] = []
+    manifests = [f for f in changed if (Path(f).name.startswith("requirements") and f.endswith((".txt", ".in")))
+                 or Path(f).name in ("pyproject.toml", "package.json")]
+    manifests = [f for f in manifests if "node_modules/" not in f and not is_test_like(f)]
+    if not manifests:
+        return out
+    local = _local_package_names(clone, [f for f in all_files if Path(f).name in ("package.json", "pyproject.toml", "setup.py")])
+
+    def lookup(key: str, fn, arg) -> bool | None:
+        if key in cache:
+            return cache[key]
+        if budget[0] <= 0:
+            return None
+        budget[0] -= 1
+        res = fn(arg)
+        time.sleep(0.2)
+        if res is True:  # only cache "exists": an unclaimed name may be registered (fixed) later
+            cache[key] = res
+        return res
+
+    for rel in manifests:
+        lines = read_lines(clone / rel)
+        if Path(rel).name == "package.json":
+            for name, line in _npm_deps(clone, rel):
+                if name.lower() in local:
+                    continue
+                ex = lookup(f"npm:{name}", npm_exists, name)
+                if ex is False:
+                    scope_note, sev = "", "high"
+                    if name.startswith("@"):
+                        scope = name.split("/")[0]
+                        sc = lookup(f"npmscope:{scope}", npm_scope_exists, scope)
+                        if sc is not False:
+                            continue  # scope owned (or unknown): not reportable
+                        scope_note = f" The scope `{scope}` also appears unclaimed."
+                    out.append(_finding(repo, rel, line, lines, commit, "npm", name, sev, scope_note))
+        else:
+            deps, extra = _python_deps(clone, rel)
+            for name, line in deps:
+                if _norm_py(name) in local:
+                    continue
+                ex = lookup(f"pypi:{_norm_py(name)}", pypi_exists, name)
+                if ex is False:
+                    note = " The project also configures an extra package index, the classic confusion setup." if extra else ""
+                    out.append(_finding(repo, rel, line, lines, commit, "PyPI", name, "high", note))
+    if out:
+        log(f"{repo}: {len(out)} unclaimed dependency names")
+    return out
+
+
+def _finding(repo, rel, line, lines, commit, registry, name, sev, note) -> Finding:
+    return Finding(
+        repo=repo, rule="dep.confusion", bug_class=f"Dependency confusion ({registry} name unclaimed)",
+        path=rel, line=line, commit=commit, severity=sev,
+        message=(f"`{name}` is a dependency in `{rel}` but is not registered on public {registry}. "
+                 f"Anyone could publish a malicious `{name}` there; installs that resolve against the public "
+                 f"registry would run it.{note}"),
+        snippet=snippet_around(lines, line, 4, 6),
+        evidence={"registry": registry, "package": name, "chain_parts": 3})

@@ -1,0 +1,102 @@
+rules:
+  # R1-style: CORS origin reflection with credentials (PHP)
+  - id: php-cors-origin-reflection-with-credentials
+    languages: [php]
+    severity: ERROR
+    message: >-
+      Access-Control-Allow-Origin is set from the request Origin header while
+      credentials are allowed. Any site can make credentialed cross-origin reads.
+    metadata:
+      bounty_class: "CORS misconfiguration"
+    patterns:
+      - pattern-either:
+          - pattern: |
+              header("Access-Control-Allow-Origin: " . $_SERVER['HTTP_ORIGIN'], ...)
+          - pattern: |
+              header('Access-Control-Allow-Origin: ' . $_SERVER['HTTP_ORIGIN'], ...)
+          - pattern: |
+              header("Access-Control-Allow-Origin: " . $ORIGIN, ...)
+          - pattern-regex: Access-Control-Allow-Origin["']?\s*,?\s*\$_SERVER\[['"]HTTP_ORIGIN
+
+  - id: python-cors-origin-reflection
+    languages: [python]
+    severity: WARNING
+    message: >-
+      Response reflects the request Origin header into Access-Control-Allow-Origin.
+      Check whether credentials are also allowed.
+    pattern-either:
+      - pattern: $RESP.headers["Access-Control-Allow-Origin"] = $REQ.headers.get("Origin", ...)
+      - pattern: $RESP.headers["Access-Control-Allow-Origin"] = $REQ.headers["Origin"]
+      - pattern: CORSMiddleware(..., allow_origin_regex=".*", allow_credentials=True, ...)
+      - pattern: CORSMiddleware(..., allow_origins=["*"], allow_credentials=True, ...)
+
+  # R5-style: unredacted header logging
+  - id: python-log-headers-unredacted
+    languages: [python]
+    severity: INFO
+    message: >-
+      HTTP headers are passed to a logger. Authorization / cookie values may leak
+      into logs. Check for redaction.
+    metadata:
+      bounty_class: "Credential logging"
+    pattern-either:
+      - pattern: $LOG.$M(..., $X.headers, ...)
+      - pattern: $LOG.$M(..., dict($X.headers), ...)
+      - pattern: $LOG.$M("..." % (..., $X.headers, ...))
+
+  # SSRF candidates in Python servers (llama-stack providers etc.)
+  - id: python-ssrf-user-url-to-http-client
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A URL taken from a request / function argument is fetched server-side
+      without visible allow-listing. Verify for SSRF.
+    metadata:
+      bounty_class: "SSRF"
+    patterns:
+      - pattern-either:
+          - pattern: requests.$M($URL, ...)
+          - pattern: httpx.$M($URL, ...)
+          - pattern: aiohttp.ClientSession().$M($URL, ...)
+          - pattern: urllib.request.urlopen($URL, ...)
+      - pattern-inside: |
+          def $F(..., $URL, ...):
+            ...
+      - metavariable-regex:
+          metavariable: $M
+          regex: ^(get|post|put|request|stream|urlopen)$
+      - metavariable-regex:
+          metavariable: $URL
+          regex: (?i).*(url|uri|endpoint|link|href).*
+
+  - id: python-path-traversal-join-user-input
+    languages: [python]
+    severity: WARNING
+    message: >-
+      User-influenced value joined into a filesystem path then opened. Check for
+      ../ traversal and absolute path override.
+    metadata:
+      bounty_class: "Path traversal"
+    patterns:
+      - pattern-either:
+          - pattern: open(os.path.join($BASE, $USER, ...), ...)
+          - pattern: open(Path($BASE) / $USER, ...)
+          - pattern: (Path $P / $USER).open(...)
+      - metavariable-regex:
+          metavariable: $USER
+          regex: (?i).*(name|file|path|id|key).*
+
+  - id: python-unsafe-deserialization
+    languages: [python]
+    severity: ERROR
+    message: Unsafe deserialization of possibly untrusted data.
+    metadata:
+      bounty_class: "Deserialization RCE"
+    pattern-either:
+      - pattern: pickle.loads(...)
+      - pattern: pickle.load(...)
+      - pattern: torch.load(...)
+      - pattern: yaml.load($X)
+      - pattern: yaml.unsafe_load(...)
+      - pattern: dill.loads(...)
+      - pattern: cloudpickle.loads(...)

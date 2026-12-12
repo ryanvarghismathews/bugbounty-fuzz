@@ -1,0 +1,133 @@
+# Main settings for the scanner.
+
+[general]
+# Findings scoring at or above this become report folders + GitHub Issues.
+score_threshold = 70
+# Post a once-a-week digest Issue (Mondays) of top watch/held-back leads.
+weekly_digest = true
+# Public fuzz repo whose fuzz-lead Issues get mirrored into THIS repo (no token needed).
+public_fuzz_repo = "ryanvarghismathews/bugbounty-fuzz"
+# Findings between this and the threshold are listed in the daily summary only.
+summary_threshold = 45
+# Safety valve: never open more Issues than this in one run (rest stay in SUMMARY.md).
+max_issues_per_run = 5
+# Skip repos with no push in this many days.
+max_inactive_days = 180
+# Max repos to fully clone and code-scan per run (keeps runs short).
+max_clones_per_run = 15
+# Deep-scan this many not-yet-scanned in-scope repos per --backlog run, to work
+# through existing code over time (0 disables).
+backlog_per_run = 5
+# Max repos whose workflow files are (re)downloaded per run. Repos not reached
+# are picked up on the next run. Raise this if you add a SCAN_PAT secret (5000 API calls/hour).
+max_workflow_repos_per_run = 150
+# Used instead when a SCAN_PAT secret is set (5000 API calls/hour).
+max_workflow_repos_with_pat = 600
+# Where clones go (deleted at the end of each run).
+work_dir = ".work"
+
+[orgs]
+# Every public repo in these orgs gets its GitHub Actions workflows checked
+# (cheap: only workflow files are downloaded, nothing is cloned).
+# Check bugbounty.meta.com scope before adding orgs here.
+watch = ["facebook", "meta-llama", "facebookresearch", "facebookincubator"]
+# Org weight used in scoring (core products tend to be judged more favourably).
+[orgs.weight]
+"facebook" = 10
+"facebookincubator" = 8
+"meta-llama" = 0
+"facebookresearch" = 0
+
+[scope]
+# bugbounty.meta.com/scope lists these GitHub orgs as eligible open-source code repos
+# (facebookarchive is listed as ineligible). Checked 2026-12-12.
+eligible_orgs = ["facebook", "facebookincubator"]
+# Findings in other orgs are kept on the watch list but never open Issues.
+# Ask Meta before reporting them.
+unlisted_org_cap = 60
+
+[strict]
+# Strict mode: an Issue opens ONLY when every condition holds. Everything else stays in SUMMARY.md.
+enabled = true
+# 1. repo is in an eligible org ([scope].eligible_orgs)
+# 2. one of these rule families (full exploit chains, not generic tool hits)
+rules = ["ci.pwn-request", "ci.comment-command", "ci.expression-injection", "ci.token-in-git-url",
+         "ci.repojacking", "ci.self-hosted-fork-pr", "secret.", "dep.confusion",
+         "py.command-injection", "py.code-injection", "py.ssrf", "py.path-traversal",
+         "py.unsafe-deserialization", "variant.unfixed-copy"]
+# 3. severity high or critical
+min_severity = "high"
+# 4. the AI reviewed it and said exploitable = yes with at least this score
+require_ai_yes = true
+min_ai_score = 70
+# 5. no possible duplicate found in public issues/advisories
+
+[ai]
+# "github" = GitHub Models (RETIRED 2026-07-30, kept only for reference)
+# "ollama" = local Ollama server (for running on your own PC)
+# "none"   = rules only
+# "groq"   = Groq free tier (needs GROQ_API_KEY repo secret; Groq does not train on API data)
+provider = "groq"
+github_model = "openai/gpt-4.1-mini"
+github_endpoint = "https://models.github.ai/inference/chat/completions"
+groq_model = "openai/gpt-oss-120b"   # auto-switches if Groq no longer offers it
+groq_endpoint = "https://api.groq.com/openai/v1/chat/completions"
+model_preferences = ["gpt-oss-120b", "70b", "qwen3", "llama-4", "gpt-oss-20b"]
+# Free tier has per-minute token limits: space calls out.
+seconds_between_calls = 25
+ollama_model = "qwen2.5-coder:7b"
+ollama_endpoint = "http://localhost:11434/v1/chat/completions"
+# Hard cap on AI calls per run, so the free tier is never exhausted.
+max_calls_per_run = 25
+# Only findings with a rule score at or above this are sent to the AI.
+min_rule_score_for_ai = 40
+
+[variants]
+enabled = true
+# Look for security-fix commits pushed in the last N days.
+lookback_days = 3
+max_fix_commits_per_run = 8
+keywords = ["security", "vulnerability", "CVE-", "sanitize", "injection", "SSRF", "path traversal", "RCE", "XSS", "escape untrusted", "GHSA-"]
+
+[dupcheck]
+enabled = true
+
+[feedback]
+# Issue labels you put on lead Issues. The scanner reads them each run.
+false_positive = "false-positive"
+duplicate = "duplicate"
+submitted = "submitted"
+paid = "paid"
+# Rules whose false-positive rate exceeds this lose up to 25 points.
+fp_rate_penalty_start = 0.5
+
+[deepread]
+# AI deep-read: reason over whole files, not just rule hits. Free providers, auto-failover.
+# Off until at least one provider key is set as a repo secret. Add any of:
+# GROQ_API_KEY, CEREBRAS_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY.
+enabled = true
+max_files_per_run = 150
+max_file_bytes = 60000
+seconds_between_calls = 2
+min_severity = "high"
+# Providers in priority order; each used only if its key_env secret is set.
+[[deepread.providers]]
+name = "groq"
+endpoint = "https://api.groq.com/openai/v1/chat/completions"
+model = "openai/gpt-oss-120b"
+key_env = "GROQ_API_KEY"
+[[deepread.providers]]
+name = "cerebras"
+endpoint = "https://api.cerebras.ai/v1/chat/completions"
+model = "gpt-oss-120b"
+key_env = "CEREBRAS_API_KEY"
+[[deepread.providers]]
+name = "openrouter"
+endpoint = "https://openrouter.ai/api/v1/chat/completions"
+model = "deepseek/deepseek-chat-v3-0324:free"
+key_env = "OPENROUTER_API_KEY"
+[[deepread.providers]]
+name = "gemini"
+endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
+model = "gemini-2.0-flash"
+key_env = "GEMINI_API_KEY"

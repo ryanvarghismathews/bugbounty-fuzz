@@ -1,0 +1,499 @@
+"""Writes Meta-form-shaped report folders, the daily summary, and GitHub Issues."""
+from __future__ import annotations
+
+import json
+import re
+from pathlib import Path
+
+from .common import Finding, log
+
+_MONO_CANDIDATES = [
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono.ttf",
+    "/usr/share/fonts/truetype/dejavu/DejaVuSansMono-Bold.ttf",
+    "/Library/Fonts/Menlo.ttc", "C:/Windows/Fonts/consola.ttf",
+]
+
+
+import subprocess as _sp
+
+
+def make_injection_poc(context: str, out_dir: Path) -> bool:
+    """Safe local demo that an attacker-controlled Actions expression injects shell commands.
+
+    Runs ONE constructed echo line with a benign marker payload in a temp dir (no network,
+    no Meta systems). Proves the mechanism: if `context` reaches a run: shell, injection
+    occurs. Writes poc_injection.sh, poc_injection_output.txt, poc_exploit.png.
+    """
+    import tempfile
+    marker = "INJECTED_COMMAND_EXECUTED"
+    # what an attacker would set the context value to:
+    payload = f'"; echo {marker}-$(id -un); echo arbitrary-code-runs; #'
+    # GitHub pastes the context value literally into the step script. A vulnerable step like
+    #   echo "${{ {context} }}"
+    # becomes, after substitution:
+    vuln_line = f'echo "user value: {payload}"'
+    script = (
+        "#!/usr/bin/env bash\n"
+        "# SAFE LOCAL SIMULATION - not run against Meta. Benign payload (prints a marker, runs id).\n"
+        f"# Vulnerable workflow step uses: {context}\n"
+        "# GitHub expands that expression into the step's shell BEFORE execution, so an\n"
+        "# attacker who controls its value injects commands. Simulated substitution:\n"
+        f"{vuln_line}\n"
+    )
+    try:
+        with tempfile.TemporaryDirectory() as td:
+            sh = Path(td) / "poc.sh"
+            sh.write_text(script, encoding="utf-8")
+            r = _sp.run(["bash", str(sh)], capture_output=True, text=True, timeout=15,
+                        cwd=td, env={"PATH": "/usr/bin:/bin"})
+        output = (r.stdout or "") + (r.stderr or "")
+        proven = marker in output
+        (out_dir / "poc_injection.sh").write_text(script, encoding="utf-8")
+        (out_dir / "poc_injection_output.txt").write_text(
+            f"$ bash poc.sh\n{output}\n[{'INJECTION CONFIRMED' if proven else 'did not inject'}]\n",
+            encoding="utf-8")
+        shot = "SAFE LOCAL SIMULATION - expression injection\n\n" + script + "\n$ bash poc.sh\n" + output
+        render_terminal_png([l for l in shot.splitlines()], out_dir / "poc_exploit.png",
+                            "PoC: Actions expression injection (local, benign payload)")
+        return proven
+    except Exception as e:  # noqa: BLE001
+        log(f"injection PoC skipped: {e}")
+        return False
+
+
+def render_terminal_png(lines: list, out_path: Path, title: str) -> bool:
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return False
+    font = None
+    for p in _MONO_CANDIDATES:
+        try:
+            font = ImageFont.truetype(p, 14); break
+        except OSError:
+            continue
+    font = font or ImageFont.load_default()
+    pad, lh = 14, 20
+    lines = [l[:160] for l in lines][:60]
+    w = min(1500, max(640, 8 * (max((len(l) for l in lines), default=50) + 2) + 2 * pad))
+    h = pad * 3 + lh * (len(lines) + 1)
+    try:
+        img = Image.new("RGB", (w, h), (24, 24, 24)); d = ImageDraw.Draw(img)
+        d.text((pad, pad), title[:170], fill=(120, 200, 120), font=font)
+        y = pad * 2 + lh
+        for l in lines:
+            col = (120, 255, 120) if "INJECTED_COMMAND_EXECUTED" in l else (220, 220, 220)
+            d.text((pad, y), l, fill=col, font=font); y += lh
+        img.save(out_path, "PNG"); return True
+    except Exception as e:  # noqa: BLE001
+        log(f"terminal png skipped: {e}"); return False
+
+
+def render_proof_png(snippet: str, out_path: Path, highlight_line: int, title: str) -> bool:
+    """Render a code snippet to a PNG with the vulnerable line highlighted. Best-effort."""
+    try:
+        from PIL import Image, ImageDraw, ImageFont
+    except ImportError:
+        return False
+    lines = snippet.splitlines()
+    if not lines:
+        return False
+    font = None
+    for p in _MONO_CANDIDATES:
+        try:
+            font = ImageFont.truetype(p, 15)
+            break
+        except OSError:
+            continue
+    if font is None:
+        try:
+            font = ImageFont.load_default()
+        except Exception:
+            return False
+    tfont = font
+    pad, lh = 16, 22
+    width = min(1400, max(620, 9 * (max((len(x) for x in lines), default=40) + 2) + 2 * pad))
+    height = pad * 3 + lh * (len(lines) + 1)
+    try:
+        img = Image.new("RGB", (width, height), (253, 246, 227))
+        d = ImageDraw.Draw(img)
+        d.text((pad, pad), title[:160], fill=(80, 80, 80), font=tfont)
+        y = pad * 2 + lh
+        for ln in lines:
+            m = re.match(r"^\s*(\d+):", ln)
+            is_hit = bool(m) and int(m.group(1)) == highlight_line
+            if is_hit:
+                d.rectangle([(0, y - 2), (width, y + lh - 2)], fill=(255, 225, 110))
+            d.text((pad, y), ln, fill=(20, 20, 20), font=font)
+            y += lh
+        img.save(out_path, "PNG")
+        return True
+    except Exception as e:  # never fail a report over an image
+        log(f"proof image skipped: {e}")
+        return False
+
+IMPACT_T = {
+    "ci.pwn-request": (
+        "Any GitHub user can open a pull request from a fork that causes this privileged workflow to "
+        "execute attacker-controlled code inside {repo}'s CI. That code runs with {loot}. An attacker can "
+        "use this to steal those credentials and push commits, tamper with releases or published "
+        "packages, or modify the repository, a supply-chain compromise affecting every downstream user "
+        "of {repo}."),
+    "ci.comment-command": (
+        "Any GitHub user can comment on a pull request and make this privileged workflow check out and run "
+        "their own code, because the workflow never checks the commenter's permission. That code runs with "
+        "{loot}, so an outsider can steal those credentials and push to or tamper with {repo}."),
+    "ci.repojacking": (
+        "The workflow runs a GitHub Action from an account that no longer exists. Anyone can register that "
+        "account name, publish an action at the same path, and have their code executed in {repo}'s CI with "
+        "the workflow's token and secrets ({loot}), enabling repository tampering or credential theft."),
+    "dep.confusion": (
+        "A dependency name used by {repo} is not registered on the public package registry. An attacker can "
+        "register it with malicious code; any install that resolves against the public registry (developer "
+        "machines, CI, or users following the install instructions) would execute it."),
+    "ci.token-in-git-url": (
+        "The workflow writes a credential into .git/config. Any code that later runs in the same job, "
+        "including code from the checked-out repository, can read it and act as the token's owner "
+        "({loot}). If an outsider can influence that code, they obtain the token and can write to the "
+        "repository or other resources it covers."),
+    "ci.expression-injection": (
+        "An outsider controls text (issue/PR title, body, branch name or commit message) that is pasted "
+        "directly into a shell or script in {repo}'s workflow. Crafted text executes arbitrary commands in "
+        "CI with {loot}, allowing credential theft and unauthorized changes to the repository."),
+    "ci.self-hosted-fork-pr": (
+        "Fork pull requests run on a self-hosted runner. An outsider can execute code on persistent "
+        "Meta-controlled infrastructure, persist on the runner, and attack later jobs or the internal "
+        "network the runner can reach."),
+    "secret": (
+        "A live-looking credential ({label}) is committed to the public repository {repo}. Anyone can copy "
+        "it and act with its permissions. (Validity was NOT tested; Meta can check whether it is live.)"),
+    "py.ssrf": (
+        "A server endpoint fetches attacker-supplied URLs. Against a deployed instance an attacker can make "
+        "the server request internal services or cloud metadata endpoints (e.g. 169.254.169.254), leaking "
+        "credentials or internal data."),
+    "py.path-traversal": (
+        "A request handler opens files using attacker-supplied paths. An attacker can read or write files "
+        "outside the intended directory on a deployed server (configuration, keys, model files)."),
+    "py.unsafe-deserialization": (
+        "Untrusted data is deserialized with a format that can construct arbitrary objects, giving remote "
+        "code execution to anyone who can supply the data (e.g. a malicious model/checkpoint file or "
+        "network payload)."),
+    "py.command-injection": "Request input reaches a shell command, giving remote command execution on the server.",
+    "py.code-injection": "Request input reaches eval/exec, giving remote code execution on the server.",
+    "variant": (
+        "Meta already fixed this exact code pattern as a security issue in {fix}. The same vulnerable code "
+        "remains in {repo}, so the same attack applies here."),
+}
+
+REPRO_T = {
+    "ci": [
+        "Create a private test repository you own and copy `{path}` from {repo} at commit {short} into it unchanged.",
+        "Add a dummy secret with the same name(s) ({secrets}) containing a harmless canary value.",
+        "From a second GitHub account, fork the test repository and open a pull request whose change is a benign payload (e.g. a script step that prints `CANARY-$(whoami)` and the first 4 characters of the dummy secret).",
+        "Trigger the workflow the same way an outsider would on the real repo ({triggers}).",
+        "Observe in the Actions log that the fork's code ran in the privileged job and could read the dummy secret / write token.",
+        "Point out that {repo}'s real workflow at {permalink} has the identical structure.",
+    ],
+    "secret": [
+        "Open {permalink}.",
+        "Observe the {label} committed at line {line} (commit {short}).",
+        "Do NOT use the credential. Meta can verify whether it is live.",
+    ],
+    "py": [
+        "Deploy {repo} locally at commit {short} with default configuration.",
+        "Send a request to the endpoint served by `{function}` in `{path}` with a crafted value (e.g. `http://127.0.0.1:<port>/` for SSRF or `../../etc/hostname` for traversal).",
+        "Observe the server performing the internal request / reading the out-of-root file.",
+        "Vulnerable code: {permalink}.",
+    ],
+    "repojacking": [
+        "Open {permalink} and note the `uses:` reference ({action}).",
+        "Open https://github.com/{owner} : GitHub shows 404, the account does not exist.",
+        "Do NOT register the account. Explain that any user could claim it and publish an action at that path.",
+    ],
+    "dep": [
+        "Open {permalink} and note the dependency `{package}`.",
+        "Look it up on the public registry ({registry}): it returns 404 / not found.",
+        "Do NOT publish a package under that name. Explain that anyone could, and that installs using the public registry would fetch it.",
+    ],
+    "variant": [
+        "Review Meta's security fix {fix}.",
+        "Open {permalink}: the same vulnerable line still exists.",
+        "Apply the attack described in the fix to this location (verify reachability first).",
+    ],
+    "default": [
+        "Open {permalink}.",
+        "Review the code at line {line}.",
+        "Demonstrate the issue on a local copy you own.",
+    ],
+}
+
+
+def _family(rule: str) -> str:
+    if rule.startswith("secret."):
+        return "secret"
+    if rule.startswith("variant."):
+        return "variant"
+    return rule
+
+
+def _ctx(f: Finding) -> dict:
+    ev = f.evidence
+    loot = "; ".join(ev.get("loot", [])) or "the workflow's token and secrets"
+    secrets = ", ".join(s.split(": ", 1)[1] for s in ev.get("loot", []) if s.startswith("secrets:")) or "any secrets used"
+    commit = f.commit or "HEAD"
+    return {
+        "repo": f.repo, "path": f.path, "line": f.line, "short": commit[:10],
+        "permalink": f"https://github.com/{f.repo}/blob/{commit}/{f.path}#L{f.line}",
+        "loot": loot, "secrets": secrets, "triggers": ", ".join(ev.get("triggers", [])) or "its trigger",
+        "label": ev.get("label", "credential"), "function": ev.get("function", "the handler"),
+        "fix": ev.get("fix_commit", "a previous commit"),
+        "action": ev.get("action", ""), "owner": ev.get("missing_owner", ""),
+        "package": ev.get("package", ""), "registry": ev.get("registry", "PyPI/npm"),
+    }
+
+
+def _slug(s: str) -> str:
+    return re.sub(r"[^A-Za-z0-9._-]+", "-", s).strip("-")[:60]
+
+
+def write_folder(day_dir: Path, idx: int, f: Finding, file_text: str | None) -> Path:
+    ctx = _ctx(f)
+    fam = _family(f.rule)
+    ai = f.ai or {}
+    folder = day_dir / f"F{idx:02d}_{_slug(f.repo.split('/')[-1])}_{_slug(f.rule)}_{f.fingerprint[:6]}"
+    (folder / "attachments").mkdir(parents=True, exist_ok=True)
+
+    title = ai.get("title") or f"{f.bug_class} in {f.repo} ({f.path.split('/')[-1]})"
+    (folder / "title.txt").write_text(title.strip()[:150] + "\n", encoding="utf-8")
+
+    facts = "\n".join(f"- **{k}:** {v}" for k, v in f.evidence.items()
+                      if k not in ("fix_patch", "chain_parts") and v not in ("", [], None))
+    desc = f"""## Summary
+{f.message}
+
+## Affected component
+- Repository: https://github.com/{f.repo}
+- File: `{f.path}` line {f.line}
+- Permalink: {ctx['permalink']}
+- Bug class: {f.bug_class}
+
+## Vulnerable code
+```
+{f.snippet}
+```
+
+## Root cause
+{ai.get('reasoning') or f.message}
+
+## Technical details
+{facts or '- (none)'}
+
+## Suggested fix
+{_fix_hint(f)}
+"""
+    (folder / "description.md").write_text(desc, encoding="utf-8")
+
+    if ai.get("impact"):
+        impact = str(ai["impact"])
+    else:
+        tmpl = IMPACT_T.get(fam) or (f"Exploiting this {f.bug_class.lower()} in {{repo}} lets an attacker "
+                                     f"compromise the confidentiality or integrity of the affected component.")
+        impact = tmpl.format(**ctx)
+    (folder / "impact.md").write_text(impact + "\n", encoding="utf-8")
+
+    (folder / "mobile_version.txt").write_text("n/a\n", encoding="utf-8")
+
+    users = "Attacker: any GitHub account with no access to the repository" if f.rule.startswith(("ci.", "variant")) else "n/a"
+    env = f"Repository {f.repo} at commit {ctx['short']}, file {f.path}"
+    setup = f"Users: {users}\n\nEnvironment: {env}\n\nBrowser: n/a\n\nOS: n/a\n"
+    (folder / "setup_steps.md").write_text(setup, encoding="utf-8")
+
+    steps = ai.get("repro_steps") if isinstance(ai.get("repro_steps"), list) and ai.get("repro_steps") else None
+    if not steps:
+        key = ("repojacking" if f.rule == "ci.repojacking" else "ci" if f.rule.startswith("ci.")
+               else "dep" if f.rule.startswith("dep.") else "py" if f.rule.startswith("py.")
+               else fam if fam in REPRO_T else "default")
+        steps = [s.format(**ctx) for s in REPRO_T[key]]
+    (folder / "repro_steps.md").write_text("\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)) + "\n",
+                                           encoding="utf-8")
+
+    att = folder / "attachments"
+    (att / "snippet.txt").write_text(f"{ctx['permalink']}\n\n{f.snippet}\n", encoding="utf-8")
+    # proof the user uploads to Meta's "Choose files": the exact-line permalink + a code screenshot
+    (att / "proof_link.txt").write_text(ctx["permalink"] + "\n", encoding="utf-8")
+    proof_png = render_proof_png(f.snippet, att / "proof.png", f.line,
+                                 f"{f.repo}  {f.path}:{f.line}")
+    if file_text and not f.rule.startswith("secret."):  # don't copy committed secrets around
+        (att / ("vulnerable_" + Path(f.path).name)).write_text(file_text, encoding="utf-8")
+    if f.evidence.get("fix_patch"):
+        (att / "meta_fix_commit.diff").write_text(f.evidence["fix_patch"], encoding="utf-8")
+    (att / "finding.json").write_text(json.dumps(f.to_dict(), indent=2), encoding="utf-8")
+
+    if f.rule == "ci.expression-injection" and f.evidence.get("context"):
+        if make_injection_poc(f.evidence["context"], att):
+            (att / "poc_README.txt").write_text(
+                "poc_exploit.png / poc_injection_output.txt show a LOCAL, SAFE simulation (benign payload,\n"
+                "no Meta systems) proving the expression injects shell commands. For a full report, also run\n"
+                "the step in a test repo you own and screenshot the Actions log.\n", encoding="utf-8")
+
+    proof_files = ["proof_link.txt (the permalink to paste as the proof link)"]
+    if (att / "poc_exploit.png").exists():
+        proof_files.insert(0, "poc_exploit.png + poc_injection_output.txt (local PoC: the injection actually executing)")
+    if proof_png:
+        proof_files.insert(0, "proof.png (screenshot of the vulnerable code, bug line highlighted)")
+    if file_text and not f.rule.startswith("secret."):
+        proof_files.append(f"vulnerable_{Path(f.path).name} (the full affected file)")
+    (folder / "PROOF_TO_UPLOAD.md").write_text(
+        "# Proof to upload with the report\n\n"
+        f"Proof link (paste into the report, and it is in `attachments/proof_link.txt`):\n{ctx['permalink']}\n\n"
+        "Files to attach via Meta's \"Choose files\" (all in the `attachments/` folder):\n"
+        + "\n".join(f"- {x}" for x in proof_files) + "\n", encoding="utf-8")
+
+    verify = f"""# Verify before submitting (not part of the Meta form)
+
+Score: **{f.score}/100** (rule score {f.rule_score})
+Score breakdown: {'; '.join(f.score_notes)}
+
+AI verdict: {ai.get('exploitable', 'not triaged')} - {ai.get('attacker', '')}
+Most important check: {ai.get('verify_first', 'Confirm an outsider can actually reach and trigger this.')}
+
+Possible duplicates found: {', '.join(f.dup.get('matches', [])) or 'none found'}
+
+Auto-checks: fixed-upstream=re-verified at alert; in-scope={f.repo.split('/')[0]}; fork-PR approval={_fork_line(f)}
+
+Checklist:
+- [ ] Reproduced on a copy you own (never attack Meta's real CI or servers)
+- [ ] Confirmed it is in scope on bugbounty.meta.com
+- [ ] Rewrote title / impact / steps in your own words and checked every claim
+- [ ] Checked the repo's latest commit: not already fixed
+- [ ] After submitting, label the GitHub Issue `submitted` (or `false-positive` / `duplicate`)
+"""
+    (folder / "VERIFY_FIRST.md").write_text(verify, encoding="utf-8")
+    return folder
+
+
+def _fork_line(f) -> str:
+    fa = f.evidence.get("fork_approval")
+    if not fa:
+        return "n/a"
+    v = fa.get("verdict")
+    if v == "executes":
+        ex = ("; e.g. " + ", ".join(fa.get("examples", [])[:2])) if fa.get("examples") else ""
+        return f"fork-triggered runs EXECUTE without an approval gate ({fa.get('executed_fork_runs')} seen){ex}"
+    if v == "approval-required":
+        return f"fork PRs appear to REQUIRE approval ({fa.get('gated_fork_runs')} gated runs) - likely not outsider-triggerable"
+    return "unknown (no fork-triggered runs found to judge from; verify manually)"
+
+
+def _fix_hint(f: Finding) -> str:
+    r = f.rule
+    if r == "ci.comment-command":
+        return "Check the commenter's permission (e.g. getCollaboratorPermissionLevel or author_association) before checking out PR code, or require a maintainer-applied label."
+    if r == "ci.repojacking":
+        return "Replace the action with a maintained one (or vendor it), and pin every third-party action to a full commit SHA."
+    if r == "dep.confusion":
+        return "Register/reserve the name on the public registry, or use a scoped/namespaced name and configure the installer to use only the private index for it."
+    if r == "ci.pwn-request":
+        return ("Do not check out or execute fork code in privileged workflows. Split into an unprivileged "
+                "`pull_request` job that produces artifacts and a privileged job that only consumes data, or "
+                "gate on `github.event.workflow_run.head_repository.full_name == github.repository`.")
+    if r == "ci.token-in-git-url":
+        return "Use actions/checkout with `persist-credentials: false`, or pass the token via a credential helper scoped to a single push step."
+    if r == "ci.expression-injection":
+        return "Pass the value through an `env:` variable and reference it as a quoted shell variable instead of `${{ }}` interpolation."
+    if r.startswith("secret."):
+        return "Revoke/rotate the credential, remove it from history, and load it from a secret store."
+    if r == "py.ssrf":
+        return "Allow-list destination hosts/schemes and block private, loopback and link-local address ranges after DNS resolution."
+    if r == "py.path-traversal":
+        return "Resolve the path and verify it stays under the intended base directory; reject absolute paths and `..`."
+    if r == "py.unsafe-deserialization":
+        return "Use a safe format (JSON, safetensors) or `torch.load(..., weights_only=True)` / `yaml.safe_load`."
+    return "Validate and constrain attacker-controlled input before it reaches this sink."
+
+
+def issue_body(f: Finding, folder_rel: str, repo_url: str | None) -> str:
+    def rd(name):
+        try:
+            return (Path(folder_rel) / name).read_text(encoding="utf-8")
+        except OSError:
+            return ""
+    link = f"{repo_url}/tree/HEAD/{folder_rel}" if repo_url else folder_rel
+    return f"""**Score {f.score}/100** | `{f.rule}` | {f.repo} | [report folder]({link})
+
+> Draft only. Verify on a copy you own before submitting. See VERIFY_FIRST.md in the folder.
+
+### Title
+{rd('title.txt')}
+### Description
+{rd('description.md')}
+### Impact
+{rd('impact.md')}
+### Mobile app version
+n/a
+
+### Setup steps
+{rd('setup_steps.md')}
+### Reproduction steps
+{rd('repro_steps.md')}
+### Proof to upload
+Paste this permalink as the proof link, and attach the files below via Meta's "Choose files":
+
+{rd('PROOF_TO_UPLOAD.md')}
+
+Also check for `proof_github.png` (a screenshot of the live github.com page) in the folder.
+Download them from the `attachments/` folder: {link}/attachments
+
+### Verify first
+{rd('VERIFY_FIRST.md')}
+
+<!-- fp:{f.fingerprint} rule:{f.rule} -->
+"""[:64000]
+
+
+def write_summary(day_dir: Path, reported: list[Finding], watch: list[Finding], suppressed: list[Finding],
+                  leads: list[dict], meta: dict, suffix: str = "") -> Path:
+    lines = [f"# Scan summary {day_dir.name}", ""]
+    lines.append(f"- Repos code-scanned: {meta.get('scanned', 0)} | Workflows checked: {meta.get('workflows', 0)} "
+                 f"| New repos seen: {len(meta.get('new_repos', []))}")
+    lines.append(f"- Tools: {meta.get('tools')} | AI: {meta.get('ai')}")
+    lines.append(f"- Reported (>= threshold): {len(reported)} | Watch list: {len(watch)} | Suppressed: {len(suppressed)}")
+    lines.append("")
+    lines.append("## Reported leads")
+    for f in reported:
+        lines.append(f"- **{f.score}** `{f.rule}` {f.repo} `{f.path}:{f.line}` - {f.message[:160]}")
+    if not reported:
+        lines.append("- none today")
+    if meta.get("held_back"):
+        lines.append("\n## Held back by strict mode (scored high, but not proven enough for an Issue)")
+        lines += [f"- {x}" for x in meta["held_back"][:40]]
+    lines.append("\n## Watch list (below threshold, worth a glance)")
+    for f in watch[:40]:
+        tag = " (org not in listed Meta scope: ask Meta first)" if f.evidence.get("out_of_scope_cap") else ""
+        lines.append(f"- {f.score} `{f.rule}` {f.repo} `{f.path}:{f.line}`{tag}")
+    if meta.get("new_repos"):
+        lines.append("\n## New repos in watched orgs")
+        lines += [f"- https://github.com/{r}" for r in meta["new_repos"]]
+    if meta.get("changed_workflows"):
+        lines.append("\n## New or changed workflows")
+        lines += [f"- {w}" for w in meta["changed_workflows"][:60]]
+    if leads:
+        lines.append("\n## Recent security-fix commits (variant hunting)")
+        for l in leads:
+            extra = f" -> unfixed copies: {', '.join(l['unfixed_copies'])}" if l["unfixed_copies"] else ""
+            lines.append(f"- [{l['repo']}]({l['url']}) {l['title']}{extra}")
+    if meta.get("moved_to_finished"):
+        lines.append("\n## Moved to finished/ (you labeled these submitted)")
+        lines += [f"- {x}" for x in meta["moved_to_finished"]]
+    if meta.get("deferred_alerts"):
+        lines.append("\n## Alerts deferred to next run (Issue cap reached)")
+        lines += [f"- {x}" for x in meta["deferred_alerts"]]
+    if meta.get("fixed_before_alert"):
+        lines.append("\n## Fixed upstream before alerting (skipped)")
+        lines += [f"- {x}" for x in meta["fixed_before_alert"]]
+    if meta.get("errors"):
+        lines.append("\n## Errors")
+        lines += [f"- {e}" for e in meta["errors"]]
+    p = day_dir / f"SUMMARY{suffix}.md"
+    p.write_text("\n".join(lines) + "\n", encoding="utf-8")
+    return p

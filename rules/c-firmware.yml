@@ -1,0 +1,41 @@
+rules:
+  - id: c-memcpy-length-from-packet
+    languages: [c, cpp]
+    severity: WARNING
+    message: >-
+      memcpy length comes from a parsed length field. Confirm it is bounded by
+      the destination size on every path.
+    metadata:
+      bounty_class: "Memory safety"
+    patterns:
+      - pattern: memcpy($DST, $SRC, $LEN)
+      - metavariable-regex:
+          metavariable: $LEN
+          regex: (?i).*(len|length|size|sz|count|n)\b.*
+      - pattern-not-inside: |
+          if (<... $LEN > sizeof($DST) ...>) { ... return ...; }
+          ...
+      - pattern-not-inside: |
+          if (<... $LEN > sizeof($DST) ...>) return ...;
+          ...
+
+  - id: c-unbounded-string-copy
+    languages: [c, cpp]
+    severity: INFO
+    message: Unbounded string copy. Verify the destination size is enforced upstream.
+    pattern-either:
+      - pattern: strcpy(...)
+      - pattern: strcat(...)
+      - pattern: sprintf($BUF, ...)
+      - pattern: gets(...)
+
+  - id: c-hardcoded-key-material
+    languages: [c, cpp]
+    severity: ERROR
+    message: >-
+      Byte array named like key / secret / scalar is initialised in source.
+      Check whether it is shared across all devices.
+    metadata:
+      bounty_class: "Hardcoded secret"
+    patterns:
+      - pattern-regex: (?i)(static\s+)?(const\s+)?(uint8_t|unsigned\s+char|char)\s+\w*(priv|secret|scalar|seed|psk|master)\w*\s*\[[^\]]*\]\s*=\s*\{\s*0x

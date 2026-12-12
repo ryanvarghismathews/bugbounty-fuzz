@@ -1,0 +1,47 @@
+# Repositories to scan. Add or remove freely.
+# priority: high | medium | low  (only affects report ordering)
+# Only public repositories in scope for bugbounty.meta.com belong here.
+
+[[target]]
+repo = "meta-llama/llama-stack"
+priority = "high"
+
+[[target]]
+repo = "meta-llama/llama-models"
+priority = "high"
+
+[[target]]
+repo = "meta-llama/llama-api-python"
+priority = "medium"
+
+[[target]]
+repo = "meta-llama/llama-api-typescript"
+priority = "medium"
+
+[[target]]
+repo = "facebookincubator/muse-gadget-sdk"
+priority = "medium"
+
+[[target]]
+repo = "facebookincubator/Facebook-Pixel-for-Wordpress"
+priority = "medium"
+
+[[target]]
+repo = "facebookincubator/fizz"
+priority = "high"
+
+[[target]]
+repo = "facebook/proxygen"
+priority = "high"
+
+[[target]]
+repo = "facebook/wangle"
+priority = "medium"
+
+[[target]]
+repo = "facebook/folly"
+priority = "medium"
+
+[[target]]
+repo = "facebookincubator/velox"
+priority = "low"
