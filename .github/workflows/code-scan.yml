@@ -1,7 +1,7 @@
 name: code-scan
 
 # Continuous encrypted code scan on this PUBLIC repo (unlimited Actions minutes).
-# Runs daily, works through the backlog of in-scope code, and encrypts every finding into an
+# Runs hourly, works through the backlog of in-scope code, and encrypts every finding into an
 # age 'drop' with the owner's PUBLIC key before anything could leak. ALL scan output is redirected
 # into the encrypted drop, so public Actions logs never show a finding. Only ciphertext (drops/),
 # scan progress (state/), and a heartbeat are committed here. The private repo decrypts the drops.
@@ -11,7 +11,7 @@ name: code-scan
 
 on:
   schedule:
-    - cron: "0 20 * * *"     # daily ~01:30 IST; encrypt new findings into drops/
+    - cron: "0 * * * *"      # hourly; encrypt any new findings into drops/
   workflow_dispatch:
 
 permissions:
