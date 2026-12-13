@@ -450,9 +450,20 @@ def strict_fail_reason(f: Finding, strict: dict) -> str:
     consensus = int(f.evidence.get("consensus", 1))
     full_chain = any(f.rule == r or (r.endswith(".") and f.rule.startswith(r))
                      for r in strict.get("rules", []))
-    high_conf_source = (f.source == "depconfusion"
-                        or (f.source == "trufflehog" and "VERIFIED" in f.bug_class))
-    if not (full_chain or consensus >= 2 or high_conf_source or f.severity == "critical"):
+    verified_secret = (f.source == "trufflehog" and "VERIFIED" in f.bug_class)
+    high_conf_source = (f.source == "depconfusion" or verified_secret)
+    corroborated = consensus >= 2 or high_conf_source or f.severity == "critical"
+    # Ubiquitous, false-positive-prone classes flood the Issue list on big ML/OSS repos:
+    #  - unsafe deserialization: every torch.load / pickle.load (loading your own weights is benign)
+    #  - a committed secret that is NOT live-verified: test keys, examples, rotated/dummy values
+    # For these, a lone full-chain hit is NOT enough - require corroboration (consensus / verified /
+    # critical). They still land on the watch list; CI chains, dep-confusion and verified-live
+    # secrets keep opening Issues on a single hit.
+    noisy = ("deserial" in f.rule.lower()
+             or f.rule.startswith("secret.")) and not verified_secret
+    if noisy and not corroborated:
+        return "ubiquitous false-positive-prone class, needs corroboration (watch list only)"
+    if not (full_chain or corroborated):
         return "single-tool lead without corroboration (watch list only)"
     return ""
 
