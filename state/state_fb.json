@@ -19,7 +19,6 @@
     "facebookresearch/sam3",
     "facebookresearch/seamless_communication",
     "facebookresearch/xformers",
-    "facebookresearch/fairchem",
     "facebookresearch/nevergrad",
     "facebookresearch/AugLy",
     "facebookresearch/map-anything",
@@ -31,7 +30,12 @@
     "facebookresearch/pytorchvideo",
     "facebookresearch/vggt-omega",
     "facebookresearch/sapiens",
-    "facebookresearch/ImageBind"
+    "facebookresearch/ImageBind",
+    "facebookresearch/fairchem",
+    "facebookresearch/SlowFast",
+    "facebookresearch/audiocraft",
+    "facebookresearch/dlrm",
+    "facebookresearch/habitat-lab"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -65,7 +69,11 @@
     "facebookresearch/pytorchvideo",
     "facebookresearch/vggt-omega",
     "facebookresearch/sapiens",
-    "facebookresearch/ImageBind"
+    "facebookresearch/ImageBind",
+    "facebookresearch/SlowFast",
+    "facebookresearch/audiocraft",
+    "facebookresearch/dlrm",
+    "facebookresearch/habitat-lab"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -86,11 +94,15 @@
     "facebookresearch/Kats": "6eee3e74d61a10a117b6cac706bf68505a6c25fd",
     "facebookresearch/Pearl": "4234b1bca3e30d8b1e032878412535765e10c423",
     "facebookresearch/ReAgent": "fc0facf0cc92b532648ba06cd8a815295861699c",
+    "facebookresearch/SlowFast": "287ec0076846560f44a9327e931a5a2360240533",
+    "facebookresearch/audiocraft": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
     "facebookresearch/detectron2": "120de07ce38535a4ad7de8b0d88112a6d4f693c5",
     "facebookresearch/dinov2": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
     "facebookresearch/dinov3": "6876159a11b4df116f30f667f8c9888617df0751",
+    "facebookresearch/dlrm": "9bc1bc3602aea22afad3206910cec50f2dbe7364",
     "facebookresearch/fairchem": "6381b38e6406c9581e1abafdd3fbc9f6f100956f",
     "facebookresearch/faiss": "2f25f0866f350703d185e7507d97ecb9ea37149e",
+    "facebookresearch/habitat-lab": "0fb6f43ffe806a8088a171b036336c093bcf604e",
     "facebookresearch/map-anything": "b9e220cd778b8559e8a868a553bc6890e684ae94",
     "facebookresearch/mmf": "72f898ec35af86567423c7a019dd1dc5175d1a5a",
     "facebookresearch/nevergrad": "25945f4b5b2bf9e5e9c966104eb06673a59d4798",
@@ -110,7 +122,8 @@
   "history_scanned": [
     "facebookresearch/Ad-Library-API-Script-Repository",
     "facebookresearch/CIMemories",
-    "facebookresearch/DCI"
+    "facebookresearch/DCI",
+    "facebookresearch/DIMCIM"
   ],
   "issued": {
     "00e20f7abc2ac904": "reports/2026-12-13/F50_mmf_py.unsafe-deserialization_00e20f",
@@ -438,8 +451,8 @@
     "ff3be41b1be36cbe": "reports/2026-12-13/F22_map-anything_py.unsafe-deserialization_ff3be4",
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
-  "last_push_seen": "2026-12-13T14:49:19Z",
-  "last_run": "2026-12-13T16:03:17.299291+00:00",
+  "last_push_seen": "2026-12-13T16:26:55Z",
+  "last_run": "2026-12-13T16:47:09.905091+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -1607,6 +1620,7 @@
     "pypi:attrs": true,
     "pypi:audioread": true,
     "pypi:autoevals": true,
+    "pypi:av": true,
     "pypi:backoff": true,
     "pypi:beartype": true,
     "pypi:beir": true,
@@ -1635,6 +1649,7 @@
     "pypi:dataclasses-json": true,
     "pypi:datasets": true,
     "pypi:decord": true,
+    "pypi:demucs": true,
     "pypi:deprecated": true,
     "pypi:distro": true,
     "pypi:docling-slim": true,
@@ -1645,19 +1660,23 @@
     "pypi:einops": true,
     "pypi:elasticsearch": true,
     "pypi:emoji": true,
+    "pypi:encodec": true,
     "pypi:evaluate": true,
     "pypi:fairscale": true,
     "pypi:fairseq2": true,
     "pypi:faiss-cpu": true,
     "pypi:fastapi": true,
+    "pypi:faster-fifo": true,
     "pypi:fasttext": true,
     "pypi:fbgemm-gpu-genai": true,
     "pypi:ffmpeg-python": true,
     "pypi:fire": true,
     "pypi:flake8": true,
     "pypi:flake8-copyright": true,
+    "pypi:flashy": true,
     "pypi:ftfy": true,
     "pypi:func-argparse": true,
+    "pypi:future": true,
     "pypi:fvcore": true,
     "pypi:gensim": true,
     "pypi:gitpython": true,
@@ -1672,9 +1691,12 @@
     "pypi:httpx-aiohttp": true,
     "pypi:httpx2": true,
     "pypi:huggingface-hub": true,
+    "pypi:hydra-colorlog": true,
     "pypi:hydra-core": true,
     "pypi:idna": true,
+    "pypi:ifcfg": true,
     "pypi:imageio": true,
+    "pypi:imageio-ffmpeg": true,
     "pypi:importlib-metadata": true,
     "pypi:inquirer": true,
     "pypi:iopath": true,
@@ -1685,6 +1707,7 @@
     "pypi:jinja2": true,
     "pypi:joblib": true,
     "pypi:json-strong-typing": true,
+    "pypi:julius": true,
     "pypi:jupyter": true,
     "pypi:jupyter-book": true,
     "pypi:jupytext": true,
@@ -1726,12 +1749,15 @@
     "pypi:nlpaug": true,
     "pypi:nltk": true,
     "pypi:notebook": true,
+    "pypi:num2words": true,
     "pypi:numba": true,
     "pypi:numpy": true,
+    "pypi:numpy-quaternion": true,
     "pypi:nvalchemi-toolkit-ops": true,
     "pypi:nvidia-cutlass-dsl": true,
     "pypi:ogx-client": true,
     "pypi:omegaconf": true,
+    "pypi:onnx": true,
     "pypi:onnxruntime": true,
     "pypi:open3d": true,
     "pypi:openai": true,
@@ -1750,7 +1776,9 @@
     "pypi:pandas-stubs": true,
     "pypi:parameterized": true,
     "pypi:peft": true,
+    "pypi:pesq": true,
     "pypi:pgvector": true,
+    "pypi:pickle5": true,
     "pypi:pillow": true,
     "pypi:pillow-heif": true,
     "pypi:plotly": true,
@@ -1759,14 +1787,17 @@
     "pypi:ppk2-api": true,
     "pypi:pre-commit": true,
     "pypi:projectaria-tools": true,
+    "pypi:protobuf": true,
     "pypi:psutil": true,
     "pypi:psycopg2-binary": true,
     "pypi:py7zr": true,
     "pypi:pyarrow": true,
     "pypi:pycocotools": true,
+    "pypi:pycollada": true,
     "pypi:pycolmap": true,
     "pypi:pydantic": true,
     "pypi:pydantic-core": true,
+    "pypi:pydot": true,
     "pypi:pyjwt": true,
     "pypi:pylint": true,
     "pypi:pymatgen": true,
@@ -1778,6 +1809,7 @@
     "pypi:pyrender": true,
     "pypi:pyserial": true,
     "pypi:pyside6": true,
+    "pypi:pystoi": true,
     "pypi:pytest": true,
     "pypi:pytest-asyncio": true,
     "pypi:pytest-cov": true,
@@ -1828,6 +1860,7 @@
     "pypi:sounddevice": true,
     "pypi:soundfile": true,
     "pypi:spaces": true,
+    "pypi:spacy": true,
     "pypi:sphinx": true,
     "pypi:sphinx-autoapi": true,
     "pypi:sphinx-autobuild": true,
@@ -1855,6 +1888,7 @@
     "pypi:tenacity": true,
     "pypi:tensorboard": true,
     "pypi:termcolor": true,
+    "pypi:threadpoolctl": true,
     "pypi:tiktoken": true,
     "pypi:timm": true,
     "pypi:together": true,
@@ -1865,11 +1899,15 @@
     "pypi:torch-geometric": true,
     "pypi:torch-sim-atomistic": true,
     "pypi:torchaudio": true,
+    "pypi:torchdiffeq": true,
     "pypi:torchmetrics": true,
+    "pypi:torchrec-nightly": true,
     "pypi:torchtext": true,
     "pypi:torchtnt": true,
     "pypi:torchtune": true,
     "pypi:torchvision": true,
+    "pypi:torchviz": true,
+    "pypi:torchx-nightly": true,
     "pypi:tqdm": true,
     "pypi:transformers": true,
     "pypi:tree-sitter": true,
@@ -2004,7 +2042,7 @@
     "facebookresearch/any4": "2026-07-02T06:54:45Z",
     "facebookresearch/approval-decisions-replay": "2026-12-05T00:43:28Z",
     "facebookresearch/atlas": "2026-12-08T17:21:53Z",
-    "facebookresearch/atlas-lean": "2026-12-13T14:49:19Z",
+    "facebookresearch/atlas-lean": "2026-12-13T16:26:55Z",
     "facebookresearch/audioseal": "2026-12-11T15:48:26Z",
     "facebookresearch/autoformbench": "2026-11-15T05:30:27Z",
     "facebookresearch/balance": "2026-12-06T03:52:13Z",
@@ -2041,7 +2079,7 @@
     "facebookresearch/egobabyvlm": "2026-11-06T19:44:42Z",
     "facebookresearch/exca": "2026-12-07T12:24:53Z",
     "facebookresearch/factual_reasoning": "2026-09-01T23:01:59Z",
-    "facebookresearch/fairchem": "2026-12-12T19:34:23Z",
+    "facebookresearch/fairchem": "2026-12-13T15:45:55Z",
     "facebookresearch/fairseq2": "2026-11-19T15:00:23Z",
     "facebookresearch/faiss": "2026-12-12T16:31:37Z",
     "facebookresearch/fastgen": "2026-07-17T22:09:53Z",
@@ -2102,7 +2140,7 @@
     "facebookresearch/pippo": "2026-07-02T11:17:08Z",
     "facebookresearch/pixio": "2026-08-21T18:53:31Z",
     "facebookresearch/prism": "2026-12-02T18:08:27Z",
-    "facebookresearch/project_superdex": "2026-12-13T14:38:50Z",
+    "facebookresearch/project_superdex": "2026-12-13T16:17:45Z",
     "facebookresearch/projectaria-plugins": "2026-12-10T22:51:22Z",
     "facebookresearch/projectaria_eyetracking": "2026-11-06T15:46:03Z",
     "facebookresearch/projectaria_gen2_pilot_dataset": "2026-12-02T03:18:38Z",
@@ -7781,6 +7819,30 @@
         15
       ]
     ],
+    "facebookresearch/audiocraft/.github/workflows/audiocraft_docs.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        11
+      ]
+    ],
+    "facebookresearch/audiocraft/.github/workflows/audiocraft_linter.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        13
+      ]
+    ],
+    "facebookresearch/audiocraft/.github/workflows/audiocraft_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        13
+      ]
+    ],
     "facebookresearch/audioseal/.github/workflows/lint_and_test.yaml": [
       [
         "actions",
@@ -10520,6 +10582,76 @@
         "setup-miniconda",
         "v3.0.4",
         14
+      ]
+    ],
+    "facebookresearch/habitat-lab/.github/workflows/deploy_pypi.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        20
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v3.0.1",
+        26
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "release/v1",
+        44
+      ]
+    ],
+    "facebookresearch/habitat-lab/.github/workflows/install_and_test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        16
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5.0.0",
+        18
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        33
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5.0.0",
+        35
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        67
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v3.0.1",
+        180
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v3.0.1",
+        198
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v3.0.1",
+        212
       ]
     ],
     "facebookresearch/hand_tracking_toolkit/.github/workflows/python-app.yml": [
