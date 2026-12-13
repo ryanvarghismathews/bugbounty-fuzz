@@ -49,10 +49,16 @@ UA = "meta-bounty-scanner/1.0 (+https://github.com)"
 SEV = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
 
+def _subst_env(s: str) -> str:
+    # replace ${VAR} in an endpoint with the env value (e.g. Cloudflare account id in the URL).
+    # if the var is missing/empty, leave ${VAR} intact so available() marks the provider unusable.
+    return re.sub(r"\$\{(\w+)\}", lambda m: os.environ.get(m.group(1)) or m.group(0), s)
+
+
 class Provider:
     def __init__(self, spec: dict):
         self.name = spec["name"]
-        self.endpoint = spec["endpoint"]
+        self.endpoint = _subst_env(spec["endpoint"])
         self.model = spec["model"]
         self.token = os.environ.get(spec["key_env"], "")
         self.prime_only = bool(spec.get("prime_only", False))  # only used in the big prime sweep
@@ -60,7 +66,8 @@ class Provider:
         self.reason = ""
 
     def available(self) -> bool:
-        return bool(self.token) and not self.exhausted
+        # an endpoint with an unresolved ${...} (e.g. missing account id) is not usable
+        return bool(self.token) and "${" not in self.endpoint and not self.exhausted
 
 
 class DeepReader:

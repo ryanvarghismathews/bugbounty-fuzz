@@ -126,3 +126,10 @@ name = "openrouter"
 endpoint = "https://openrouter.ai/api/v1/chat/completions"
 model = "deepseek/deepseek-chat-v3-0324:free"
 key_env = "OPENROUTER_API_KEY"
+# Cloudflare Workers AI (free daily allowance). Needs CLOUDFLARE_API_KEY + CF_ACCOUNT_ID secrets.
+# Verify the model slug at developers.cloudflare.com/workers-ai/models; swap if needed.
+[[deepread.providers]]
+name = "cloudflare"
+endpoint = "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/v1/chat/completions"
+model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
+key_env = "CLOUDFLARE_API_KEY"
