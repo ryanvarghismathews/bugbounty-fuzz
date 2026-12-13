@@ -17,7 +17,7 @@ max_inactive_days = 180
 max_clones_per_run = 15
 # Deep-scan this many not-yet-scanned in-scope repos per --backlog run, to work
 # through existing code over time (0 disables).
-backlog_per_run = 10
+backlog_per_run = 6
 # Max repos whose workflow files are (re)downloaded per run. Repos not reached
 # are picked up on the next run. Raise this if you add a SCAN_PAT secret (5000 API calls/hour).
 max_workflow_repos_per_run = 150
@@ -106,7 +106,7 @@ fp_rate_penalty_start = 0.5
 # Off until at least one provider key is set as a repo secret. Add any of:
 # GROQ_API_KEY, CEREBRAS_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY.
 enabled = true
-max_files_per_run = 150
+max_files_per_run = 40
 max_file_bytes = 60000
 seconds_between_calls = 2
 min_severity = "high"
