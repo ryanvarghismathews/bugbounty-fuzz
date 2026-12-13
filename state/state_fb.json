@@ -6,7 +6,12 @@
     "meta-llama/llama-api-typescript",
     "facebookincubator/muse-gadget-sdk",
     "facebookincubator/Facebook-Pixel-for-Wordpress",
-    "facebookincubator/fizz"
+    "facebookincubator/fizz",
+    "facebook/proxygen",
+    "facebook/wangle",
+    "facebook/folly",
+    "facebookincubator/velox",
+    "facebookresearch/Kats"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -15,21 +20,34 @@
     "meta-llama/llama-api-typescript",
     "facebookincubator/muse-gadget-sdk",
     "facebookincubator/Facebook-Pixel-for-Wordpress",
-    "facebookincubator/fizz"
+    "facebookincubator/fizz",
+    "facebook/proxygen",
+    "facebook/wangle",
+    "facebook/folly",
+    "facebookincubator/velox",
+    "facebookresearch/Kats"
   ],
   "finished_moved": [],
-  "fixdiff_seen": [],
+  "fixdiff_seen": [
+    "fc4a48e273a1b765f5abc37bc4a573d85943b985"
+  ],
   "heads": {
+    "facebook/folly": "9f460f456a7854bf36542845a63448ddd470b64c",
+    "facebook/proxygen": "fc4a48e273a1b765f5abc37bc4a573d85943b985",
+    "facebook/wangle": "7b6915343edc87ec3dec8c9ece4cea793f4da541",
     "facebookincubator/Facebook-Pixel-for-Wordpress": "2e912cf1278108e3ed6d96f2a7357340f79a6487",
     "facebookincubator/fizz": "5b1f29435cbfad0b5f4bed5f2548d893a012f8dd",
     "facebookincubator/muse-gadget-sdk": "6a1630e38ee1444b648beea70b02a2ef10bc9ac1",
+    "facebookincubator/velox": "e214f126a910e43f438118b0048f1392c67648b9",
+    "facebookresearch/Kats": "6eee3e74d61a10a117b6cac706bf68505a6c25fd",
     "meta-llama/llama-api-python": "f8a97e1ada0e5543a682b1ac4ab6f209b5eb4fe4",
     "meta-llama/llama-api-typescript": "7e74206ac2bd4a489a1b17a08ec7b98e3093faff",
     "meta-llama/llama-models": "0e0b8c519242d5833d8c11bffc1232b77ad7f301",
     "meta-llama/llama-stack": "4c20a572242fcad0756024243e114503964661fd"
   },
   "history_scanned": [
-    "facebookresearch/Ad-Library-API-Script-Repository"
+    "facebookresearch/Ad-Library-API-Script-Repository",
+    "facebookresearch/CIMemories"
   ],
   "issued": {
     "0383890db179af09": "reports/2026-12-13/F02_llama-stack_ci.pwn-request_038389",
@@ -37,57 +55,99 @@
     "06c7a9502c60419f": "reports/2026-12-13/F01_muse-gadget-sdk_secret.private-key_06c7a9",
     "06cb4e4052d3f1b2": "reports/2026-12-13/F56_fizz_secret.private-key_06cb4e",
     "09b72d72495f9e05": "reports/2026-12-13/F44_fizz_secret.gitleaks-private-key_09b72d",
+    "0a35a5b8f8a12eaa": "reports/2026-12-13/F19_proxygen_secret.gitleaks-private-key_0a35a5",
     "0ac1684a28386ea2": "reports/2026-12-13/F27_muse-gadget-sdk_secret.gitleaks-generic-api-key_0ac168",
+    "0af44e157c7ae6b9": "reports/2026-12-13/F24_proxygen_secret.gitleaks-private-key_0af44e",
+    "0c655a48cac8ed69": "reports/2026-12-13/F50_folly_secret.gitleaks-private-key_0c655a",
     "0d0808a931602fdd": "reports/2026-12-13/F63_fizz_secret.gitleaks-private-key_0d0808",
     "0dc68714ad69ad4f": "reports/2026-12-13/F68_fizz_secret.gitleaks-private-key_0dc687",
     "12d0131395e5b513": "reports/2026-12-13/F06_llama-stack_secret.aws-key_12d013",
     "184efc0672ca1dcb": "reports/2026-12-13/F58_fizz_secret.private-key_184efc",
     "189f93838bf8cd5e": "reports/2026-12-13/F42_fizz_secret.private-key_189f93",
+    "1ad0ce04f3bb4d49": "reports/2026-12-13/F39_wangle_secret.gitleaks-private-key_1ad0ce",
     "1bc7fe1a56ea5d35": "reports/2026-12-13/F36_Facebook-Pixel-for-Wordpress_secret.gitleaks-generic-api-key_1bc7fe",
     "1d85bcd2bca2a50b": "reports/2026-12-13/F37_fizz_secret.private-key_1d85bc",
+    "1db95ddc95fe84dc": "reports/2026-12-13/F03_wangle_secret.gitleaks-generic-api-key_1db95d",
     "1e8c4735360397e2": "reports/2026-12-13/F46_fizz_secret.gitleaks-private-key_1e8c47",
     "260c7da68138d791": "reports/2026-12-13/F51_fizz_secret.private-key_260c7d",
     "26997b88938a0f76": "reports/2026-12-13/F47_fizz_secret.gitleaks-private-key_26997b",
     "280448b7b8c80858": "reports/2026-12-13/F11_llama-stack_secret.gitleaks-aws-access-token_280448",
+    "28666de44325faf3": "reports/2026-12-13/F09_proxygen_secret.private-key_28666d",
     "2ae848f766b39dc0": "reports/2026-12-13/F66_fizz_secret.gitleaks-private-key_2ae848",
+    "2b8e620123e40b49": "reports/2026-12-13/F64_wangle_secret.gitleaks-private-key_2b8e62",
     "2ca3a5687e064a0a": "reports/2026-12-13/F60_fizz_secret.private-key_2ca3a5",
     "2d2761d611d6602b": "reports/2026-12-13/F28_muse-gadget-sdk_secret.gitleaks-generic-api-key_2d2761",
     "3182955da36d9002": "reports/2026-12-13/F01_llama-stack_ci.token-in-git-url_318295",
+    "319c534fb183f487": "reports/2026-12-13/F11_proxygen_secret.private-key_319c53",
     "34da907dc1469c74": "reports/2026-12-13/F73_muse-gadget-sdk_secret.gitleaks-private-key_34da90",
+    "363dbbfc45c055d3": "reports/2026-12-13/F63_wangle_secret.private-key_363dbb",
+    "36604be7c0afc7af": "reports/2026-12-13/F31_velox_secret.gitleaks-generic-api-key_36604b",
+    "367afef83654012e": "reports/2026-12-13/F28_velox_secret.gitleaks-generic-api-key_367afe",
     "387672f2336d8921": "reports/2026-12-13/F02_muse-gadget-sdk_secret.gitleaks-private-key_387672",
     "39349702d3824b2d": "reports/2026-12-13/F06_llama-api-python_ci.token-in-git-url_393497",
     "3e6a3f836f4f5e8e": "reports/2026-12-13/F19_muse-gadget-sdk_secret.gitleaks-generic-api-key_3e6a3f",
     "3e6b8a645e0f2c41": "reports/2026-12-13/F10_llama-api-typescript_ci.token-in-git-url_3e6b8a",
+    "3e721dfc272647e0": "reports/2026-12-13/F17_proxygen_secret.gitleaks-private-key_3e721d",
     "3fbd1a6c2f89dd6b": "reports/2026-12-13/F50_fizz_secret.gitleaks-private-key_3fbd1a",
     "413530856d6c9763": "reports/2026-12-13/F72_muse-gadget-sdk_secret.private-key_413530",
+    "417eecf8e992e643": "reports/2026-12-13/F36_wangle_secret.private-key_417eec",
     "420e3c5694cc7578": "reports/2026-12-13/F20_muse-gadget-sdk_secret.gitleaks-generic-api-key_420e3c",
     "452b10964bc6383f": "reports/2026-12-13/F64_fizz_secret.gitleaks-private-key_452b10",
+    "4619cb3c96ab0dc1": "reports/2026-12-13/F47_folly_secret.private-key_4619cb",
     "4d3961ffc8fea086": "reports/2026-12-13/F02_llama-models_py.unsafe-deserialization_4d3961",
+    "4d489a30e016ca8a": "reports/2026-12-13/F62_wangle_secret.private-key_4d489a",
+    "4f7c7c654c449eef": "reports/2026-12-13/F52_folly_secret.gitleaks-private-key_4f7c7c",
+    "53ca71e7182ef968": "reports/2026-12-13/F13_proxygen_secret.private-key_53ca71",
     "550f9af69f3cb686": "reports/2026-12-13/F74_muse-gadget-sdk_secret.gitleaks-private-key_550f9a",
     "5634e272cad96e3f": "reports/2026-12-13/F12_llama-api-typescript_ci.token-in-git-url_5634e2",
+    "5638b379bcb7a218": "reports/2026-12-13/F25_proxygen_secret.gitleaks-private-key_5638b3",
     "5b84b1cdea387419": "reports/2026-12-13/F38_fizz_secret.private-key_5b84b1",
+    "5d1331e3a254eb3c": "reports/2026-12-13/F49_folly_secret.private-key_5d1331",
+    "5e6f4711fc9861e9": "reports/2026-12-13/F23_proxygen_secret.gitleaks-private-key_5e6f47",
+    "607de8c34efb98dd": "reports/2026-12-13/F07_proxygen_secret.private-key_607de8",
     "611f3e8f4e414843": "reports/2026-12-13/F10_llama-stack_secret.gitleaks-aws-access-token_611f3e",
     "6137e2fbc69ddb12": "reports/2026-12-13/F22_muse-gadget-sdk_secret.gitleaks-generic-api-key_6137e2",
+    "61c840ad736a9ddb": "reports/2026-12-13/F58_Kats_py.unsafe-deserialization_61c840",
     "61e36b4b3971e491": "reports/2026-12-13/F05_llama-api-python_ci.token-in-git-url_61e36b",
     "62be9b0c06d805d8": "reports/2026-12-13/F29_muse-gadget-sdk_secret.gitleaks-generic-api-key_62be9b",
+    "64f726df03c0b783": "reports/2026-12-13/F54_folly_secret.gitleaks-private-key_64f726",
     "65fce3c1abcb426f": "reports/2026-12-13/F69_fizz_secret.gitleaks-private-key_65fce3",
     "66634b230aef1dda": "reports/2026-12-13/F54_fizz_secret.private-key_66634b",
+    "6848627d88ade54f": "reports/2026-12-13/F55_folly_secret.gitleaks-private-key_684862",
     "69a0101494b23df5": "reports/2026-12-13/F09_llama-api-typescript_ci.token-in-git-url_69a010",
+    "7106c79488dbc612": "reports/2026-12-13/F59_Kats_py.unsafe-deserialization_7106c7",
     "7249a234081bc234": "reports/2026-12-13/F61_fizz_secret.gitleaks-private-key_7249a2",
     "777686738e69cc39": "reports/2026-12-13/F03_llama-stack_ci.token-in-git-url_777686",
+    "77d4d2a9fc0e968b": "reports/2026-12-13/F22_proxygen_secret.gitleaks-private-key_77d4d2",
+    "7ad5d3627bccffb5": "reports/2026-12-13/F21_proxygen_secret.gitleaks-private-key_7ad5d3",
+    "7c3486e5efe99583": "reports/2026-12-13/F60_Kats_py.unsafe-deserialization_7c3486",
     "7c6a99631db78271": "reports/2026-12-13/F45_fizz_secret.gitleaks-private-key_7c6a99",
+    "7e9a6eccf63ce69f": "reports/2026-12-13/F27_proxygen_secret.gitleaks-private-key_7e9a6e",
+    "7f189f4609f5a807": "reports/2026-12-13/F30_velox_secret.gitleaks-generic-api-key_7f189f",
+    "806eb8b95d8ee09a": "reports/2026-12-13/F08_proxygen_secret.private-key_806eb8",
     "80864c0de3a11d1c": "reports/2026-12-13/F33_muse-gadget-sdk_secret.gitleaks-generic-api-key_80864c",
+    "8227d1e9901d0685": "reports/2026-12-13/F51_folly_secret.gitleaks-private-key_8227d1",
     "83710b0d391fd52e": "reports/2026-12-13/F41_fizz_secret.private-key_83710b",
+    "8454ebbe533e61ca": "reports/2026-12-13/F18_proxygen_secret.gitleaks-private-key_8454eb",
+    "8700789623fabf22": "reports/2026-12-13/F41_wangle_secret.gitleaks-private-key_870078",
     "8877e354d70fedd6": "reports/2026-12-13/F67_fizz_secret.gitleaks-private-key_8877e3",
     "88d2d56832327856": "reports/2026-12-13/F12_llama-stack_secret.gitleaks-aws-access-token_88d2d5",
     "8b60652a460fb125": "reports/2026-12-13/F14_fizz_secret.gitleaks-private-key_8b6065",
+    "92b8477c0b681e1f": "reports/2026-12-13/F29_velox_secret.gitleaks-generic-api-key_92b847",
     "9437b52cdc755b70": "reports/2026-12-13/F26_muse-gadget-sdk_secret.gitleaks-generic-api-key_9437b5",
     "9666c0f2ed7bb61c": "reports/2026-12-13/F07_llama-stack_secret.aws-key_9666c0",
     "9ba1ea9af414dfbd": "reports/2026-12-13/F05_llama-stack_secret.aws-key_9ba1ea",
     "9ca99f981811bfb3": "reports/2026-12-13/F65_fizz_secret.gitleaks-private-key_9ca99f",
+    "9d00c953d70db9e9": "reports/2026-12-13/F42_wangle_secret.gitleaks-private-key_9d00c9",
+    "9dcf66b7b135b054": "reports/2026-12-13/F44_folly_secret.private-key_9dcf66",
+    "9e4ead0e2cb31f3c": "reports/2026-12-13/F66_folly_secret.gitleaks-private-key_9e4ead",
     "9ec880d857b7ee21": "reports/2026-12-13/F21_muse-gadget-sdk_secret.gitleaks-generic-api-key_9ec880",
+    "a04f7dc1d131d8eb": "reports/2026-12-13/F20_proxygen_secret.gitleaks-private-key_a04f7d",
     "a4e5d1fb3ea7b1cb": "reports/2026-12-13/F48_fizz_secret.gitleaks-private-key_a4e5d1",
     "a573ee6bc48303ec": "reports/2026-12-13/F39_fizz_secret.private-key_a573ee",
+    "a62c793adb270127": "reports/2026-12-13/F45_folly_secret.private-key_a62c79",
+    "a66ebb129519cfc8": "reports/2026-12-13/F02_Kats_py.unsafe-deserialization_a66ebb",
+    "a719c48c49a3f9fe": "reports/2026-12-13/F40_wangle_secret.gitleaks-private-key_a719c4",
     "a8ee538ff8e98b95": "reports/2026-12-13/F49_fizz_secret.gitleaks-private-key_a8ee53",
     "aa7cde0998dd419c": "reports/2026-12-13/F43_fizz_secret.private-key_aa7cde",
     "aaa6433567b37208": "reports/2026-12-13/F13_fizz_secret.gitleaks-generic-api-key_aaa643",
@@ -95,36 +155,60 @@
     "b125c21c24c752ff": "reports/2026-12-13/F18_muse-gadget-sdk_secret.gitleaks-generic-api-key_b125c2",
     "b176440848c8b161": "reports/2026-12-13/F01_llama-models_py.unsafe-deserialization_b17644",
     "b44f831cb7d37c60": "reports/2026-12-13/F24_muse-gadget-sdk_secret.gitleaks-generic-api-key_b44f83",
+    "b541a613b42d86c8": "reports/2026-12-13/F32_velox_secret.gitleaks-generic-api-key_b541a6",
+    "b8a7bffb13283c73": "reports/2026-12-13/F15_proxygen_secret.private-key_b8a7bf",
     "b8fd787198fbc17a": "reports/2026-12-13/F57_fizz_secret.private-key_b8fd78",
+    "ba42c642124484c1": "reports/2026-12-13/F34_wangle_secret.private-key_ba42c6",
     "ba4bfd04e3917c1b": "reports/2026-12-13/F07_llama-api-python_ci.token-in-git-url_ba4bfd",
+    "babd97d07b7fe2ee": "reports/2026-12-13/F06_proxygen_secret.private-key_babd97",
+    "bb1511995264f6f4": "reports/2026-12-13/F65_folly_secret.private-key_bb1511",
+    "bcf84b02be047512": "reports/2026-12-13/F56_folly_secret.gitleaks-private-key_bcf84b",
     "bd56db5c45746430": "reports/2026-12-13/F14_llama-stack_secret.gitleaks-aws-access-token_bd56db",
     "be43f6bfa9c0ec5c": "reports/2026-12-13/F13_llama-stack_secret.gitleaks-aws-access-token_be43f6",
+    "c2e7b677afec03b5": "reports/2026-12-13/F38_wangle_secret.gitleaks-private-key_c2e7b6",
     "c31770a57d3b2fb0": "reports/2026-12-13/F04_llama-stack_secret.aws-key_c31770",
+    "c90ce1fdf25a0079": "reports/2026-12-13/F57_Kats_py.unsafe-deserialization_c90ce1",
     "caa10f71d0d9f1f0": "reports/2026-12-13/F08_llama-stack_secret.aws-key_caa10f",
+    "cde3672c43f41174": "reports/2026-12-13/F26_proxygen_secret.gitleaks-private-key_cde367",
     "cfaaf6fc158e1164": "reports/2026-12-13/F11_llama-api-typescript_ci.token-in-git-url_cfaaf6",
+    "d35aba145bc3645f": "reports/2026-12-13/F35_wangle_secret.private-key_d35aba",
+    "d5ea52df3b6d82f6": "reports/2026-12-13/F12_proxygen_secret.private-key_d5ea52",
+    "d6d4366995f13e5c": "reports/2026-12-13/F33_wangle_secret.private-key_d6d436",
     "d7c2ad6463ff09e9": "reports/2026-12-13/F17_muse-gadget-sdk_secret.gitleaks-generic-api-key_d7c2ad",
+    "d899594c7be46456": "reports/2026-12-13/F05_velox_py.unsafe-deserialization_d89959",
     "d9087c890644fb39": "reports/2026-12-13/F40_fizz_secret.private-key_d9087c",
     "da0ddefc3bb7e001": "reports/2026-12-13/F59_fizz_secret.private-key_da0dde",
+    "da2f7c383e4ac71e": "reports/2026-12-13/F16_proxygen_secret.private-key_da2f7c",
     "db6d71ba7dda1d85": "reports/2026-12-13/F15_fizz_secret.gitleaks-private-key_db6d71",
     "dcce66db2668b71a": "reports/2026-12-13/F34_muse-gadget-sdk_secret.gitleaks-generic-api-key_dcce66",
+    "dfb7611e6453e31e": "reports/2026-12-13/F14_proxygen_secret.private-key_dfb761",
     "dfba2f5efbefd989": "reports/2026-12-13/F03_fizz_secret.private-key_dfba2f",
     "e1de790ab8445197": "reports/2026-12-13/F04_fizz_secret.gitleaks-private-key_e1de79",
     "e2289a80760f2efb": "reports/2026-12-13/F25_muse-gadget-sdk_secret.gitleaks-generic-api-key_e2289a",
     "e4feb2946ec016b3": "reports/2026-12-13/F70_fizz_secret.gitleaks-private-key_e4feb2",
     "e585b4fa093193f3": "reports/2026-12-13/F55_fizz_secret.private-key_e585b4",
     "e5ab25444c6385fc": "reports/2026-12-13/F71_muse-gadget-sdk_secret.private-key_e5ab25",
+    "e6d450bc188760ca": "reports/2026-12-13/F37_wangle_secret.private-key_e6d450",
     "e738424dad762fbd": "reports/2026-12-13/F52_fizz_secret.private-key_e73842",
     "e891f8a69b8751c2": "reports/2026-12-13/F16_muse-gadget-sdk_secret.gitleaks-generic-api-key_e891f8",
+    "e8d0e0980eae7d69": "reports/2026-12-13/F53_folly_secret.gitleaks-private-key_e8d0e0",
     "eb8d77f89ec704ba": "reports/2026-12-13/F23_muse-gadget-sdk_secret.gitleaks-generic-api-key_eb8d77",
+    "ebb99253539911e2": "reports/2026-12-13/F04_folly_secret.gitleaks-generic-api-key_ebb992",
     "ebbb019e9c7e9e06": "reports/2026-12-13/F09_llama-stack_secret.gitleaks-generic-api-key_ebbb01",
+    "ec8c582c76f2ca86": "reports/2026-12-13/F01_proxygen_secret.gitleaks-generic-api-key_ec8c58",
     "ecb29dd57dcc1b95": "reports/2026-12-13/F62_fizz_secret.gitleaks-private-key_ecb29d",
     "ed92607f2ab85b29": "reports/2026-12-13/F31_muse-gadget-sdk_secret.gitleaks-generic-api-key_ed9260",
     "ee951435854cd08f": "reports/2026-12-13/F30_muse-gadget-sdk_secret.gitleaks-generic-api-key_ee9514",
     "ef8d6b0be5ca1440": "reports/2026-12-13/F08_llama-api-python_ci.token-in-git-url_ef8d6b",
-    "f730c2b91cd48d73": "reports/2026-12-13/F35_muse-gadget-sdk_secret.gitleaks-generic-api-key_f730c2"
+    "efbc0208a652fedf": "reports/2026-12-13/F43_folly_secret.private-key_efbc02",
+    "f122c7090d4e93df": "reports/2026-12-13/F61_Kats_py.unsafe-deserialization_f122c7",
+    "f4748220c9ad412d": "reports/2026-12-13/F46_folly_secret.private-key_f47482",
+    "f614b6a8780f1a8e": "reports/2026-12-13/F48_folly_secret.private-key_f614b6",
+    "f730c2b91cd48d73": "reports/2026-12-13/F35_muse-gadget-sdk_secret.gitleaks-generic-api-key_f730c2",
+    "fc45f2d34844628f": "reports/2026-12-13/F10_proxygen_secret.private-key_fc45f2"
   },
-  "last_push_seen": "2026-12-13T13:10:35Z",
-  "last_run": "2026-12-13T13:28:51.127748+00:00",
+  "last_push_seen": "2026-12-13T13:38:05Z",
+  "last_run": "2026-12-13T13:58:09.950089+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -965,6 +1049,10 @@
       true,
       "2026-12-13"
     ],
+    "cachix": [
+      true,
+      "2026-12-13"
+    ],
     "carlosperate": [
       true,
       "2026-12-13"
@@ -1038,6 +1126,14 @@
       "2026-12-13"
     ],
     "ibiqlik": [
+      true,
+      "2026-12-13"
+    ],
+    "ilammy": [
+      true,
+      "2026-12-13"
+    ],
+    "izaitsevfb": [
       true,
       "2026-12-13"
     ],
@@ -1184,7 +1280,12 @@
   },
   "pkg_exists": {
     "npm:@arethetypeswrong/cli": true,
+    "npm:@docusaurus/core": true,
+    "npm:@docusaurus/module-type-aliases": true,
+    "npm:@docusaurus/plugin-google-gtag": true,
+    "npm:@docusaurus/preset-classic": true,
     "npm:@eslint/eslintrc": true,
+    "npm:@mdx-js/react": true,
     "npm:@playwright/test": true,
     "npm:@radix-ui/react-collapsible": true,
     "npm:@radix-ui/react-dialog": true,
@@ -1208,6 +1309,7 @@
     "npm:@types/react-dom": true,
     "npm:@typescript-eslint/eslint-plugin": true,
     "npm:@typescript-eslint/parser": true,
+    "npm:axios": true,
     "npm:browserify": true,
     "npm:class-variance-authority": true,
     "npm:clsx": true,
@@ -1227,6 +1329,7 @@
     "npm:ogx-client": true,
     "npm:papaparse": true,
     "npm:prettier": true,
+    "npm:prism-react-renderer": true,
     "npm:publint": true,
     "npm:react": true,
     "npm:react-dom": true,
@@ -1250,6 +1353,7 @@
     "pypi:anthropic": true,
     "pypi:anyio": true,
     "pypi:asyncpg": true,
+    "pypi:attrs": true,
     "pypi:autoevals": true,
     "pypi:beir": true,
     "pypi:black": true,
@@ -1257,6 +1361,7 @@
     "pypi:blobfile": true,
     "pypi:boto3": true,
     "pypi:boto3-stubs": true,
+    "pypi:breathe": true,
     "pypi:certifi": true,
     "pypi:chardet": true,
     "pypi:charset-normalizer": true,
@@ -1267,6 +1372,7 @@
     "pypi:cryptography": true,
     "pypi:databricks-sdk": true,
     "pypi:datasets": true,
+    "pypi:deprecated": true,
     "pypi:distro": true,
     "pypi:docling-slim": true,
     "pypi:einops": true,
@@ -1279,11 +1385,13 @@
     "pypi:fbgemm-gpu-genai": true,
     "pypi:fire": true,
     "pypi:google-genai": true,
+    "pypi:holidays": true,
     "pypi:httpx": true,
     "pypi:httpx-aiohttp": true,
     "pypi:httpx2": true,
     "pypi:huggingface-hub": true,
     "pypi:idna": true,
+    "pypi:importlib-metadata": true,
     "pypi:isort": true,
     "pypi:jinja2": true,
     "pypi:json-strong-typing": true,
@@ -1291,6 +1399,7 @@
     "pypi:langchain-openai": true,
     "pypi:langdetect": true,
     "pypi:langgraph": true,
+    "pypi:lightgbm": true,
     "pypi:linkify": true,
     "pypi:lm-format-enforcer": true,
     "pypi:locust": true,
@@ -1306,6 +1415,7 @@
     "pypi:nbval": true,
     "pypi:neo4j": true,
     "pypi:nest-asyncio": true,
+    "pypi:numba": true,
     "pypi:numpy": true,
     "pypi:ogx-client": true,
     "pypi:openai": true,
@@ -1315,6 +1425,7 @@
     "pypi:opentelemetry-exporter-otlp-proto-http": true,
     "pypi:opentelemetry-exporter-prometheus": true,
     "pypi:opentelemetry-sdk": true,
+    "pypi:packaging": true,
     "pypi:pandas": true,
     "pypi:pandas-stubs": true,
     "pypi:peft": true,
@@ -1323,6 +1434,7 @@
     "pypi:ppk2-api": true,
     "pypi:pre-commit": true,
     "pypi:psycopg2-binary": true,
+    "pypi:pyarrow": true,
     "pypi:pydantic": true,
     "pypi:pydantic-core": true,
     "pypi:pyjwt": true,
@@ -1339,6 +1451,7 @@
     "pypi:pytest-socket": true,
     "pypi:pytest-timeout": true,
     "pypi:pythainlp": true,
+    "pypi:python-dateutil": true,
     "pypi:python-dotenv": true,
     "pypi:pytrec-eval-terrier": true,
     "pypi:pyusb": true,
@@ -1352,10 +1465,13 @@
     "pypi:ruamel-yaml": true,
     "pypi:ruff": true,
     "pypi:safetensors": true,
+    "pypi:scikit-learn": true,
     "pypi:scipy": true,
+    "pypi:seaborn": true,
     "pypi:sentence-transformers": true,
     "pypi:sentencepiece": true,
     "pypi:setuptools": true,
+    "pypi:setuptools-git": true,
     "pypi:smp": true,
     "pypi:smpclient": true,
     "pypi:sniffio": true,
@@ -1374,6 +1490,7 @@
     "pypi:sphinxcontrib-video": true,
     "pypi:sqlalchemy": true,
     "pypi:sqlite-vec": true,
+    "pypi:statsmodels": true,
     "pypi:streamlit": true,
     "pypi:streamlit-option-menu": true,
     "pypi:structlog": true,
@@ -1502,7 +1619,7 @@
     "facebookresearch/any4": "2026-07-02T06:54:45Z",
     "facebookresearch/approval-decisions-replay": "2026-12-05T00:43:28Z",
     "facebookresearch/atlas": "2026-12-08T17:21:53Z",
-    "facebookresearch/atlas-lean": "2026-12-13T13:10:35Z",
+    "facebookresearch/atlas-lean": "2026-12-13T13:38:05Z",
     "facebookresearch/audioseal": "2026-12-11T15:48:26Z",
     "facebookresearch/autoformbench": "2026-11-15T05:30:27Z",
     "facebookresearch/balance": "2026-12-06T03:52:13Z",
@@ -1668,8 +1785,594 @@
     "facebookresearch/wmar": "2026-07-21T11:16:35Z",
     "facebookresearch/xformers": "2026-12-01T17:42:04Z"
   },
+  "repo_value": {
+    "facebook/facebook.github.io": 6,
+    "facebookresearch/4DGT": 5,
+    "facebookresearch/A2B": 0,
+    "facebookresearch/ACT": 12,
+    "facebookresearch/AINA": 0,
+    "facebookresearch/ATEK": 6,
+    "facebookresearch/AbstentionBench": 1,
+    "facebookresearch/AcousticRooms": 0,
+    "facebookresearch/Action100M": 5,
+    "facebookresearch/Ad-Library-API-Script-Repository": 10,
+    "facebookresearch/AdaptiveWeightSampling": 0,
+    "facebookresearch/AdvancedIF": 0,
+    "facebookresearch/AmbiGUI": 6,
+    "facebookresearch/AnalyticTextXR": 0,
+    "facebookresearch/AnimalAvatar": 0,
+    "facebookresearch/ArtRL": 12,
+    "facebookresearch/AssoMem": 0,
+    "facebookresearch/AudioDec": 5,
+    "facebookresearch/AuditoryLocalizationTraining": 0,
+    "facebookresearch/AuditoryPerceptionRangeBias": 0,
+    "facebookresearch/AugLy": 43,
+    "facebookresearch/AutoPartGen": 0,
+    "facebookresearch/BenchMARL": 8,
+    "facebookresearch/BigOBench": 0,
+    "facebookresearch/BinauralSDM": 0,
+    "facebookresearch/BioSkin": 0,
+    "facebookresearch/Brittlebench": 0,
+    "facebookresearch/CASAL": 0,
+    "facebookresearch/CATransformers": 0,
+    "facebookresearch/CIMemories": 5,
+    "facebookresearch/CRAG": 3,
+    "facebookresearch/CRAG-MM": 0,
+    "facebookresearch/CRV": 0,
+    "facebookresearch/CarbonExplorer": 0,
+    "facebookresearch/CausalRec": 0,
+    "facebookresearch/CausalVQA": 0,
+    "facebookresearch/CodeGen": 9,
+    "facebookresearch/Concept-Agnostic-Attention-Module-Discovery-in-Transformers": 0,
+    "facebookresearch/ContactPose": 4,
+    "facebookresearch/CutLER": 12,
+    "facebookresearch/D3GA": 0,
+    "facebookresearch/DCPerf": 16,
+    "facebookresearch/DCPerf-datasets": 0,
+    "facebookresearch/DIMCIM": 5,
+    "facebookresearch/DRTK": 13,
+    "facebookresearch/DePALM": 0,
+    "facebookresearch/DeepHandMesh": 1,
+    "facebookresearch/DeepRL-continuing-tasks": 0,
+    "facebookresearch/DepthLM_Official": 8,
+    "facebookresearch/Detic": 24,
+    "facebookresearch/DiffAvatar": 0,
+    "facebookresearch/DigiData": 0,
+    "facebookresearch/DigitalTwinCatalog": 6,
+    "facebookresearch/DigitalTwinCatalogue": 12,
+    "facebookresearch/DistDepth": 2,
+    "facebookresearch/DocAgent": 4,
+    "facebookresearch/DuoMo": 0,
+    "facebookresearch/E2E-SWE": 6,
+    "facebookresearch/EUPE": 7,
+    "facebookresearch/EdgeTAM": 11,
+    "facebookresearch/Ego4d": 7,
+    "facebookresearch/EgoAVU": 0,
+    "facebookresearch/EgoBlur": 16,
+    "facebookresearch/EgoBody3M": 0,
+    "facebookresearch/EgoToM": 0,
+    "facebookresearch/EgocentricUserAdaptation": 0,
+    "facebookresearch/EmoRES-TTS": 6,
+    "facebookresearch/EvalFactsheets": 0,
+    "facebookresearch/EvalGIM": 0,
+    "facebookresearch/Evariste": 0,
+    "facebookresearch/ExploreToM": 0,
+    "facebookresearch/EyefulTower": 2,
+    "facebookresearch/FAMBench": 0,
+    "facebookresearch/FaceMap": 6,
+    "facebookresearch/FastBO": 0,
+    "facebookresearch/Flow-World-Models": 6,
+    "facebookresearch/FlowDec": 2,
+    "facebookresearch/ForeSpark": 12,
+    "facebookresearch/Free-Range-Gaussians": 12,
+    "facebookresearch/GAMUT": 0,
+    "facebookresearch/GISTBench": 0,
+    "facebookresearch/GazeWAM": 12,
+    "facebookresearch/GenAIMediaGenerationChallengeBenchmark": 0,
+    "facebookresearch/GenEval2": 0,
+    "facebookresearch/GenIA": 13,
+    "facebookresearch/Generic-Grouping": 13,
+    "facebookresearch/GeoRT": 2,
+    "facebookresearch/Geographic_Generalization": 0,
+    "facebookresearch/GraphLog": 0,
+    "facebookresearch/GridMarginalEmissions": 0,
+    "facebookresearch/Group-MATES": 0,
+    "facebookresearch/HalluLens": 0,
+    "facebookresearch/HighResCanopyHeight": 4,
+    "facebookresearch/HighResolutionSettlementLayer": 0,
+    "facebookresearch/HolisticTraceAnalysis": 19,
+    "facebookresearch/HyperAgents": 32,
+    "facebookresearch/ImageBind": 35,
+    "facebookresearch/IntPhys2": 1,
+    "facebookresearch/InteractiveWorld": 8,
+    "facebookresearch/JEP-AV": 12,
+    "facebookresearch/Kats": 47,
+    "facebookresearch/KoLMogorov": 0,
+    "facebookresearch/LAMP": 0,
+    "facebookresearch/LLM-QAT": 3,
+    "facebookresearch/LSD": 0,
+    "facebookresearch/LUNAR": 0,
+    "facebookresearch/LWE-benchmarking": 0,
+    "facebookresearch/Large-Sparse-Reconstruction-Model": 1,
+    "facebookresearch/LayerSkip": 3,
+    "facebookresearch/LeanUniverse": 0,
+    "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation": 11,
+    "facebookresearch/LoRe": 0,
+    "facebookresearch/MD-CRL": 0,
+    "facebookresearch/MHR": 22,
+    "facebookresearch/MJEPA": 6,
+    "facebookresearch/MMRB2": 1,
+    "facebookresearch/MRQ": 1,
+    "facebookresearch/MRSQ": 0,
+    "facebookresearch/McMetric": 0,
+    "facebookresearch/MemLife": 12,
+    "facebookresearch/Memo-Pro-Agent": 6,
+    "facebookresearch/MemoryMosaics": 6,
+    "facebookresearch/MemoryQA": 0,
+    "facebookresearch/MetaCLIP": 19,
+    "facebookresearch/MetaEmbed": 0,
+    "facebookresearch/Meta_SecAlign": 0,
+    "facebookresearch/Mini-Frontier-Lab": 13,
+    "facebookresearch/Mixture-of-Transformers": 3,
+    "facebookresearch/MobileLLM": 27,
+    "facebookresearch/MobileLLM-R1": 0,
+    "facebookresearch/MotionIsTheMessageDataset": 0,
+    "facebookresearch/MovieGenBench": 4,
+    "facebookresearch/MuLoCo": 0,
+    "facebookresearch/Multi-SpatialMLLM": 1,
+    "facebookresearch/NEST": 0,
+    "facebookresearch/Omnistream": 12,
+    "facebookresearch/Online-3DGS-Monocular": 7,
+    "facebookresearch/OpenApps": 13,
+    "facebookresearch/OrienterNet": 12,
+    "facebookresearch/PAHF": 0,
+    "facebookresearch/PALM": 6,
+    "facebookresearch/PSSL": 5,
+    "facebookresearch/Paraspax": 0,
+    "facebookresearch/ParetoQ": 1,
+    "facebookresearch/Pearl": 41,
+    "facebookresearch/PerSRec": 0,
+    "facebookresearch/PhysicsLM4": 3,
+    "facebookresearch/Pitfalls-of-Memorization": 0,
+    "facebookresearch/PrivacyGuard": 12,
+    "facebookresearch/Private-ID": 2,
+    "facebookresearch/ProgramBench": 16,
+    "facebookresearch/ProvenChance": 12,
+    "facebookresearch/PyTEI": 0,
+    "facebookresearch/Qinco": 1,
+    "facebookresearch/RA-DIT": 6,
+    "facebookresearch/RAM": 17,
+    "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks": 0,
+    "facebookresearch/ReAgent": 47,
+    "facebookresearch/Reality-Labs-Egocentric-ET": 0,
+    "facebookresearch/Replica-Dataset": 15,
+    "facebookresearch/ResponsibleNLP": 2,
+    "facebookresearch/S-EMBER": 0,
+    "facebookresearch/SCRIBES": 0,
+    "facebookresearch/SCRuB-code-open": 0,
+    "facebookresearch/SIEVE": 0,
+    "facebookresearch/SONAR": 11,
+    "facebookresearch/SPG": 0,
+    "facebookresearch/SS2_HRTF": 0,
+    "facebookresearch/SSDD": 0,
+    "facebookresearch/SSLForPDEs": 5,
+    "facebookresearch/STyMo": 0,
+    "facebookresearch/SaliMory": 0,
+    "facebookresearch/ScalableVeriScore": 0,
+    "facebookresearch/ScaleExplorer": 0,
+    "facebookresearch/SceneAcousticEstimation": 0,
+    "facebookresearch/SecAlign": 1,
+    "facebookresearch/SemiBench": 0,
+    "facebookresearch/ShapeR": 10,
+    "facebookresearch/Sharp_Linear-Minimax_Constants_for_Causal_Smoothing": 0,
+    "facebookresearch/SliceFine": 0,
+    "facebookresearch/SlowFast": 35,
+    "facebookresearch/SmoothedMakarovBounds": 0,
+    "facebookresearch/SpinQuant": 5,
+    "facebookresearch/SteepGS": 1,
+    "facebookresearch/SustainableAI": 0,
+    "facebookresearch/SustainableConcrete": 14,
+    "facebookresearch/TLCQM": 6,
+    "facebookresearch/TRAPS-Benchmark": 0,
+    "facebookresearch/TUA-Bench": 12,
+    "facebookresearch/Tabula-Rasa": 0,
+    "facebookresearch/TruthRL": 6,
+    "facebookresearch/UHM": 0,
+    "facebookresearch/UnSAMFlow": 1,
+    "facebookresearch/UnStep": 12,
+    "facebookresearch/VC-1K": 12,
+    "facebookresearch/VLM3": 10,
+    "facebookresearch/VisualLens": 0,
+    "facebookresearch/VoxelCodeBench": 0,
+    "facebookresearch/WAGIBench": 0,
+    "facebookresearch/WMReward": 1,
+    "facebookresearch/WaiT": 6,
+    "facebookresearch/WavFlow": 1,
+    "facebookresearch/WearVox": 0,
+    "facebookresearch/WearableQA": 0,
+    "facebookresearch/WinQ": 0,
+    "facebookresearch/WorldPrediction": 0,
+    "facebookresearch/ZeroSumEval": 0,
+    "facebookresearch/abel": 0,
+    "facebookresearch/abtest_opportunity_cost": 0,
+    "facebookresearch/actionmesh": 16,
+    "facebookresearch/ad_ranking_simulation": 6,
+    "facebookresearch/adaptive_exploration_latent_state_bandits": 0,
+    "facebookresearch/adepts": 0,
+    "facebookresearch/adjoint_samplers": 0,
+    "facebookresearch/ads_model_kernel_library": 12,
+    "facebookresearch/advgame": 0,
+    "facebookresearch/aepsych": 13,
+    "facebookresearch/agent-write-then-execute": 12,
+    "facebookresearch/agentbox": 12,
+    "facebookresearch/ai-agent-privacy": 0,
+    "facebookresearch/ai4animationpy": 32,
+    "facebookresearch/ai4code-cryptanalysis": 0,
+    "facebookresearch/aira-dojo": 1,
+    "facebookresearch/airs-bench": 7,
+    "facebookresearch/algebraic-combinatorics": 0,
+    "facebookresearch/algonauts-2025": 3,
+    "facebookresearch/all-atom-diffusion-transformer": 3,
+    "facebookresearch/allrap": 0,
+    "facebookresearch/ambient-authority-replay": 17,
+    "facebookresearch/any4": 0,
+    "facebookresearch/approval-decisions-replay": 17,
+    "facebookresearch/ar-reading-dataset": 0,
+    "facebookresearch/assemblyhands-toolkit": 1,
+    "facebookresearch/atlas": 18,
+    "facebookresearch/atlas-lean": 16,
+    "facebookresearch/audiobox-aesthetics": 8,
+    "facebookresearch/audiocraft": 35,
+    "facebookresearch/audioseal": 22,
+    "facebookresearch/autoformbench": 12,
+    "facebookresearch/av_flow": 0,
+    "facebookresearch/ava-256": 2,
+    "facebookresearch/balance": 20,
+    "facebookresearch/baspacho": 1,
+    "facebookresearch/bcos": 0,
+    "facebookresearch/bel-female-talker": 6,
+    "facebookresearch/belebele": 3,
+    "facebookresearch/benchmarking-with-surrogates-paper": 12,
+    "facebookresearch/best-n-selection-video-reasoning": 6,
+    "facebookresearch/bites": 12,
+    "facebookresearch/blt": 23,
+    "facebookresearch/bouquet": 12,
+    "facebookresearch/boxer": 20,
+    "facebookresearch/brain-perception-decoder": 13,
+    "facebookresearch/brain2qwerty": 22,
+    "facebookresearch/ca_body": 0,
+    "facebookresearch/capi": 6,
+    "facebookresearch/cca-swebench": 0,
+    "facebookresearch/cdeets": 12,
+    "facebookresearch/chai": 0,
+    "facebookresearch/clusterscope": 6,
+    "facebookresearch/clutrr": 1,
+    "facebookresearch/co-tracker": 32,
+    "facebookresearch/co3d": 12,
+    "facebookresearch/coconut": 21,
+    "facebookresearch/collaborative-reasoner": 1,
+    "facebookresearch/community-alignment-dataset": 0,
+    "facebookresearch/compression_bench": 12,
+    "facebookresearch/compskin": 0,
+    "facebookresearch/compute-optimal-tokenization": 5,
+    "facebookresearch/content-seal": 8,
+    "facebookresearch/context-language-models": 23,
+    "facebookresearch/cowtracker": 2,
+    "facebookresearch/cumbiostats": 12,
+    "facebookresearch/cwm": 10,
+    "facebookresearch/dacvae": 2,
+    "facebookresearch/dadaptation": 5,
+    "facebookresearch/dance": 0,
+    "facebookresearch/darling": 0,
+    "facebookresearch/data_decomposition": 0,
+    "facebookresearch/deactivation_emotional_state": 0,
+    "facebookresearch/decrypto": 5,
+    "facebookresearch/deepconf": 5,
+    "facebookresearch/deepmeg-recurrent-encoder": 0,
+    "facebookresearch/denoised_mdp": 7,
+    "facebookresearch/detectron2": 47,
+    "facebookresearch/dexwm": 1,
+    "facebookresearch/diffh2o": 0,
+    "facebookresearch/digit-plexus": 0,
+    "facebookresearch/digit360": 2,
+    "facebookresearch/digiworld": 12,
+    "facebookresearch/diht": 1,
+    "facebookresearch/dinov2": 41,
+    "facebookresearch/dinov3": 41,
+    "facebookresearch/distseal": 0,
+    "facebookresearch/dllm_post_training": 0,
+    "facebookresearch/dlrm": 35,
+    "facebookresearch/dmae_st": 0,
+    "facebookresearch/doc-storygen-v2": 0,
+    "facebookresearch/dpr-scale": 2,
+    "facebookresearch/drzero": 7,
+    "facebookresearch/dynadiff": 0,
+    "facebookresearch/dynamic_stereo": 2,
+    "facebookresearch/dyplan": 0,
+    "facebookresearch/eai-vc": 5,
+    "facebookresearch/early_stage_retrieval": 6,
+    "facebookresearch/ears_dataset": 2,
+    "facebookresearch/easy3d": 0,
+    "facebookresearch/eb-selection": 0,
+    "facebookresearch/eb_jepa": 10,
+    "facebookresearch/ecevecce": 0,
+    "facebookresearch/efm3d": 7,
+    "facebookresearch/egagent": 12,
+    "facebookresearch/ego-env": 0,
+    "facebookresearch/ego4d-goalstep": 0,
+    "facebookresearch/egobabyvlm": 6,
+    "facebookresearch/egocentric_splats": 1,
+    "facebookresearch/egolifter": 1,
+    "facebookresearch/egoman": 0,
+    "facebookresearch/embody-3d": 2,
+    "facebookresearch/emg2pose": 4,
+    "facebookresearch/essim": 0,
+    "facebookresearch/estimate-level-adjustment": 0,
+    "facebookresearch/exca": 13,
+    "facebookresearch/factual_reasoning": 0,
+    "facebookresearch/fairchem": 45,
+    "facebookresearch/fairemg": 0,
+    "facebookresearch/fairo": 11,
+    "facebookresearch/fairscale": 30,
+    "facebookresearch/fairseq2": 26,
+    "facebookresearch/faiss": 47,
+    "facebookresearch/fastgen": 1,
+    "facebookresearch/fbcddisgraph": 12,
+    "facebookresearch/fbcdgraph": 12,
+    "facebookresearch/fbpcf": 2,
+    "facebookresearch/fillerbuster": 1,
+    "facebookresearch/flashy": 1,
+    "facebookresearch/flow_matching": 32,
+    "facebookresearch/flowception": 0,
+    "facebookresearch/foundpose": 1,
+    "facebookresearch/fresco": 0,
+    "facebookresearch/fuxi": 12,
+    "facebookresearch/fvcore": 26,
+    "facebookresearch/gcm": 15,
+    "facebookresearch/generic-neuromotor-interface": 15,
+    "facebookresearch/gim": 0,
+    "facebookresearch/gni": 0,
+    "facebookresearch/gotrack": 1,
+    "facebookresearch/griphin": 0,
+    "facebookresearch/grog3d": 12,
+    "facebookresearch/gslm2": 6,
+    "facebookresearch/gtmf": 0,
+    "facebookresearch/habitat-lab": 35,
+    "facebookresearch/hand_tracking_toolkit": 12,
+    "facebookresearch/hcrbounds": 0,
+    "facebookresearch/hear_voice_bias_benchmark": 6,
+    "facebookresearch/hiera": 11,
+    "facebookresearch/hnm-dataset": 0,
+    "facebookresearch/holotorch": 1,
+    "facebookresearch/home-robot": 15,
+    "facebookresearch/hot3d": 15,
+    "facebookresearch/hst-bench": 0,
+    "facebookresearch/htstep": 0,
+    "facebookresearch/humenv": 1,
+    "facebookresearch/hybrid-cot": 0,
+    "facebookresearch/hyperreel": 4,
+    "facebookresearch/iGSM": 0,
+    "facebookresearch/igpo": 0,
+    "facebookresearch/iopath": 13,
+    "facebookresearch/iphg": 0,
+    "facebookresearch/iris": 0,
+    "facebookresearch/jailbreak-objectives": 0,
+    "facebookresearch/jepa": 33,
+    "facebookresearch/jepa-intuitive-physics": 2,
+    "facebookresearch/jepa-wms": 6,
+    "facebookresearch/kernel_bench_verified": 0,
+    "facebookresearch/lagrangian-ot": 0,
+    "facebookresearch/large_concept_model": 27,
+    "facebookresearch/latent_dynamics": 0,
+    "facebookresearch/laxe": 12,
+    "facebookresearch/lean_kernel_verify": 12,
+    "facebookresearch/liger": 0,
+    "facebookresearch/lightplane": 2,
+    "facebookresearch/lilo": 0,
+    "facebookresearch/lingua": 30,
+    "facebookresearch/llm-speedrunner": 1,
+    "facebookresearch/llm_souping": 0,
+    "facebookresearch/logact": 12,
+    "facebookresearch/logbook": 12,
+    "facebookresearch/loopmap": 18,
+    "facebookresearch/lst": 0,
+    "facebookresearch/lt-swap": 0,
+    "facebookresearch/luckmatters": 3,
+    "facebookresearch/luxremix-dataset": 6,
+    "facebookresearch/maca": 0,
+    "facebookresearch/madgrad": 9,
+    "facebookresearch/mae_st": 3,
+    "facebookresearch/map-anything": 43,
+    "facebookresearch/matrix": 2,
+    "facebookresearch/maze_navigation_MLMU": 0,
+    "facebookresearch/mcgrad_multicalibration_at_web_scale": 0,
+    "facebookresearch/mcp-tool-authorization": 17,
+    "facebookresearch/memory": 3,
+    "facebookresearch/meshflow": 5,
+    "facebookresearch/meshrcnn": 14,
+    "facebookresearch/meta-agents-research-environments": 18,
+    "facebookresearch/meta_ai_blender": 0,
+    "facebookresearch/metadepth": 0,
+    "facebookresearch/metamorph": 2,
+    "facebookresearch/metamotivo": 9,
+    "facebookresearch/metamulti": 12,
+    "facebookresearch/metapaired": 12,
+    "facebookresearch/metaquery": 3,
+    "facebookresearch/midtraining-distillation": 6,
+    "facebookresearch/miniF2F": 1,
+    "facebookresearch/minimax": 2,
+    "facebookresearch/mmf": 41,
+    "facebookresearch/mobile-vision": 18,
+    "facebookresearch/moco": 35,
+    "facebookresearch/modality-maturity-index": 12,
+    "facebookresearch/moe_vie": 0,
+    "facebookresearch/momentum": 17,
+    "facebookresearch/moodist": 6,
+    "facebookresearch/mosaic": 12,
+    "facebookresearch/motion_rolling_prediction": 0,
+    "facebookresearch/mtm": 1,
+    "facebookresearch/multicalibrated_llm_measurement": 6,
+    "facebookresearch/multicalibration_for_matching": 0,
+    "facebookresearch/multicontrievers-analysis": 0,
+    "facebookresearch/multiloko": 12,
+    "facebookresearch/multimodal": 32,
+    "facebookresearch/multimodal-fusion-jailbreaks": 0,
+    "facebookresearch/multimodal_rewardbench": 0,
+    "facebookresearch/multiview_hair_capture": 0,
+    "facebookresearch/mvdust3r": 18,
+    "facebookresearch/neuralfeels": 1,
+    "facebookresearch/neuroai": 18,
+    "facebookresearch/nevergrad": 44,
+    "facebookresearch/ninjadesc": 0,
+    "facebookresearch/nougat": 35,
+    "facebookresearch/nwm": 8,
+    "facebookresearch/nymeria_dataset": 14,
+    "facebookresearch/ocean": 22,
+    "facebookresearch/omnifacerig": 12,
+    "facebookresearch/omnilingual-asr": 30,
+    "facebookresearch/optimizers": 12,
+    "facebookresearch/outlier_impact": 0,
+    "facebookresearch/paco": 3,
+    "facebookresearch/param": 14,
+    "facebookresearch/parq": 12,
+    "facebookresearch/partnr-planner": 5,
+    "facebookresearch/perception_models": 27,
+    "facebookresearch/perfect": 1,
+    "facebookresearch/physkin": 0,
+    "facebookresearch/pippo": 6,
+    "facebookresearch/pixio": 5,
+    "facebookresearch/polymath": 0,
+    "facebookresearch/pplbench": 1,
+    "facebookresearch/preference_discerning": 0,
+    "facebookresearch/prism": 12,
+    "facebookresearch/project_superdex": 22,
+    "facebookresearch/projectaria-plugins": 12,
+    "facebookresearch/projectaria_eyetracking": 6,
+    "facebookresearch/projectaria_gen2_depth_from_stereo": 1,
+    "facebookresearch/projectaria_gen2_pilot_dataset": 12,
+    "facebookresearch/projectaria_hloc_example": 12,
+    "facebookresearch/projectaria_timecode_bridge": 12,
+    "facebookresearch/projectaria_tools": 22,
+    "facebookresearch/projectaria_unity_tools": 0,
+    "facebookresearch/prompt-siren": 0,
+    "facebookresearch/proxymate": 6,
+    "facebookresearch/pytorch3d": 47,
+    "facebookresearch/pytorchvideo": 39,
+    "facebookresearch/pyvrs": 12,
+    "facebookresearch/qmf": 0,
+    "facebookresearch/r3d": 12,
+    "facebookresearch/reading_in_the_wild": 0,
+    "facebookresearch/real-acoustic-fields": 12,
+    "facebookresearch/reasoning-memory": 0,
+    "facebookresearch/recipes": 20,
+    "facebookresearch/recsys_multistage_personalization": 0,
+    "facebookresearch/reliable-cua": 0,
+    "facebookresearch/repoprover": 1,
+    "facebookresearch/retrieval-programs": 6,
+    "facebookresearch/rl-injector": 0,
+    "facebookresearch/rl_whole_eye_oct": 6,
+    "facebookresearch/rlr_scale4d": 12,
+    "facebookresearch/robo_jepa": 7,
+    "facebookresearch/sam-3d-body": 34,
+    "facebookresearch/sam-3d-objects": 35,
+    "facebookresearch/sam-audio": 31,
+    "facebookresearch/sam2": 35,
+    "facebookresearch/sam3": 47,
+    "facebookresearch/sapiens": 36,
+    "facebookresearch/sapiens2": 16,
+    "facebookresearch/sara": 12,
+    "facebookresearch/scalable-curvature": 0,
+    "facebookresearch/scenescript": 10,
+    "facebookresearch/schedule_free": 24,
+    "facebookresearch/schlepp": 12,
+    "facebookresearch/seamless_communication": 47,
+    "facebookresearch/seamless_interaction": 4,
+    "facebookresearch/secpriv-skill": 12,
+    "facebookresearch/segment-anything": 35,
+    "facebookresearch/segment_this_thing": 0,
+    "facebookresearch/sgl-muse-mega": 12,
+    "facebookresearch/shapcpm": 6,
+    "facebookresearch/shoot-bounce-3d": 0,
+    "facebookresearch/show3d": 6,
+    "facebookresearch/shumai": 11,
+    "facebookresearch/silk": 13,
+    "facebookresearch/simex_deconvolution": 0,
+    "facebookresearch/sira": 13,
+    "facebookresearch/sixthview_benchmark": 12,
+    "facebookresearch/sol": 0,
+    "facebookresearch/sonata": 9,
+    "facebookresearch/sondos_fpga": 0,
+    "facebookresearch/soundvista": 0,
+    "facebookresearch/sparse-delta-memory": 12,
+    "facebookresearch/sparsh-multisensory-touch": 0,
+    "facebookresearch/spatio_directional_hash_encoding": 0,
+    "facebookresearch/spdl": 16,
+    "facebookresearch/sphere-encoder": 12,
+    "facebookresearch/spider": 19,
+    "facebookresearch/spidr": 12,
+    "facebookresearch/spidr-adapt": 0,
+    "facebookresearch/spiritlm": 10,
+    "facebookresearch/spoken-lm": 0,
+    "facebookresearch/spot-sim2real": 1,
+    "facebookresearch/ssvp_slt": 0,
+    "facebookresearch/stable_signature": 11,
+    "facebookresearch/stereo-splat": 12,
+    "facebookresearch/stereo_crossinjection": 12,
+    "facebookresearch/stmg": 0,
+    "facebookresearch/stopes": 3,
+    "facebookresearch/surface_normal_integration": 0,
+    "facebookresearch/surrogate": 12,
+    "facebookresearch/surround": 12,
+    "facebookresearch/svg": 0,
+    "facebookresearch/svinfer": 0,
+    "facebookresearch/swe-rl": 8,
+    "facebookresearch/swe-sweep": 14,
+    "facebookresearch/sweet_rl": 2,
+    "facebookresearch/synth_gen": 0,
+    "facebookresearch/synthetic_data_utility_prompt_complexity": 0,
+    "facebookresearch/taser-tgnn": 0,
+    "facebookresearch/taskmet": 0,
+    "facebookresearch/td_jepa": 0,
+    "facebookresearch/telephony-watermark-replay": 12,
+    "facebookresearch/tensor-layouts": 2,
+    "facebookresearch/testgeneval": 0,
+    "facebookresearch/textseal": 12,
+    "facebookresearch/theseus": 23,
+    "facebookresearch/threadweaver": 0,
+    "facebookresearch/three_bricks": 0,
+    "facebookresearch/tracing-sycophancy-in-large-language-models": 11,
+    "facebookresearch/travel_planner_oss": 0,
+    "facebookresearch/tribev2": 35,
+    "facebookresearch/tuna-2": 7,
+    "facebookresearch/uco3d": 16,
+    "facebookresearch/unibench": 2,
+    "facebookresearch/unity": 0,
+    "facebookresearch/universal-brain": 31,
+    "facebookresearch/univlg": 1,
+    "facebookresearch/vector_db_id_compression": 0,
+    "facebookresearch/veripy": 12,
+    "facebookresearch/vggsfm": 16,
+    "facebookresearch/vggt": 35,
+    "facebookresearch/vggt-omega": 38,
+    "facebookresearch/videoseal": 16,
+    "facebookresearch/visual_inertial_bundle_adjustment": 1,
+    "facebookresearch/vizseq": 17,
+    "facebookresearch/vjepa2": 41,
+    "facebookresearch/vkraygs": 0,
+    "facebookresearch/volumetric_primitives": 1,
+    "facebookresearch/vrs": 17,
+    "facebookresearch/vsc2022": 0,
+    "facebookresearch/webssl": 7,
+    "facebookresearch/wmar": 0,
+    "facebookresearch/wt-asbs": 0,
+    "facebookresearch/wybecoder": 0,
+    "facebookresearch/xformers": 47,
+    "facebookresearch/z0inf": 0,
+    "facebookresearch/zero": 0
+  },
   "rule_stats": {},
   "suppressed": {},
+  "wf_backfilled": [],
   "wf_sha": {
     "facebook/facebook.github.io/.github/workflows/pages.yml": "e54a8cae62163248d2376ea2d9a3b03f18246041",
     "facebookresearch/ACT/.github/workflows/install.yml": "8b0d468b6e8e3bb00f38b194b294b1ed192a7e49",
@@ -2046,6 +2749,292 @@
         "deploy-pages",
         "d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e",
         67
+      ]
+    ],
+    "facebook/folly/.github/workflows/TagIt.yml": [
+      [
+        "actions",
+        "checkout",
+        "v7",
+        20
+      ],
+      [
+        "actions",
+        "create-release",
+        "v1",
+        37
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        57
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        66
+      ]
+    ],
+    "facebook/folly/.github/workflows/linux.yml": [
+      [
+        "actions",
+        "checkout",
+        "v6",
+        36
+      ],
+      [
+        "mozilla-actions",
+        "sccache-action",
+        "v0.0.10",
+        40
+      ]
+    ],
+    "facebook/folly/.github/workflows/macos.yml": [
+      [
+        "actions",
+        "checkout",
+        "v6",
+        27
+      ],
+      [
+        "mozilla-actions",
+        "sccache-action",
+        "v0.0.10",
+        31
+      ]
+    ],
+    "facebook/folly/.github/workflows/windows.yml": [
+      [
+        "actions",
+        "checkout",
+        "v6",
+        36
+      ],
+      [
+        "mozilla-actions",
+        "sccache-action",
+        "v0.0.10",
+        40
+      ],
+      [
+        "ilammy",
+        "msvc-dev-cmd",
+        "v1",
+        53
+      ]
+    ],
+    "facebook/proxygen/.github/workflows/TagIt.yml": [
+      [
+        "actions",
+        "checkout",
+        "v7",
+        20
+      ],
+      [
+        "actions",
+        "create-release",
+        "v1",
+        37
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        57
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        66
+      ]
+    ],
+    "facebook/proxygen/.github/workflows/close_stale.yml": [
+      [
+        "actions",
+        "stale",
+        "v10",
+        12
+      ]
+    ],
+    "facebook/proxygen/.github/workflows/getdeps_linux.yml": [
+      [
+        "actions",
+        "checkout",
+        "v7",
+        35
+      ],
+      [
+        "mozilla-actions",
+        "sccache-action",
+        "v0.0.10",
+        39
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v6",
+        155
+      ]
+    ],
+    "facebook/proxygen/.github/workflows/getdeps_mac.yml": [
+      [
+        "actions",
+        "checkout",
+        "v7",
+        38
+      ],
+      [
+        "mozilla-actions",
+        "sccache-action",
+        "v0.0.10",
+        42
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v6",
+        150
+      ]
+    ],
+    "facebook/proxygen/.github/workflows/publish_base_image.yml": [
+      [
+        "actions",
+        "checkout",
+        "v5",
+        27
+      ],
+      [
+        "docker",
+        "login-action",
+        "81c6f93d4bc991e510b342a00b419b3bb4efc5c6",
+        32
+      ],
+      [
+        "docker",
+        "metadata-action",
+        "dc802804100637a589fabce1cb79ff13a1411302",
+        40
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        48
+      ]
+    ],
+    "facebook/proxygen/.github/workflows/publish_mvfst_interop.yml": [
+      [
+        "actions",
+        "checkout",
+        "v7",
+        25
+      ],
+      [
+        "docker",
+        "login-action",
+        "81c6f93d4bc991e510b342a00b419b3bb4efc5c6",
+        30
+      ],
+      [
+        "docker",
+        "metadata-action",
+        "dc802804100637a589fabce1cb79ff13a1411302",
+        38
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        43
+      ]
+    ],
+    "facebook/wangle/.github/workflows/TagIt.yml": [
+      [
+        "actions",
+        "checkout",
+        "v7",
+        20
+      ],
+      [
+        "actions",
+        "create-release",
+        "v1",
+        37
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        57
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        66
+      ]
+    ],
+    "facebook/wangle/.github/workflows/getdeps_linux.yml": [
+      [
+        "actions",
+        "checkout",
+        "v6",
+        35
+      ],
+      [
+        "mozilla-actions",
+        "sccache-action",
+        "v0.0.10",
+        39
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v6",
+        143
+      ]
+    ],
+    "facebook/wangle/.github/workflows/getdeps_mac.yml": [
+      [
+        "actions",
+        "checkout",
+        "v6",
+        38
+      ],
+      [
+        "mozilla-actions",
+        "sccache-action",
+        "v0.0.10",
+        42
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v6",
+        138
+      ]
+    ],
+    "facebook/wangle/.github/workflows/getdeps_windows.yml": [
+      [
+        "actions",
+        "checkout",
+        "v6",
+        47
+      ],
+      [
+        "mozilla-actions",
+        "sccache-action",
+        "v0.0.10",
+        51
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v6",
+        136
       ]
     ],
     "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/build-and-upload.yml": [
@@ -2640,6 +3629,1618 @@
         "checkout",
         "11d5960a326750d5838078e36cf38b85af677262",
         38
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/benchmark.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        49
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+        57
+      ],
+      [
+        "actions",
+        "cache",
+        "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        69
+      ],
+      [
+        "actions",
+        "cache",
+        "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        102
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        110
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        136
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        152
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/breeze.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        56
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "1c37ad07a6a961277cf70c0d37d6f313000f5884",
+        63
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        136
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "1c37ad07a6a961277cf70c0d37d6f313000f5884",
+        143
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/build-metrics.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        55
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        106
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        151
+      ],
+      [
+        "cachix",
+        "install-nix-action",
+        "08dcb3a5e62fa31e2da3d490afc4176ef55ecd72",
+        160
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        180
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/build_pyvelox.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        53
+      ],
+      [
+        "actions",
+        "setup-python",
+        "5fda3b95a4ea91299a34e894583c3862153e4b97",
+        59
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        67
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        77
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        110
+      ],
+      [
+        "pypa",
+        "cibuildwheel",
+        "b9e566a2b284570af229f6c2a33673410d0389a3",
+        125
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        140
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        151
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        166
+      ],
+      [
+        "actions",
+        "setup-python",
+        "5fda3b95a4ea91299a34e894583c3862153e4b97",
+        173
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "ed0c53931b1dc9bd32cbe73a98c7f6766f8a527e",
+        179
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/ci-failure-comment.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        64
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        97
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        152
+      ],
+      [
+        "izaitsevfb",
+        "claude-code-action",
+        "ececd56fb999d06b4dd2477437bc408938295d76",
+        191
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/claude-review.yml": [
+      [
+        "actions",
+        "github-script",
+        "60a0d83039c74a4aee543508d2ffcb1c3799cdea",
+        93
+      ],
+      [
+        "actions",
+        "github-script",
+        "60a0d83039c74a4aee543508d2ffcb1c3799cdea",
+        107
+      ],
+      [
+        "actions",
+        "github-script",
+        "60a0d83039c74a4aee543508d2ffcb1c3799cdea",
+        143
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        171
+      ],
+      [
+        "anthropics",
+        "claude-code-base-action",
+        "e8132bc5e637a42c27763fc757faa37e1ee43b34",
+        453
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        468
+      ],
+      [
+        "actions",
+        "github-script",
+        "60a0d83039c74a4aee543508d2ffcb1c3799cdea",
+        478
+      ],
+      [
+        "actions",
+        "github-script",
+        "60a0d83039c74a4aee543508d2ffcb1c3799cdea",
+        593
+      ],
+      [
+        "actions",
+        "github-script",
+        "60a0d83039c74a4aee543508d2ffcb1c3799cdea",
+        605
+      ],
+      [
+        "actions",
+        "github-script",
+        "60a0d83039c74a4aee543508d2ffcb1c3799cdea",
+        633
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/claude.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        100
+      ],
+      [
+        "izaitsevfb",
+        "claude-code-action",
+        "ececd56fb999d06b4dd2477437bc408938295d76",
+        159
+      ],
+      [
+        "actions",
+        "github-script",
+        "f28e40c7f34bde8b3046d885e986cb6290c5673b",
+        190
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/dependency-graph.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        51
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        58
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/detect-force-full.yml": [],
+    "facebookincubator/velox/.github/workflows/docker.yml": [
+      [
+        "docker",
+        "setup-buildx-action",
+        "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+        111
+      ],
+      [
+        "docker",
+        "login-action",
+        "dbcb813823bdd20940b903addbd779551569679f",
+        114
+      ],
+      [
+        "docker",
+        "bake-action",
+        "59cb1203cd42bcefd40a1b6d73b589e48c86040e",
+        122
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        140
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        167
+      ],
+      [
+        "docker",
+        "login-action",
+        "dbcb813823bdd20940b903addbd779551569679f",
+        181
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        188
+      ],
+      [
+        "docker",
+        "login-action",
+        "dbcb813823bdd20940b903addbd779551569679f",
+        219
+      ],
+      [
+        "docker",
+        "setup-qemu-action",
+        "06116385d9baf250c9f4dcb4858b16962ea869c3",
+        226
+      ],
+      [
+        "docker",
+        "setup-buildx-action",
+        "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+        229
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        233
+      ],
+      [
+        "docker",
+        "bake-action",
+        "59cb1203cd42bcefd40a1b6d73b589e48c86040e",
+        246
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/docs.yml": [
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        49
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        56
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        125
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        161
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/force-full-on-comment.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        69
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/labeler.yml": [
+      [
+        "actions",
+        "labeler",
+        "bf12e9b00b37c5c0ca2b87b79b2daf7891dbda13",
+        33
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/linux-build-base.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        56
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        144
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        182
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        256
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+        348
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        418
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+        434
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        465
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        485
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        498
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        511
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        528
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        544
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        565
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        641
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        655
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        699
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+        707
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        734
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        796
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        829
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        838
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        957
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1011
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1024
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1037
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1054
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1077
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        1112
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        1150
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1187
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1240
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        1279
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        1330
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1371
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1384
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1397
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1414
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/linux-build.yml": [],
+    "facebookincubator/velox/.github/workflows/macos.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        98
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        105
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        199
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/preliminary_checks.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        41
+      ],
+      [
+        "actions",
+        "setup-python",
+        "5fda3b95a4ea91299a34e894583c3862153e4b97",
+        44
+      ],
+      [
+        "pre-commit",
+        "action",
+        "2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd",
+        45
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/rerun-on-force-full.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        86
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/scheduled.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        134
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        170
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        179
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+        199
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        217
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        246
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        252
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        301
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        330
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        352
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        358
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        365
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        372
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        379
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        386
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        393
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        400
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        407
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        414
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        421
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        428
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        435
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        442
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        449
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        456
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        463
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        493
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        535
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        545
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        562
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        600
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        609
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        615
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+        629
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        658
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        663
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        668
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        698
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "ceb8a2b8f2d89434be7ff52d3de7ec3738c5cc9d",
+        714
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        741
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        746
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        751
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        805
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        824
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        829
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        834
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        839
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        884
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        900
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        905
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        909
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        914
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        951
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        967
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        972
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        976
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1001
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1017
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1022
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1026
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1031
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1063
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1079
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1084
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1088
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1093
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1121
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1137
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1142
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1146
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1174
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1193
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1198
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1202
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1207
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1243
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1259
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1264
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1268
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1290
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1310
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1315
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1319
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1324
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1360
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1380
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1385
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1389
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1394
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1430
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1447
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1452
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1456
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1474
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1489
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1494
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1498
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1516
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1531
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1536
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1540
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1558
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1577
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1582
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1586
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1591
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1629
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1649
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1654
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1658
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1663
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1675
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1729
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1748
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1753
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1757
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1762
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1774
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1813
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1827
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1863
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1868
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1872
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1877
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1916
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1936
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1941
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        1945
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        1950
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        1990
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        2007
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        2012
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        2016
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        2034
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/selective-build-comment.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        49
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        61
+      ],
+      [
+        "actions",
+        "github-script",
+        "f28e40c7f34bde8b3046d885e986cb6290c5673b",
+        89
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/selective-build-plan.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        70
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        232
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        369
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        396
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        434
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/tag.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        45
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/torchwave.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        73
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        88
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        116
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        164
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        181
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "9000827ccba6bdab643e8b6fd33ac0654aef8333",
+        193
+      ]
+    ],
+    "facebookincubator/velox/.github/workflows/ubuntu-bundled-deps.yml": [
+      [
+        "apache",
+        "infrastructure-actions",
+        "3354c1565d4b0e335b78a76aedd82153a9e144d4",
+        64
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        73
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "bd72894b857767d42834c186c90767d5c86624bb",
+        118
       ]
     ],
     "facebookresearch/ACT/.github/workflows/install.yml": [
