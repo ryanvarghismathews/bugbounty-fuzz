@@ -178,7 +178,11 @@
     "facebookresearch/rlr_scale4d",
     "facebookresearch/sara",
     "facebookresearch/schlepp",
-    "facebookresearch/secpriv-skill"
+    "facebookresearch/secpriv-skill",
+    "facebookresearch/sgl-muse-mega",
+    "facebookresearch/sixthview_benchmark",
+    "facebookresearch/sparse-delta-memory",
+    "facebookresearch/sphere-encoder"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -359,7 +363,11 @@
     "facebookresearch/rlr_scale4d",
     "facebookresearch/sara",
     "facebookresearch/schlepp",
-    "facebookresearch/secpriv-skill"
+    "facebookresearch/secpriv-skill",
+    "facebookresearch/sgl-muse-mega",
+    "facebookresearch/sixthview_benchmark",
+    "facebookresearch/sparse-delta-memory",
+    "facebookresearch/sphere-encoder"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -537,9 +545,13 @@
     "facebookresearch/seamless_communication": "bbef466fb2071367c67b9b4e0e48d51952b464f5",
     "facebookresearch/secpriv-skill": "cbda04eb140ee8c2071898b6b53b27efc64f180a",
     "facebookresearch/segment-anything": "dca509fe793f601edb92606367a655c15ac00fdf",
+    "facebookresearch/sgl-muse-mega": "e2ec30299d2cffd50263f8054378ac3059a8a721",
     "facebookresearch/silk": "b0deeb1569114d654f776d80944ddb7b1a647542",
     "facebookresearch/sira": "57f9cbbe5d0a00c91a60f14f3532c8268edd6332",
+    "facebookresearch/sixthview_benchmark": "0de761309cfb16044cee09cd6ed141b1122a5514",
+    "facebookresearch/sparse-delta-memory": "deffa360e72092307f87d290fa806e9fa4f5be35",
     "facebookresearch/spdl": "80ecc9fc077a9ef858f974a4652e0a34da9682ff",
+    "facebookresearch/sphere-encoder": "29d9095c6dbc6bb4b48797770ee8fac026fc1174",
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
     "facebookresearch/swe-sweep": "3cd65a2d8dd9275da8ec24963aa807ebff9243f2",
     "facebookresearch/theseus": "c8583de41824613fb135ee9bad0e930ded6be404",
@@ -575,7 +587,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T23:50:49+00:00",
+    "time": "2026-12-13T23:59:29+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-13",
@@ -927,7 +939,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-13T23:50:49.624376+00:00",
+  "last_run": "2026-12-13T23:59:29.935053+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2038,7 +2050,9 @@
     "npm:@docusaurus/core": true,
     "npm:@docusaurus/mdx-loader": true,
     "npm:@docusaurus/module-type-aliases": true,
+    "npm:@docusaurus/plugin-content-docs": true,
     "npm:@docusaurus/plugin-google-gtag": true,
+    "npm:@docusaurus/plugin-sitemap": true,
     "npm:@docusaurus/preset-classic": true,
     "npm:@docusaurus/theme-classic": true,
     "npm:@docusaurus/theme-mermaid": true,
