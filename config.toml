@@ -146,7 +146,7 @@ key_env = "CEREBRAS_API_KEY"
 [[deepread.providers]]
 name = "openrouter"
 endpoint = "https://openrouter.ai/api/v1/chat/completions"
-model = "deepseek/deepseek-chat-v3-0324:free"
+model = "meta-llama/llama-3.3-70b-instruct:free"
 key_env = "OPENROUTER_API_KEY"
 # Cloudflare Workers AI (free daily allowance). Needs CLOUDFLARE_API_KEY + CF_ACCOUNT_ID secrets.
 # Verify the model slug at developers.cloudflare.com/workers-ai/models; swap if needed.
