@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""Write backlog_progress.txt: deep-read coverage counts only (safe to publish). No finding content."""
+from __future__ import annotations
+
+import datetime as dt
+import json
+import tomllib
+from pathlib import Path
+
+
+def main() -> int:
+    try:
+        s = json.loads(Path("state/state.json").read_text())
+        elig = {o.lower() for o in tomllib.loads(Path("config.toml").read_text()).get("scope", {}).get("eligible_orgs", [])}
+        done = len(s.get("deepread_done", []))
+        org = s.get("org_repos", {})
+        tot = sum(len(v) for k, v in org.items() if k.lower() in elig) or sum(len(v) for v in org.values())
+        pct = (100 * done / tot) if tot else 0
+        now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
+        line = f"deep-read {done}/{tot} eligible repos ({pct:.0f}%) | resuming {len(s.get('dr_cursor', {}))} | updated {now}"
+    except Exception as e:
+        line = f"progress: n/a ({e})"
+    Path("backlog_progress.txt").write_text(line + "\n", encoding="utf-8")
+    return 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())
