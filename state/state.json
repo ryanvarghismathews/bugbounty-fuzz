@@ -74,7 +74,12 @@
     "facebookincubator/optimism",
     "facebookincubator/roxygen",
     "facebookincubator/scrut",
-    "facebookincubator/socket-lb"
+    "facebookincubator/socket-lb",
+    "facebookincubator/strobelight-libs",
+    "facebookincubator/tintype",
+    "facebookincubator/TTPForge",
+    "meta-llama/prompt-ops",
+    "facebookincubator/strobelight"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -151,7 +156,12 @@
     "facebookincubator/optimism",
     "facebookincubator/roxygen",
     "facebookincubator/scrut",
-    "facebookincubator/socket-lb"
+    "facebookincubator/socket-lb",
+    "facebookincubator/strobelight-libs",
+    "facebookincubator/tintype",
+    "facebookincubator/TTPForge",
+    "meta-llama/prompt-ops",
+    "facebookincubator/strobelight"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -274,6 +284,7 @@
     "facebookincubator/MCGrad": "a889a8fb7ae07b8e9f30fbdec5c482b7e3983288",
     "facebookincubator/MetaPython": "ae89a4449949850a99fc5492e8f364c454b3dea6",
     "facebookincubator/SocketRocket": "1ac3e84a188abe0a10db60d6fbb484ecbfcf005c",
+    "facebookincubator/TTPForge": "508f9154b9898d1ca343d6624c4b33186b2329a4",
     "facebookincubator/Zurp": "296505b0727ad96b09a7b4b0454a57a1ae15d88d",
     "facebookincubator/antlir": "1c5beb3630d63fe79850173b186d2e50c90620a9",
     "facebookincubator/axiom": "e216a7c79f85f63d08dae053ff85106888fa3fe9",
@@ -310,9 +321,12 @@
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template": "5142f0efaa9124119764a5a13ea60d3867cabfcc",
     "facebookincubator/sks": "819169be894bb7a739c3ce52ef14392d1df0ebaf",
     "facebookincubator/socket-lb": "de00341e37d6273aecbd33876704eeaa724b114d",
+    "facebookincubator/strobelight": "8dcdc60877fa18e845b6ee600a5219ad4a381aa1",
+    "facebookincubator/strobelight-libs": "b421ab6ad73ec7fcadc38e9067c2370abe040183",
     "facebookincubator/submitit": "fc9bf82fc214ec550764ab76f36b475f9feb008b",
     "facebookincubator/superconsole": "f7a038c445a60ca1256c4ce0a3a51ea5955170bb",
     "facebookincubator/tacquito": "1b2320ba4f398e8c532ceed8f87ae4592b6e763b",
+    "facebookincubator/tintype": "a9ff4723d3e8f56ef25320a49746620548ddd1ca",
     "facebookincubator/velox": "eed8bc0282c07b14f58474dd96418d9b37603d8a",
     "meta-llama/PurpleLlama": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
     "meta-llama/llama": "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7",
@@ -321,6 +335,7 @@
     "meta-llama/llama-cookbook": "2f22a9eb030f92d0e99227e57e9a1123af1f9532",
     "meta-llama/llama-models": "0e0b8c519242d5833d8c11bffc1232b77ad7f301",
     "meta-llama/llama-stack": "4c20a572242fcad0756024243e114503964661fd",
+    "meta-llama/prompt-ops": "f6ce9977392c10aae51b9832c8558cf0001e68f2",
     "meta-llama/synthetic-data-kit": "27a5541b2cc3537954c381eafc5398ab0838a397"
   },
   "history_scanned": [
@@ -444,7 +459,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T15:35:56.989406+00:00",
+  "last_run": "2026-12-13T15:37:05.324386+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2356,6 +2371,7 @@
     "npm:@mdx-js/react": true,
     "npm:@modelcontextprotocol/sdk": true,
     "npm:@playwright/test": true,
+    "npm:@radix-ui/react-checkbox": true,
     "npm:@radix-ui/react-collapsible": true,
     "npm:@radix-ui/react-dialog": true,
     "npm:@radix-ui/react-dropdown-menu": true,
@@ -2364,6 +2380,9 @@
     "npm:@radix-ui/react-separator": true,
     "npm:@radix-ui/react-slot": true,
     "npm:@radix-ui/react-tabs": true,
+    "npm:@radix-ui/react-toast": true,
+    "npm:@radix-ui/react-toggle": true,
+    "npm:@radix-ui/react-toggle-group": true,
     "npm:@radix-ui/react-tooltip": true,
     "npm:@rollup/plugin-commonjs": true,
     "npm:@rollup/plugin-eslint": true,
@@ -2375,19 +2394,25 @@
     "npm:@swc/core": true,
     "npm:@swc/jest": true,
     "npm:@tailwindcss/postcss": true,
+    "npm:@tailwindcss/typography": true,
+    "npm:@tanstack/react-query": true,
     "npm:@testing-library/dom": true,
     "npm:@testing-library/jest-dom": true,
     "npm:@testing-library/react": true,
     "npm:@testing-library/user-event": true,
     "npm:@types/chrome": true,
+    "npm:@types/diff": true,
     "npm:@types/jest": true,
     "npm:@types/node": true,
     "npm:@types/papaparse": true,
     "npm:@types/react": true,
     "npm:@types/react-dom": true,
+    "npm:@types/vscode": true,
     "npm:@typescript-eslint/eslint-plugin": true,
     "npm:@typescript-eslint/parser": true,
+    "npm:@vitejs/plugin-react-swc": true,
     "npm:acorn": true,
+    "npm:autoprefixer": true,
     "npm:axios": true,
     "npm:babel-eslint": true,
     "npm:browserify": true,
@@ -2395,10 +2420,12 @@
     "npm:clsx": true,
     "npm:cssnano": true,
     "npm:del": true,
+    "npm:diff": true,
     "npm:docusaurus": true,
     "npm:docusaurus-plugin-internaldocs-fb": true,
     "npm:docusaurus-plugin-llms": true,
     "npm:dts-bundle-generator": true,
+    "npm:esbuild": true,
     "npm:eslint": true,
     "npm:eslint-config-airbnb": true,
     "npm:eslint-config-next": true,
@@ -2409,6 +2436,7 @@
     "npm:eslint-plugin-prettier": true,
     "npm:eslint-plugin-react": true,
     "npm:eslint-plugin-react-hooks": true,
+    "npm:eslint-plugin-react-refresh": true,
     "npm:eslint-plugin-unused-imports": true,
     "npm:file-loader": true,
     "npm:force-graph": true,
@@ -2462,7 +2490,9 @@
     "npm:react-markdown": true,
     "npm:react-router-dom": true,
     "npm:react-scripts": true,
+    "npm:rehype-highlight": true,
     "npm:rehype-katex": true,
+    "npm:rehype-slug": true,
     "npm:remark-gfm": true,
     "npm:remark-math": true,
     "npm:remeda": true,
@@ -2477,6 +2507,7 @@
     "npm:stylelint-order": true,
     "npm:tailwind-merge": true,
     "npm:tailwindcss": true,
+    "npm:tailwindcss-animate": true,
     "npm:ts-jest": true,
     "npm:ts-node": true,
     "npm:tsc-alias": true,
@@ -2488,6 +2519,8 @@
     "npm:undici": true,
     "npm:unist-util-visit": true,
     "npm:url-loader": true,
+    "npm:vite": true,
+    "npm:vsce": true,
     "npm:vscode": true,
     "npm:web-vitals": true,
     "npm:yarn": true,
@@ -2540,6 +2573,7 @@
     "pypi:distro": true,
     "pypi:docling-slim": true,
     "pypi:dotenv": true,
+    "pypi:dspy": true,
     "pypi:duckdb": true,
     "pypi:einops": true,
     "pypi:elasticsearch": true,
@@ -2588,6 +2622,7 @@
     "pypi:isort": true,
     "pypi:jinja2": true,
     "pypi:json-strong-typing": true,
+    "pypi:jsonschema": true,
     "pypi:jupyter": true,
     "pypi:jupyterlab": true,
     "pypi:kaleido": true,
@@ -2602,6 +2637,7 @@
     "pypi:langgraph": true,
     "pypi:lightgbm": true,
     "pypi:linkify": true,
+    "pypi:litellm": true,
     "pypi:llama-index": true,
     "pypi:llama-index-llms-groq": true,
     "pypi:llama-recipes": true,
@@ -2694,6 +2730,7 @@
     "pypi:python-dateutil": true,
     "pypi:python-docx": true,
     "pypi:python-dotenv": true,
+    "pypi:python-multipart": true,
     "pypi:python-pptx": true,
     "pypi:pytrec-eval-terrier": true,
     "pypi:pytube": true,
@@ -12639,6 +12676,104 @@
         "upload-artifact",
         "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
         56
+      ]
+    ],
+    "meta-llama/prompt-ops/.github/workflows/ci-with-coverage.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        17
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        20
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v3",
+        40
+      ]
+    ],
+    "meta-llama/prompt-ops/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        13
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        16
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        36
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        39
+      ]
+    ],
+    "meta-llama/prompt-ops/.github/workflows/lint.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        13
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        16
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        42
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        45
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        61
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        64
+      ]
+    ],
+    "meta-llama/prompt-ops/.github/workflows/publish.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        21
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        26
       ]
     ],
     "meta-llama/synthetic-data-kit/.github/workflows/ci.yml": [
