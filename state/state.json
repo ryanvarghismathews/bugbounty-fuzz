@@ -134,7 +134,12 @@
     "facebookresearch/recipes",
     "facebookresearch/sapiens",
     "facebookresearch/sapiens2",
-    "facebookresearch/social-catalysts"
+    "facebookresearch/social-catalysts",
+    "facebookresearch/spotlight_hardware_designs",
+    "facebookresearch/ssl-data-curation",
+    "facebookresearch/ssl-relation-prediction",
+    "facebookresearch/ssl_watermarking",
+    "facebookresearch/stable_signature"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -271,7 +276,12 @@
     "facebookresearch/recipes",
     "facebookresearch/sapiens",
     "facebookresearch/sapiens2",
-    "facebookresearch/social-catalysts"
+    "facebookresearch/social-catalysts",
+    "facebookresearch/spotlight_hardware_designs",
+    "facebookresearch/ssl-data-curation",
+    "facebookresearch/ssl-relation-prediction",
+    "facebookresearch/ssl_watermarking",
+    "facebookresearch/stable_signature"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -498,6 +508,11 @@
     "facebookresearch/sapiens": "2cb07227a740cf09896309ea3a3b8fa44429865c",
     "facebookresearch/sapiens2": "7e5bae88456ac418ff0e58e74106c9fe192055d4",
     "facebookresearch/social-catalysts": "bc2bd0ca9339e4d3f2901ba6d335339067847175",
+    "facebookresearch/spotlight_hardware_designs": "cb78f52f560e7e648165203d9be19d0b7dc73845",
+    "facebookresearch/ssl-data-curation": "f5405376435b0b8ff46c440bc3fdb2d34ac1bd1f",
+    "facebookresearch/ssl-relation-prediction": "a050286473933b6b7b743db43db3529bd305359a",
+    "facebookresearch/ssl_watermarking": "3e65334bd28ecbc66756f0179def9dc4c88a6acc",
+    "facebookresearch/stable_signature": "c91217c06e953a4eaf270ef9de4a3939bcea3366",
     "meta-llama/PurpleLlama": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
     "meta-llama/llama": "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7",
     "meta-llama/llama-api-python": "f8a97e1ada0e5543a682b1ac4ab6f209b5eb4fe4",
@@ -507,6 +522,33 @@
     "meta-llama/llama-stack": "4c20a572242fcad0756024243e114503964661fd",
     "meta-llama/prompt-ops": "f6ce9977392c10aae51b9832c8558cf0001e68f2",
     "meta-llama/synthetic-data-kit": "27a5541b2cc3537954c381eafc5398ab0838a397"
+  },
+  "health": {
+    "ai_configured": [
+      "groq",
+      "cloudflare"
+    ],
+    "ai_exhausted": {},
+    "ai_up": [
+      "groq",
+      "cloudflare"
+    ],
+    "errors": 0,
+    "pool": "private",
+    "rule_files_failed": [],
+    "semgrep_local_failures": 0,
+    "semgrep_pack_failures": 0,
+    "semgrep_runs": 5,
+    "time": "2026-12-13T17:25:24+00:00",
+    "tokens": {
+      "cap_per_key": 30000,
+      "date": "2026-12-13",
+      "denied": 0,
+      "dry": [],
+      "pool": "private",
+      "used": {}
+    },
+    "tools_missing": []
   },
   "history_scanned": [
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template",
@@ -650,7 +692,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T17:22:21.498547+00:00",
+  "last_run": "2026-12-13T17:25:24.745039+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2768,6 +2810,7 @@
     "pypi:asyncpg": true,
     "pypi:attrs": true,
     "pypi:auditnlg": true,
+    "pypi:augly": true,
     "pypi:autoevals": true,
     "pypi:autopep8": true,
     "pypi:ax-platform": true,
@@ -2959,6 +3002,7 @@
     "pypi:keras": true,
     "pypi:keras-preprocessing": true,
     "pypi:kiwisolver": true,
+    "pypi:kornia": true,
     "pypi:langchain": true,
     "pypi:langchain-community": true,
     "pypi:langchain-core": true,
@@ -3051,6 +3095,7 @@
     "pypi:ollama": true,
     "pypi:omegaconf": true,
     "pypi:onnx": true,
+    "pypi:open-clip-torch": true,
     "pypi:open3d": true,
     "pypi:openai": true,
     "pypi:openapi-spec-validator": true,
@@ -3558,6 +3603,12 @@
   },
   "rule_stats": {},
   "suppressed": {},
+  "token_ledger": {
+    "date": "2026-12-13",
+    "denied": 0,
+    "dry": [],
+    "used": {}
+  },
   "wf_backfilled": [],
   "wf_sha": {
     "facebook/facebook.github.io/.github/workflows/pages.yml": "e54a8cae62163248d2376ea2d9a3b03f18246041",
