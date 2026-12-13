@@ -91,8 +91,11 @@ model_preferences = ["gpt-oss-120b", "70b", "qwen3", "llama-4", "gpt-oss-20b"]
 seconds_between_calls = 25
 ollama_model = "qwen2.5-coder:7b"
 ollama_endpoint = "http://localhost:11434/v1/chat/completions"
-# Hard cap on AI calls per run, so the free tier is never exhausted.
-max_calls_per_run = 25
+# Pre-gate AI triage is OFF (0 calls). It ran on up to 25 raw candidates per batch, ~6K tokens each,
+# which used up Groq's 200K tokens/day before the skeptic judge (deepread.judge, which only sees the
+# few findings that pass the strict gate) ever got a call. The strict gate does not use this score,
+# so the shared free budget now goes to the judge + report writing. Raise above 0 only with spare quota.
+max_calls_per_run = 0
 # Only findings with a rule score at or above this are sent to the AI.
 min_rule_score_for_ai = 40
 
