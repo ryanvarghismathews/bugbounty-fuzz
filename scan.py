@@ -172,6 +172,53 @@ def clone_repo(full: str, dest: Path) -> bool:
     return p.returncode == 0
 
 
+_SERVERISH = re.compile(r"(server|provider|api|route|handler|auth|tool|endpoint|webhook|upload|exec|deserial|pickle)", re.I)
+
+
+def _deepread_files(full: str, path: Path, files: list, head: str, deepreader,
+                    file_texts: dict, state: dict, use_cursor: bool) -> tuple[list, bool]:
+    """Deep-read code files in `files`. Returns (findings, finished_all).
+
+    finished_all is True when every eligible file was read (or there was nothing to do /
+    deep-read is off). When False (quota/limit hit mid-way), the caller must NOT mark the
+    repo done, so it resumes next run. With use_cursor, progress for (repo, head) is saved
+    in state['dr_cursor'] so a repo with many files is covered across runs instead of
+    restarting from the top each time."""
+    out: list = []
+    if deepreader is None or not getattr(deepreader, "enabled", False):
+        return out, True
+    code = sorted([f for f in files if Path(f).suffix.lower() in deepread_mod.CODE_EXT
+                   and not codechecks.is_test_like(f)])
+    code.sort(key=lambda f: 0 if _SERVERISH.search(f) else 1)
+    cur = state.setdefault("dr_cursor", {})
+    rec = cur.get(full) if use_cursor else None
+    start = rec["n"] if (rec and rec.get("head") == head) else 0
+    i = start
+    while i < len(code):
+        if deepreader.files_done >= deepreader.max_files or deepreader.exhausted():
+            break
+        rel = code[i]
+        fp = path / rel
+        try:
+            if fp.stat().st_size <= deepreader.max_bytes * 2:
+                out += deepreader.scan_file(full, rel, "\n".join(read_lines(fp)), head)
+        except OSError:
+            pass
+        i += 1
+    finished = i >= len(code)
+    if use_cursor:
+        if finished:
+            cur.pop(full, None)
+        else:
+            cur[full] = {"head": head, "n": i}
+    for f in out:
+        f.commit = f.commit or head
+        fp = path / f.path
+        if (full, f.path) not in file_texts and fp.is_file() and fp.stat().st_size < 300_000:
+            file_texts[(full, f.path)] = "\n".join(read_lines(fp)) + "\n"
+    return out, finished
+
+
 def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: dict,
                   file_texts: dict, deepreader=None) -> list[Finding]:
     heads = state.setdefault("heads", {})
@@ -181,18 +228,30 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
         return []
     old = None if full_rescan else heads.get(full)
     dep_done = state.setdefault("depconf_done", [])
+    dr_done = state.setdefault("deepread_done", [])
     if old == head:
+        res: list[Finding] = []
+        # deep-read a repo that hasn't had a completed pass yet, even if code is unchanged
+        # (e.g. the free AI quota ran out before reaching it on an earlier run)
+        if full not in dr_done:
+            all_files = [f for f in run(["git", "ls-files"], cwd=path).stdout.splitlines() if (path / f).is_file()]
+            dr, finished = _deepread_files(full, path, all_files, head, deepreader, file_texts, state, use_cursor=True)
+            res += dr
+            if finished:
+                dr_done.append(full)
         if full in dep_done:
-            log(f"{full}: unchanged since last scan")
-            return []
+            if not res:
+                log(f"{full}: unchanged since last scan")
+            return res
         all_files = [f for f in run(["git", "ls-files"], cwd=path).stdout.splitlines() if (path / f).is_file()]
-        res = depconf.check(full, path, all_files, all_files, head, state.setdefault("pkg_exists", {}),
-                            meta.setdefault("_dep_budget", [400]))
+        res += depconf.check(full, path, all_files, all_files, head, state.setdefault("pkg_exists", {}),
+                             meta.setdefault("_dep_budget", [400]))
         if meta["_dep_budget"][0] > 0:
             dep_done.append(full)
         for f in res:
             fp = path / f.path
-            file_texts[(full, f.path)] = "\n".join(read_lines(fp)) + "\n"
+            if fp.is_file():
+                file_texts[(full, f.path)] = "\n".join(read_lines(fp)) + "\n"
         return res
     if old and run(["git", "cat-file", "-e", f"{old}^{{commit}}"], cwd=path).returncode != 0:
         old = None  # history rewritten
@@ -221,22 +280,13 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
     out += tools.run_gitleaks(full, path, head, old)
     out += tools.run_zizmor(full, path / ".github" / "workflows", path, head)
 
-    # AI deep-read of changed code files (reason over whole files, not just rule hits)
-    if deepreader is not None and getattr(deepreader, "enabled", False):
-        code = [f for f in files if Path(f).suffix.lower() in deepread_mod.CODE_EXT
-                and not codechecks.is_test_like(f)]
-        code.sort(key=lambda f: 0 if re.search(r"(server|provider|api|route|handler|auth|tool|endpoint|webhook|upload|exec|deserial|pickle)", f, re.I) else 1)
-        for rel in code:
-            if deepreader.files_done >= deepreader.max_files or deepreader.exhausted():
-                break
-            fp = path / rel
-            try:
-                if fp.stat().st_size > deepreader.max_bytes * 2:
-                    continue
-            except OSError:
-                continue
-            txt = "\n".join(read_lines(fp))
-            out += deepreader.scan_file(full, rel, txt, head)
+    # AI deep-read: whole files, not just rule hits. Baseline resumes via cursor across runs
+    # (big repos covered over several runs); incremental reads just the changed files.
+    dr, dr_finished = _deepread_files(full, path, files, head, deepreader, file_texts, state,
+                                      use_cursor=baseline)
+    out += dr
+    if dr_finished and full not in dr_done:
+        dr_done.append(full)
 
     changed = set(files)
     for f in out:
@@ -549,11 +599,13 @@ def main() -> int:
             if args.backlog:
                 scope = cfg.get("scope", {})
                 eligible = {o.lower() for o in scope.get("eligible_orgs", [])}
-                heads = state.get("heads", {})
+                # a repo leaves the backlog only once its deep-read pass is COMPLETE, so repos
+                # scanned while the AI quota was dry (or only partly read) are retried later.
+                dr_done = set(state.get("deepread_done", []))
                 backlog = [r for org in state.get("org_repos", {})
                            if org.lower() in eligible
                            for r in state["org_repos"][org]
-                           if r not in heads and r not in queue and r not in targets]
+                           if r not in dr_done and r not in queue and r not in targets]
                 backlog.sort(key=_repo_value, reverse=True)   # scan high-value repos first
                 n_back = min(int(os.environ.get("BACKLOG_PER_RUN") or gen.get("backlog_per_run", 5)), 10)
                 if backlog:
