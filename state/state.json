@@ -280,7 +280,11 @@
     "facebookresearch/ContextualBanditsAttacks",
     "facebookresearch/Contextualized-Vendi-Score-Guidance",
     "facebookresearch/ContrastiveSceneContexts",
-    "facebookresearch/ConvNeXt"
+    "facebookresearch/ConvNeXt",
+    "facebookresearch/ConvNeXt-V2",
+    "facebookresearch/CovidPrognosis",
+    "facebookresearch/CrypTen",
+    "facebookresearch/Cupcake"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -563,7 +567,11 @@
     "facebookresearch/ContextualBanditsAttacks",
     "facebookresearch/Contextualized-Vendi-Score-Guidance",
     "facebookresearch/ContrastiveSceneContexts",
-    "facebookresearch/ConvNeXt"
+    "facebookresearch/ConvNeXt",
+    "facebookresearch/ConvNeXt-V2",
+    "facebookresearch/CovidPrognosis",
+    "facebookresearch/CrypTen",
+    "facebookresearch/Cupcake"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -892,6 +900,10 @@
     "facebookresearch/Contextualized-Vendi-Score-Guidance": "ec193e19ffded7c9c7f8f16a345ed725d5792d7d",
     "facebookresearch/ContrastiveSceneContexts": "83515bef4754b3d90fc3b3a437fa939e0e861af8",
     "facebookresearch/ConvNeXt": "048efcea897d999aed302f2639b6270aedf8d4c8",
+    "facebookresearch/ConvNeXt-V2": "2553895753323c6fe0b2bf390683f5ea358a42b9",
+    "facebookresearch/CovidPrognosis": "9c753d1156f0f04c3bec213aa4b1d0cc39a2f71d",
+    "facebookresearch/CrypTen": "775868a02d6dac50774ce376a55b01fbd8bd85b6",
+    "facebookresearch/Cupcake": "35bbfbfbe3e2b9921c116280b1449c40e01f11a7",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
     "facebookresearch/DataEfficientNLG": "b76baee6246a68cd197f9bbe806a82eede3c4fbf",
@@ -972,7 +984,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T23:05:34+00:00",
+    "time": "2026-12-13T23:14:06+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-13",
@@ -1132,7 +1144,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T20:58:48Z",
-  "last_run": "2026-12-13T23:05:34.311135+00:00",
+  "last_run": "2026-12-13T23:14:06.620375+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3338,6 +3350,7 @@
     "npm:nyc": true,
     "npm:ogx-client": true,
     "npm:p-limit": true,
+    "npm:package.json": true,
     "npm:pako": true,
     "npm:papaparse": true,
     "npm:pdfjs-dist": true,
@@ -3472,6 +3485,7 @@
     "pypi:apache-tvm-ffi": true,
     "pypi:apex": true,
     "pypi:appdirs": true,
+    "pypi:appnope": true,
     "pypi:argon2-cffi": true,
     "pypi:argon2-cffi-bindings": true,
     "pypi:arrow": true,
@@ -3554,6 +3568,7 @@
     "pypi:cragmm-search-pipeline": true,
     "pypi:crewai": true,
     "pypi:cryptacular": true,
+    "pypi:crypten": true,
     "pypi:cryptography": true,
     "pypi:cuda-bindings": true,
     "pypi:cuda-core": true,
@@ -4349,6 +4364,7 @@
     "pypi:venusian": true,
     "pypi:vidgear": true,
     "pypi:virtualenv": true,
+    "pypi:visdom": true,
     "pypi:viser": true,
     "pypi:visions": true,
     "pypi:vllm": true,
