@@ -116,6 +116,23 @@ name = "groq"
 endpoint = "https://api.groq.com/openai/v1/chat/completions"
 model = "openai/gpt-oss-120b"
 key_env = "GROQ_API_KEY"
+# extra Groq accounts: failover kicks in when the previous one hits its daily 429.
+# set as many of GROQ_API_KEY2..4 as you have accounts (leave unset ones blank - they're skipped).
+[[deepread.providers]]
+name = "groq2"
+endpoint = "https://api.groq.com/openai/v1/chat/completions"
+model = "openai/gpt-oss-120b"
+key_env = "GROQ_API_KEY2"
+[[deepread.providers]]
+name = "groq3"
+endpoint = "https://api.groq.com/openai/v1/chat/completions"
+model = "openai/gpt-oss-120b"
+key_env = "GROQ_API_KEY3"
+[[deepread.providers]]
+name = "groq4"
+endpoint = "https://api.groq.com/openai/v1/chat/completions"
+model = "openai/gpt-oss-120b"
+key_env = "GROQ_API_KEY4"
 [[deepread.providers]]
 name = "cerebras"
 endpoint = "https://api.cerebras.ai/v1/chat/completions"
