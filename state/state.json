@@ -26,7 +26,8 @@
     "facebookincubator/CG-SQL",
     "facebookincubator/CP-Bench",
     "facebookincubator/CP4M",
-    "facebookincubator/CommutingZones"
+    "facebookincubator/CommutingZones",
+    "facebookincubator/Eigen-FBPlugins"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -55,7 +56,8 @@
     "facebookincubator/CG-SQL",
     "facebookincubator/CP-Bench",
     "facebookincubator/CP4M",
-    "facebookincubator/CommutingZones"
+    "facebookincubator/CommutingZones",
+    "facebookincubator/Eigen-FBPlugins"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -160,6 +162,7 @@
     "facebookincubator/CommutingZones": "2d13aa449f5944ae834bc03023cd25fd51903392",
     "facebookincubator/ConversionsAPI-Client-for-GoogleTagManager": "4a9505d9d5fe3112b9f756d96ac82b65ba25da14",
     "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager": "f33845b19e87df52e6e1a59966399558b7ad2ca0",
+    "facebookincubator/Eigen-FBPlugins": "1ad1fe115462178eb549e97c2e97861ef0da76fd",
     "facebookincubator/Facebook-Pixel-for-Wordpress": "2e912cf1278108e3ed6d96f2a7357340f79a6487",
     "facebookincubator/catalogue-of-api-solutions": "24184eb08af2a7e48ea805792fc9d928a40747f1",
     "facebookincubator/cinderx": "8bda308c19ca94a52be9e14c4f72711617370dd3",
@@ -176,7 +179,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:40:08.950151+00:00",
+  "last_run": "2026-12-13T09:40:16.764885+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3141,6 +3144,54 @@
         "build-push-action",
         "0565240e2d4ab88bba5387d719585280857ece09",
         74
+      ]
+    ],
+    "facebookincubator/Eigen-FBPlugins/.github/workflows/lint-on-pull-request.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        13
+      ]
+    ],
+    "facebookincubator/Eigen-FBPlugins/.github/workflows/lint.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        14
+      ]
+    ],
+    "facebookincubator/Eigen-FBPlugins/.github/workflows/perf-tests-on-pull-request.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        13
+      ]
+    ],
+    "facebookincubator/Eigen-FBPlugins/.github/workflows/perf-tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        14
+      ]
+    ],
+    "facebookincubator/Eigen-FBPlugins/.github/workflows/unit-tests-on-pull-request.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        50
+      ]
+    ],
+    "facebookincubator/Eigen-FBPlugins/.github/workflows/unit-tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        53
       ]
     ],
     "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/build-and-upload.yml": [
