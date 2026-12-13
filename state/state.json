@@ -94,7 +94,12 @@
     "facebookresearch/CIMemories",
     "facebookresearch/CiT",
     "facebookresearch/DCI",
-    "facebookresearch/DIMCIM"
+    "facebookresearch/DIMCIM",
+    "facebookresearch/DataEfficientNLG",
+    "facebookresearch/DepthLM_Official",
+    "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs",
+    "facebookresearch/FDC1004_CapacitiveSensing",
+    "facebookresearch/FFCV-SSL"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -191,7 +196,12 @@
     "facebookresearch/CIMemories",
     "facebookresearch/CiT",
     "facebookresearch/DCI",
-    "facebookresearch/DIMCIM"
+    "facebookresearch/DIMCIM",
+    "facebookresearch/DataEfficientNLG",
+    "facebookresearch/DepthLM_Official",
+    "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs",
+    "facebookresearch/FDC1004_CapacitiveSensing",
+    "facebookresearch/FFCV-SSL"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -375,6 +385,11 @@
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
+    "facebookresearch/DataEfficientNLG": "b76baee6246a68cd197f9bbe806a82eede3c4fbf",
+    "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
+    "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
+    "facebookresearch/FDC1004_CapacitiveSensing": "f2d5d38487315501d96cf158f0941e7cc6c67ed7",
+    "facebookresearch/FFCV-SSL": "6458e33f0753e7a35bc639517a763350a0fc2177",
     "meta-llama/PurpleLlama": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
     "meta-llama/llama": "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7",
     "meta-llama/llama-api-python": "f8a97e1ada0e5543a682b1ac4ab6f209b5eb4fe4",
@@ -526,7 +541,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T16:18:35.732215+00:00",
+  "last_run": "2026-12-13T16:20:39.567224+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2679,6 +2694,7 @@
     "pypi:fissix": true,
     "pypi:flake8": true,
     "pypi:flake8-bugbear": true,
+    "pypi:flash-attn": true,
     "pypi:flask": true,
     "pypi:flask-cors": true,
     "pypi:flask-wtf": true,
@@ -2739,6 +2755,7 @@
     "pypi:markdown-it-py": true,
     "pypi:markitdown": true,
     "pypi:markupsafe": true,
+    "pypi:math-verify": true,
     "pypi:matplotlib": true,
     "pypi:matplotlib-inline": true,
     "pypi:mcp": true,
@@ -2764,6 +2781,7 @@
     "pypi:onnx": true,
     "pypi:openai": true,
     "pypi:openapi-spec-validator": true,
+    "pypi:opencv-python": true,
     "pypi:openpyxl": true,
     "pypi:opentelemetry-distro": true,
     "pypi:opentelemetry-exporter-otlp-proto-grpc": true,
@@ -2831,6 +2849,7 @@
     "pypi:pyusb": true,
     "pypi:pyyaml": true,
     "pypi:qdrant-client": true,
+    "pypi:qwen-vl-utils": true,
     "pypi:redis": true,
     "pypi:regex": true,
     "pypi:requests": true,
