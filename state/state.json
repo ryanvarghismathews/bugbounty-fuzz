@@ -272,7 +272,11 @@
     "facebookincubator/katran",
     "facebookincubator/superconsole",
     "facebookincubator/reindeer",
-    "facebookincubator/hsthrift"
+    "facebookincubator/hsthrift",
+    "facebookincubator/metaroce",
+    "facebookincubator/roxygen",
+    "facebookincubator/socket-lb",
+    "facebookresearch/ContextualBO"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -550,7 +554,8 @@
     "facebookresearch/Concept-Agnostic-Attention-Module-Discovery-in-Transformers",
     "facebookresearch/ContactOpt",
     "facebookresearch/ContactPose",
-    "facebookresearch/Context-Aware-Representation-Crop-Yield-Prediction"
+    "facebookresearch/Context-Aware-Representation-Crop-Yield-Prediction",
+    "facebookresearch/ContextualBO"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -741,7 +746,7 @@
     "facebookincubator/later": "4625d78cef666460dfaa524e01fb2943863d145f",
     "facebookincubator/meta-code-verify": "da90e677a6b5f299323d8f8fa5b56f38509d099f",
     "facebookincubator/meta-fbvuln": "f5aa5c12e2cc3133bb53f7a308f7de581ec3b815",
-    "facebookincubator/metaroce": "dadbaf35817a3f720c1f8345f02b003d39065b0b",
+    "facebookincubator/metaroce": "3e319bcb66d05fc72b398a8240079afb13815779",
     "facebookincubator/muse-gadget-sdk": "6a1630e38ee1444b648beea70b02a2ef10bc9ac1",
     "facebookincubator/nimble": "acead744054eb006da753390ba80d3b6a29212ce",
     "facebookincubator/npe-toolkit": "766ffcb9c46760b342271661c3d0d05c18b69996",
@@ -757,14 +762,14 @@
     "facebookincubator/qemu-wearables": "5bcef396b9e1fed3da3f7c296dd3853ea1e0dc8a",
     "facebookincubator/reindeer": "527d6fda1d052681d89c60025cf324ddfad7825b",
     "facebookincubator/retrie": "00c76face28565df04862faf81eccb88f3241c4a",
-    "facebookincubator/roxygen": "bc19412dd276a42cafae3537b73e7b76f78a6458",
+    "facebookincubator/roxygen": "47e38e4f8406907a87d7d706f6a56d57a14b042d",
     "facebookincubator/rush": "abe3fd7fc3d9bb3462765d5e41b80cff52e6c949",
     "facebookincubator/sado": "3d211c22cbba3c90d863e4adc6f8d3cb11000257",
     "facebookincubator/scrut": "c9bfa06e15a95607c03e44f57eaf6c8b04ad1f2d",
     "facebookincubator/senpai": "c51e8e21de5c459406a015c1860d5f6c5ff6a426",
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template": "5142f0efaa9124119764a5a13ea60d3867cabfcc",
     "facebookincubator/sks": "819169be894bb7a739c3ce52ef14392d1df0ebaf",
-    "facebookincubator/socket-lb": "de00341e37d6273aecbd33876704eeaa724b114d",
+    "facebookincubator/socket-lb": "0464a30287e558f818d68ef97eecd0132d5b4d3a",
     "facebookincubator/spark-ar-core-libs": "861426fa717de54ce0b1f5c06325cf6090cf336d",
     "facebookincubator/spectrum": "9c6aadde17f6d36557f9531104de0472b2cef7ac",
     "facebookincubator/strobelight": "8dcdc60877fa18e845b6ee600a5219ad4a381aa1",
@@ -874,6 +879,7 @@
     "facebookresearch/ContactOpt": "9eeb59a1cdddf4a5e94fec39d77808ddd5ed512c",
     "facebookresearch/ContactPose": "89cec790f2c7bdb3c81f4d9e98b337387ce6dda8",
     "facebookresearch/Context-Aware-Representation-Crop-Yield-Prediction": "9c29459e9521303f40d9d6aaa938da0c23ab4ad8",
+    "facebookresearch/ContextualBO": "8e029d710ad9a06d4235b4872dab9fbcbe3ad6be",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
     "facebookresearch/DataEfficientNLG": "b76baee6246a68cd197f9bbe806a82eede3c4fbf",
@@ -953,8 +959,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 5,
-    "time": "2026-12-13T22:47:46+00:00",
+    "semgrep_runs": 4,
+    "time": "2026-12-13T22:55:28+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-13",
@@ -1114,7 +1120,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T20:58:48Z",
-  "last_run": "2026-12-13T22:47:46.082770+00:00",
+  "last_run": "2026-12-13T22:55:28.777017+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3522,6 +3528,7 @@
     "pypi:cloudpickle": true,
     "pypi:clr-loader": true,
     "pypi:clusterscope": true,
+    "pypi:cma": true,
     "pypi:codecov": true,
     "pypi:codeshield": true,
     "pypi:colorama": true,
@@ -3583,6 +3590,7 @@
     "pypi:docopt": true,
     "pypi:docstring-parser": true,
     "pypi:dotenv": true,
+    "pypi:dragonfly-opt": true,
     "pypi:dspy": true,
     "pypi:duckdb": true,
     "pypi:easydict": true,
