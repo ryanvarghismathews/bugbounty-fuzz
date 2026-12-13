@@ -227,7 +227,11 @@
     "facebookresearch/AugLy",
     "facebookresearch/Augur",
     "facebookresearch/AutoAvatar",
-    "facebookresearch/AutoCAT"
+    "facebookresearch/AutoCAT",
+    "facebookresearch/AutoCTR",
+    "facebookresearch/AutoPartGen",
+    "facebookresearch/BELA",
+    "facebookresearch/BLINK"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -457,7 +461,11 @@
     "facebookresearch/AugLy",
     "facebookresearch/Augur",
     "facebookresearch/AutoAvatar",
-    "facebookresearch/AutoCAT"
+    "facebookresearch/AutoCAT",
+    "facebookresearch/AutoCTR",
+    "facebookresearch/AutoPartGen",
+    "facebookresearch/BELA",
+    "facebookresearch/BLINK"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -729,6 +737,10 @@
     "facebookresearch/Augur": "fbbd8262266e3c794f7f6d17ebbce3f7b4cb0362",
     "facebookresearch/AutoAvatar": "cf1253de8d7d0a5e6a16a55b4bd6d42f0aed5bc7",
     "facebookresearch/AutoCAT": "55a034d40b8a90d9a9260824284aa1389a638fb4",
+    "facebookresearch/AutoCTR": "c2f75d6360e74638e6380ffbcb38ee1a931f0565",
+    "facebookresearch/AutoPartGen": "147658f618ceaa2bc827f269a26d13af391aecb8",
+    "facebookresearch/BELA": "9b8b35595ab9b5d5d760d118ecc913f8a22a01dc",
+    "facebookresearch/BLINK": "5fe254dd64d37332347edc73738edcb56096183f",
     "facebookresearch/BalancingGroups": "72d31e56e168b8ab03348810d4c5bac0f8a90a7a",
     "facebookresearch/CIMemories": "e39806e92ec66db120c0f3b73c9cb105e7ff5314",
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
@@ -812,7 +824,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T19:23:06+00:00",
+    "time": "2026-12-13T19:32:57+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -971,7 +983,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T19:23:06.501665+00:00",
+  "last_run": "2026-12-13T19:32:57.371130+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3403,6 +3415,7 @@
     "pypi:deprecation": true,
     "pypi:depyf": true,
     "pypi:detect-installer": true,
+    "pypi:diffusers": true,
     "pypi:dill": true,
     "pypi:dirhash": true,
     "pypi:diskcache": true,
@@ -3438,6 +3451,7 @@
     "pypi:faiss-cpu": true,
     "pypi:faiss-gpu": true,
     "pypi:fancy-einsum": true,
+    "pypi:fast-simplification": true,
     "pypi:fastapi": true,
     "pypi:fastapi-cli": true,
     "pypi:fastapi-cloud-cli": true,
@@ -3453,6 +3467,7 @@
     "pypi:fissix": true,
     "pypi:fla-core": true,
     "pypi:flagembedding": true,
+    "pypi:flair": true,
     "pypi:flake8": true,
     "pypi:flake8-bugbear": true,
     "pypi:flake8-pyproject": true,
@@ -3470,6 +3485,7 @@
     "pypi:folktables": true,
     "pypi:fonttools": true,
     "pypi:fpdf": true,
+    "pypi:fpsample": true,
     "pypi:fqdn": true,
     "pypi:frozenlist": true,
     "pypi:fsspec": true,
@@ -3496,6 +3512,7 @@
     "pypi:gql": true,
     "pypi:gradio": true,
     "pypi:graphql-core": true,
+    "pypi:graphviz": true,
     "pypi:greenlet": true,
     "pypi:groq": true,
     "pypi:grpcio": true,
@@ -3531,6 +3548,7 @@
     "pypi:hypothesis": true,
     "pypi:identify": true,
     "pypi:idna": true,
+    "pypi:igraph": true,
     "pypi:ijson": true,
     "pypi:imagehash": true,
     "pypi:imageio": true,
@@ -3854,6 +3872,7 @@
     "pypi:pyserial": true,
     "pypi:pyside6": true,
     "pypi:pysocks": true,
+    "pypi:pysolr": true,
     "pypi:pytest": true,
     "pypi:pytest-asyncio": true,
     "pypi:pytest-cov": true,
@@ -3878,8 +3897,10 @@
     "pypi:pythonnet": true,
     "pypi:pythreejs": true,
     "pypi:pytorch-fid": true,
+    "pypi:pytorch-lightning": true,
     "pypi:pytorch-pretrained-bert": true,
     "pypi:pytorch-revgrad": true,
+    "pypi:pytorch-transformers": true,
     "pypi:pytrec-eval-terrier": true,
     "pypi:pytube": true,
     "pypi:pytz": true,
@@ -3930,6 +3951,7 @@
     "pypi:scikit-learn-intelex": true,
     "pypi:scipy": true,
     "pypi:seaborn": true,
+    "pypi:segtok": true,
     "pypi:semgrep": true,
     "pypi:send2trash": true,
     "pypi:sentence-transformers": true,
@@ -4012,6 +4034,7 @@
     "pypi:text-generation": true,
     "pypi:textstat": true,
     "pypi:thinc": true,
+    "pypi:thop": true,
     "pypi:threadpoolctl": true,
     "pypi:tifffile": true,
     "pypi:tika": true,
