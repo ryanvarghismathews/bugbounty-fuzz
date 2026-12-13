@@ -288,7 +288,10 @@
     "facebookresearch/CutLER",
     "facebookresearch/D3GA",
     "facebookresearch/DABA",
-    "facebookresearch/DCPerf"
+    "facebookresearch/DCPerf",
+    "facebookresearch/DIG-In",
+    "facebookresearch/DLRM-FlexFlow",
+    "facebookresearch/DME"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -579,7 +582,10 @@
     "facebookresearch/CutLER",
     "facebookresearch/D3GA",
     "facebookresearch/DABA",
-    "facebookresearch/DCPerf"
+    "facebookresearch/DCPerf",
+    "facebookresearch/DIG-In",
+    "facebookresearch/DLRM-FlexFlow",
+    "facebookresearch/DME"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -917,7 +923,10 @@
     "facebookresearch/DABA": "db4ee72e014f21e7177424fc47ea24fc18827073",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DCPerf": "351ec7c2b2168dbdeeb5052a04e19f0a46acbbbf",
+    "facebookresearch/DIG-In": "ce46b28f0fa3b926deddb60be98ce477556f8108",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
+    "facebookresearch/DLRM-FlexFlow": "9810a7d69db6e0f6b47ee3a218a9fa2c433a8d41",
+    "facebookresearch/DME": "ab5a9d17d67f8afa41e37483d2147ff2856d6780",
     "facebookresearch/DataEfficientNLG": "b76baee6246a68cd197f9bbe806a82eede3c4fbf",
     "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
@@ -995,8 +1004,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 4,
-    "time": "2026-12-13T23:23:58+00:00",
+    "semgrep_runs": 3,
+    "time": "2026-12-13T23:39:06+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-13",
@@ -1156,7 +1165,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T20:58:48Z",
-  "last_run": "2026-12-13T23:23:58.775651+00:00",
+  "last_run": "2026-12-13T23:39:06.048607+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -4152,6 +4161,7 @@
     "pypi:qtconsole": true,
     "pypi:qtpy": true,
     "pypi:quack-kernels": true,
+    "pypi:qualname": true,
     "pypi:qwen-vl-utils": true,
     "pypi:rank-bm25": true,
     "pypi:rarfile": true,
