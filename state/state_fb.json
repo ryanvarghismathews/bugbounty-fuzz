@@ -166,7 +166,10 @@
     "facebookresearch/omnifacerig",
     "facebookresearch/optimizers",
     "facebookresearch/parq",
-    "facebookresearch/prism"
+    "facebookresearch/prism",
+    "facebookresearch/projectaria-plugins",
+    "facebookresearch/projectaria_gen2_pilot_dataset",
+    "facebookresearch/projectaria_hloc_example"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -335,7 +338,10 @@
     "facebookresearch/omnifacerig",
     "facebookresearch/optimizers",
     "facebookresearch/parq",
-    "facebookresearch/prism"
+    "facebookresearch/prism",
+    "facebookresearch/projectaria-plugins",
+    "facebookresearch/projectaria_gen2_pilot_dataset",
+    "facebookresearch/projectaria_hloc_example"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -348,6 +354,7 @@
     "825fca8617778f9cc9acf0c321ac873e6e2880da",
     "882a325c6d4690482eb2576b772f06d55f398f7a",
     "8b62ee4efa651fc4a12c56d54ded30625f025904",
+    "a9eb2c251f685deaec78170b50974db2a5d319c8",
     "fc4a48e273a1b765f5abc37bc4a573d85943b985"
   ],
   "heads": {
@@ -483,6 +490,9 @@
     "facebookresearch/perception_models": "3e352cca660658d4b5c90f42a7808b11469e4c66",
     "facebookresearch/prism": "1a215e48b5092d0e1ac73c8ac3369fcd17ffa37a",
     "facebookresearch/project_superdex": "1f8d46d25952f266c2f8ae4c2a256fa3e0328ef6",
+    "facebookresearch/projectaria-plugins": "a62e9f9ec1987ccda73b6b9a16928ed952b96ff8",
+    "facebookresearch/projectaria_gen2_pilot_dataset": "d71f7ab6cfcfe4d09c5105074070e49250b2a0e9",
+    "facebookresearch/projectaria_hloc_example": "facb99c0003e32702db59b4f387c584b9f100bc1",
     "facebookresearch/projectaria_tools": "16c35acfcd2a31e9dee1ebb0cd0831c07f028913",
     "facebookresearch/pytorch3d": "590f1630a5c83e053d7f34af2b2c0b4cb3794282",
     "facebookresearch/pytorchvideo": "2ac6ed361309cb25144636ad82dd8bd6a4970e0c",
@@ -2843,6 +2853,7 @@
     "pypi:pre-commit": true,
     "pypi:prettytable": true,
     "pypi:prime-pydantic-config": true,
+    "pypi:projectaria-client-sdk": true,
     "pypi:projectaria-tools": true,
     "pypi:prometheus-client": true,
     "pypi:prometheus-fastapi-instrumentator": true,
@@ -2957,6 +2968,7 @@
     "pypi:python-dotenv": true,
     "pypi:python-engineio": true,
     "pypi:python-fasthtml": true,
+    "pypi:python-frontmatter": true,
     "pypi:python-json-logger": true,
     "pypi:python-magic": true,
     "pypi:python-memcached": true,
