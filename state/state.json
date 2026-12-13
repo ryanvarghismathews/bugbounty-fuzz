@@ -33,9 +33,13 @@
     "facebookincubator/FioSynth",
     "facebookincubator/ForgeArmory",
     "facebookincubator/GeoLift-Legacy",
-    "facebookincubator/Glean",
     "facebookincubator/InjKit",
-    "facebookincubator/LTVision"
+    "facebookincubator/LTVision",
+    "facebookincubator/SocketRocket",
+    "facebookincubator/katran",
+    "meta-llama/PurpleLlama",
+    "facebookincubator/MetaPython",
+    "facebookincubator/below"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -73,7 +77,12 @@
     "facebookincubator/GeoLift-Legacy",
     "facebookincubator/Glean",
     "facebookincubator/InjKit",
-    "facebookincubator/LTVision"
+    "facebookincubator/LTVision",
+    "facebookincubator/SocketRocket",
+    "facebookincubator/katran",
+    "meta-llama/PurpleLlama",
+    "facebookincubator/MetaPython",
+    "facebookincubator/below"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -188,22 +197,128 @@
     "facebookincubator/Glean": "0bf16a4c4c1f10ee75ee9ab8d12ec9123183b460",
     "facebookincubator/InjKit": "d76e2cef5aa76835f0fb1132009305939f116e1d",
     "facebookincubator/LTVision": "73d4d6155dc2fee9a79583656fccdaf5462ef784",
+    "facebookincubator/MetaPython": "ae89a4449949850a99fc5492e8f364c454b3dea6",
+    "facebookincubator/SocketRocket": "1ac3e84a188abe0a10db60d6fbb484ecbfcf005c",
+    "facebookincubator/below": "8407b8aa20a1f2ccb46f149bac2b46ad0fc0702f",
     "facebookincubator/catalogue-of-api-solutions": "24184eb08af2a7e48ea805792fc9d928a40747f1",
     "facebookincubator/cinderx": "8bda308c19ca94a52be9e14c4f72711617370dd3",
     "facebookincubator/fizz": "5b1f29435cbfad0b5f4bed5f2548d893a012f8dd",
     "facebookincubator/jupyterhub_fb_authenticator": "824a00cef5e97710ac98faded65939a81e206c6e",
+    "facebookincubator/katran": "eb7de93bda0eb130e007f59bee5ed5a657d267c5",
     "facebookincubator/language-capirca": "657c7fe3ef85766991391f10cbf7fa50397b17bd",
     "facebookincubator/muse-gadget-sdk": "6a1630e38ee1444b648beea70b02a2ef10bc9ac1",
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template": "5142f0efaa9124119764a5a13ea60d3867cabfcc",
     "facebookincubator/velox": "eed8bc0282c07b14f58474dd96418d9b37603d8a",
+    "meta-llama/PurpleLlama": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
     "meta-llama/llama-api-python": "f8a97e1ada0e5543a682b1ac4ab6f209b5eb4fe4",
     "meta-llama/llama-api-typescript": "7e74206ac2bd4a489a1b17a08ec7b98e3093faff",
     "meta-llama/llama-models": "0e0b8c519242d5833d8c11bffc1232b77ad7f301",
     "meta-llama/llama-stack": "4c20a572242fcad0756024243e114503964661fd"
   },
-  "issued": {},
-  "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:48:12.033347+00:00",
+  "history_scanned": [
+    "facebookincubator/signals_gateway_pixel_google_tag_manager_template"
+  ],
+  "issued": {
+    "03db1bc73f957f01": "reports/2026-12-13/F54_PurpleLlama_secret.gitleaks-curl-auth-user_03db1b",
+    "06a344d1375804a1": "reports/2026-12-13/F17_PurpleLlama_secret.gitleaks-gcp-api-key_06a344",
+    "0aac38fc3a1908bb": "reports/2026-12-13/F63_MetaPython_secret.private-key_0aac38",
+    "1228c662ae1a76f7": "reports/2026-12-13/F88_MetaPython_secret.private-key_1228c6",
+    "1c745a1e697e9a39": "reports/2026-12-13/F39_PurpleLlama_secret.gitleaks-curl-auth-user_1c745a",
+    "1d029cd3f036b986": "reports/2026-12-13/F76_MetaPython_secret.gitleaks-private-key_1d029c",
+    "1d5e8be67cb9409e": "reports/2026-12-13/F96_MetaPython_secret.gitleaks-private-key_1d5e8b",
+    "1e3e17ac0c77872c": "reports/2026-12-13/F20_PurpleLlama_secret.gitleaks-private-key_1e3e17",
+    "208940e667ca5cae": "reports/2026-12-13/F30_PurpleLlama_secret.gitleaks-generic-api-key_208940",
+    "286fb4ffd776fe61": "reports/2026-12-13/F37_PurpleLlama_secret.gitleaks-private-key_286fb4",
+    "2895cec1021441be": "reports/2026-12-13/F50_PurpleLlama_secret.gitleaks-private-key_2895ce",
+    "2b9c5c5bdf02cdfb": "reports/2026-12-13/F77_MetaPython_secret.gitleaks-private-key_2b9c5c",
+    "2c2294ed167da917": "reports/2026-12-13/F36_PurpleLlama_secret.gitleaks-private-key_2c2294",
+    "356a5f70e6395360": "reports/2026-12-13/F91_MetaPython_secret.gitleaks-private-key_356a5f",
+    "37be5c02ca3fe08d": "reports/2026-12-13/F21_PurpleLlama_secret.gitleaks-private-key_37be5c",
+    "3889f77812693287": "reports/2026-12-13/F01_MetaPython_py.unsafe-deserialization_3889f7",
+    "399c5041180aaceb": "reports/2026-12-13/F14_PurpleLlama_secret.gitleaks-private-key_399c50",
+    "39f8c3ddfea71247": "reports/2026-12-13/F35_PurpleLlama_secret.gitleaks-private-key_39f8c3",
+    "3d290323f88daac0": "reports/2026-12-13/F04_MetaPython_pattern.eval-request_3d2903",
+    "3e6b8a645e0f2c41": "reports/2026-12-13/F10_llama-api-typescript_ci.token-in-git-url_3e6b8a",
+    "405a38fc4f54d6af": "reports/2026-12-13/F72_MetaPython_secret.gitleaks-private-key_405a38",
+    "4104475cb916db3d": "reports/2026-12-13/F60_MetaPython_secret.private-key_410447",
+    "42642adb09f927cd": "reports/2026-12-13/F02_MetaPython_py.unsafe-deserialization_42642a",
+    "434f1b665c5bb617": "reports/2026-12-13/F89_MetaPython_secret.private-key_434f1b",
+    "448e2f8f2cea21fc": "reports/2026-12-13/F83_MetaPython_py.code-injection_448e2f",
+    "456b397bc7d6a623": "reports/2026-12-13/F42_PurpleLlama_secret.gitleaks-gcp-api-key_456b39",
+    "46a26b94aac20429": "reports/2026-12-13/F87_MetaPython_secret.private-key_46a26b",
+    "47fd5f685e1da468": "reports/2026-12-13/F84_MetaPython_secret.private-key_47fd5f",
+    "51177a9d02499eb2": "reports/2026-12-13/F18_PurpleLlama_secret.gitleaks-gcp-api-key_51177a",
+    "515736bcc367c117": "reports/2026-12-13/F75_MetaPython_secret.gitleaks-private-key_515736",
+    "51ec5d35f775f333": "reports/2026-12-13/F97_MetaPython_secret.gitleaks-private-key_51ec5d",
+    "532cc540778d8bd0": "reports/2026-12-13/F28_PurpleLlama_secret.gitleaks-private-key_532cc5",
+    "54725d9da1434a75": "reports/2026-12-13/F62_MetaPython_secret.private-key_54725d",
+    "5634e272cad96e3f": "reports/2026-12-13/F12_llama-api-typescript_ci.token-in-git-url_5634e2",
+    "5749d89cfec243bc": "reports/2026-12-13/F24_PurpleLlama_secret.gitleaks-gcp-api-key_5749d8",
+    "575884e0bbde98be": "reports/2026-12-13/F27_PurpleLlama_secret.gitleaks-generic-api-key_575884",
+    "5f2b822c852f373c": "reports/2026-12-13/F33_PurpleLlama_secret.gitleaks-curl-auth-user_5f2b82",
+    "65029805d9877f88": "reports/2026-12-13/F44_PurpleLlama_secret.gitleaks-private-key_650298",
+    "69a0101494b23df5": "reports/2026-12-13/F09_llama-api-typescript_ci.token-in-git-url_69a010",
+    "6a30e45f0839cb97": "reports/2026-12-13/F57_PurpleLlama_secret.gitleaks-gcp-api-key_6a30e4",
+    "6acbb4aefda4cbb6": "reports/2026-12-13/F06_PurpleLlama_py.unsafe-deserialization_6acbb4",
+    "6ba64f72a88f6b06": "reports/2026-12-13/F85_MetaPython_secret.private-key_6ba64f",
+    "6bdfbb09d5b16dba": "reports/2026-12-13/F19_PurpleLlama_secret.gitleaks-gcp-api-key_6bdfbb",
+    "71f9100d0da2c30b": "reports/2026-12-13/F68_MetaPython_secret.private-key_71f910",
+    "723f5e21dc6b0127": "reports/2026-12-13/F59_PurpleLlama_secret.github-token_723f5e",
+    "7664706e7bdd2688": "reports/2026-12-13/F45_PurpleLlama_secret.gitleaks-gcp-api-key_766470",
+    "76b6ac893e060d57": "reports/2026-12-13/F81_MetaPython_secret.gitleaks-private-key_76b6ac",
+    "79824276a9ec3c45": "reports/2026-12-13/F07_katran_secret.gitleaks-generic-api-key_798242",
+    "7b9b8a3d53cd6add": "reports/2026-12-13/F74_MetaPython_secret.gitleaks-private-key_7b9b8a",
+    "85100dbeec36ace8": "reports/2026-12-13/F32_PurpleLlama_secret.gitleaks-private-key_85100d",
+    "8598d804949aaabc": "reports/2026-12-13/F80_MetaPython_secret.gitleaks-private-key_8598d8",
+    "89cfd9b97bd71e04": "reports/2026-12-13/F40_PurpleLlama_secret.gitleaks-gcp-api-key_89cfd9",
+    "8afa932da52a55f5": "reports/2026-12-13/F93_MetaPython_secret.gitleaks-private-key_8afa93",
+    "8ceec06330b8e79d": "reports/2026-12-13/F49_PurpleLlama_secret.gitleaks-generic-api-key_8ceec0",
+    "92739bc1cb6a33ab": "reports/2026-12-13/F90_MetaPython_secret.private-key_92739b",
+    "94d451f7befedc10": "reports/2026-12-13/F69_MetaPython_secret.private-key_94d451",
+    "97424b1c1ed84375": "reports/2026-12-13/F64_MetaPython_secret.private-key_97424b",
+    "9805b64aca7931ad": "reports/2026-12-13/F53_PurpleLlama_secret.gitleaks-gcp-api-key_9805b6",
+    "9d59251d81198011": "reports/2026-12-13/F66_MetaPython_secret.private-key_9d5925",
+    "9f57e03e8be919e7": "reports/2026-12-13/F29_PurpleLlama_secret.gitleaks-private-key_9f57e0",
+    "a1e25ec5494b2416": "reports/2026-12-13/F61_MetaPython_secret.private-key_a1e25e",
+    "a8568559a446ba7f": "reports/2026-12-13/F05_PurpleLlama_py.unsafe-deserialization_a85685",
+    "a9444ed6bc2f091f": "reports/2026-12-13/F08_MetaPython_secret.gitleaks-generic-api-key_a9444e",
+    "aadfac1a758cf7c3": "reports/2026-12-13/F13_PurpleLlama_secret.gitleaks-private-key_aadfac",
+    "abe23d4807197546": "reports/2026-12-13/F52_PurpleLlama_secret.gitleaks-gcp-api-key_abe23d",
+    "af456b4649321568": "reports/2026-12-13/F71_MetaPython_secret.gitleaks-private-key_af456b",
+    "b0a1e09b6bc331dd": "reports/2026-12-13/F38_PurpleLlama_secret.gitleaks-curl-auth-user_b0a1e0",
+    "b1b13a57cbd9ab69": "reports/2026-12-13/F94_MetaPython_secret.gitleaks-private-key_b1b13a",
+    "b3b9f30c75573c8a": "reports/2026-12-13/F16_PurpleLlama_secret.gitleaks-private-key_b3b9f3",
+    "b69fda395fc0a370": "reports/2026-12-13/F79_MetaPython_secret.gitleaks-private-key_b69fda",
+    "bfb86846fca953fe": "reports/2026-12-13/F48_PurpleLlama_secret.gitleaks-private-key_bfb868",
+    "c25e8b4ddbe8d407": "reports/2026-12-13/F95_MetaPython_secret.gitleaks-private-key_c25e8b",
+    "c3dccf3196c21025": "reports/2026-12-13/F41_PurpleLlama_secret.gitleaks-gcp-api-key_c3dccf",
+    "c4f531f137a11785": "reports/2026-12-13/F92_MetaPython_secret.gitleaks-private-key_c4f531",
+    "cc3f05f0a380f705": "reports/2026-12-13/F67_MetaPython_secret.private-key_cc3f05",
+    "cfaaf6fc158e1164": "reports/2026-12-13/F11_llama-api-typescript_ci.token-in-git-url_cfaaf6",
+    "d2695f28522cc2e9": "reports/2026-12-13/F25_PurpleLlama_secret.gitleaks-private-key_d2695f",
+    "d3d9ac3cfc8ff8fd": "reports/2026-12-13/F70_MetaPython_secret.private-key_d3d9ac",
+    "d3dc8fa79e635211": "reports/2026-12-13/F82_PurpleLlama_secret.gitleaks-github-pat_d3dc8f",
+    "d9be196c1ef6ab14": "reports/2026-12-13/F65_MetaPython_secret.private-key_d9be19",
+    "dbb683e79427158a": "reports/2026-12-13/F26_PurpleLlama_secret.gitleaks-private-key_dbb683",
+    "de135bd05a0f323e": "reports/2026-12-13/F22_PurpleLlama_secret.gitleaks-gcp-api-key_de135b",
+    "deaa9570b792d6c9": "reports/2026-12-13/F31_PurpleLlama_secret.gitleaks-generic-api-key_deaa95",
+    "e03ac3239062e8d3": "reports/2026-12-13/F73_MetaPython_secret.gitleaks-private-key_e03ac3",
+    "e0e78cffbc0e9fa3": "reports/2026-12-13/F43_PurpleLlama_secret.gitleaks-private-key_e0e78c",
+    "e185d33b9c651750": "reports/2026-12-13/F23_PurpleLlama_secret.gitleaks-gcp-api-key_e185d3",
+    "e230b85f1cd22534": "reports/2026-12-13/F34_PurpleLlama_secret.gitleaks-private-key_e230b8",
+    "e3d262cf7e4864c1": "reports/2026-12-13/F58_PurpleLlama_secret.gitleaks-gcp-api-key_e3d262",
+    "e71bb816df19cd75": "reports/2026-12-13/F03_MetaPython_py.unsafe-deserialization_e71bb8",
+    "e78892390ec4fa03": "reports/2026-12-13/F47_PurpleLlama_secret.gitleaks-private-key_e78892",
+    "edfd923d200f1685": "reports/2026-12-13/F51_PurpleLlama_secret.gitleaks-private-key_edfd92",
+    "ee105b801f4f407d": "reports/2026-12-13/F55_PurpleLlama_secret.gitleaks-private-key_ee105b",
+    "ef43b13a2000dcbd": "reports/2026-12-13/F78_MetaPython_secret.gitleaks-private-key_ef43b1",
+    "f1f38a7091845141": "reports/2026-12-13/F15_PurpleLlama_secret.gitleaks-private-key_f1f38a",
+    "f7f961997a7767d6": "reports/2026-12-13/F86_MetaPython_secret.private-key_f7f961",
+    "f8c8bc41641a2d52": "reports/2026-12-13/F46_PurpleLlama_secret.gitleaks-gcp-api-key_f8c8bc",
+    "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
+  },
+  "last_push_seen": "2026-12-13T13:31:32Z",
+  "last_run": "2026-12-13T13:56:36.614137+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -1882,7 +1997,15 @@
       true,
       "2026-12-13"
     ],
+    "davidanson": [
+      true,
+      "2026-12-13"
+    ],
     "depends-on": [
+      true,
+      "2026-12-13"
+    ],
+    "dessant": [
       true,
       "2026-12-13"
     ],
@@ -1919,6 +2042,10 @@
       "2026-12-13"
     ],
     "google-github-actions": [
+      true,
+      "2026-12-13"
+    ],
+    "goreleaser": [
       true,
       "2026-12-13"
     ],
@@ -1962,6 +2089,10 @@
       true,
       "2026-12-13"
     ],
+    "mattraks": [
+      true,
+      "2026-12-13"
+    ],
     "medyagh": [
       true,
       "2026-12-13"
@@ -1971,6 +2102,10 @@
       "2026-12-13"
     ],
     "mozilla-actions": [
+      true,
+      "2026-12-13"
+    ],
+    "mxcl": [
       true,
       "2026-12-13"
     ],
@@ -2043,6 +2178,10 @@
       "2026-12-13"
     ],
     "shivammathur": [
+      true,
+      "2026-12-13"
+    ],
+    "shogo82148": [
       true,
       "2026-12-13"
     ],
@@ -2124,8 +2263,10 @@
     "npm:eslint-plugin-unused-imports": true,
     "npm:file-loader": true,
     "npm:framer-motion": true,
+    "npm:get-port-cli": true,
     "npm:gh-pages": true,
     "npm:html-loader": true,
+    "npm:http-server": true,
     "npm:iconv-lite": true,
     "npm:internaldocs-fb-helpers": true,
     "npm:jest": true,
@@ -2136,6 +2277,7 @@
     "npm:next-themes": true,
     "npm:ogx-client": true,
     "npm:papaparse": true,
+    "npm:playwright": true,
     "npm:prettier": true,
     "npm:prism-react-renderer": true,
     "npm:publint": true,
@@ -2165,6 +2307,7 @@
     "pypi:annotated-types": true,
     "pypi:anthropic": true,
     "pypi:anyio": true,
+    "pypi:async-lru": true,
     "pypi:asyncpg": true,
     "pypi:attrs": true,
     "pypi:autoevals": true,
@@ -2175,6 +2318,7 @@
     "pypi:boto3": true,
     "pypi:boto3-stubs": true,
     "pypi:breathe": true,
+    "pypi:cachetools": true,
     "pypi:certifi": true,
     "pypi:chardet": true,
     "pypi:charset-normalizer": true,
@@ -2199,11 +2343,18 @@
     "pypi:fire": true,
     "pypi:fissix": true,
     "pypi:future": true,
+    "pypi:google-api-core": true,
+    "pypi:google-api-python-client": true,
+    "pypi:google-auth": true,
+    "pypi:google-auth-httplib2": true,
     "pypi:google-genai": true,
+    "pypi:googleapis-common-protos": true,
+    "pypi:h11": true,
     "pypi:httpx": true,
     "pypi:httpx-aiohttp": true,
     "pypi:httpx2": true,
     "pypi:huggingface-hub": true,
+    "pypi:hypothesis": true,
     "pypi:idna": true,
     "pypi:ipykernel": true,
     "pypi:ipython": true,
@@ -2216,12 +2367,16 @@
     "pypi:langdetect": true,
     "pypi:langgraph": true,
     "pypi:linkify": true,
+    "pypi:llama-recipes": true,
+    "pypi:llama-stack-client": true,
     "pypi:lm-format-enforcer": true,
     "pypi:locust": true,
+    "pypi:markdown-it-py": true,
     "pypi:markitdown": true,
     "pypi:markupsafe": true,
     "pypi:matplotlib": true,
     "pypi:mcp": true,
+    "pypi:mdurl": true,
     "pypi:milvus-lite": true,
     "pypi:models-dev": true,
     "pypi:moreorless": true,
@@ -2244,20 +2399,31 @@
     "pypi:opentelemetry-sdk": true,
     "pypi:pandas": true,
     "pypi:pandas-stubs": true,
+    "pypi:paramiko": true,
+    "pypi:pdf2image": true,
+    "pypi:peewee": true,
     "pypi:peft": true,
     "pypi:pgvector": true,
     "pypi:pillow": true,
     "pypi:plotly": true,
     "pypi:ppk2-api": true,
     "pypi:pre-commit": true,
+    "pypi:prompt-toolkit": true,
+    "pypi:proto-plus": true,
+    "pypi:protobuf": true,
     "pypi:psycopg2-binary": true,
+    "pypi:pyaml": true,
     "pypi:pyarrow": true,
+    "pypi:pyasn1": true,
+    "pypi:pyasn1-modules": true,
     "pypi:pydantic": true,
     "pypi:pydantic-core": true,
     "pypi:pydot": true,
+    "pypi:pygments": true,
     "pypi:pyjwt": true,
     "pypi:pymilvus": true,
     "pypi:pymongo": true,
+    "pypi:pyparsing": true,
     "pypi:pypdf": true,
     "pypi:pyserial": true,
     "pypi:pyside6": true,
@@ -2270,8 +2436,10 @@
     "pypi:pytest-timeout": true,
     "pypi:pythainlp": true,
     "pypi:python-coveralls": true,
+    "pypi:python-dateutil": true,
     "pypi:python-dotenv": true,
     "pypi:pytrec-eval-terrier": true,
+    "pypi:pytz": true,
     "pypi:pyusb": true,
     "pypi:pyyaml": true,
     "pypi:qdrant-client": true,
@@ -2280,15 +2448,19 @@
     "pypi:requests": true,
     "pypi:rich": true,
     "pypi:rouge-score": true,
+    "pypi:rsa": true,
     "pypi:ruamel-yaml": true,
     "pypi:ruff": true,
+    "pypi:sacrebleu": true,
     "pypi:safetensors": true,
     "pypi:scikit-learn": true,
     "pypi:scipy": true,
     "pypi:seaborn": true,
+    "pypi:semgrep": true,
     "pypi:sentence-transformers": true,
     "pypi:sentencepiece": true,
     "pypi:setuptools": true,
+    "pypi:six": true,
     "pypi:smp": true,
     "pypi:smpclient": true,
     "pypi:sniffio": true,
@@ -2312,6 +2484,7 @@
     "pypi:structlog": true,
     "pypi:tabulate": true,
     "pypi:termcolor": true,
+    "pypi:tika": true,
     "pypi:tiktoken": true,
     "pypi:together": true,
     "pypi:tokenizers": true,
@@ -2326,8 +2499,10 @@
     "pypi:tqdm": true,
     "pypi:transformers": true,
     "pypi:tree-sitter": true,
+    "pypi:tree-sitter-cpp": true,
     "pypi:trl": true,
     "pypi:twine": true,
+    "pypi:typer": true,
     "pypi:types-psutil": true,
     "pypi:types-requests": true,
     "pypi:types-setuptools": true,
@@ -2335,10 +2510,14 @@
     "pypi:typesafe-sdk": true,
     "pypi:typing": true,
     "pypi:typing-extensions": true,
+    "pypi:typing-inspection": true,
+    "pypi:tzdata": true,
     "pypi:unstructured-client": true,
+    "pypi:uritemplate": true,
     "pypi:urllib3": true,
     "pypi:uvicorn": true,
     "pypi:volatile": true,
+    "pypi:wcwidth": true,
     "pypi:weaviate-client": true,
     "pypi:websockets": true,
     "pypi:wheel": true,
@@ -2352,15 +2531,19 @@
     "facebookincubator/FioSynth": "2026-12-08T07:43:43Z",
     "facebookincubator/ForgeArmory": "2026-10-28T14:23:51Z",
     "facebookincubator/GeoLift-Legacy": "2026-12-02T17:14:15Z",
-    "facebookincubator/Glean": "2026-12-12T16:14:11Z",
+    "facebookincubator/Glean": "2026-12-13T09:18:06Z",
     "facebookincubator/InjKit": "2026-12-10T10:40:37Z",
     "facebookincubator/MCGrad": "2026-12-08T22:35:35Z",
     "facebookincubator/Meta-open-sound": "2026-11-12T21:22:45Z",
-    "facebookincubator/MetaPython": "2026-12-12T08:48:53Z",
+    "facebookincubator/MetaPython": "2026-12-13T09:56:12Z",
+    "facebookincubator/Portal-Kernel": "2026-06-25T16:00:49Z",
     "facebookincubator/SocketRocket": "2026-11-25T00:19:27Z",
+    "facebookincubator/TTPForge": "2026-09-30T13:53:10Z",
+    "facebookincubator/Unity_Mixed_Reality_Accessibility": "2026-08-02T15:31:31Z",
+    "facebookincubator/Web-Tag-for-GoogleTagManager": "2026-09-19T00:03:16Z",
     "facebookincubator/Zurp": "2026-12-10T23:36:52Z",
     "facebookincubator/antlir": "2026-12-13T04:03:59Z",
-    "facebookincubator/axiom": "2026-12-12T22:45:38Z",
+    "facebookincubator/axiom": "2026-12-13T13:31:32Z",
     "facebookincubator/below": "2026-12-11T16:56:28Z",
     "facebookincubator/bpfjailer": "2026-11-19T21:41:17Z",
     "facebookincubator/buck2-change-detector": "2026-12-11T19:55:19Z",
@@ -2384,13 +2567,16 @@
     "facebookincubator/meta-code-verify": "2026-12-07T20:29:47Z",
     "facebookincubator/metaroce": "2026-12-13T07:36:07Z",
     "facebookincubator/muse-gadget-sdk": "2026-12-12T10:53:52Z",
+    "facebookincubator/nimble": "2026-09-21T18:48:04Z",
     "facebookincubator/observite": "2026-12-09T13:07:21Z",
     "facebookincubator/oculus-linux-kernel": "2026-12-09T12:07:24Z",
     "facebookincubator/oomd": "2026-11-25T15:31:22Z",
     "facebookincubator/optimism": "2026-12-11T19:45:26Z",
     "facebookincubator/pces": "2026-10-30T18:08:50Z",
+    "facebookincubator/qemu-wearables": "2026-07-29T18:03:59Z",
     "facebookincubator/reindeer": "2026-12-13T05:51:17Z",
     "facebookincubator/roxygen": "2026-12-13T05:51:10Z",
+    "facebookincubator/sado": "2026-10-07T12:17:47Z",
     "facebookincubator/scrut": "2026-12-12T21:33:11Z",
     "facebookincubator/sks": "2026-12-07T16:11:23Z",
     "facebookincubator/socket-lb": "2026-12-12T17:36:16Z",
@@ -2415,83 +2601,103 @@
     "facebookresearch/map-anything": "2026-12-12T03:02:30Z",
     "facebookresearch/momentum": "2026-12-13T01:36:09Z",
     "facebookresearch/project_superdex": "2026-12-13T05:45:33Z",
-    "meta-llama/PurpleLlama": "2026-12-08T14:31:11Z"
+    "meta-llama/PurpleLlama": "2026-12-08T14:31:11Z",
+    "meta-llama/llama-api-typescript": "2026-06-16T15:45:01Z"
+  },
+  "repo_value": {
+    "facebookincubator/AITemplate": 44,
+    "facebookincubator/Battery-Metrics": 20,
+    "facebookincubator/CP-Bench": 0,
+    "facebookincubator/CommutingZones": 0,
+    "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager": 5,
+    "facebookincubator/FBX2glTF": 29,
+    "facebookincubator/Facebook-Pixel-for-Wordpress": 12,
+    "facebookincubator/FioSynth": 13,
+    "facebookincubator/ForgeArmory": 7,
+    "facebookincubator/GeoLift-Legacy": 15,
+    "facebookincubator/Glean": 27,
+    "facebookincubator/InjKit": 12,
+    "facebookincubator/MCGrad": 12,
+    "facebookincubator/MY_ENUM": 0,
+    "facebookincubator/Meta-open-sound": 6,
+    "facebookincubator/MetaPython": 39,
+    "facebookincubator/Portal-Kernel": 0,
+    "facebookincubator/SafeC": 0,
+    "facebookincubator/SocketRocket": 47,
+    "facebookincubator/TTPForge": 11,
+    "facebookincubator/Unity_Mixed_Reality_Accessibility": 0,
+    "facebookincubator/Web-Tag-for-GoogleTagManager": 6,
+    "facebookincubator/Zurp": 14,
+    "facebookincubator/antlir": 13,
+    "facebookincubator/axiom": 13,
+    "facebookincubator/below": 39,
+    "facebookincubator/bpfjailer": 13,
+    "facebookincubator/buck2-change-detector": 12,
+    "facebookincubator/catalogue-of-api-solutions": 17,
+    "facebookincubator/cinderx": 20,
+    "facebookincubator/cutlass-fork": 0,
+    "facebookincubator/cuttlefish-wearables": 6,
+    "facebookincubator/dataclassgenerate": 13,
+    "facebookincubator/devmemtpm": 0,
+    "facebookincubator/dnf-plugin-cow": 0,
+    "facebookincubator/dynolog": 16,
+    "facebookincubator/fastmod": 32,
+    "facebookincubator/fbjni": 16,
+    "facebookincubator/fboss.bsp.kmods": 6,
+    "facebookincubator/fboss.bsp.nexthop": 12,
+    "facebookincubator/fizz": 27,
+    "facebookincubator/flowtorch": 3,
+    "facebookincubator/ft_utils": 12,
+    "facebookincubator/go-belt": 0,
+    "facebookincubator/go-qfext": 0,
+    "facebookincubator/go2chef": 0,
+    "facebookincubator/haberdashery": 6,
+    "facebookincubator/hsthrift": 13,
+    "facebookincubator/hwbits_lib": 0,
+    "facebookincubator/iks": 12,
+    "facebookincubator/infima": 17,
+    "facebookincubator/katran": 47,
+    "facebookincubator/language-capirca": 5,
+    "facebookincubator/later": 12,
+    "facebookincubator/meta-code-verify": 13,
+    "facebookincubator/meta-fbvuln": 0,
+    "facebookincubator/metaroce": 12,
+    "facebookincubator/muse-gadget-sdk": 52,
+    "facebookincubator/nimble": 14,
+    "facebookincubator/observite": 12,
+    "facebookincubator/oculus-linux-kernel": 13,
+    "facebookincubator/oomd": 35,
+    "facebookincubator/optimism": 12,
+    "facebookincubator/overture2osmjs": 0,
+    "facebookincubator/pces": 6,
+    "facebookincubator/qemu-wearables": 0,
+    "facebookincubator/reindeer": 15,
+    "facebookincubator/roxygen": 12,
+    "facebookincubator/rush": 0,
+    "facebookincubator/sado": 6,
+    "facebookincubator/scrut": 12,
+    "facebookincubator/senpai": 3,
+    "facebookincubator/signals_gateway_pixel_google_tag_manager_template": 10,
+    "facebookincubator/sks": 14,
+    "facebookincubator/socket-lb": 12,
+    "facebookincubator/strobelight": 9,
+    "facebookincubator/strobelight-libs": 12,
+    "facebookincubator/submitit": 31,
+    "facebookincubator/superconsole": 17,
+    "facebookincubator/tacquito": 13,
+    "facebookincubator/tintype": 12,
+    "facebookincubator/triton-shared": 6,
+    "meta-llama/PurpleLlama": 47,
+    "meta-llama/llama": 35,
+    "meta-llama/llama-api-python": 5,
+    "meta-llama/llama-api-typescript": 5,
+    "meta-llama/llama-cookbook": 35,
+    "meta-llama/llama-models": 35,
+    "meta-llama/prompt-ops": 11,
+    "meta-llama/synthetic-data-kit": 20
   },
   "rule_stats": {},
   "suppressed": {},
-  "wf_backfilled": [
-    "facebookresearch/atlas-lean",
-    "facebookresearch/ArtRL",
-    "facebookincubator/metaroce",
-    "facebookresearch/hand_tracking_toolkit",
-    "facebookresearch/lean_kernel_verify",
-    "facebookresearch/momentum",
-    "facebookresearch/project_superdex",
-    "facebookresearch/RAM",
-    "facebookincubator/antlir",
-    "facebookincubator/roxygen",
-    "facebookincubator/reindeer",
-    "facebookresearch/agentbox",
-    "facebookincubator/axiom",
-    "facebookincubator/scrut",
-    "facebookincubator/cinderx",
-    "facebookresearch/fairchem",
-    "facebookincubator/superconsole",
-    "facebookincubator/katran",
-    "facebookincubator/fizz",
-    "facebookincubator/hsthrift",
-    "facebookincubator/socket-lb",
-    "facebookresearch/faiss",
-    "facebookincubator/Glean",
-    "facebookincubator/muse-gadget-sdk",
-    "facebookincubator/MetaPython",
-    "facebookresearch/DCPerf",
-    "facebookincubator/AITemplate",
-    "facebookresearch/ReAgent",
-    "facebookresearch/logact",
-    "facebookresearch/map-anything",
-    "facebookincubator/buck2-change-detector",
-    "facebookincubator/optimism",
-    "facebookincubator/fastmod",
-    "facebookincubator/below",
-    "facebookincubator/fbjni",
-    "facebookincubator/iks",
-    "facebookincubator/Zurp",
-    "facebookincubator/fboss.bsp.nexthop",
-    "facebookincubator/InjKit",
-    "facebookincubator/dynolog",
-    "facebookincubator/tintype",
-    "facebookincubator/observite",
-    "facebookincubator/oculus-linux-kernel",
-    "facebookincubator/MCGrad",
-    "facebookincubator/catalogue-of-api-solutions",
-    "facebookincubator/dataclassgenerate",
-    "facebookincubator/Battery-Metrics",
-    "meta-llama/PurpleLlama",
-    "facebookincubator/FioSynth",
-    "facebookincubator/tacquito",
-    "facebookincubator/meta-code-verify",
-    "facebookincubator/sks",
-    "facebookincubator/Facebook-Pixel-for-Wordpress",
-    "facebookincubator/infima",
-    "facebookincubator/later",
-    "facebookincubator/GeoLift-Legacy",
-    "facebookincubator/strobelight-libs",
-    "facebookincubator/oomd",
-    "facebookincubator/SocketRocket",
-    "facebookincubator/bpfjailer",
-    "facebookincubator/submitit",
-    "facebookincubator/ft_utils",
-    "facebookincubator/Meta-open-sound",
-    "facebookincubator/fboss.bsp.kmods",
-    "facebookincubator/triton-shared",
-    "facebookincubator/cuttlefish-wearables",
-    "facebook/facebook.github.io",
-    "facebookincubator/strobelight",
-    "facebookincubator/pces",
-    "facebookincubator/ForgeArmory",
-    "facebookincubator/haberdashery"
-  ],
   "wf_sha": {
     "facebook/facebook.github.io/.github/workflows/pages.yml": "e54a8cae62163248d2376ea2d9a3b03f18246041",
     "facebookincubator/AITemplate/.github/workflows/docs.yaml": "3ebf6640df07cfdca2cd781f70d0bc48cd43010c",
@@ -2538,6 +2744,15 @@
     "facebookincubator/MetaPython/.github/workflows/tail-call.yml": "b949e3db24fa6074fbc90107ae5604c3cf28045c",
     "facebookincubator/MetaPython/.github/workflows/verify-ensurepip-wheels.yml": "89083b65d71bfa362dbc7dde2371d3d760fafd22",
     "facebookincubator/MetaPython/.github/workflows/verify-expat.yml": "ce1ae0ee8a77fcaec7e6ae8de121faa285057230",
+    "facebookincubator/TTPForge/.github/workflows/codeql.yaml": "8f219ed3aa456616c16de128f1738e6043bffe7c",
+    "facebookincubator/TTPForge/.github/workflows/delete-old-wf.yaml": "a99669b0cc224e0f88dc9c003fe60ee78ac2d73e",
+    "facebookincubator/TTPForge/.github/workflows/goreleaser.yaml": "8857f8d8063a5ca179a3c1e2a4b9b9cf576fe73a",
+    "facebookincubator/TTPForge/.github/workflows/markdownlint.yaml": "27e6bb775d607f912ef537b1988b144f687dca93",
+    "facebookincubator/TTPForge/.github/workflows/meta-labeler.yaml": "79ccf28b7e6404ebd542e1b76c2df919a9ca8f84",
+    "facebookincubator/TTPForge/.github/workflows/meta-sync-labels.yaml": "ac7bf515b5d3d1fd4f8e3b5d369a2785a006c0c0",
+    "facebookincubator/TTPForge/.github/workflows/pre-commit.yaml": "3f8c3d0dce5ef12d7b3187e8ae55a1cca19ab0a2",
+    "facebookincubator/TTPForge/.github/workflows/semgrep.yaml": "94a8bc623063b36bfee66640415f270077269394",
+    "facebookincubator/TTPForge/.github/workflows/tests.yaml": "fb5fad239f1f11dd722dd4743faf7fbc3a13e02f",
     "facebookincubator/antlir/.github/workflows/build-appliance.yml": "17a6430367962b57dd3eb4886c299f7c35d84a4c",
     "facebookincubator/antlir/.github/workflows/ci.yml": "1c1a5dc0737a6467c4d1c2ed46a6432f13440c03",
     "facebookincubator/antlir/.github/workflows/docs.yml": "9feb1aef5e1790a9b0526a96a61148fd1f8f9514",
@@ -2593,14 +2808,19 @@
     "facebookincubator/muse-gadget-sdk/.github/workflows/xplat-libraries.yml": "af4bc35a0978c504e5c438ae5cc8055abd7a9890",
     "facebookincubator/muse-gadget-sdk/.github/workflows/xplat.yml": "78decfadb218a8460d0b95d8364e0805233beec8",
     "facebookincubator/muse-gadget-sdk/.github/workflows/zephyr.yml": "2abd50ed6f449f40b0d3db8add19cd0aa9436724",
+    "facebookincubator/nimble/.github/workflows/linux-build.yml": "f830a7cf0e5a4cdc35d86dd289dc8789911b1f47",
+    "facebookincubator/nimble/.github/workflows/sanity_check.yml": "dd422627f82f4dceeff834283255cc1e043b04e0",
+    "facebookincubator/nimble/.github/workflows/velox-status.yml": "add5786bfac8d2b8089771001964bab999279acd",
     "facebookincubator/oomd/.github/workflows/ci.yml": "40a96b5ddf254e33ca71d348187d429b13351558",
     "facebookincubator/optimism/.github/workflows/axislab-notary.yml": "7600cd92ed25bffb81e2ed85b59b7f34bfbd5f99",
     "facebookincubator/pces/.github/workflows/e2e-test.yml": "097c29a0bf4947689cfeef31b3e99b38d4dff50f",
     "facebookincubator/pces/.github/workflows/go-build.yml": "ff56bfcb861841871b2c9c9a7615835cc38234de",
+    "facebookincubator/qemu-wearables/.github/workflows/lockdown.yml": "d5e1265cffb3920219b6a6ac7afeaff12289eb70",
     "facebookincubator/reindeer/.github/workflows/build-and-test.yml": "9d2dba30806c8b23c8590c0157ff109f89d2a65b",
     "facebookincubator/reindeer/.github/workflows/release.yml": "d97ba8bf1b5b5d827b64dd658a0b0d31e961a5c7",
     "facebookincubator/roxygen/.github/workflows/ci.yml": "3ef03f6b04ecd11fd782941c6272cefa2f88454d",
     "facebookincubator/roxygen/.github/workflows/release.yml": "32cd322c098d2e78e2cec2fa9fa3798177cb839d",
+    "facebookincubator/sado/.github/workflows/build.yml": "c17bd74b7951238101decc6d70b70b36c9ebdda2",
     "facebookincubator/scrut/.github/workflows/docker-image.yml": "ea6b1419913cd95afb98a170a8aa025cabda34fd",
     "facebookincubator/scrut/.github/workflows/generate-dotslash.yml": "788f4c97bcc1fedb43a2a961dbfe8377880376c5",
     "facebookincubator/scrut/.github/workflows/publish-create.yml": "90ed4dcda8d6e2e493b20aadedb052256e2184cc",
@@ -2710,7 +2930,11 @@
     "facebookresearch/project_superdex/.github/workflows/wheels.yml": "74d404ec4194ef2f90b0accd29b86e37d80a7caa",
     "meta-llama/PurpleLlama/.github/workflows/lint.yml": "b22601bf0ec3e64e5bea9163a2828a02d43024d8",
     "meta-llama/PurpleLlama/.github/workflows/sites_deployment.yml": "c84c6c8dd5c7d167db6986554e400275849a0a4e",
-    "meta-llama/PurpleLlama/.github/workflows/tests.yml": "2dcb7fc2b191f0cd978fa9d7769e4a4bcb4ae444"
+    "meta-llama/PurpleLlama/.github/workflows/tests.yml": "2dcb7fc2b191f0cd978fa9d7769e4a4bcb4ae444",
+    "meta-llama/llama-api-typescript/.github/workflows/ci.yml": "76e5d12ab1f0d7ba981ae031d7744180de32ef8b",
+    "meta-llama/llama-api-typescript/.github/workflows/examples.yml": "52a583e280de0e043e09960ac6d68f96f00eea32",
+    "meta-llama/llama-api-typescript/.github/workflows/publish-npm.yml": "682ce2568aad9e0e88000d3691ff55522d11f8e0",
+    "meta-llama/llama-api-typescript/.github/workflows/release-doctor.yml": "ee8cce04b43bfda4b3176149d53f14e95720ccdc"
   },
   "wf_uses": {
     "facebook/facebook.github.io/.github/workflows/pages.yml": [
@@ -4233,6 +4457,150 @@
         26
       ]
     ],
+    "facebookincubator/TTPForge/.github/workflows/codeql.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        28
+      ],
+      [
+        "github",
+        "codeql-action",
+        "v4",
+        31
+      ],
+      [
+        "github",
+        "codeql-action",
+        "v4",
+        37
+      ],
+      [
+        "github",
+        "codeql-action",
+        "v4",
+        40
+      ]
+    ],
+    "facebookincubator/TTPForge/.github/workflows/delete-old-wf.yaml": [
+      [
+        "Mattraks",
+        "delete-workflow-runs",
+        "9835e4abbefe04992885a989df6e3f61ddd60117",
+        15
+      ]
+    ],
+    "facebookincubator/TTPForge/.github/workflows/goreleaser.yaml": [
+      [
+        "actions",
+        "checkout",
+        "8ade135a41bc03ea155e62e844d188df1ea18608",
+        14
+      ],
+      [
+        "actions",
+        "setup-go",
+        "0a12ed9d6a96ab950c8f026ed9f722fe0da7ef32",
+        20
+      ],
+      [
+        "goreleaser",
+        "goreleaser-action",
+        "5742e2a039330cbb23ebf35f046f814d4c6ff811",
+        28
+      ]
+    ],
+    "facebookincubator/TTPForge/.github/workflows/markdownlint.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        14
+      ],
+      [
+        "DavidAnson",
+        "markdownlint-cli2-action",
+        "v13",
+        16
+      ]
+    ],
+    "facebookincubator/TTPForge/.github/workflows/meta-labeler.yaml": [
+      [
+        "actions",
+        "labeler",
+        "ac9175f8a1f3625fd0d4fb234536d26811351594",
+        15
+      ]
+    ],
+    "facebookincubator/TTPForge/.github/workflows/meta-sync-labels.yaml": [
+      [
+        "actions",
+        "checkout",
+        "8ade135a41bc03ea155e62e844d188df1ea18608",
+        15
+      ],
+      [
+        "EndBug",
+        "label-sync",
+        "da00f2c11fdb78e4fae44adac2fdd713778ea3e8",
+        20
+      ]
+    ],
+    "facebookincubator/TTPForge/.github/workflows/pre-commit.yaml": [
+      [
+        "actions",
+        "checkout",
+        "692973e3d937129bcbf40652eb9f2f61becf3332",
+        14
+      ],
+      [
+        "actions",
+        "setup-python",
+        "82c7e631bb3cdc910f68e0081d67478d79c6982d",
+        17
+      ],
+      [
+        "actions",
+        "setup-go",
+        "cdcb36043654635271a94b9a6d1392de5bb323a7",
+        22
+      ]
+    ],
+    "facebookincubator/TTPForge/.github/workflows/semgrep.yaml": [
+      [
+        "actions",
+        "checkout",
+        "8ade135a41bc03ea155e62e844d188df1ea18608",
+        17
+      ],
+      [
+        "returntocorp",
+        "semgrep-action",
+        "549796168c0ddcb9149b10a0e79e5f6522f50797",
+        18
+      ]
+    ],
+    "facebookincubator/TTPForge/.github/workflows/tests.yaml": [
+      [
+        "actions",
+        "checkout",
+        "b4ffde65f46336ab88eb53be808477a3936bae11",
+        14
+      ],
+      [
+        "actions",
+        "setup-go",
+        "0c52d547c9bc32b1aa3301fd7a9cb496313a4491",
+        17
+      ],
+      [
+        "shogo82148",
+        "actions-goveralls",
+        "7b1bd2871942af030d707d6574e5f684f9891fb2",
+        26
+      ]
+    ],
     "facebookincubator/antlir/.github/workflows/build-appliance.yml": [
       [
         "actions",
@@ -5591,6 +5959,66 @@
         38
       ]
     ],
+    "facebookincubator/nimble/.github/workflows/linux-build.yml": [
+      [
+        "apache",
+        "infrastructure-actions",
+        "0731ee889b6301db2001a2a307b4fe4e4f8d3dc8",
+        40
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        46
+      ],
+      [
+        "apache",
+        "infrastructure-actions",
+        "0731ee889b6301db2001a2a307b4fe4e4f8d3dc8",
+        84
+      ]
+    ],
+    "facebookincubator/nimble/.github/workflows/sanity_check.yml": [
+      [
+        "actions",
+        "checkout",
+        "08c6903cd8c0fde910a37f88322edcfb5dd907a8",
+        35
+      ],
+      [
+        "actions",
+        "setup-python",
+        "e797f83bcb11b83ae66e0230d6156d7c80228e7c",
+        38
+      ],
+      [
+        "pre-commit",
+        "action",
+        "2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd",
+        39
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        78
+      ]
+    ],
+    "facebookincubator/nimble/.github/workflows/velox-status.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        41
+      ],
+      [
+        "schneegans",
+        "dynamic-badges-action",
+        "e9a478b16159b4d31420099ba146cdc50f134483",
+        96
+      ]
+    ],
     "facebookincubator/oomd/.github/workflows/ci.yml": [
       [
         "actions",
@@ -5627,6 +6055,14 @@
         "setup-go",
         "v4",
         35
+      ]
+    ],
+    "facebookincubator/qemu-wearables/.github/workflows/lockdown.yml": [
+      [
+        "dessant",
+        "repo-lockdown",
+        "v2",
+        16
       ]
     ],
     "facebookincubator/reindeer/.github/workflows/build-and-test.yml": [
@@ -5803,6 +6239,20 @@
         "crates-io-auth-action",
         "c6f97d42243bad5fab37ca0427f495c86d5b1a18",
         136
+      ]
+    ],
+    "facebookincubator/sado/.github/workflows/build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        23
+      ],
+      [
+        "mxcl",
+        "xcodebuild",
+        "v1",
+        25
       ]
     ],
     "facebookincubator/scrut/.github/workflows/docker-image.yml": [
@@ -11873,5 +12323,6 @@
         56
       ]
     ]
-  }
+  },
+  "wf_uses_done": true
 }

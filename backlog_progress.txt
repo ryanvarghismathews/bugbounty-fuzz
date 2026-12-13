@@ -1,1 +1,1 @@
-deep-read 36/113 eligible repos (32%) | resuming 21 | updated 2026-12-13T11:58Z
+scanned 40/1623 eligible repos (2%) | resuming 21 | updated 2026-12-13T14:04Z
