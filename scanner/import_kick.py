@@ -1,0 +1,120 @@
+#!/usr/bin/env python3
+"""Keep the private import running even when GitHub skips its hourly schedule.
+
+GitHub often drops scheduled runs (on Dec 13 only one of about fifteen hourly imports fired),
+and the public scan can't start a private workflow without an extra token. So any private
+workflow that does get to run can call this:
+
+  python3 scanner/import_kick.py gate <minutes>
+      For a backup schedule inside import-drops itself. Writes run=false to $GITHUB_OUTPUT when
+      another import started less than <minutes> ago or is still running, so a backup slot costs
+      almost nothing when the main slot already ran. Unknown state means run=true.
+
+  python3 scanner/import_kick.py kick <hours>
+      For other workflows (health). Starts import-drops when the newest import is older than
+      <hours> (or there has never been one) and none is queued or running.
+
+Uses only GITHUB_TOKEN (needs actions: read for gate, actions: write for kick). Never fails the
+job: problems are logged and the step exits 0.
+"""
+from __future__ import annotations
+
+import datetime as dt
+import os
+import sys
+
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+from scanner.common import log  # noqa: E402
+from scanner.gh import GitHub  # noqa: E402
+
+WORKFLOW = "import-drops.yml"
+BUSY = {"queued", "in_progress", "waiting", "pending", "requested"}
+
+
+def _ts(s: str) -> dt.datetime | None:
+    try:
+        return dt.datetime.fromisoformat((s or "").replace("Z", "+00:00"))
+    except ValueError:
+        return None
+
+
+def other_runs(gh: GitHub, repo: str, own_run_id: str = "") -> list[dict] | None:
+    """Recent import-drops runs other than this one; None when the API can't be read."""
+    d = gh.get(f"/repos/{repo}/actions/workflows/{WORKFLOW}/runs?per_page=10")
+    if not isinstance(d, dict) or "workflow_runs" not in d:
+        return None
+    return [r for r in d["workflow_runs"] if str(r.get("id", "")) != str(own_run_id)]
+
+
+def gate(runs: list[dict] | None, minutes: float, now: dt.datetime) -> tuple[bool, str]:
+    if runs is None:
+        return True, "can't read recent imports; running to be safe"
+    for r in runs:
+        if r.get("status") in BUSY:
+            return False, f"another import is {r.get('status')}; skipping this backup slot"
+    starts = [t for t in (_ts(r.get("created_at", "")) for r in runs) if t]
+    if starts:
+        age = (now - max(starts)).total_seconds() / 60
+        if age < minutes:
+            return False, f"last import started {age:.0f} min ago (< {minutes:g}); skipping"
+        return True, f"last import started {age:.0f} min ago; running"
+    return True, "no earlier import found; running"
+
+
+def needs_kick(runs: list[dict] | None, hours: float, now: dt.datetime) -> tuple[bool, str]:
+    if runs is None:
+        return False, "can't read recent imports; not starting one"
+    if any(r.get("status") in BUSY for r in runs):
+        return False, "an import is already queued or running"
+    starts = [t for t in (_ts(r.get("created_at", "")) for r in runs) if t]
+    if not starts:
+        return True, "no import has ever run; starting one"
+    age = (now - max(starts)).total_seconds() / 3600
+    if age >= hours:
+        return True, f"last import started {age:.1f}h ago (limit {hours:g}h); starting one"
+    return False, f"last import started {age:.1f}h ago; fine"
+
+
+def _out(key: str, val: str) -> None:
+    p = os.environ.get("GITHUB_OUTPUT")
+    if p:
+        with open(p, "a", encoding="utf-8") as fh:
+            fh.write(f"{key}={val}\n")
+
+
+def main(argv: list[str]) -> int:
+    if len(argv) < 3 or argv[1] not in ("gate", "kick"):
+        log("usage: import_kick.py gate <minutes> | kick <hours>")
+        _out("run", "true")
+        return 0
+    mode = argv[1]
+    try:
+        limit = float(argv[2])
+    except ValueError:
+        log(f"bad number {argv[2]!r}")
+        _out("run", "true")
+        return 0
+    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    gh = GitHub()
+    now = dt.datetime.now(dt.timezone.utc)
+    runs = other_runs(gh, repo, os.environ.get("GITHUB_RUN_ID", "")) if repo else None
+    if mode == "gate":
+        go, why = gate(runs, limit, now)
+        log(f"import gate: {why}")
+        _out("run", "true" if go else "false")
+        return 0
+    go, why = needs_kick(runs, limit, now)
+    log(f"import kick: {why}")
+    if go:
+        ref = os.environ.get("GITHUB_REF_NAME") or "main"
+        gh.dispatch_workflow(repo, WORKFLOW, ref, {})
+        ok = gh.last_status == 204
+        log(f"import kick: start request -> HTTP {gh.last_status}" + ("" if ok else " (the hourly schedule stays the fallback)"))
+        _out("kicked", "true" if ok else "false")
+    else:
+        _out("kicked", "false")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main(sys.argv))
