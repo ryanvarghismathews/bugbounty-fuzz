@@ -19,7 +19,8 @@
     "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager",
     "facebookincubator/cinderx",
     "facebookincubator/jupyterhub_fb_authenticator",
-    "facebook/facebook.github.io"
+    "facebook/facebook.github.io",
+    "facebookincubator/AITemplate"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -165,7 +166,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:39:28.856616+00:00",
+  "last_run": "2026-12-13T09:39:31.945418+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
