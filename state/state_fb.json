@@ -70,7 +70,12 @@
     "facebookresearch/brain2qwerty",
     "facebookresearch/ocean",
     "facebookresearch/project_superdex",
-    "facebookresearch/projectaria_tools"
+    "facebookresearch/projectaria_tools",
+    "facebookresearch/coconut",
+    "facebookresearch/balance",
+    "facebookresearch/boxer",
+    "facebookresearch/recipes",
+    "facebookresearch/HolisticTraceAnalysis"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -143,7 +148,12 @@
     "facebookresearch/brain2qwerty",
     "facebookresearch/ocean",
     "facebookresearch/project_superdex",
-    "facebookresearch/projectaria_tools"
+    "facebookresearch/projectaria_tools",
+    "facebookresearch/coconut",
+    "facebookresearch/balance",
+    "facebookresearch/boxer",
+    "facebookresearch/recipes",
+    "facebookresearch/HolisticTraceAnalysis"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -162,6 +172,7 @@
     "facebookincubator/velox": "e214f126a910e43f438118b0048f1392c67648b9",
     "facebookresearch/AugLy": "51a6e6f7913d6ee759b9aa326a326f9e730516bf",
     "facebookresearch/Detic": "436cda2a2347df60a7c66daca0e8c59f93dc5e79",
+    "facebookresearch/HolisticTraceAnalysis": "6bdc67c9cabf4ed73b380d50d7c1b04d5991b71a",
     "facebookresearch/HyperAgents": "59a68f672dfb92c74aeb7e61535d776fb36e172d",
     "facebookresearch/ImageBind": "53680b02d7e37b19b124fa37bae4b6c98c38f5be",
     "facebookresearch/Kats": "6eee3e74d61a10a117b6cac706bf68505a6c25fd",
@@ -173,9 +184,12 @@
     "facebookresearch/ai4animationpy": "0feae690aebd0a4cb47a084577a50a937dd7edd1",
     "facebookresearch/audiocraft": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
     "facebookresearch/audioseal": "2776985b67a47866b5f40d0c47c831cae9f9eadb",
+    "facebookresearch/balance": "f4abcfbe2acc772b8b9c4acc16d785a113874898",
     "facebookresearch/blt": "9774ed4fcc78313f9f218295f3d7e4decdadf2ae",
+    "facebookresearch/boxer": "3fd6a70594a923dbf72d6b7585a0c05ac34b7019",
     "facebookresearch/brain2qwerty": "5f9889621d0df391c5aab37c996683d308e6e926",
     "facebookresearch/co-tracker": "82e02e8029753ad4ef13cf06be7f4fc5facdda4d",
+    "facebookresearch/coconut": "27273cb8cca4bb763c041a63b036d0c3b7cbbb48",
     "facebookresearch/context-language-models": "46608f8d40b64eae1589c3f1f460f9a8f44f9029",
     "facebookresearch/detectron2": "120de07ce38535a4ad7de8b0d88112a6d4f693c5",
     "facebookresearch/dinov2": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
@@ -204,6 +218,7 @@
     "facebookresearch/projectaria_tools": "16c35acfcd2a31e9dee1ebb0cd0831c07f028913",
     "facebookresearch/pytorch3d": "590f1630a5c83e053d7f34af2b2c0b4cb3794282",
     "facebookresearch/pytorchvideo": "2ac6ed361309cb25144636ad82dd8bd6a4970e0c",
+    "facebookresearch/recipes": "a211517af0f8e38e0db00994636234355935bf1e",
     "facebookresearch/sam-3d-body": "b5c765a0d89d789985e186d396315e7590887b94",
     "facebookresearch/sam-3d-objects": "f91db411c50efee93d8db7aeb323885650f6f722",
     "facebookresearch/sam-audio": "bb4c6999d2677c7402360e426afc01ddfad6dce0",
@@ -224,6 +239,33 @@
     "meta-llama/llama-api-typescript": "7e74206ac2bd4a489a1b17a08ec7b98e3093faff",
     "meta-llama/llama-models": "0e0b8c519242d5833d8c11bffc1232b77ad7f301",
     "meta-llama/llama-stack": "4c20a572242fcad0756024243e114503964661fd"
+  },
+  "health": {
+    "ai_configured": [
+      "groq",
+      "cloudflare"
+    ],
+    "ai_exhausted": {},
+    "ai_up": [
+      "groq",
+      "cloudflare"
+    ],
+    "errors": 0,
+    "pool": "private",
+    "rule_files_failed": [],
+    "semgrep_local_failures": 0,
+    "semgrep_pack_failures": 0,
+    "semgrep_runs": 5,
+    "time": "2026-12-13T17:30:43+00:00",
+    "tokens": {
+      "cap_per_key": 30000,
+      "date": "2026-12-13",
+      "denied": 0,
+      "dry": [],
+      "pool": "private",
+      "used": {}
+    },
+    "tools_missing": []
   },
   "history_scanned": [
     "facebookresearch/Ad-Library-API-Script-Repository",
@@ -558,7 +600,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T16:26:55Z",
-  "last_run": "2026-12-13T17:26:22.209011+00:00",
+  "last_run": "2026-12-13T17:30:43.605909+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -1732,6 +1774,7 @@
     "npm:framer-motion": true,
     "npm:friendly-errors-webpack-plugin": true,
     "npm:graphql": true,
+    "npm:hast-util-is-element": true,
     "npm:html-webpack-plugin": true,
     "npm:iconv-lite": true,
     "npm:image-webpack-loader": true,
@@ -1895,6 +1938,7 @@
     "pypi:demucs": true,
     "pypi:deprecated": true,
     "pypi:deprecation": true,
+    "pypi:diff-diff": true,
     "pypi:dill": true,
     "pypi:distro": true,
     "pypi:dm-tree": true,
@@ -2009,7 +2053,9 @@
     "pypi:julius": true,
     "pypi:jupyter": true,
     "pypi:jupyter-book": true,
+    "pypi:jupyterlab": true,
     "pypi:jupytext": true,
+    "pypi:kaleido": true,
     "pypi:kaolin": true,
     "pypi:kenlm": true,
     "pypi:keras": true,
@@ -2066,6 +2112,7 @@
     "pypi:mypy": true,
     "pypi:myst-parser": true,
     "pypi:natsort": true,
+    "pypi:nbconvert": true,
     "pypi:nbval": true,
     "pypi:neo4j": true,
     "pypi:nest-asyncio": true,
@@ -2129,6 +2176,7 @@
     "pypi:pandas": true,
     "pypi:pandas-stubs": true,
     "pypi:parameterized": true,
+    "pypi:patsy": true,
     "pypi:pdoc3": true,
     "pypi:peft": true,
     "pypi:pesq": true,
@@ -2250,8 +2298,10 @@
     "pypi:sentence-splitter": true,
     "pypi:sentence-transformers": true,
     "pypi:sentencepiece": true,
+    "pypi:session-info": true,
     "pypi:setuptools": true,
     "pypi:setuptools-git": true,
+    "pypi:setuptools-scm": true,
     "pypi:sglang": true,
     "pypi:shellcheck-py": true,
     "pypi:simplejson": true,
@@ -2308,6 +2358,7 @@
     "pypi:tensorflow-text": true,
     "pypi:tensorstore": true,
     "pypi:termcolor": true,
+    "pypi:testslide": true,
     "pypi:textdescriptives": true,
     "pypi:tf-keras": true,
     "pypi:threadpoolctl": true,
@@ -2324,6 +2375,7 @@
     "pypi:torch": true,
     "pypi:torch-dftd": true,
     "pypi:torch-geometric": true,
+    "pypi:torch-model-archiver": true,
     "pypi:torch-sim-atomistic": true,
     "pypi:torchaudio": true,
     "pypi:torchcodec": true,
@@ -2331,6 +2383,8 @@
     "pypi:torchdiffeq": true,
     "pypi:torchmetrics": true,
     "pypi:torchrec-nightly": true,
+    "pypi:torchserve": true,
+    "pypi:torchsnapshot-nightly": true,
     "pypi:torchtext": true,
     "pypi:torchtnt": true,
     "pypi:torchtune": true,
@@ -3244,6 +3298,12 @@
   },
   "rule_stats": {},
   "suppressed": {},
+  "token_ledger": {
+    "date": "2026-12-13",
+    "denied": 0,
+    "dry": [],
+    "used": {}
+  },
   "wf_backfilled": [],
   "wf_sha": {
     "facebook/facebook.github.io/.github/workflows/pages.yml": "e54a8cae62163248d2376ea2d9a3b03f18246041",
