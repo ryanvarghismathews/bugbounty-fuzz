@@ -55,6 +55,7 @@ class Provider:
         self.endpoint = spec["endpoint"]
         self.model = spec["model"]
         self.token = os.environ.get(spec["key_env"], "")
+        self.prime_only = bool(spec.get("prime_only", False))  # only used in the big prime sweep
         self.exhausted = False
         self.reason = ""
 
@@ -67,8 +68,10 @@ class DeepReader:
         self.cfg = cfg
         self.enabled = bool(cfg.get("enabled", False))
         specs = cfg.get("providers") or DEFAULT_PROVIDERS
+        prime = bool(os.environ.get("PRIME"))   # set only on the manual big-sweep dispatch
         self.providers = [Provider(s) for s in specs]
-        self.active = [p for p in self.providers if p.token]
+        # prime-only providers (e.g. NVIDIA) join the pool ONLY on the big sweep
+        self.active = [p for p in self.providers if p.token and (prime or not p.prime_only)]
         self.max_files = int(cfg.get("max_files_per_run", 150))
         self.max_bytes = int(cfg.get("max_file_bytes", 60000))
         self.spacing = float(cfg.get("seconds_between_calls", 2))

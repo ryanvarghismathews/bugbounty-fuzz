@@ -71,9 +71,12 @@ jobs:
           CEREBRAS_API_KEY: ${{ secrets.CEREBRAS_API_KEY }}
           OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           SCAN_PAT: ${{ secrets.SCAN_PAT }}
           BACKLOG_PER_RUN: ${{ inputs.backlog_repos }}
           DEEPREAD_MAX_FILES: ${{ inputs.deepread_files }}
+          # prime mode = this manual run set deepread_files; only then does NVIDIA join the pool
+          PRIME: ${{ inputs.deepread_files != '' && '1' || '' }}
         run: |
           D="$(date -u +%F)"
           # every byte of scan output goes into the log, which is encrypted into the drop.
