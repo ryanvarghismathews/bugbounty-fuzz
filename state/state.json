@@ -24,7 +24,8 @@
     "facebookincubator/Battery-Metrics",
     "facebookincubator/Bowler",
     "facebookincubator/CG-SQL",
-    "facebookincubator/CP-Bench"
+    "facebookincubator/CP-Bench",
+    "facebookincubator/CP4M"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -51,7 +52,8 @@
     "facebookincubator/Battery-Metrics",
     "facebookincubator/Bowler",
     "facebookincubator/CG-SQL",
-    "facebookincubator/CP-Bench"
+    "facebookincubator/CP-Bench",
+    "facebookincubator/CP4M"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -152,6 +154,7 @@
     "facebookincubator/Bowler": "92c9eeb7eebab8a1b65a989d0cf3b4947773ea2b",
     "facebookincubator/CG-SQL": "c32ca40310a322e82ec4d6d863d77eed1633ef02",
     "facebookincubator/CP-Bench": "bc4343097f9dd77b6136d4608b76617b4cf78214",
+    "facebookincubator/CP4M": "f40ce475ef740df7871f840c164e4aaebb79dc92",
     "facebookincubator/ConversionsAPI-Client-for-GoogleTagManager": "4a9505d9d5fe3112b9f756d96ac82b65ba25da14",
     "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager": "f33845b19e87df52e6e1a59966399558b7ad2ca0",
     "facebookincubator/Facebook-Pixel-for-Wordpress": "2e912cf1278108e3ed6d96f2a7357340f79a6487",
@@ -170,7 +173,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:39:43.115484+00:00",
+  "last_run": "2026-12-13T09:39:55.538206+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3078,6 +3081,58 @@
         "github-pages-deploy-action",
         "releases/v3",
         22
+      ]
+    ],
+    "facebookincubator/CP4M/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        11
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3",
+        13
+      ]
+    ],
+    "facebookincubator/CP4M/.github/workflows/docker-publish.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        36
+      ],
+      [
+        "sigstore",
+        "cosign-installer",
+        "6e04d228eb30da1757ee4e1dd75a0ec73a653e06",
+        42
+      ],
+      [
+        "docker",
+        "setup-buildx-action",
+        "f95db51fddba0c2d1ec667646a06c2ce06100226",
+        50
+      ],
+      [
+        "docker",
+        "login-action",
+        "343f7c4344506bcbf9b4de18042ae17996df046d",
+        56
+      ],
+      [
+        "docker",
+        "metadata-action",
+        "96383f45573cb7f253c731d3b3ab81c87ef81934",
+        66
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "0565240e2d4ab88bba5387d719585280857ece09",
+        74
       ]
     ],
     "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/build-and-upload.yml": [
