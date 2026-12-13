@@ -223,7 +223,11 @@
     "facebookresearch/AudioDec",
     "facebookresearch/AudioMAE",
     "facebookresearch/AuditoryLocalizationTraining",
-    "facebookresearch/AuditoryPerceptionRangeBias"
+    "facebookresearch/AuditoryPerceptionRangeBias",
+    "facebookresearch/AugLy",
+    "facebookresearch/Augur",
+    "facebookresearch/AutoAvatar",
+    "facebookresearch/AutoCAT"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -449,7 +453,11 @@
     "facebookresearch/AudioDec",
     "facebookresearch/AudioMAE",
     "facebookresearch/AuditoryLocalizationTraining",
-    "facebookresearch/AuditoryPerceptionRangeBias"
+    "facebookresearch/AuditoryPerceptionRangeBias",
+    "facebookresearch/AugLy",
+    "facebookresearch/Augur",
+    "facebookresearch/AutoAvatar",
+    "facebookresearch/AutoCAT"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -717,6 +725,10 @@
     "facebookresearch/AudioMAE": "bd60e29651285f80d32a6405082835ad26e6f19f",
     "facebookresearch/AuditoryLocalizationTraining": "1ab3d9b3f179c8a4a764592f6b064e12a7890507",
     "facebookresearch/AuditoryPerceptionRangeBias": "07ee645af84d5971361e50eabebc1d0692aac77a",
+    "facebookresearch/AugLy": "51a6e6f7913d6ee759b9aa326a326f9e730516bf",
+    "facebookresearch/Augur": "fbbd8262266e3c794f7f6d17ebbce3f7b4cb0362",
+    "facebookresearch/AutoAvatar": "cf1253de8d7d0a5e6a16a55b4bd6d42f0aed5bc7",
+    "facebookresearch/AutoCAT": "55a034d40b8a90d9a9260824284aa1389a638fb4",
     "facebookresearch/BalancingGroups": "72d31e56e168b8ab03348810d4c5bac0f8a90a7a",
     "facebookresearch/CIMemories": "e39806e92ec66db120c0f3b73c9cb105e7ff5314",
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
@@ -800,7 +812,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T19:12:19+00:00",
+    "time": "2026-12-13T19:23:06+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -959,7 +971,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T19:12:19.284908+00:00",
+  "last_run": "2026-12-13T19:23:06.501665+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3298,6 +3310,7 @@
     "pypi:asyncio": true,
     "pypi:asyncpg": true,
     "pypi:attrs": true,
+    "pypi:audioread": true,
     "pypi:auditnlg": true,
     "pypi:augly": true,
     "pypi:autoevals": true,
@@ -3374,6 +3387,7 @@
     "pypi:dask": true,
     "pypi:dask-jobqueue": true,
     "pypi:databricks-sdk": true,
+    "pypi:dataclasses-json": true,
     "pypi:datasets": true,
     "pypi:daytona": true,
     "pypi:daytona-analytics-api-client": true,
@@ -3433,6 +3447,7 @@
     "pypi:fastsafetensors": true,
     "pypi:fastuuid": true,
     "pypi:fbgemm-gpu-genai": true,
+    "pypi:ffmpeg-python": true,
     "pypi:filelock": true,
     "pypi:fire": true,
     "pypi:fissix": true,
@@ -3644,6 +3659,7 @@
     "pypi:networkx": true,
     "pypi:nh3": true,
     "pypi:ninja": true,
+    "pypi:nlpaug": true,
     "pypi:nltk": true,
     "pypi:nodeenv": true,
     "pypi:nose": true,
@@ -3854,6 +3870,7 @@
     "pypi:python-dotenv": true,
     "pypi:python-engineio": true,
     "pypi:python-json-logger": true,
+    "pypi:python-magic": true,
     "pypi:python-multipart": true,
     "pypi:python-pptx": true,
     "pypi:python-socketio": true,
@@ -4076,6 +4093,7 @@
     "pypi:uvloop": true,
     "pypi:velruse": true,
     "pypi:venusian": true,
+    "pypi:vidgear": true,
     "pypi:virtualenv": true,
     "pypi:viser": true,
     "pypi:visions": true,
@@ -10587,6 +10605,34 @@
         "setup-python",
         "v6",
         98
+      ]
+    ],
+    "facebookresearch/AugLy/.github/workflows/lint_python.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        11
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        12
+      ]
+    ],
+    "facebookresearch/AugLy/.github/workflows/test_python.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        11
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        12
       ]
     ],
     "facebookresearch/DCPerf/.github/workflows/dcperf_ci_django.yml": [
