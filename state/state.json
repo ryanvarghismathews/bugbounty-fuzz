@@ -28,7 +28,8 @@
     "facebookincubator/CP4M",
     "facebookincubator/CommutingZones",
     "facebookincubator/Eigen-FBPlugins",
-    "facebookincubator/FBX2glTF"
+    "facebookincubator/FBX2glTF",
+    "facebookincubator/FCR"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -59,7 +60,8 @@
     "facebookincubator/CP4M",
     "facebookincubator/CommutingZones",
     "facebookincubator/Eigen-FBPlugins",
-    "facebookincubator/FBX2glTF"
+    "facebookincubator/FBX2glTF",
+    "facebookincubator/FCR"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -166,6 +168,7 @@
     "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager": "f33845b19e87df52e6e1a59966399558b7ad2ca0",
     "facebookincubator/Eigen-FBPlugins": "1ad1fe115462178eb549e97c2e97861ef0da76fd",
     "facebookincubator/FBX2glTF": "739ee5db94b0ca9eabe2b6ed92f32d13175072a3",
+    "facebookincubator/FCR": "e08c9ed1598b7b3dbc5b4d3fce10f7dacba96a81",
     "facebookincubator/Facebook-Pixel-for-Wordpress": "2e912cf1278108e3ed6d96f2a7357340f79a6487",
     "facebookincubator/catalogue-of-api-solutions": "24184eb08af2a7e48ea805792fc9d928a40747f1",
     "facebookincubator/cinderx": "8bda308c19ca94a52be9e14c4f72711617370dd3",
@@ -182,7 +185,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:40:25.942210+00:00",
+  "last_run": "2026-12-13T09:40:33.306017+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
