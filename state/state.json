@@ -284,7 +284,11 @@
     "facebookresearch/ConvNeXt-V2",
     "facebookresearch/CovidPrognosis",
     "facebookresearch/CrypTen",
-    "facebookresearch/Cupcake"
+    "facebookresearch/Cupcake",
+    "facebookresearch/CutLER",
+    "facebookresearch/D3GA",
+    "facebookresearch/DABA",
+    "facebookresearch/DCPerf"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -571,7 +575,11 @@
     "facebookresearch/ConvNeXt-V2",
     "facebookresearch/CovidPrognosis",
     "facebookresearch/CrypTen",
-    "facebookresearch/Cupcake"
+    "facebookresearch/Cupcake",
+    "facebookresearch/CutLER",
+    "facebookresearch/D3GA",
+    "facebookresearch/DABA",
+    "facebookresearch/DCPerf"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -904,7 +912,11 @@
     "facebookresearch/CovidPrognosis": "9c753d1156f0f04c3bec213aa4b1d0cc39a2f71d",
     "facebookresearch/CrypTen": "775868a02d6dac50774ce376a55b01fbd8bd85b6",
     "facebookresearch/Cupcake": "35bbfbfbe3e2b9921c116280b1449c40e01f11a7",
+    "facebookresearch/CutLER": "cca0a270cf68399efc8fd50df426b6d806e39416",
+    "facebookresearch/D3GA": "07261d4cd603d42464d5856e866b24fec631ba40",
+    "facebookresearch/DABA": "db4ee72e014f21e7177424fc47ea24fc18827073",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
+    "facebookresearch/DCPerf": "351ec7c2b2168dbdeeb5052a04e19f0a46acbbbf",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
     "facebookresearch/DataEfficientNLG": "b76baee6246a68cd197f9bbe806a82eede3c4fbf",
     "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
@@ -984,7 +996,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T23:14:06+00:00",
+    "time": "2026-12-13T23:23:58+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-13",
@@ -1144,7 +1156,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T20:58:48Z",
-  "last_run": "2026-12-13T23:14:06.620375+00:00",
+  "last_run": "2026-12-13T23:23:58.775651+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3559,6 +3571,7 @@
     "pypi:codeshield": true,
     "pypi:colorama": true,
     "pypi:colored": true,
+    "pypi:colour": true,
     "pypi:comm": true,
     "pypi:compiler-gym": true,
     "pypi:compressed-tensors": true,
@@ -3610,6 +3623,7 @@
     "pypi:distlib": true,
     "pypi:distributed": true,
     "pypi:distro": true,
+    "pypi:django": true,
     "pypi:dnspython": true,
     "pypi:docker": true,
     "pypi:docker-pycreds": true,
@@ -3845,6 +3859,7 @@
     "pypi:mcp": true,
     "pypi:mcp-types": true,
     "pypi:mdurl": true,
+    "pypi:meshio": true,
     "pypi:milvus-lite": true,
     "pypi:missingno": true,
     "pypi:mistral-common": true,
@@ -4005,6 +4020,7 @@
     "pypi:phik": true,
     "pypi:pickleshare": true,
     "pypi:pillow": true,
+    "pypi:pillow-avif-plugin": true,
     "pypi:pint": true,
     "pypi:pipreqs": true,
     "pypi:pkgutil-resolve-name": true,
@@ -4046,6 +4062,7 @@
     "pypi:pyasn1": true,
     "pypi:pyasn1-modules": true,
     "pypi:pybase64": true,
+    "pypi:pybind11": true,
     "pypi:pybullet": true,
     "pypi:pycodestyle": true,
     "pypi:pycountry": true,
@@ -4191,6 +4208,7 @@
     "pypi:setproctitle": true,
     "pypi:setuptools": true,
     "pypi:shap": true,
+    "pypi:shapely": true,
     "pypi:shellingham": true,
     "pypi:shortuuid": true,
     "pypi:simple-websocket": true,
