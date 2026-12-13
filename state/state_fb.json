@@ -139,7 +139,11 @@
     "facebookresearch/UnStep",
     "facebookresearch/ads_model_kernel_library",
     "facebookresearch/agent-write-then-execute",
-    "facebookresearch/agentbox"
+    "facebookresearch/agentbox",
+    "facebookresearch/autoformbench",
+    "facebookresearch/benchmarking-with-surrogates-paper",
+    "facebookresearch/bites",
+    "facebookresearch/bouquet"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -281,7 +285,11 @@
     "facebookresearch/UnStep",
     "facebookresearch/ads_model_kernel_library",
     "facebookresearch/agent-write-then-execute",
-    "facebookresearch/agentbox"
+    "facebookresearch/agentbox",
+    "facebookresearch/autoformbench",
+    "facebookresearch/benchmarking-with-surrogates-paper",
+    "facebookresearch/bites",
+    "facebookresearch/bouquet"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -354,8 +362,12 @@
     "facebookresearch/atlas-lean": "d4621d91afb9c4c4f3d231fa7d3f7f4b2c14bf31",
     "facebookresearch/audiocraft": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
     "facebookresearch/audioseal": "2776985b67a47866b5f40d0c47c831cae9f9eadb",
+    "facebookresearch/autoformbench": "af1aa38fd44e019e566bce0b5a168609a886d8e6",
     "facebookresearch/balance": "f4abcfbe2acc772b8b9c4acc16d785a113874898",
+    "facebookresearch/benchmarking-with-surrogates-paper": "67f85adbf182b527bcbb6ea455be8cd7a80d4cd9",
+    "facebookresearch/bites": "1246cae470407d3af7672fcee62b7ecbb4104b17",
     "facebookresearch/blt": "9774ed4fcc78313f9f218295f3d7e4decdadf2ae",
+    "facebookresearch/bouquet": "f7e8295785a6ce1bb7d22910bc0dc2362186a29f",
     "facebookresearch/boxer": "3fd6a70594a923dbf72d6b7585a0c05ac34b7019",
     "facebookresearch/brain-perception-decoder": "2dd06b003e5b2c469f92052083258948dbc5d800",
     "facebookresearch/brain2qwerty": "5f9889621d0df391c5aab37c996683d308e6e926",
@@ -454,7 +466,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T19:03:54+00:00",
+    "time": "2026-12-13T19:11:20+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -805,7 +817,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T16:26:55Z",
-  "last_run": "2026-12-13T19:03:54.503444+00:00",
+  "last_run": "2026-12-13T19:11:20.020661+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2308,6 +2320,7 @@
     "pypi:fastchat": true,
     "pypi:fasteners": true,
     "pypi:faster-fifo": true,
+    "pypi:fastmcp": true,
     "pypi:fastsafetensors": true,
     "pypi:fasttext": true,
     "pypi:fasttext-numpy2-wheel": true,
@@ -2495,6 +2508,7 @@
     "pypi:linkify": true,
     "pypi:lintrunner": true,
     "pypi:litellm": true,
+    "pypi:llama-api-client": true,
     "pypi:llguidance": true,
     "pypi:llvmlite": true,
     "pypi:lm-eval": true,
@@ -3099,6 +3113,7 @@
     "pypi:ufmt": true,
     "pypi:ujson": true,
     "pypi:umap-learn": true,
+    "pypi:unbabel-comet": true,
     "pypi:uniception": true,
     "pypi:unidecode": true,
     "pypi:unittest-xml-reporting": true,
