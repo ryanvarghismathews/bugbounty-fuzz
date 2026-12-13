@@ -114,7 +114,12 @@
     "facebookresearch/ambient-authority-replay",
     "facebookresearch/analyzing-uncertainty-nmt",
     "facebookresearch/approval-decisions-replay",
-    "facebookresearch/capi"
+    "facebookresearch/capi",
+    "facebookresearch/certified-removal",
+    "facebookresearch/chat2map-official",
+    "facebookresearch/classifier-balancing",
+    "facebookresearch/compute-optimal-tokenization",
+    "facebookresearch/decrypto"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -231,7 +236,12 @@
     "facebookresearch/ambient-authority-replay",
     "facebookresearch/analyzing-uncertainty-nmt",
     "facebookresearch/approval-decisions-replay",
-    "facebookresearch/capi"
+    "facebookresearch/capi",
+    "facebookresearch/certified-removal",
+    "facebookresearch/chat2map-official",
+    "facebookresearch/classifier-balancing",
+    "facebookresearch/compute-optimal-tokenization",
+    "facebookresearch/decrypto"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -438,6 +448,11 @@
     "facebookresearch/analyzing-uncertainty-nmt": "5b0760e6edc1de7c2c3b4050c3196e423ba3caf9",
     "facebookresearch/approval-decisions-replay": "3448b39cc155aa5bcd27ed3e29ea3f866d0ad06b",
     "facebookresearch/capi": "98b4fa17ee8eec8810c17022df9a27a44845368b",
+    "facebookresearch/certified-removal": "7693b260cce4416540490d77a8f79f9fb3f52cfb",
+    "facebookresearch/chat2map-official": "d95fa9caf2b6488f79f9da8a2bbdd5f21c46144e",
+    "facebookresearch/classifier-balancing": "f162adef63fdf592d0b8a0f6e52bc481fc08785f",
+    "facebookresearch/compute-optimal-tokenization": "9dbb4dfa0bc9a24f3eaa1d09bbeb565c788ed8e4",
+    "facebookresearch/decrypto": "d79f6c266e50be6ff077cf91be030c1e3828a330",
     "meta-llama/PurpleLlama": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
     "meta-llama/llama": "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7",
     "meta-llama/llama-api-python": "f8a97e1ada0e5543a682b1ac4ab6f209b5eb4fe4",
@@ -590,7 +605,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T17:05:22.493564+00:00",
+  "last_run": "2026-12-13T17:09:04.977407+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2756,6 +2771,7 @@
     "pypi:furo": true,
     "pypi:future": true,
     "pypi:gdown": true,
+    "pypi:gensim": true,
     "pypi:google-api-core": true,
     "pypi:google-api-python-client": true,
     "pypi:google-auth": true,
@@ -9540,6 +9556,20 @@
         "checkout",
         "3d3c42e5aac5ba805825da76410c181273ba90b1",
         22
+      ]
+    ],
+    "facebookresearch/compute-optimal-tokenization/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        17
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        20
       ]
     ],
     "facebookresearch/fairchem/.github/workflows/_test-package.yml": [
