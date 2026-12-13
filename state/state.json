@@ -115,7 +115,7 @@
     },
     "meta-llama/llama-stack": {
       "head": "4c20a572242fcad0756024243e114503964661fd",
-      "n": 410
+      "n": 412
     }
   },
   "finished_moved": [],
@@ -148,7 +148,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:08:55.904778+00:00",
+  "last_run": "2026-12-13T09:11:06.138780+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2254,43 +2254,62 @@
     "pypi:zstandard": true
   },
   "pushed": {
+    "facebook/facebook.github.io": "2026-11-06T18:59:02Z",
     "facebookincubator/AITemplate": "2026-12-12T07:36:42Z",
     "facebookincubator/Battery-Metrics": "2026-12-08T16:07:17Z",
+    "facebookincubator/Facebook-Pixel-for-Wordpress": "2026-12-05T18:37:01Z",
     "facebookincubator/FioSynth": "2026-12-08T07:43:43Z",
+    "facebookincubator/ForgeArmory": "2026-10-28T14:23:51Z",
+    "facebookincubator/GeoLift-Legacy": "2026-12-02T17:14:15Z",
     "facebookincubator/Glean": "2026-12-12T16:14:11Z",
     "facebookincubator/InjKit": "2026-12-10T10:40:37Z",
     "facebookincubator/MCGrad": "2026-12-08T22:35:35Z",
+    "facebookincubator/Meta-open-sound": "2026-11-12T21:22:45Z",
     "facebookincubator/MetaPython": "2026-12-12T08:48:53Z",
+    "facebookincubator/SocketRocket": "2026-11-25T00:19:27Z",
     "facebookincubator/Zurp": "2026-12-10T23:36:52Z",
     "facebookincubator/antlir": "2026-12-13T04:03:59Z",
     "facebookincubator/axiom": "2026-12-12T22:45:38Z",
     "facebookincubator/below": "2026-12-11T16:56:28Z",
+    "facebookincubator/bpfjailer": "2026-11-19T21:41:17Z",
     "facebookincubator/buck2-change-detector": "2026-12-11T19:55:19Z",
     "facebookincubator/catalogue-of-api-solutions": "2026-12-08T17:11:52Z",
     "facebookincubator/cinderx": "2026-12-12T20:13:12Z",
+    "facebookincubator/cuttlefish-wearables": "2026-11-06T19:49:48Z",
     "facebookincubator/dataclassgenerate": "2026-12-08T16:31:19Z",
     "facebookincubator/dynolog": "2026-12-10T07:52:30Z",
     "facebookincubator/fastmod": "2026-12-11T18:49:25Z",
     "facebookincubator/fbjni": "2026-12-11T14:54:58Z",
+    "facebookincubator/fboss.bsp.kmods": "2026-11-12T13:05:59Z",
     "facebookincubator/fboss.bsp.nexthop": "2026-12-10T22:51:54Z",
     "facebookincubator/fizz": "2026-12-12T17:36:24Z",
+    "facebookincubator/ft_utils": "2026-11-17T00:32:01Z",
+    "facebookincubator/haberdashery": "2026-10-21T19:55:28Z",
     "facebookincubator/hsthrift": "2026-12-12T17:36:17Z",
     "facebookincubator/iks": "2026-12-11T06:52:56Z",
+    "facebookincubator/infima": "2026-12-03T11:58:48Z",
     "facebookincubator/katran": "2026-12-12T17:37:10Z",
+    "facebookincubator/later": "2026-12-02T18:43:28Z",
     "facebookincubator/meta-code-verify": "2026-12-07T20:29:47Z",
     "facebookincubator/metaroce": "2026-12-13T07:36:07Z",
     "facebookincubator/muse-gadget-sdk": "2026-12-12T10:53:52Z",
     "facebookincubator/observite": "2026-12-09T13:07:21Z",
     "facebookincubator/oculus-linux-kernel": "2026-12-09T12:07:24Z",
+    "facebookincubator/oomd": "2026-11-25T15:31:22Z",
     "facebookincubator/optimism": "2026-12-11T19:45:26Z",
+    "facebookincubator/pces": "2026-10-30T18:08:50Z",
     "facebookincubator/reindeer": "2026-12-13T05:51:17Z",
     "facebookincubator/roxygen": "2026-12-13T05:51:10Z",
     "facebookincubator/scrut": "2026-12-12T21:33:11Z",
     "facebookincubator/sks": "2026-12-07T16:11:23Z",
     "facebookincubator/socket-lb": "2026-12-12T17:36:16Z",
+    "facebookincubator/strobelight": "2026-11-01T22:27:48Z",
+    "facebookincubator/strobelight-libs": "2026-11-30T23:06:00Z",
+    "facebookincubator/submitit": "2026-11-19T17:02:53Z",
     "facebookincubator/superconsole": "2026-12-13T05:50:55Z",
     "facebookincubator/tacquito": "2026-12-07T23:35:58Z",
     "facebookincubator/tintype": "2026-12-10T00:36:08Z",
+    "facebookincubator/triton-shared": "2026-11-11T22:04:24Z",
     "facebookresearch/ArtRL": "2026-12-13T03:07:09Z",
     "facebookresearch/DCPerf": "2026-12-12T07:38:05Z",
     "facebookresearch/RAM": "2026-12-13T04:15:14Z",
@@ -2361,9 +2380,29 @@
     "facebookincubator/FioSynth",
     "facebookincubator/tacquito",
     "facebookincubator/meta-code-verify",
-    "facebookincubator/sks"
+    "facebookincubator/sks",
+    "facebookincubator/Facebook-Pixel-for-Wordpress",
+    "facebookincubator/infima",
+    "facebookincubator/later",
+    "facebookincubator/GeoLift-Legacy",
+    "facebookincubator/strobelight-libs",
+    "facebookincubator/oomd",
+    "facebookincubator/SocketRocket",
+    "facebookincubator/bpfjailer",
+    "facebookincubator/submitit",
+    "facebookincubator/ft_utils",
+    "facebookincubator/Meta-open-sound",
+    "facebookincubator/fboss.bsp.kmods",
+    "facebookincubator/triton-shared",
+    "facebookincubator/cuttlefish-wearables",
+    "facebook/facebook.github.io",
+    "facebookincubator/strobelight",
+    "facebookincubator/pces",
+    "facebookincubator/ForgeArmory",
+    "facebookincubator/haberdashery"
   ],
   "wf_sha": {
+    "facebook/facebook.github.io/.github/workflows/pages.yml": "e54a8cae62163248d2376ea2d9a3b03f18246041",
     "facebookincubator/AITemplate/.github/workflows/docs.yaml": "3ebf6640df07cfdca2cd781f70d0bc48cd43010c",
     "facebookincubator/AITemplate/.github/workflows/pages.yaml": "815cfd887f9a7149320fac139d6ab1d7bf331ae0",
     "facebookincubator/AITemplate/.github/workflows/pylint.yaml": "97487a123d79a4f7fbe462be5358f18e4533010a",
@@ -2372,6 +2411,14 @@
     "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/e2e-field-mapping.yml": "39d902c4fdaf422467945ff70a3bed22d5b96100",
     "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/e2e-tests.yml": "2fdcd0399f2526cb56a7172a49e8ebbe1ccc394c",
     "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/main.yml": "2bdf34a62d7f25db9fe24a80281e66657bbe0d26",
+    "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/prepare-release.yml": "66b5ec90c4da819e2a18020efff92198ad6a73b6",
+    "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/release-plugin.yml": "5511b65d3478a806561e92ce881ec68097b14275",
+    "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/set-stable-tag.yml": "fdad4ebd2c5f719c659dc278f59a3acef91ff33d",
+    "facebookincubator/Facebook-Pixel-for-Wordpress/.github/workflows/validate-pr-labels.yml": "15f4b1182ebbfc362ae863c31343501c0ea4bb23",
+    "facebookincubator/ForgeArmory/.github/workflows/meta-labeler.yaml": "79ccf28b7e6404ebd542e1b76c2df919a9ca8f84",
+    "facebookincubator/ForgeArmory/.github/workflows/meta-sync-labels.yaml": "2f2e8578c27f87adf71ba0e8fa2b56f1485f710e",
+    "facebookincubator/ForgeArmory/.github/workflows/pre-commit.yaml": "b2c179111aedd8068b27687db0aeacc73d1d8780",
+    "facebookincubator/ForgeArmory/.github/workflows/semgrep.yaml": "eca8daa5669dc1598357b649eaa6c96978a1f5e7",
     "facebookincubator/Glean/.github/workflows/ci-aarch64.yml": "740a44967ed52e36b96df6bfb7bb1e52e607cd1e",
     "facebookincubator/Glean/.github/workflows/ci.yml": "8277104223b9900d5e8e7ee72724b17d035cd4c9",
     "facebookincubator/Glean/.github/workflows/codeql.yml": "0b75476c76b38f5f29d9f8856572642d68ef0fa9",
@@ -2409,6 +2456,7 @@
     "facebookincubator/axiom/.github/workflows/velox-status.yml": "f7a992f4597033d3ae68cb4982426d29253de835",
     "facebookincubator/below/.github/workflows/ci.yml": "53ab9f15afb13e6cda409f20ce1fef1829f6ea13",
     "facebookincubator/below/.github/workflows/dockerhub.yml": "443f9d0020af562f50daf5b8b75c2eceb66735ff",
+    "facebookincubator/bpfjailer/.github/workflows/ci.yml": "57e7c3b7a65e74a5062df6169078695a55948008",
     "facebookincubator/buck2-change-detector/.github/workflows/ci.yml": "b6b0362434d3438485d3303102b09657a5da5009",
     "facebookincubator/buck2-change-detector/.github/workflows/release_btd.yml": "b7dec9c11f13936b3d366f205f41cfdec4d4f003",
     "facebookincubator/cinderx/.github/workflows/ci.yml": "f30e1c2b0d8f56a77e9799328fca21dacb922bbc",
@@ -2420,6 +2468,10 @@
     "facebookincubator/dynolog/.github/workflows/dynolog-ci.yml": "9864dfab2cc957b1cb70cbdf1f9d57d6c6b52a77",
     "facebookincubator/fbjni/.github/workflows/android.yml": "b82e8f3c52c23d186d4bbc63f01068cb4634180a",
     "facebookincubator/fbjni/.github/workflows/release.yml": "7d743a7715c28e089e145dd4d2a5b3c7756760b4",
+    "facebookincubator/fboss.bsp.kmods/.github/workflows/checkpatch.yml": "843c2cf520518dfa30920b7038cd424b112de0a7",
+    "facebookincubator/fboss.bsp.kmods/.github/workflows/release.yml": "c3fbd8a22323e1537928cf5345e303238a8802e5",
+    "facebookincubator/fboss.bsp.kmods/.github/workflows/rpm.yml": "a0dcc6f79b0ab79f79a90fc992975412c5ea61fb",
+    "facebookincubator/fboss.bsp.kmods/.github/workflows/srpm.yml": "5795d100c4ae0a6cbbc63a28e1e0b1129479a3d2",
     "facebookincubator/fboss.bsp.nexthop/.github/workflows/build.yml": "6083fe5fb84a738d547c2478dfd97b72ac6a0a1d",
     "facebookincubator/fboss.bsp.nexthop/.github/workflows/kernel-style-check.yml": "0293f7a64fb12f8f8ad4f143b2761796acbab094",
     "facebookincubator/fboss.bsp.nexthop/.github/workflows/release.yml": "0c314ff0be71e4966faa86d60c751bceb120c852",
@@ -2428,11 +2480,17 @@
     "facebookincubator/fizz/.github/workflows/getdeps_mac.yml": "052d33caabe3a9f75b0a5e3dc81085a3fbf4bd5f",
     "facebookincubator/fizz/.github/workflows/getdeps_windows.yml": "aef74961b09f8fd81a01ae9d4592975aed31441c",
     "facebookincubator/fizz/.github/workflows/oss-build-and-test.yml": "ecb9b1b082afc3033ca94781a83f23f5d09bf5c7",
+    "facebookincubator/ft_utils/.github/workflows/build.yml": "2f74373bf511439cb0136fbf45694d417d4624d2",
     "facebookincubator/hsthrift/.github/workflows/ci-getdeps.yml": "343657472c62d184ae7d46441239f90403370bb8",
+    "facebookincubator/infima/.github/workflows/build-size.yml": "222a5bb9fe1c908fd8dad946dd14fba59ee8743f",
+    "facebookincubator/infima/.github/workflows/lint.yml": "4c198a22b283b90e3046a0f52af9c58d658a0402",
+    "facebookincubator/infima/.github/workflows/post-diff-comment.yml": "6799300899b13db53853112724f2e6690dcfad0d",
     "facebookincubator/katran/.github/workflows/getdeps_linux.yml": "8191439ff3fe18b31665903ce16e0accaed5139a",
     "facebookincubator/katran/.github/workflows/kde_image.yml": "e8eab789fd66d5e69e1f9b137ed63360dcde5a1a",
     "facebookincubator/katran/.github/workflows/linux.yml": "3647588670d24cb9a4d4eaec4e74a09bbbc55d8f",
     "facebookincubator/katran/.github/workflows/stale.yml": "b59b6ccd12b78882748cd6d71b85b2a2679bb682",
+    "facebookincubator/later/.github/workflows/ci.yml": "df5d23a98ea88fbd9532b8d09d07b5d9b6431c84",
+    "facebookincubator/later/.github/workflows/pypi_upload.yml": "03da6081a6c270d3e9509a9b73449e66a0bf1b64",
     "facebookincubator/meta-code-verify/.github/workflows/tests.js.yml": "d35623e8c55d9aa35baf70d5c5a1373d8b83540a",
     "facebookincubator/metaroce/.github/workflows/getdeps_linux.yml": "c81375a7d853cfc13b995723eebc71d5b9fb648d",
     "facebookincubator/metaroce/.github/workflows/netns_probe.yml": "ec737a862d5c2e3ce6597d96fe88153ae8040521",
@@ -2444,7 +2502,10 @@
     "facebookincubator/muse-gadget-sdk/.github/workflows/xplat-libraries.yml": "af4bc35a0978c504e5c438ae5cc8055abd7a9890",
     "facebookincubator/muse-gadget-sdk/.github/workflows/xplat.yml": "78decfadb218a8460d0b95d8364e0805233beec8",
     "facebookincubator/muse-gadget-sdk/.github/workflows/zephyr.yml": "2abd50ed6f449f40b0d3db8add19cd0aa9436724",
+    "facebookincubator/oomd/.github/workflows/ci.yml": "40a96b5ddf254e33ca71d348187d429b13351558",
     "facebookincubator/optimism/.github/workflows/axislab-notary.yml": "7600cd92ed25bffb81e2ed85b59b7f34bfbd5f99",
+    "facebookincubator/pces/.github/workflows/e2e-test.yml": "097c29a0bf4947689cfeef31b3e99b38d4dff50f",
+    "facebookincubator/pces/.github/workflows/go-build.yml": "ff56bfcb861841871b2c9c9a7615835cc38234de",
     "facebookincubator/reindeer/.github/workflows/build-and-test.yml": "9d2dba30806c8b23c8590c0157ff109f89d2a65b",
     "facebookincubator/reindeer/.github/workflows/release.yml": "d97ba8bf1b5b5d827b64dd658a0b0d31e961a5c7",
     "facebookincubator/roxygen/.github/workflows/ci.yml": "3ef03f6b04ecd11fd782941c6272cefa2f88454d",
@@ -2457,10 +2518,17 @@
     "facebookincubator/scrut/.github/workflows/test.yml": "1db96621aaa0a4ee6ef408843f0ff49b1ef5ebac",
     "facebookincubator/scrut/.github/workflows/verify-export.yml": "a7640718940b9ec0c2e7b33c7c0651910f7c22dd",
     "facebookincubator/socket-lb/.github/workflows/getdeps_linux.yml": "e516c66323cc0502d52600c75fc16b6d6d190527",
+    "facebookincubator/strobelight-libs/.github/workflows/pull.yml": "a267c96c99cb3e9f923301420990b7d21dc4688c",
+    "facebookincubator/submitit/.github/workflows/ci.yaml": "113fd0b34de4cd13e7c077ed8393ee17ae18c773",
+    "facebookincubator/submitit/.github/workflows/docs.yaml": "4515b881c8e91c2122675d04ddb73c5e4865a299",
     "facebookincubator/superconsole/.github/workflows/ci.yml": "b4a37cf402071686abcc0835bba6594b3bf1f618",
     "facebookincubator/tacquito/.github/workflows/push.yml": "ba02c9d1bd69f39bbcaae5c24e1091cda77a6fdf",
     "facebookincubator/tintype/.github/workflows/ci.yml": "e222a70e4f364a5c3091fc61cefee04e46a114cb",
     "facebookincubator/tintype/.github/workflows/release.yml": "b2a51c9ed69d087fe4ad13504b2f849dbf4585f4",
+    "facebookincubator/triton-shared/.github/workflows/clang-format.yml": "de154eac86217f4dcf329f49f02bbbe476b88668",
+    "facebookincubator/triton-shared/.github/workflows/integration-tests.yml": "7967472cc74a6a9782a425309cc605b8c478dac5",
+    "facebookincubator/triton-shared/.github/workflows/nightly-tests.yml": "a827e1b6f854c4e59098ad7978c878445d21b113",
+    "facebookincubator/triton-shared/.github/workflows/test-plugin.yml": "99498fd9abc1da513d4b98613f257e52a6fc5732",
     "facebookresearch/ArtRL/.github/workflows/lint.yaml": "399965a9d05f3e29fc34958f3716a61b95093ea1",
     "facebookresearch/ArtRL/.github/workflows/unit_test_cpu.yaml": "c7a7cf051fe6252f633cd1727d3af0d79af231d8",
     "facebookresearch/DCPerf/.github/workflows/dcperf_ci_django.yml": "2815a49faea0a02ff2633d31e697260fdcbf3f4f",
@@ -3174,6 +3242,50 @@
         "github-script",
         "v8",
         14
+      ]
+    ],
+    "facebookincubator/ForgeArmory/.github/workflows/meta-labeler.yaml": [
+      [
+        "actions",
+        "labeler",
+        "ac9175f8a1f3625fd0d4fb234536d26811351594",
+        15
+      ]
+    ],
+    "facebookincubator/ForgeArmory/.github/workflows/meta-sync-labels.yaml": [
+      [
+        "actions",
+        "checkout",
+        "f43a0e5ff2bd294095638e18286ca9a3d1956744",
+        15
+      ],
+      [
+        "EndBug",
+        "label-sync",
+        "da00f2c11fdb78e4fae44adac2fdd713778ea3e8",
+        20
+      ]
+    ],
+    "facebookincubator/ForgeArmory/.github/workflows/pre-commit.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        14
+      ]
+    ],
+    "facebookincubator/ForgeArmory/.github/workflows/semgrep.yaml": [
+      [
+        "actions",
+        "checkout",
+        "f43a0e5ff2bd294095638e18286ca9a3d1956744",
+        16
+      ],
+      [
+        "returntocorp",
+        "semgrep-action",
+        "0bdb313d58a33cb6fe166b1807f9f06885641184",
+        17
       ]
     ],
     "facebookincubator/Glean/.github/workflows/ci-aarch64.yml": [
@@ -4078,6 +4190,32 @@
         14
       ]
     ],
+    "facebookincubator/bpfjailer/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        37
+      ],
+      [
+        "actions",
+        "cache",
+        "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        57
+      ],
+      [
+        "actions",
+        "cache",
+        "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        70
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        92
+      ]
+    ],
     "facebookincubator/buck2-change-detector/.github/workflows/ci.yml": [
       [
         "actions",
@@ -4388,6 +4526,98 @@
         20
       ]
     ],
+    "facebookincubator/fboss.bsp.kmods/.github/workflows/checkpatch.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        12
+      ]
+    ],
+    "facebookincubator/fboss.bsp.kmods/.github/workflows/release.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        20
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        45
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        60
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        87
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        98
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        126
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        138
+      ]
+    ],
+    "facebookincubator/fboss.bsp.kmods/.github/workflows/rpm.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        23
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        44
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        55
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        83
+      ]
+    ],
+    "facebookincubator/fboss.bsp.kmods/.github/workflows/srpm.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        16
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        35
+      ]
+    ],
     "facebookincubator/fboss.bsp.nexthop/.github/workflows/build.yml": [
       [
         "actions",
@@ -4632,6 +4862,86 @@
         174
       ]
     ],
+    "facebookincubator/ft_utils/.github/workflows/build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        29
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        52
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        55
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        69
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        90
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        93
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        105
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        127
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "release/v1",
+        137
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        158
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "release/v1",
+        168
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        182
+      ],
+      [
+        "sigstore",
+        "gh-action-sigstore-python",
+        "v3.0.0",
+        189
+      ]
+    ],
     "facebookincubator/hsthrift/.github/workflows/ci-getdeps.yml": [
       [
         "actions",
@@ -4644,6 +4954,60 @@
         "cache",
         "v4",
         115
+      ]
+    ],
+    "facebookincubator/infima/.github/workflows/build-size.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        17
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        18
+      ],
+      [
+        "preactjs",
+        "compressed-size-action",
+        "v2",
+        21
+      ]
+    ],
+    "facebookincubator/infima/.github/workflows/lint.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        12
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        13
+      ]
+    ],
+    "facebookincubator/infima/.github/workflows/post-diff-comment.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        19
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        20
+      ],
+      [
+        "marocchino",
+        "sticky-pull-request-comment",
+        "v2",
+        43
       ]
     ],
     "facebookincubator/katran/.github/workflows/getdeps_linux.yml": [
@@ -4742,6 +5106,34 @@
         "stale",
         "v8",
         10
+      ]
+    ],
+    "facebookincubator/later/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v7",
+        16
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v7",
+        19
+      ]
+    ],
+    "facebookincubator/later/.github/workflows/pypi_upload.yml": [
+      [
+        "actions",
+        "checkout",
+        "v7",
+        13
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v7",
+        15
       ]
     ],
     "facebookincubator/meta-code-verify/.github/workflows/tests.js.yml": [
@@ -4994,12 +5386,42 @@
         38
       ]
     ],
+    "facebookincubator/oomd/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        41
+      ]
+    ],
     "facebookincubator/optimism/.github/workflows/axislab-notary.yml": [
       [
         "actions",
         "checkout",
         "11d5960a326750d5838078e36cf38b85af677262",
         25
+      ]
+    ],
+    "facebookincubator/pces/.github/workflows/e2e-test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        35
+      ]
+    ],
+    "facebookincubator/pces/.github/workflows/go-build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        32
+      ],
+      [
+        "actions",
+        "setup-go",
+        "v4",
+        35
       ]
     ],
     "facebookincubator/reindeer/.github/workflows/build-and-test.yml": [
@@ -5386,6 +5808,60 @@
         137
       ]
     ],
+    "facebookincubator/strobelight-libs/.github/workflows/pull.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        24
+      ]
+    ],
+    "facebookincubator/submitit/.github/workflows/ci.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        24
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        26
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        41
+      ]
+    ],
+    "facebookincubator/submitit/.github/workflows/docs.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        21
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        22
+      ],
+      [
+        "actions",
+        "upload-pages-artifact",
+        "v3",
+        32
+      ],
+      [
+        "actions",
+        "deploy-pages",
+        "v4",
+        48
+      ]
+    ],
     "facebookincubator/superconsole/.github/workflows/ci.yml": [
       [
         "actions",
@@ -5500,6 +5976,36 @@
         "gh-action-pypi-publish",
         "release/v1",
         161
+      ]
+    ],
+    "facebookincubator/triton-shared/.github/workflows/clang-format.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        12
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        14
+      ]
+    ],
+    "facebookincubator/triton-shared/.github/workflows/integration-tests.yml": [],
+    "facebookincubator/triton-shared/.github/workflows/nightly-tests.yml": [],
+    "facebookincubator/triton-shared/.github/workflows/test-plugin.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        38
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        122
       ]
     ],
     "facebookincubator/velox/.github/workflows/benchmark.yml": [
