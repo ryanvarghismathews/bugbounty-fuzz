@@ -294,7 +294,10 @@
     "facebookresearch/DME",
     "facebookresearch/DONERF",
     "facebookresearch/DPR",
-    "facebookresearch/DRTK"
+    "facebookresearch/DRTK",
+    "facebookresearch/DST-EGQA",
+    "facebookresearch/DVDialogues",
+    "facebookresearch/DVSR"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -591,7 +594,10 @@
     "facebookresearch/DME",
     "facebookresearch/DONERF",
     "facebookresearch/DPR",
-    "facebookresearch/DRTK"
+    "facebookresearch/DRTK",
+    "facebookresearch/DST-EGQA",
+    "facebookresearch/DVDialogues",
+    "facebookresearch/DVSR"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -936,6 +942,9 @@
     "facebookresearch/DONERF": "18b328c21a720323b5e178ef27ad8aacb6680671",
     "facebookresearch/DPR": "a31212dc0a54dfa85d8bfa01e1669f149ac832b7",
     "facebookresearch/DRTK": "f7572775d6a453222fc66ae8529f710081e8ea2b",
+    "facebookresearch/DST-EGQA": "09b64471b85d5779eb0eb921f854d8bdef5ed7eb",
+    "facebookresearch/DVDialogues": "4c704396f07b759dd089e344de81d029562d936e",
+    "facebookresearch/DVSR": "bc9cd22153e1183310342b0a2a14e11f93b1be62",
     "facebookresearch/DataEfficientNLG": "b76baee6246a68cd197f9bbe806a82eede3c4fbf",
     "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
@@ -1014,7 +1023,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 3,
-    "time": "2026-12-13T23:49:07+00:00",
+    "time": "2026-12-13T23:57:59+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-13",
@@ -1174,7 +1183,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T20:58:48Z",
-  "last_run": "2026-12-13T23:49:07.956446+00:00",
+  "last_run": "2026-12-13T23:57:59.264774+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
