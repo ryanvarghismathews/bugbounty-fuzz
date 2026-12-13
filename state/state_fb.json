@@ -45,7 +45,12 @@
     "facebookresearch/vggt",
     "facebookresearch/sam-3d-body",
     "facebookresearch/jepa",
-    "facebookresearch/HyperAgents"
+    "facebookresearch/HyperAgents",
+    "facebookresearch/ai4animationpy",
+    "facebookresearch/co-tracker",
+    "facebookresearch/flow_matching",
+    "facebookresearch/multimodal",
+    "facebookresearch/sam-audio"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -93,12 +98,18 @@
     "facebookresearch/vggt",
     "facebookresearch/sam-3d-body",
     "facebookresearch/jepa",
-    "facebookresearch/HyperAgents"
+    "facebookresearch/HyperAgents",
+    "facebookresearch/ai4animationpy",
+    "facebookresearch/co-tracker",
+    "facebookresearch/flow_matching",
+    "facebookresearch/multimodal",
+    "facebookresearch/sam-audio"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
     "528cb738fda1c097a0b18ce3054ba434400a869b",
     "53ced64328864b03709a5697785620a81f02f4b7",
+    "8b62ee4efa651fc4a12c56d54ded30625f025904",
     "fc4a48e273a1b765f5abc37bc4a573d85943b985"
   ],
   "heads": {
@@ -116,24 +127,29 @@
     "facebookresearch/Pearl": "4234b1bca3e30d8b1e032878412535765e10c423",
     "facebookresearch/ReAgent": "fc0facf0cc92b532648ba06cd8a815295861699c",
     "facebookresearch/SlowFast": "287ec0076846560f44a9327e931a5a2360240533",
+    "facebookresearch/ai4animationpy": "0feae690aebd0a4cb47a084577a50a937dd7edd1",
     "facebookresearch/audiocraft": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
+    "facebookresearch/co-tracker": "82e02e8029753ad4ef13cf06be7f4fc5facdda4d",
     "facebookresearch/detectron2": "120de07ce38535a4ad7de8b0d88112a6d4f693c5",
     "facebookresearch/dinov2": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
     "facebookresearch/dinov3": "6876159a11b4df116f30f667f8c9888617df0751",
     "facebookresearch/dlrm": "9bc1bc3602aea22afad3206910cec50f2dbe7364",
     "facebookresearch/fairchem": "6381b38e6406c9581e1abafdd3fbc9f6f100956f",
     "facebookresearch/faiss": "2f25f0866f350703d185e7507d97ecb9ea37149e",
+    "facebookresearch/flow_matching": "11568d37f8d5a080e12aa7b5305d9c35ae07d136",
     "facebookresearch/habitat-lab": "0fb6f43ffe806a8088a171b036336c093bcf604e",
     "facebookresearch/jepa": "51c59d518fc63c08464af6de585f78ac0c7ed4d5",
     "facebookresearch/map-anything": "b9e220cd778b8559e8a868a553bc6890e684ae94",
     "facebookresearch/mmf": "72f898ec35af86567423c7a019dd1dc5175d1a5a",
     "facebookresearch/moco": "8976944da9c6b94cbd9158d7ebe50912aef807ef",
+    "facebookresearch/multimodal": "8b62ee4efa651fc4a12c56d54ded30625f025904",
     "facebookresearch/nevergrad": "25945f4b5b2bf9e5e9c966104eb06673a59d4798",
     "facebookresearch/nougat": "5a92920d342fb6acf05fc9b594ccb4053dbe8e7a",
     "facebookresearch/pytorch3d": "590f1630a5c83e053d7f34af2b2c0b4cb3794282",
     "facebookresearch/pytorchvideo": "2ac6ed361309cb25144636ad82dd8bd6a4970e0c",
     "facebookresearch/sam-3d-body": "b5c765a0d89d789985e186d396315e7590887b94",
     "facebookresearch/sam-3d-objects": "f91db411c50efee93d8db7aeb323885650f6f722",
+    "facebookresearch/sam-audio": "bb4c6999d2677c7402360e426afc01ddfad6dce0",
     "facebookresearch/sam2": "2b90b9f5ceec907a1c18123530e92e794ad901a4",
     "facebookresearch/sam3": "e5c4f025d249bee7882e25251e6c331f3830d101",
     "facebookresearch/sapiens": "2cb07227a740cf09896309ea3a3b8fa44429865c",
@@ -482,7 +498,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T16:26:55Z",
-  "last_run": "2026-12-13T16:56:07.022469+00:00",
+  "last_run": "2026-12-13T17:00:36.976523+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -1733,6 +1749,7 @@
     "pypi:asyncpg": true,
     "pypi:atomate2": true,
     "pypi:attrs": true,
+    "pypi:audiobox-aesthetics": true,
     "pypi:audioread": true,
     "pypi:auto-gptq": true,
     "pypi:autoevals": true,
@@ -1768,6 +1785,7 @@
     "pypi:cuda-python": true,
     "pypi:cuml-cu11": true,
     "pypi:cython": true,
+    "pypi:dall-e": true,
     "pypi:databricks-sdk": true,
     "pypi:dataclasses": true,
     "pypi:dataclasses-json": true,
@@ -1810,6 +1828,7 @@
     "pypi:flash-attn": true,
     "pypi:flashy": true,
     "pypi:flask": true,
+    "pypi:flow-vis": true,
     "pypi:fqdn": true,
     "pypi:ftfy": true,
     "pypi:func-argparse": true,
@@ -1841,6 +1860,7 @@
     "pypi:imageio-ffmpeg": true,
     "pypi:imath": true,
     "pypi:importlib-metadata": true,
+    "pypi:imutils": true,
     "pypi:inquirer": true,
     "pypi:iopath": true,
     "pypi:ipycanvas": true,
@@ -1880,6 +1900,7 @@
     "pypi:matminer": true,
     "pypi:matplotlib": true,
     "pypi:mcp": true,
+    "pypi:mediapy": true,
     "pypi:milvus-lite": true,
     "pypi:mmcv-full": true,
     "pypi:mmsegmentation": true,
@@ -1969,6 +1990,7 @@
     "pypi:pydantic": true,
     "pypi:pydantic-core": true,
     "pypi:pydot": true,
+    "pypi:pydub": true,
     "pypi:pygraphviz": true,
     "pypi:pyjwt": true,
     "pypi:pylint": true,
@@ -2085,6 +2107,7 @@
     "pypi:torch-geometric": true,
     "pypi:torch-sim-atomistic": true,
     "pypi:torchaudio": true,
+    "pypi:torchcodec": true,
     "pypi:torchdiffeq": true,
     "pypi:torchmetrics": true,
     "pypi:torchrec-nightly": true,
@@ -10276,6 +10299,40 @@
         14
       ]
     ],
+    "facebookresearch/flow_matching/.github/workflows/ci.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        14
+      ],
+      [
+        "mamba-org",
+        "setup-micromamba",
+        "v1.8.1",
+        15
+      ],
+      [
+        "peaceiris",
+        "actions-gh-pages",
+        "v3",
+        57
+      ]
+    ],
+    "facebookresearch/flow_matching/.github/workflows/notebooks.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        8
+      ],
+      [
+        "mamba-org",
+        "setup-micromamba",
+        "v1.8.1",
+        9
+      ]
+    ],
     "facebookresearch/fuxi/.github/workflows/ci.yml": [
       [
         "actions",
@@ -13581,6 +13638,26 @@
         "setup-python",
         "v5",
         21
+      ]
+    ],
+    "facebookresearch/sam-audio/.github/workflows/ci.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        13
+      ],
+      [
+        "mamba-org",
+        "setup-micromamba",
+        "v1.8.1",
+        14
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        23
       ]
     ],
     "facebookresearch/sam2/.github/workflows/check_fmt.yml": [
