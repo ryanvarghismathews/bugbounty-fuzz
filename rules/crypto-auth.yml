@@ -1,0 +1,47 @@
+rules:
+  # JWT verification with alg "none" or verification disabled - authentication bypass.
+  - id: jwt-verify-disabled-or-none
+    languages: [python, javascript, typescript]
+    severity: ERROR
+    message: >-
+      JWT signature verification is disabled or accepts the "none" algorithm. An attacker can forge
+      tokens and bypass authentication.
+    metadata:
+      bounty_class: "JWT authentication bypass"
+    pattern-either:
+      - pattern: jwt.decode(..., verify=False, ...)
+      - pattern: |
+          jwt.decode(..., options={..., "verify_signature": False, ...}, ...)
+      - pattern-regex: algorithms?\s*[:=]\s*\[\s*["']none["']
+
+  # postMessage handler with no origin check - cross-origin message injection.
+  - id: js-postmessage-no-origin-check
+    languages: [javascript, typescript]
+    severity: WARNING
+    message: >-
+      A message event handler uses event.data without checking event.origin. Any page can post to
+      this window; validate event.origin against an allow-list.
+    metadata:
+      bounty_class: "postMessage origin validation missing"
+    patterns:
+      - pattern: |
+          $W.addEventListener("message", function($E) { ... })
+      - pattern-not: |
+          $W.addEventListener("message", function($E) { ... $E.origin ... })
+
+  # Weak hashing used for passwords/tokens.
+  - id: weak-hash-for-secret
+    languages: [python, javascript, typescript, java]
+    severity: WARNING
+    message: >-
+      A fast/broken hash (MD5/SHA1) is used on something that looks like a password or secret.
+      Use a slow password hash (bcrypt/scrypt/argon2).
+    metadata:
+      bounty_class: "Weak password hashing"
+    patterns:
+      - pattern-either:
+          - pattern: hashlib.md5($X)
+          - pattern: hashlib.sha1($X)
+          - pattern: crypto.createHash("md5")
+          - pattern: crypto.createHash("sha1")
+      - pattern-regex: (?i)(password|passwd|secret|token|credential)

@@ -1,0 +1,39 @@
+rules:
+  # Classic Android WebView RCE: a Java object exposed to JavaScript. On untrusted content this is
+  # remote code execution - maps to Meta's mobile-RCE payout tier.
+  - id: android-webview-add-javascript-interface
+    languages: [java, kotlin]
+    severity: ERROR
+    message: >-
+      addJavascriptInterface exposes a native object to page JavaScript. If the WebView ever loads
+      untrusted or attacker-influenced content, this is remote code execution.
+    metadata:
+      bounty_class: "Android WebView RCE"
+    pattern: $WV.addJavascriptInterface(...)
+
+  - id: android-webview-insecure-settings
+    languages: [java, kotlin]
+    severity: WARNING
+    message: >-
+      WebView loads with JavaScript and file/universal access enabled. Combined with loading
+      external or user-controlled URLs this enables XSS-to-native and local file theft.
+    metadata:
+      bounty_class: "Android WebView misconfiguration"
+    pattern-either:
+      - pattern: $S.setAllowUniversalAccessFromFileURLs(true)
+      - pattern: $S.setAllowFileAccessFromFileURLs(true)
+      - pattern: $S.allowUniversalAccessFromFileURLs = true
+
+  # Android implicit PendingIntent (mutable) - intent hijacking / privilege escalation.
+  - id: android-mutable-implicit-pending-intent
+    languages: [java, kotlin]
+    severity: WARNING
+    message: >-
+      A mutable PendingIntent with an implicit Intent can be hijacked by another app. Use
+      FLAG_IMMUTABLE or an explicit Intent.
+    metadata:
+      bounty_class: "Android intent hijacking"
+    pattern-either:
+      - pattern: PendingIntent.getActivity(..., PendingIntent.FLAG_MUTABLE)
+      - pattern: PendingIntent.getBroadcast(..., PendingIntent.FLAG_MUTABLE)
+      - pattern: PendingIntent.getService(..., PendingIntent.FLAG_MUTABLE)

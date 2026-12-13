@@ -12,7 +12,10 @@ from .common import ROOT, Finding, log, read_lines, run, snippet_around
 
 # public semgrep registry packs (fetched over the network in CI, then cached). Free.
 SEMGREP_PACKS = ["p/security-audit", "p/secrets", "p/github-actions",
-                 "p/python", "p/javascript", "p/golang", "p/dockerfile"]
+                 "p/python", "p/javascript", "p/golang", "p/dockerfile",
+                 # broadened coverage: web/OWASP, auth, IaC, more server languages
+                 "p/owasp-top-ten", "p/jwt", "p/terraform", "p/kubernetes",
+                 "p/java", "p/typescript"]
 
 LEVEL_SEV = {"error": "high", "warning": "medium", "note": "low", "none": "low"}
 
@@ -107,7 +110,7 @@ def run_semgrep(repo: str, clone: Path, commit: str, files: list[str] | None) ->
             cfg_args += ["--config", c]
         p = run(["semgrep", "scan", *cfg_args, "--sarif", "--output", str(out),
                  "--metrics=off", "--disable-version-check", "--quiet", "--timeout", "20",
-                 "--max-target-bytes", "1500000", *targets], timeout=400)
+                 "--max-target-bytes", "1500000", *targets], timeout=700)
         if not out.exists():
             log(f"semgrep ({tag}) failed on {repo}: {p.stderr.strip()[-300:]}")
             return None

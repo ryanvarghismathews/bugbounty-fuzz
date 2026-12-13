@@ -1,0 +1,44 @@
+rules:
+  # LLM output flowing into a code-execution sink (agent/tool RCE). Meta pays for GenAI bugs,
+  # and meta-llama is in scope.
+  - id: python-llm-output-to-exec
+    languages: [python]
+    severity: ERROR
+    mode: taint
+    message: >-
+      Output from an LLM/model call reaches a code- or command-execution sink. If the model output
+      is attacker-influenced (prompt injection), this is remote code execution via the agent.
+    metadata:
+      bounty_class: "LLM output code execution"
+    pattern-sources:
+      - pattern-either:
+          - pattern: $C.chat.completions.create(...)
+          - pattern: $C.completions.create(...)
+          - pattern: $M.generate(...)
+          - pattern: $M.predict(...)
+          - pattern: $M.invoke(...)
+          - pattern: $M.chat(...)
+    pattern-sinks:
+      - pattern-either:
+          - pattern: eval(...)
+          - pattern: exec(...)
+          - pattern: os.system(...)
+          - pattern: subprocess.$F(..., shell=True, ...)
+          - pattern: subprocess.$F($X, ...)
+
+  # Model output used directly as a shell/tool command string.
+  - id: python-llm-tool-call-unsanitized
+    languages: [python]
+    severity: WARNING
+    message: >-
+      A tool/function call is dispatched from model-generated names or arguments without an
+      allow-list. Prompt injection could invoke unintended tools. Verify tool-name validation.
+    metadata:
+      bounty_class: "LLM unsafe tool invocation"
+    patterns:
+      - pattern-either:
+          - pattern: $TOOLS[$NAME](...)
+          - pattern: getattr($OBJ, $NAME)(...)
+      - metavariable-regex:
+          metavariable: $NAME
+          regex: (?i).*(tool|func|action|call|name).*

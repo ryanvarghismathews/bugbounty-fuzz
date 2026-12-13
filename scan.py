@@ -41,7 +41,24 @@ VALUE_RE = re.compile(r"(auth|token|secret|login|oauth|payment|pay|wallet|crypto
 
 
 def _repo_value(full: str) -> int:
-    return len(VALUE_RE.findall(full))
+    return len(VALUE_RE.findall(full)) * 5
+
+
+def _impact_score(r: dict) -> int:
+    """Rank a repo by how likely a finding in it pays: popularity + activity (proxies for
+    'actually deployed / consumed by Meta') plus security-relevant name keywords. Computed during
+    the org crawl where full metadata is available; stored in state['repo_value']."""
+    stars = int(r.get("stargazers_count") or 0)
+    forks = int(r.get("forks_count") or 0)
+    s = _repo_value(r.get("full_name", ""))          # name keywords (auth/token/server/...)
+    s += min(stars // 100, 25)                        # popularity (capped)
+    s += min(forks // 50, 10)
+    days = days_since(r.get("pushed_at"))             # recency = actively maintained/deployed
+    if days <= 30:
+        s += 12
+    elif days <= 90:
+        s += 6
+    return s
 
 
 def parse_args():
@@ -100,9 +117,11 @@ def org_watch(api: GitHub, cfg: dict, state: dict, targets: dict, meta: dict, fi
                     meta["new_repos"].append(r["full_name"])
         org_repos[org] = sorted(names)
         dr_done = state.get("deepread_done", [])
+        repo_value = state.setdefault("repo_value", {})
         for r in repos:
             if r.get("archived") or r.get("fork") or r.get("disabled"):
                 continue
+            repo_value[r["full_name"]] = _impact_score(r)   # impact rank for backlog ordering
             if days_since(r.get("pushed_at")) > max_inactive:
                 continue
             # a repo with new commits since we last saw it must be re-scanned: drop it from the
@@ -634,7 +653,10 @@ def main() -> int:
             cand = [t for t in targets if t not in dr_done]
             rest = [r for org in state.get("org_repos", {}) if org.lower() in eligible
                     for r in state["org_repos"][org] if r not in dr_done and r not in targets]
-            rest.sort(key=_repo_value, reverse=True)
+            # rank by impact score from the crawl (popularity+activity+keywords); fall back to the
+            # name-keyword value for repos not yet scored. Concentrates effort on repos that can pay.
+            rv = state.get("repo_value", {})
+            rest.sort(key=lambda r: rv.get(r, _repo_value(r)), reverse=True)
             cand += rest
             cand += [r for r in meta["new_repos"] if r not in dr_done and r not in cand]
             n_back = min(int(os.environ.get("BACKLOG_PER_RUN") or gen.get("backlog_per_run", 5)), 10)
