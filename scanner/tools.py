@@ -260,7 +260,7 @@ def run_trufflehog_git(repo: str, clone: Path) -> list[Finding]:
     if not have("trufflehog"):
         return []
     p = run(["trufflehog", "git", f"file://{clone}", "--json", "--no-update",
-             "--concurrency", "2"], timeout=1200)
+             "--concurrency", "2"], timeout=600)
     out: list[Finding] = []
     seen = set()
     for line in p.stdout.splitlines():

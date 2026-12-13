@@ -615,6 +615,9 @@ def main() -> int:
         if not args.skip_orgs and not args.offline:
             log("org watch: checking workflows across orgs")
             findings += org_watch(api, cfg, state, targets, meta, file_texts, work / "workflows")
+            # checkpoint the (expensive) org crawl immediately: if a later heavy step (history scan,
+            # backlog) is killed by the batch timeout, the workflow still commits this crawl progress.
+            save_json(STATE_FILE, state)
 
         for spec in args.local_target:
             p, _, full = spec.partition("=")
@@ -664,6 +667,7 @@ def main() -> int:
         if args.backlog and not args.offline and not args.skip_orgs:
             log("history secret scan (git mode)")
             findings += history_secret_scan(cfg, state, meta, work)
+            save_json(STATE_FILE, state)   # checkpoint history rotation cursor before more heavy work
             # pattern sweeps: code-search for dangerous shapes across all orgs (watch-level leads)
             ps = cfg.get("patternsweep", {})
             if ps.get("enabled", True):

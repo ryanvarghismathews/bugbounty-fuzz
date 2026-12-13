@@ -16,7 +16,7 @@ max_inactive_days = 180
 max_repos_per_org = 800
 # Full-git-history secret scan: repos to deep-clone + history-scan per job (first batch only).
 # Heavy (full clone), so keep small; rotates through all eligible repos over time.
-history_repos_per_run = 2
+history_repos_per_run = 1
 
 [patternsweep]
 # Code-search sweeps for dangerous code shapes across eligible orgs (first batch only).
