@@ -5,7 +5,8 @@
     "facebookincubator/language-capirca",
     "facebookincubator/.github",
     "meta-llama/llama-stack",
-    "meta-llama/llama-models"
+    "meta-llama/llama-models",
+    "meta-llama/llama-api-python"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -151,7 +152,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:38:41.159701+00:00",
+  "last_run": "2026-12-13T09:38:43.620722+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
