@@ -12,10 +12,12 @@ import datetime as dt
 from .common import log
 
 TIER_RANK = {"high": 0, "medium": 1, "low": 2}
-STAT_KEYS = ("facts_rejected", "low_value", "judge_rejected", "known", "deferred", "learned")
+STAT_KEYS = ("facts_rejected", "low_value", "judge_rejected", "known", "deferred", "learned",
+             "checklist_no", "noisy")
 STAT_LABEL = {"facts_rejected": "disproved by code-checked facts", "low_value": "low-value class (no AI)",
               "judge_rejected": "AI judge said not exploitable", "known": "already public (advisory)",
-              "deferred": "waiting for tokens (re-judged later)", "learned": "matched a rule learned from your closes"}
+              "deferred": "waiting for tokens (re-judged later)", "learned": "matched a rule learned from your closes",
+              "checklist_no": "a checklist answer was no", "noisy": "from a switched-off noisy rule"}
 
 
 def enqueue(state: dict, fd: dict, url: str, number) -> None:
@@ -70,6 +72,28 @@ def render(state: dict, now: dt.datetime, health_lines: list[str] | None = None)
     held = [f"- {STAT_LABEL[k]}: {st[k]}" for k in STAT_KEYS if int(st.get(k, 0) or 0)]
     if held:
         lines += ["### Held back on the watch list (no Issue)"] + held + [""]
+    maybes = state.get("digest_maybe", []) or []
+    if maybes:
+        lines += ["### Maybe (no Issue): one of the 3 checks could not be answered yet",
+                  "These are looked at again every week and open an Issue only if all 3 checks turn to yes."]
+        for x in maybes[:20]:
+            lines.append(f"- {x.get('cls')} - {x.get('repo')} `{x.get('path')}:{x.get('line')}` "
+                         f"({x.get('gaps')})")
+        if len(maybes) > 20:
+            lines.append(f"- and {len(maybes) - 20} more")
+        lines.append("")
+    noisy = state.get("digest_noisy", []) or []
+    if noisy:
+        lines += ["### Scan rules switched off"]
+        for x in noisy:
+            lines.append(f"- `{x.get('rule')}`: every lead it raised in the last {x.get('days', 30)} days "
+                         f"was closed as a false alarm ({x.get('false_alarms')}). To switch it back on, add "
+                         f"its name to `keep_on` under `[noisy]` in config.toml.")
+        lines.append("")
+    waiting = len(state.get("unjudged", {}) or {})
+    if waiting:
+        lines += [f"Waiting for the AI judge (no free tokens yet): **{waiting}** lead"
+                  f"{'s' if waiting != 1 else ''}, retried every hour.", ""]
     if health_lines:
         lines += ["### Scanner health"] + [f"- {h}" for h in health_lines] + [""]
     lines.append("Close a lead you don't want with a `why:` label (for example `why:test-code`) or a "
@@ -84,7 +108,8 @@ def maybe_post(gh, own_repo: str, state: dict, cfg: dict, now: dt.datetime | Non
     if not due(state, cfg, now):
         return ""
     q = state.get("digest_queue", [])
-    if not q and not cfg.get("post_when_empty", False):
+    extra = state.get("digest_maybe") or state.get("digest_noisy")
+    if not q and not extra and not cfg.get("post_when_empty", False):
         state["digest_last"] = now.strftime("%Y-%m-%d")
         state["digest_stats"] = {}
         return "skipped"
@@ -102,5 +127,7 @@ def maybe_post(gh, own_repo: str, state: dict, cfg: dict, now: dt.datetime | Non
         state["digest_last"] = now.strftime("%Y-%m-%d")
         state["digest_queue"] = []
         state["digest_stats"] = {}
+        state["digest_maybe"] = []
+        state["digest_noisy"] = []
         return res["html_url"]
     return ""    # keep the queue; retried next hour

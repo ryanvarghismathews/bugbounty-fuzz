@@ -397,7 +397,58 @@ Checklist:
 - [ ] After submitting, label the GitHub Issue `submitted` (or `false-positive` / `duplicate`)\n- [ ] Closing it as not worth it? Add a `why:` label (e.g. `why:test-code`) or a comment starting `reason:` so the scanner learns
 """
     (folder / "VERIFY_FIRST.md").write_text(verify, encoding="utf-8")
+    write_submit_file(folder, f)
     return folder
+
+
+def _read(folder: Path, name: str) -> str:
+    try:
+        return (folder / name).read_text(encoding="utf-8").strip()
+    except OSError:
+        return ""
+
+
+def write_submit_file(folder: Path, f: Finding, ans: dict | None = None) -> Path:
+    """SUBMIT_TO_META.md: the four parts Meta's form asks for (title, impact, steps, fix), in that
+    order and ready to paste, with the 3-question checklist on top. Built from the folder's own files,
+    so it can be rewritten after the private import judges a lead."""
+    from . import checklist as checklist_mod     # local import: checklist imports nothing from here
+    ans = ans or (f.evidence or {}).get("checklist")
+    check = checklist_mod.as_markdown(ans) if ans and all(k in ans for k in ("q1", "q2", "q3")) else \
+        "_Checklist not answered yet: this lead has not been judged._"
+    perm = _read(folder, "attachments/proof_link.txt")
+    text = f"""# Ready to paste into Meta's bug bounty form
+
+Before you paste anything, do the last check yourself: follow the steps on a copy you own (never on
+Meta's real systems), and change any line that turns out wrong. Nothing here has been sent to Meta.
+
+## Is it worth sending?
+{check}
+
+## 1. Title
+{_read(folder, "title.txt")}
+
+## 2. Impact
+{_read(folder, "impact.md")}
+
+## 3. Steps to reproduce
+{_read(folder, "setup_steps.md")}
+
+{_read(folder, "repro_steps.md")}
+
+Proof link: {perm or "see attachments/proof_link.txt"}
+
+## 4. Suggested fix
+{_fix_hint(f)}
+
+## Background (paste into the description box)
+{_read(folder, "description.md")}
+
+Files to attach with Meta's "Choose files": everything in the `attachments/` folder.
+"""
+    out = folder / "SUBMIT_TO_META.md"
+    out.write_text(text, encoding="utf-8")
+    return out
 
 
 def _fork_line(f) -> str:
@@ -447,9 +498,17 @@ def issue_body(f: Finding, folder_rel: str, repo_url: str | None) -> str:
         except OSError:
             return ""
     link = f"{repo_url}/tree/HEAD/{folder_rel}" if repo_url else folder_rel
+    ans = (f.evidence or {}).get("checklist")
+    check = ""
+    if ans and all(k in ans for k in ("q1", "q2", "q3")):
+        from . import checklist as checklist_mod
+        check = ("### Is it worth sending? (checked automatically)\n" + checklist_mod.as_markdown(ans)
+                 + "\n\nReady to paste: `SUBMIT_TO_META.md` in the report folder.\n")
     return f"""**Score {f.score}/100** | `{f.rule}` | {f.repo} | [report folder]({link})
 
 > Draft only. Verify on a copy you own before submitting. See VERIFY_FIRST.md in the folder.
+
+{check}
 
 ### Title
 {rd('title.txt')}
