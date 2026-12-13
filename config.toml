@@ -136,6 +136,6 @@ key_env = "GEMINI_API_KEY"
 [[deepread.providers]]
 name = "nvidia"
 endpoint = "https://integrate.api.nvidia.com/v1/chat/completions"
-model = "qwen/qwen2.5-coder-32b-instruct"
+model = "meta/llama-3.3-70b-instruct"
 key_env = "NVIDIA_API_KEY"
 prime_only = true
