@@ -25,7 +25,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scanner import ai as ai_mod  # noqa: E402
-from scanner import ci, codechecks, depconf, deepread as deepread_mod, dupcheck, feedback, report, scoring, tools, variants  # noqa: E402
+from scanner import ci, codechecks, depconf, deepread as deepread_mod, dupcheck, feedback, ledger, report, scoring, tools, variants  # noqa: E402
 from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
@@ -743,6 +743,13 @@ def main() -> int:
         "suppressed": [slim(f) for f in suppressed],
         "counts": {"active": len(active), "watch": len(watch), "below": len(active) - len(reported) - len(watch)},
     })
+    # master ledger: append each reported bug (deduped by fingerprint), refresh ALL_BUGS.md.
+    # Skipped in --no-issues runs (the public encrypted scan); the private import keeps the ledger.
+    if not args.no_issues:
+        for f in reported:
+            ledger.add(state, fp=f.fingerprint, repo=f.repo, path=f.path, line=f.line,
+                       cls=f.bug_class, score=f.score, status="new", source=f.source)
+        ledger.write(state)
     if not args.offline:
         done = move_finished(state)
         if done:

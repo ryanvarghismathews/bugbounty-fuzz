@@ -26,6 +26,7 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scanner.common import ROOT, Finding, load_json, load_toml, log, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 from scanner import report as report_mod  # noqa: E402
+from scanner import ledger  # noqa: E402
 
 STATE_FILE = ROOT / "state" / "state.json"
 
@@ -121,6 +122,10 @@ def main() -> int:
                         rel = str(dest.relative_to(ROOT)).replace("\\", "/")
                         imported_fps.add(fp)
                         imported += 1
+                        ledger.add(state, fp=fp, repo=fd.get("repo", ""), path=fd.get("path", ""),
+                                   line=fd.get("line", ""), cls=fd.get("bug_class", ""),
+                                   score=fd.get("score", ""), status="new",
+                                   source=fd.get("source", "scanner"))
                         if can_issue:
                             f = _finding_from(fd)
                             body = report_mod.issue_body(f, rel,
@@ -134,6 +139,8 @@ def main() -> int:
             state["imported_drops"] = sorted(done)
             state["imported_fps"] = sorted(imported_fps)
             save_json(STATE_FILE, state)
+    ledger.write(state)          # refresh reports/ALL_BUGS.md from the running ledger
+    save_json(STATE_FILE, state)
     log(f"import: {imported} findings imported ({new_issues} new issues) from {len(drops)} drops")
     return 0
 

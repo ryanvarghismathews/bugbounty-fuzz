@@ -4,3 +4,4 @@ __pycache__/
 *.pyc
 reports/
 known_findings.toml
+ledger_seed.toml
