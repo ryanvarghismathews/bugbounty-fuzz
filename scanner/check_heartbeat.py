@@ -19,47 +19,63 @@ sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scanner.common import log  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
-MARKER = "<!-- heartbeat-alert -->"
+
+def _stale_reason(hb: Path, max_age_h: float, now: dt.datetime) -> str:
+    """Empty string if the heartbeat file is fresh, else why it is stale/bad."""
+    if not hb.exists():
+        return f"no {hb.name} in the public repo"
+    txt = hb.read_text(encoding="utf-8").strip()
+    try:
+        ts = dt.datetime.fromisoformat(txt.replace("Z", "+00:00"))
+        if ts.tzinfo is None:
+            ts = ts.replace(tzinfo=dt.timezone.utc)
+        age_h = (now - ts).total_seconds() / 3600.0
+        if age_h > max_age_h:
+            return f"last heartbeat {age_h:.1f}h ago ({txt}), over the {max_age_h:.0f}h limit"
+    except ValueError:
+        return f"unparseable heartbeat value: {txt[:40]!r}"
+    return ""
 
 
 def main() -> int:
     public_dir = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(".")
     max_age_h = float(sys.argv[2]) if len(sys.argv) > 2 else 6.0
-    hb = public_dir / "heartbeat.txt"
     now = dt.datetime.now(dt.timezone.utc)
-    stale_reason = ""
-    if not hb.exists():
-        stale_reason = "no heartbeat.txt in the public repo"
-    else:
-        txt = hb.read_text(encoding="utf-8").strip()
-        try:
-            ts = dt.datetime.fromisoformat(txt.replace("Z", "+00:00"))
-            if ts.tzinfo is None:
-                ts = ts.replace(tzinfo=dt.timezone.utc)
-            age_h = (now - ts).total_seconds() / 3600.0
-            if age_h > max_age_h:
-                stale_reason = f"last heartbeat {age_h:.1f}h ago ({txt}), over the {max_age_h:.0f}h limit"
-        except ValueError:
-            stale_reason = f"unparseable heartbeat value: {txt[:40]!r}"
-    if not stale_reason:
-        log("heartbeat ok")
-        return 0
-
-    log(f"heartbeat STALE: {stale_reason}")
+    # check every pipeline's heartbeat (heartbeat.txt, heartbeat-fb.txt, ...); alert per stale one
+    hbs = sorted(public_dir.glob("heartbeat*.txt"))
+    if not hbs:
+        hbs = [public_dir / "heartbeat.txt"]   # force a "missing" alert if none exist at all
     token = os.environ.get("GITHUB_TOKEN")
     repo = os.environ.get("GITHUB_REPOSITORY")
-    if not (token and repo):
-        return 0
-    gh = GitHub(token=token)
-    # dedupe: if an open alert already exists, do not pile on
-    for it in gh.labeled_issues(repo, "monitor"):
-        if MARKER in (it.get("body") or ""):
-            log("heartbeat alert already open; not duplicating")
-            return 0
-    body = (f"The public scanner heartbeat looks stale: {stale_reason}.\n\n"
-            f"Check the `bugbounty-fuzz` repo's Actions tab for a failed/disabled `code-scan` run, "
-            f"a `STOP` kill-switch file, or an expired key.\n\ncc @{repo.split('/')[0]}\n\n{MARKER}")
-    gh.create_issue(repo, "Scanner liveness alert: heartbeat stale", body, ["monitor"])
+    gh = GitHub(token=token) if (token and repo) else None
+    open_markers = set()
+    if gh:
+        for it in gh.labeled_issues(repo, "monitor"):
+            body = it.get("body") or ""
+            for line in body.splitlines():
+                if line.startswith("<!-- heartbeat-alert:") and line.endswith("-->"):
+                    open_markers.add(line.strip())
+
+    any_stale = False
+    for hb in hbs:
+        reason = _stale_reason(hb, max_age_h, now)
+        if not reason:
+            log(f"{hb.name} ok")
+            continue
+        any_stale = True
+        log(f"{hb.name} STALE: {reason}")
+        if not gh:
+            continue
+        marker = f"<!-- heartbeat-alert:{hb.name} -->"
+        if marker in open_markers:
+            log(f"{hb.name} alert already open; not duplicating")
+            continue
+        body = (f"The public scanner heartbeat `{hb.name}` looks stale: {reason}.\n\n"
+                f"Check the `bugbounty-fuzz` repo's Actions tab for a failed/disabled scan run, "
+                f"a `STOP` kill-switch file, or an expired key.\n\ncc @{repo.split('/')[0]}\n\n{marker}")
+        gh.create_issue(repo, f"Scanner liveness alert: {hb.name} stale", body, ["monitor"])
+    if not any_stale:
+        log("all heartbeats ok")
     return 0
 
 

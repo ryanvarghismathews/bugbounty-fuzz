@@ -115,6 +115,38 @@ def _uses_names(node, names: set[str]) -> bool:
     return False
 
 
+# request/user-input accessors that make a value attacker-controlled (Flask / Django / FastAPI).
+REQUEST_RE = re.compile(
+    r"(^|\.)request\.(args|form|values|json|get_json|data|get_data|cookies|headers|files|"
+    r"query_string|query_params|path_params|GET|POST|body|META|COOKIES)\b", re.I)
+
+
+def _is_tainted_source(node) -> bool:
+    """True if the expression reads attacker-controlled request data (request.args.get, etc.)."""
+    for n in ast.walk(node):
+        if isinstance(n, ast.Attribute) and REQUEST_RE.search(_dotted(n)):
+            return True
+        if isinstance(n, ast.Call) and REQUEST_RE.search(_dotted(n.func)):
+            return True
+    return False
+
+
+def _tainted_locals(fn, base: set[str]) -> set[str]:
+    """base (params) plus local vars assigned from a request source, so taint flows through
+    `x = request.args.get(...)` into a later sink. Catches handlers that take no params."""
+    taint = set(base)
+    for sub in ast.walk(fn):
+        if isinstance(sub, ast.Assign) and _is_tainted_source(sub.value):
+            for t in sub.targets:
+                for nm in ast.walk(t):
+                    if isinstance(nm, ast.Name):
+                        taint.add(nm.id)
+        elif isinstance(sub, ast.AnnAssign) and sub.value is not None \
+                and _is_tainted_source(sub.value) and isinstance(sub.target, ast.Name):
+            taint.add(sub.target.id)
+    return taint
+
+
 def _is_route(fn) -> bool:
     for d in fn.decorator_list:
         target = d.func if isinstance(d, ast.Call) else d
@@ -171,8 +203,16 @@ def python_checks(repo: str, clone: Path, files: list[str], commit: str) -> list
                 continue
             route = _is_route(fn)
             params = {a.arg for a in fn.args.args + fn.args.kwonlyargs} - {"self", "cls"}
-            if not params or not (route or server_file):
+            # taint = params + request-derived locals, so a no-param handler that reads
+            # request.args (and taint through `x = request.args.get(...)`) is still covered.
+            taint = _tainted_locals(fn, params)
+            # still scan route/server handlers with no params or tainted locals: a sink may read
+            # an inline request accessor directly (eval(request.args.get(...))), caught by tnt().
+            if not (route or server_file):
                 continue
+            # tnt(x): x is attacker-controlled - a tainted name, or an inline request accessor
+            def tnt(x) -> bool:
+                return x is not None and (_uses_names(x, taint) or _is_tainted_source(x))
             for node in ast.walk(fn):
                 if not isinstance(node, ast.Call):
                     continue
@@ -183,25 +223,25 @@ def python_checks(repo: str, clone: Path, files: list[str], commit: str) -> list
                 head, _, tail = name.rpartition(".")
                 is_http = (head, tail) in HTTP_FUNCS or name in ("urlopen", "urllib.request.urlopen") or \
                     (tail in CLIENT_METHODS and re.search(r"(client|session|http)", head, re.I))
-                if is_http and url_arg is not None and _uses_names(url_arg, params):
+                if is_http and tnt(url_arg):
                     add(node, "py.ssrf", "Server-side request forgery (SSRF)",
                         "high" if route else "medium",
-                        f"`{name}` fetches a URL built from function input in `{fn.name}`"
+                        f"`{name}` fetches a URL built from request input in `{fn.name}`"
                         f"{' (HTTP route handler)' if route else ''}. Check for host allow-listing.",
                         {"route": route, "function": fn.name, "chain_parts": 2 + route})
                 if name in ("open", "os.open", "shutil.copy", "send_file", "FileResponse", "Path") and \
-                        first is not None and _uses_names(first, params) and route:
+                        tnt(first) and route:
                     add(node, "py.path-traversal", "Path traversal", "high",
                         f"`{name}` uses a path derived from route input in `{fn.name}`. Check for ../ "
                         f"and absolute-path handling.", {"route": True, "function": fn.name, "chain_parts": 3})
                 shell = kw.get("shell")
                 if name.startswith("subprocess.") and isinstance(shell, ast.Constant) and shell.value is True \
-                        and first is not None and _uses_names(first, params):
+                        and tnt(first):
                     add(node, "py.command-injection", "OS command injection", "critical" if route else "high",
-                        f"`{name}(..., shell=True)` with input from `{fn.name}` parameters.",
+                        f"`{name}(..., shell=True)` with request input in `{fn.name}`.",
                         {"route": route, "function": fn.name, "chain_parts": 2 + route})
-                if name in ("eval", "exec") and first is not None and _uses_names(first, params):
+                if name in ("eval", "exec") and tnt(first):
                     add(node, "py.code-injection", "Code injection", "critical" if route else "high",
-                        f"`{name}` on input from `{fn.name}` parameters.",
+                        f"`{name}` on request input in `{fn.name}`.",
                         {"route": route, "function": fn.name, "chain_parts": 2 + route})
     return out
