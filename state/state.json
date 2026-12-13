@@ -231,7 +231,11 @@
     "facebookresearch/AutoCTR",
     "facebookresearch/AutoPartGen",
     "facebookresearch/BELA",
-    "facebookresearch/BLINK"
+    "facebookresearch/BLINK",
+    "facebookresearch/BenchMARL",
+    "facebookresearch/BigOBench",
+    "facebookresearch/BinauralSDM",
+    "facebookresearch/BinauralSpeechSynthesis"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -465,7 +469,11 @@
     "facebookresearch/AutoCTR",
     "facebookresearch/AutoPartGen",
     "facebookresearch/BELA",
-    "facebookresearch/BLINK"
+    "facebookresearch/BLINK",
+    "facebookresearch/BenchMARL",
+    "facebookresearch/BigOBench",
+    "facebookresearch/BinauralSDM",
+    "facebookresearch/BinauralSpeechSynthesis"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -742,6 +750,10 @@
     "facebookresearch/BELA": "9b8b35595ab9b5d5d760d118ecc913f8a22a01dc",
     "facebookresearch/BLINK": "5fe254dd64d37332347edc73738edcb56096183f",
     "facebookresearch/BalancingGroups": "72d31e56e168b8ab03348810d4c5bac0f8a90a7a",
+    "facebookresearch/BenchMARL": "65d649d80e0bdcbdbe2c5d6a3f02dbfed8f0bec1",
+    "facebookresearch/BigOBench": "bf7fc2c1e03bd1bb25cc85d15efc734f09e474b9",
+    "facebookresearch/BinauralSDM": "154834ab850753afc5fb878b017a9edbd3c19cf5",
+    "facebookresearch/BinauralSpeechSynthesis": "81d0765ae590e8f69d3d26dc03f8a2e9c02b7d03",
     "facebookresearch/CIMemories": "e39806e92ec66db120c0f3b73c9cb105e7ff5314",
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
@@ -824,7 +836,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T19:32:57+00:00",
+    "time": "2026-12-13T19:42:42+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -983,7 +995,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T19:32:57.371130+00:00",
+  "last_run": "2026-12-13T19:42:42.548641+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -10656,6 +10668,154 @@
         "setup-python",
         "v2",
         12
+      ]
+    ],
+    "facebookresearch/BenchMARL/.github/workflows/lint.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        28
+      ]
+    ],
+    "facebookresearch/BenchMARL/.github/workflows/magent_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        28
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v3",
+        41
+      ]
+    ],
+    "facebookresearch/BenchMARL/.github/workflows/meltingpot_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        28
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v3",
+        41
+      ]
+    ],
+    "facebookresearch/BenchMARL/.github/workflows/pettingzoo_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        28
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v3",
+        41
+      ]
+    ],
+    "facebookresearch/BenchMARL/.github/workflows/smacv2_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        27
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        29
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v3",
+        48
+      ]
+    ],
+    "facebookresearch/BenchMARL/.github/workflows/torchrl_stable_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        25
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        27
+      ]
+    ],
+    "facebookresearch/BenchMARL/.github/workflows/unit_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        28
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v3",
+        41
+      ]
+    ],
+    "facebookresearch/BenchMARL/.github/workflows/vmas_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        28
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v3",
+        42
       ]
     ],
     "facebookresearch/DCPerf/.github/workflows/dcperf_ci_django.yml": [
