@@ -30,7 +30,9 @@ from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_
 from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
-STATE_FILE = ROOT / "state" / "state.json"
+# STATE_FILE name is env-overridable so parallel pipelines (e.g. a facebook-only workflow and the
+# rest) keep separate state and never clobber each other's state.json. Basename only, kept in state/.
+STATE_FILE = ROOT / "state" / (os.environ.get("STATE_FILE") or "state.json")
 
 
 VALUE_RE = re.compile(r"(auth|token|secret|login|oauth|payment|pay|wallet|crypto|key|cred|"
@@ -80,12 +82,13 @@ def org_watch(api: GitHub, cfg: dict, state: dict, targets: dict, meta: dict, fi
     org_repos = state.setdefault("org_repos", {})
     pushed = state.setdefault("pushed", {})
     wf_sha = state.setdefault("wf_sha", {})
+    per_org = int(gen.get("max_repos_per_org", 800))   # cap huge orgs to the freshest N
     todo = []
     backfill = not state.get("wf_uses_done")   # one-time: record action refs for repo-jacking checks
     wf_uses = state.setdefault("wf_uses", {})
     backfilled = set(state.setdefault("wf_backfilled", []))
     for org in cfg.get("orgs", {}).get("watch", []):
-        repos = api.org_repos(org)
+        repos = api.org_repos(org, limit=per_org)
         if not repos:
             meta["errors"].append(f"could not list repos for org {org} ({api.disabled_reason or 'empty'})")
             continue
@@ -515,6 +518,11 @@ def fork_approval_check(api: GitHub, f: Finding) -> None:
 def main() -> int:
     args = parse_args()
     cfg = load_toml("config.toml")
+    # ORGS env overrides the watched-org list so parallel pipelines can split orgs between them
+    # (e.g. ORGS="facebook,facebookresearch" for a heavy pipeline, the rest for another). Comma list.
+    _orgs_env = os.environ.get("ORGS")
+    if _orgs_env:
+        cfg.setdefault("orgs", {})["watch"] = [o.strip() for o in _orgs_env.split(",") if o.strip()]
     gen = cfg.get("general", {})
     # kill switch
     if (ROOT / "STOP").exists() or os.environ.get("KILL_SWITCH") == "1":

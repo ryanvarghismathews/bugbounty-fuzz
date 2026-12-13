@@ -11,6 +11,9 @@ summary_threshold = 45
 max_issues_per_run = 5
 # Skip repos with no push in this many days.
 max_inactive_days = 180
+# Cap repos listed per org (sorted by most-recently-pushed) so huge orgs like
+# facebookresearch (~1500 repos) keep only their freshest N, where new bugs live.
+max_repos_per_org = 800
 # Max repos to fully clone and code-scan per run (keeps runs short).
 max_clones_per_run = 15
 # Deep-scan this many not-yet-scanned in-scope repos per --backlog run, to work
@@ -28,18 +31,20 @@ work_dir = ".work"
 # Every public repo in these orgs gets its GitHub Actions workflows checked
 # (cheap: only workflow files are downloaded, nothing is cloned).
 # Check bugbounty.meta.com scope before adding orgs here.
-watch = ["facebook", "facebookincubator", "meta-llama"]
+# Full in-scope list for a manual run. The two workflows each scan a slice via the ORGS env:
+# facebook pipeline -> "facebook,facebookresearch"; main pipeline -> "facebookincubator,meta-llama".
+watch = ["facebook", "facebookincubator", "meta-llama", "facebookresearch"]
 # Org weight used in scoring (core products tend to be judged more favourably).
 [orgs.weight]
 "facebook" = 10
 "facebookincubator" = 8
-"meta-llama" = 0
-"facebookresearch" = 0
+"meta-llama" = 5
+"facebookresearch" = 5
 
 [scope]
-# bugbounty.meta.com/scope lists these GitHub orgs as eligible open-source code repos
-# (facebookarchive is listed as ineligible). Checked 2026-12-12.
-eligible_orgs = ["facebook", "facebookincubator"]
+# Meta-owned GitHub orgs in the open-source bounty scope (facebookarchive is ineligible).
+# NOTE: Instagram/WhatsApp/fbsamples not added - not yet confirmed in the listed scope.
+eligible_orgs = ["facebook", "facebookincubator", "meta-llama", "facebookresearch"]
 # Findings in other orgs are kept on the watch list but never open Issues.
 # Ask Meta before reporting them.
 unlisted_org_cap = 60

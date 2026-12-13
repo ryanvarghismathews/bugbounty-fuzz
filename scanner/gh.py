@@ -104,8 +104,10 @@ class GitHub:
         return out[:limit]
 
     # ---------- helpers ----------
-    def org_repos(self, org: str):
-        return self.paginate(f"/orgs/{org}/repos?type=public&sort=pushed", limit=3000)
+    def org_repos(self, org: str, limit: int = 3000):
+        # sort=pushed => freshest repos first, so a cap keeps the most-recently-changed (where new
+        # bugs live) and skips the long stale tail of huge orgs like facebookresearch.
+        return self.paginate(f"/orgs/{org}/repos?type=public&sort=pushed", limit=limit)
 
     def user_exists(self, login: str) -> bool | None:
         """True/False, or None if unknown (API trouble)."""

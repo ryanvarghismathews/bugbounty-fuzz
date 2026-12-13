@@ -4,13 +4,17 @@ from __future__ import annotations
 
 import datetime as dt
 import json
+import os
 import tomllib
 from pathlib import Path
 
 
 def main() -> int:
+    # STATE_FILE / PROGRESS_FILE are env-overridable so parallel pipelines write separate files.
+    state_path = Path("state") / (os.environ.get("STATE_FILE") or "state.json")
+    out_path = Path(os.environ.get("PROGRESS_FILE") or "backlog_progress.txt")
     try:
-        s = json.loads(Path("state/state.json").read_text())
+        s = json.loads(state_path.read_text())
         elig = {o.lower() for o in tomllib.loads(Path("config.toml").read_text()).get("scope", {}).get("eligible_orgs", [])}
         done = len(s.get("deepread_done", []))
         org = s.get("org_repos", {})
@@ -20,7 +24,7 @@ def main() -> int:
         line = f"scanned {done}/{tot} eligible repos ({pct:.0f}%) | resuming {len(s.get('dr_cursor', {}))} | updated {now}"
     except Exception as e:
         line = f"progress: n/a ({e})"
-    Path("backlog_progress.txt").write_text(line + "\n", encoding="utf-8")
+    out_path.write_text(line + "\n", encoding="utf-8")
     return 0
 
 
