@@ -15,7 +15,8 @@
     "facebook/wangle",
     "facebook/folly",
     "facebookincubator/velox",
-    "facebookincubator/signals_gateway_pixel_google_tag_manager_template"
+    "facebookincubator/signals_gateway_pixel_google_tag_manager_template",
+    "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -161,7 +162,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:39:17.879733+00:00",
+  "last_run": "2026-12-13T09:39:20.301166+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
