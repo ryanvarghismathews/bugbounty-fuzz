@@ -259,7 +259,11 @@
     "facebookresearch/CausalMotifs",
     "facebookresearch/CausalProxyVariables",
     "facebookresearch/CausalRec",
-    "facebookresearch/CausalRepID"
+    "facebookresearch/CausalRepID",
+    "facebookresearch/CausalSkillLearning",
+    "facebookresearch/CausalVQA",
+    "facebookresearch/ClassyVision",
+    "facebookresearch/Clinical-Trial-Parser"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -521,7 +525,11 @@
     "facebookresearch/CausalMotifs",
     "facebookresearch/CausalProxyVariables",
     "facebookresearch/CausalRec",
-    "facebookresearch/CausalRepID"
+    "facebookresearch/CausalRepID",
+    "facebookresearch/CausalSkillLearning",
+    "facebookresearch/CausalVQA",
+    "facebookresearch/ClassyVision",
+    "facebookresearch/Clinical-Trial-Parser"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -827,7 +835,11 @@
     "facebookresearch/CausalProxyVariables": "110369fc25d891585ed71a3b6eca0c6d5c12a151",
     "facebookresearch/CausalRec": "7b42555844bf6efa39c5a3ffdf009adc59700cdd",
     "facebookresearch/CausalRepID": "9aff88900d42e5e1a1f36ddb42fb13a5eb623c7c",
+    "facebookresearch/CausalSkillLearning": "b840101102017455d79a4e6bfa21af929c9cf4de",
+    "facebookresearch/CausalVQA": "70aedb28188ce321b39586d4c0b85e768d95398c",
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
+    "facebookresearch/ClassyVision": "08a82e88fcfa143933832994ace2424c03dd43b8",
+    "facebookresearch/Clinical-Trial-Parser": "03ea0d3f5efe7d1bee713d05bb026201230d9409",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
     "facebookresearch/DataEfficientNLG": "b76baee6246a68cd197f9bbe806a82eede3c4fbf",
@@ -908,7 +920,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T20:53:55+00:00",
+    "time": "2026-12-13T21:03:38+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -1067,7 +1079,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T20:53:55.762000+00:00",
+  "last_run": "2026-12-13T21:03:38.445687+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -10940,6 +10952,20 @@
         "codecov-action",
         "v3",
         42
+      ]
+    ],
+    "facebookresearch/Clinical-Trial-Parser/.github/workflows/go.yml": [
+      [
+        "actions",
+        "setup-go",
+        "v1",
+        15
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        21
       ]
     ],
     "facebookresearch/DCPerf/.github/workflows/dcperf_ci_django.yml": [
