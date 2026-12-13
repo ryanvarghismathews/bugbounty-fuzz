@@ -595,24 +595,30 @@ def main() -> int:
             p, _, full = spec.partition("=")
             findings += scan_checkout(full or Path(p).name, Path(p).resolve(), state, args.full, meta, file_texts, deepreader)
 
-        if not args.skip_clones and not args.offline:
-            queue = list(targets) + [r for r in meta["new_repos"] if r not in targets]
-            queue = queue[: int(gen.get("max_clones_per_run", 15))]
-            if args.backlog:
-                scope = cfg.get("scope", {})
-                eligible = {o.lower() for o in scope.get("eligible_orgs", [])}
-                # a repo leaves the backlog only once its deep-read pass is COMPLETE, so repos
-                # scanned while the AI quota was dry (or only partly read) are retried later.
-                dr_done = set(state.get("deepread_done", []))
-                backlog = [r for org in state.get("org_repos", {})
-                           if org.lower() in eligible
-                           for r in state["org_repos"][org]
-                           if r not in dr_done and r not in queue and r not in targets]
-                backlog.sort(key=_repo_value, reverse=True)   # scan high-value repos first
-                n_back = min(int(os.environ.get("BACKLOG_PER_RUN") or gen.get("backlog_per_run", 5)), 10)
-                if backlog:
-                    meta["backlog_remaining"] = len(backlog)
-                    queue += backlog[:n_back]
+        # Unified work queue, scanned a few repos per call (cursor-resumable) so no batch is huge.
+        # Order: targets.toml first (curated high-value), then eligible backlog by value, then new
+        # repos. A repo leaves the queue only once its deep-read pass is COMPLETE, so quota-dry or
+        # partly-read repos are retried. NOTE: this is gated on --backlog, NOT --skip-clones, so a
+        # loop batch that skips the org crawl still advances the backlog.
+        if args.backlog and not args.offline:
+            eligible = {o.lower() for o in cfg.get("scope", {}).get("eligible_orgs", [])}
+            dr_done = set(state.get("deepread_done", []))
+            cand = [t for t in targets if t not in dr_done]
+            rest = [r for org in state.get("org_repos", {}) if org.lower() in eligible
+                    for r in state["org_repos"][org] if r not in dr_done and r not in targets]
+            rest.sort(key=_repo_value, reverse=True)
+            cand += rest
+            cand += [r for r in meta["new_repos"] if r not in dr_done and r not in cand]
+            n_back = min(int(os.environ.get("BACKLOG_PER_RUN") or gen.get("backlog_per_run", 5)), 10)
+            meta["backlog_remaining"] = len(cand)
+            for full in cand[:n_back]:
+                dest = work / "clones" / full.replace("/", "__")
+                if clone_repo(full, dest):
+                    findings += scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
+                shutil.rmtree(dest, ignore_errors=True)
+        elif not args.skip_clones and not args.offline:
+            # non-backlog run: just scan targets + new repos, capped
+            queue = (list(targets) + [r for r in meta["new_repos"] if r not in targets])[: int(gen.get("max_clones_per_run", 15))]
             for full in queue:
                 dest = work / "clones" / full.replace("/", "__")
                 if clone_repo(full, dest):

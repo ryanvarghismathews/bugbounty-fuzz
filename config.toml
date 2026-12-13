@@ -30,7 +30,7 @@ work_dir = ".work"
 # Every public repo in these orgs gets its GitHub Actions workflows checked
 # (cheap: only workflow files are downloaded, nothing is cloned).
 # Check bugbounty.meta.com scope before adding orgs here.
-watch = ["facebook", "meta-llama", "facebookresearch", "facebookincubator"]
+watch = ["facebook", "facebookincubator", "meta-llama"]
 # Org weight used in scoring (core products tend to be judged more favourably).
 [orgs.weight]
 "facebook" = 10
