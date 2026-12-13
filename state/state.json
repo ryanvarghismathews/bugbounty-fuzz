@@ -23,7 +23,8 @@
     "facebookincubator/AITemplate",
     "facebookincubator/Battery-Metrics",
     "facebookincubator/Bowler",
-    "facebookincubator/CG-SQL"
+    "facebookincubator/CG-SQL",
+    "facebookincubator/CP-Bench"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -169,7 +170,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:39:40.523656+00:00",
+  "last_run": "2026-12-13T09:39:43.115484+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
