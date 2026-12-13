@@ -17,7 +17,8 @@
     "facebookincubator/velox",
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template",
     "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager",
-    "facebookincubator/cinderx"
+    "facebookincubator/cinderx",
+    "facebookincubator/jupyterhub_fb_authenticator"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -163,7 +164,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:39:23.694415+00:00",
+  "last_run": "2026-12-13T09:39:26.200278+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
