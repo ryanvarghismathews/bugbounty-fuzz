@@ -150,7 +150,10 @@
     "facebookresearch/cumbiostats",
     "facebookresearch/egagent",
     "facebookresearch/fbcddisgraph",
-    "facebookresearch/fbcdgraph"
+    "facebookresearch/fbcdgraph",
+    "facebookresearch/fuxi",
+    "facebookresearch/grog3d",
+    "facebookresearch/hand_tracking_toolkit"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -303,7 +306,10 @@
     "facebookresearch/cumbiostats",
     "facebookresearch/egagent",
     "facebookresearch/fbcddisgraph",
-    "facebookresearch/fbcdgraph"
+    "facebookresearch/fbcdgraph",
+    "facebookresearch/fuxi",
+    "facebookresearch/grog3d",
+    "facebookresearch/hand_tracking_toolkit"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -405,10 +411,13 @@
     "facebookresearch/fbcddisgraph": "e62492a8fb9c1b178b85b2b87acdcddbb2fd4fa1",
     "facebookresearch/fbcdgraph": "7214c119b1b8fe18e2774316a83a1257a523348d",
     "facebookresearch/flow_matching": "11568d37f8d5a080e12aa7b5305d9c35ae07d136",
+    "facebookresearch/fuxi": "be1af184692f25425ab20ed49c6113939e4f3d65",
     "facebookresearch/fvcore": "8363d8d9e048e04a528112a15a50696fe125f97f",
     "facebookresearch/gcm": "c8c45884bc7b7d4ad120bd6ce42a1c3f07e6b261",
     "facebookresearch/generic-neuromotor-interface": "4fdef8fa6b9f95528ff600c4c55943ae481fa2a4",
+    "facebookresearch/grog3d": "0522624e62ed656937bc6124c1ad338ef4ed14f0",
     "facebookresearch/habitat-lab": "0fb6f43ffe806a8088a171b036336c093bcf604e",
+    "facebookresearch/hand_tracking_toolkit": "a22c3a1e4561b3c15ad097fe97611f96025081a0",
     "facebookresearch/home-robot": "ede6a67a2d0c0c8e12ad3b9726f330cea6cf90f5",
     "facebookresearch/hot3d": "b3a2082239cc26866851ad99f714581297147f35",
     "facebookresearch/iopath": "97e3ced91e730d8d40b09eb2ebf7c0c2b6462742",
@@ -487,7 +496,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 3,
-    "time": "2026-12-13T19:33:06+00:00",
+    "time": "2026-12-13T19:47:30+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -838,7 +847,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T16:26:55Z",
-  "last_run": "2026-12-13T19:33:06.258405+00:00",
+  "last_run": "2026-12-13T19:47:30.694742+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
