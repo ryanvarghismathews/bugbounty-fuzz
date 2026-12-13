@@ -271,7 +271,11 @@
     "facebookresearch/CommAI-env",
     "facebookresearch/CompGenRep_MLRC2022",
     "facebookresearch/CompilerGym",
-    "facebookresearch/CompositionalityValidity"
+    "facebookresearch/CompositionalityValidity",
+    "facebookresearch/Concept-Agnostic-Attention-Module-Discovery-in-Transformers",
+    "facebookresearch/ContactOpt",
+    "facebookresearch/ContactPose",
+    "facebookresearch/Context-Aware-Representation-Crop-Yield-Prediction"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -545,7 +549,11 @@
     "facebookresearch/CommAI-env",
     "facebookresearch/CompGenRep_MLRC2022",
     "facebookresearch/CompilerGym",
-    "facebookresearch/CompositionalityValidity"
+    "facebookresearch/CompositionalityValidity",
+    "facebookresearch/Concept-Agnostic-Attention-Module-Discovery-in-Transformers",
+    "facebookresearch/ContactOpt",
+    "facebookresearch/ContactPose",
+    "facebookresearch/Context-Aware-Representation-Crop-Yield-Prediction"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -864,6 +872,10 @@
     "facebookresearch/CompGenRep_MLRC2022": "2a92a63e1d5e0ef894b5fc904c821ff4b60ad55c",
     "facebookresearch/CompilerGym": "00cd50fd38f8fe06c1f571f336876d8af63ddf1b",
     "facebookresearch/CompositionalityValidity": "91e21ade372a44bd1ba621db1dced899196bb73b",
+    "facebookresearch/Concept-Agnostic-Attention-Module-Discovery-in-Transformers": "a267c1d07018fed12618746fc4265148671fbd56",
+    "facebookresearch/ContactOpt": "9eeb59a1cdddf4a5e94fec39d77808ddd5ed512c",
+    "facebookresearch/ContactPose": "89cec790f2c7bdb3c81f4d9e98b337387ce6dda8",
+    "facebookresearch/Context-Aware-Representation-Crop-Yield-Prediction": "9c29459e9521303f40d9d6aaa938da0c23ab4ad8",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
     "facebookresearch/DataEfficientNLG": "b76baee6246a68cd197f9bbe806a82eede3c4fbf",
@@ -4124,6 +4136,8 @@
     "pypi:sacrebleu": true,
     "pypi:sacred": true,
     "pypi:sacremoses": true,
+    "pypi:sae-lens": true,
+    "pypi:sae-vis": true,
     "pypi:safetensors": true,
     "pypi:scanpy": true,
     "pypi:scantree": true,
@@ -4268,6 +4282,7 @@
     "pypi:tqdm": true,
     "pypi:traitlets": true,
     "pypi:transaction": true,
+    "pypi:transformer-lens": true,
     "pypi:transformers": true,
     "pypi:translationstring": true,
     "pypi:tree-sitter": true,
