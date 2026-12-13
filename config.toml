@@ -126,16 +126,3 @@ name = "openrouter"
 endpoint = "https://openrouter.ai/api/v1/chat/completions"
 model = "deepseek/deepseek-chat-v3-0324:free"
 key_env = "OPENROUTER_API_KEY"
-[[deepread.providers]]
-name = "gemini"
-endpoint = "https://generativelanguage.googleapis.com/v1beta/openai/chat/completions"
-model = "gemini-2.0-flash"
-key_env = "GEMINI_API_KEY"
-# NVIDIA NIM: extra fuel used ONLY on the manual big-sweep run (prime_only), not hourly.
-# Verify the model name is still offered at build.nvidia.com; swap if needed.
-[[deepread.providers]]
-name = "nvidia"
-endpoint = "https://integrate.api.nvidia.com/v1/chat/completions"
-model = "meta/llama-3.3-70b-instruct"
-key_env = "NVIDIA_API_KEY"
-prime_only = true
