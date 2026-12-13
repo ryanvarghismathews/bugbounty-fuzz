@@ -1,0 +1,50 @@
+rules:
+  - id: cors-acao-reflects-origin-with-credentials
+    languages: [generic]
+    severity: ERROR
+    message: >
+      CORS: Access-Control-Allow-Origin set alongside Allow-Credentials:true, likely reflecting a
+      request-controlled Origin (R1-class credentialed CORS origin reflection). Verify the origin is
+      validated against an allowlist, not echoed back.
+    patterns:
+      - pattern-regex: (?i)access-control-allow-credentials[^\n]{0,400}access-control-allow-origin|access-control-allow-origin[^\n]{0,400}access-control-allow-credentials
+    paths:
+      include: ['*.php', '*.js', '*.ts', '*.jsx', '*.tsx', '*.py', '*.go', '*.rb', '*.java']
+
+  - id: secret-or-header-debug-logging
+    languages: [generic]
+    severity: WARNING
+    message: >
+      Sensitive data (auth header, cookie, token, or full request/response headers) written to a
+      log/print sink (R5-class). Confirm it is not logged unredacted in production.
+    patterns:
+      - pattern-regex: (?i)(log|logger|logging|console|print|fmt\.print)[^\n]{0,8}[.(][^\n;]{0,100}(authorization|set-cookie|x-api-key|bearer\s|access[_-]?token|\.headers\b|req\.headers|request\.headers|response\.headers)
+
+  - id: tls-verification-disabled
+    languages: [generic]
+    severity: ERROR
+    message: TLS/certificate verification disabled - exposes traffic to MITM.
+    patterns:
+      - pattern-regex: (?i)(verify\s*=\s*False|rejectUnauthorized\s*:\s*false|InsecureSkipVerify\s*:\s*true|CURLOPT_SSL_VERIFYPEER\s*,\s*(0|false)|check_hostname\s*=\s*False|NODE_TLS_REJECT_UNAUTHORIZED\s*=\s*['\"]?0)
+
+  - id: hardware-security-feature-disabled
+    languages: [generic]
+    severity: WARNING
+    message: >
+      Security feature disabled in device/build config (watchdog, secure boot, or flash encryption
+      off) (R7-class). Confirm this is not shipped to production devices.
+    patterns:
+      - pattern-regex: (?i)(CONFIG_ESP_TASK_WDT_EN\s*=\s*n|CONFIG_ESP_INT_WDT\s*=\s*n|CONFIG_BOOTLOADER_WDT_ENABLE\s*=\s*n|CONFIG_SECURE_BOOT\s*=\s*n|CONFIG_SECURE_FLASH_ENC_ENABLED\s*=\s*n)
+    paths:
+      include: ['*.defaults', 'sdkconfig*', '*.config', '*.cfg', '*.conf']
+
+  - id: hardcoded-private-key-or-shared-secret-constant
+    languages: [generic]
+    severity: ERROR
+    message: >
+      Hardcoded private key / signing material committed to source (R3/R4-class). If this signs or
+      authenticates production devices or users, it is a critical disclosure.
+    patterns:
+      - pattern-regex: -----BEGIN (RSA |EC |DSA |OPENSSH |PGP |ENCRYPTED )?PRIVATE KEY
+    paths:
+      include: ['*.pem', '*.key', '*.c', '*.h', '*.go', '*.py', '*.js', '*.ts', '*.java', '*.txt']

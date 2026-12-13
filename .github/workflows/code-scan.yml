@@ -62,7 +62,12 @@ jobs:
           mkdir -p "$HOME/bin" && cd "$HOME/bin"
           base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
           curl -sSfLO "$base/gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
-          tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks && echo "$HOME/bin" >> "$GITHUB_PATH"
+          tar -xzf "gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz" gitleaks
+          # TruffleHog (verified-secret scanning)
+          curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b "$HOME/bin" || true
+          # osv-scanner (dependency CVEs)
+          curl -sSfL -o "$HOME/bin/osv-scanner" https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64 && chmod +x "$HOME/bin/osv-scanner" || true
+          echo "$HOME/bin" >> "$GITHUB_PATH"
 
       - name: Continuous scan loop (back-to-back batches, no plaintext to console)
         if: steps.gate.outputs.go == 'true'

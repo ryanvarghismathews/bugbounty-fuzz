@@ -46,6 +46,14 @@ DEFAULT_PROVIDERS = [
      "model": "gemini-2.0-flash", "key_env": "GEMINI_API_KEY"},
 ]
 UA = "meta-bounty-scanner/1.0 (+https://github.com)"
+
+SYSTEM_WRITEUP = """You write bug-bounty report sections from a confirmed static-analysis finding.
+Use ONLY the finding and code given; never invent facts, CVEs, or endpoints. If unsure, stay generic.
+Return STRICT JSON with exactly these keys:
+{"title": "<=110 chars, specific", "reasoning": "root cause in 2-3 sentences",
+ "impact": "what an attacker gains, 2-3 sentences, concrete but not exaggerated",
+ "repro_steps": ["step 1", "step 2", "..."]}
+Output the JSON object only."""
 SEV = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
 
@@ -74,6 +82,7 @@ class DeepReader:
     def __init__(self, cfg: dict):
         self.cfg = cfg
         self.enabled = bool(cfg.get("enabled", False))
+        self.detect = bool(cfg.get("detect", False))   # AI as a bug *detector* (off in the report-writer pivot)
         specs = cfg.get("providers") or DEFAULT_PROVIDERS
         prime = bool(os.environ.get("PRIME"))   # set only on the manual big-sweep dispatch
         self.providers = [Provider(s) for s in specs]
@@ -98,14 +107,14 @@ class DeepReader:
                 return p
         return None
 
-    def _call(self, prov: Provider, user: str, _retried: bool = False) -> dict | None:
+    def _call(self, prov: Provider, user: str, _retried: bool = False, system: str | None = None) -> dict | None:
         if self.spacing:
             gap = time.time() - self._last
             if gap < self.spacing:
                 time.sleep(self.spacing - gap)
         self._last = time.time()
         body = {"model": prov.model, "temperature": 0.1, "max_tokens": 1200,
-                "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
+                "messages": [{"role": "system", "content": system or SYSTEM}, {"role": "user", "content": user}]}
         req = urllib.request.Request(
             prov.endpoint, data=json.dumps(body).encode(),
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {prov.token}",
@@ -134,7 +143,7 @@ class DeepReader:
                     wait = wait if 0 < wait <= 65 else 20
                     log(f"deep-read: {prov.name} per-minute limit; waiting {wait}s and retrying")
                     time.sleep(wait + 1)
-                    return self._call(prov, user, _retried=True)
+                    return self._call(prov, user, _retried=True, system=system)
                 prov.exhausted = True
                 prov.reason = "daily limit" if daily else "HTTP 429"
                 log(f"deep-read: provider {prov.name} exhausted ({prov.reason}); failing over")
@@ -213,6 +222,37 @@ class DeepReader:
                     "repro_steps": v.get("repro") if isinstance(v.get("repro"), list) else None,
                     "attacker": v.get("attacker", ""), "model": f"{prov.name}:{prov.model}"}))
         return out
+
+    def write_report(self, f, code: str) -> dict | None:
+        """Write report prose (title/reasoning/impact/repro_steps) for a confirmed finding.
+        This is the Groq pivot: AI writes reports, it does not detect. 1 call per finding."""
+        if not self.enabled or self.exhausted():
+            return None
+        snippet = (code or "")[: self.max_bytes]
+        user = (f"Finding: {f.bug_class}\nRule: {f.rule}\nRepo: {f.repo}\n"
+                f"Location: {f.path}:{f.line}\nTool: {f.source}\nTool message: {f.message}\n\n"
+                f"Relevant code:\n{snippet or '(not available)'}")
+        tried: set[str] = set()
+        while True:
+            prov = self._current()
+            if prov is None or prov.name in tried:
+                return None
+            tried.add(prov.name)
+            res = self._call(prov, user, system=SYSTEM_WRITEUP)
+            if res is not None:
+                out: dict = {}
+                if res.get("title"):
+                    out["title"] = str(res["title"])[:140]
+                if res.get("reasoning"):
+                    out["reasoning"] = str(res["reasoning"])
+                if res.get("impact"):
+                    out["impact"] = str(res["impact"])
+                if isinstance(res.get("repro_steps"), list) and res["repro_steps"]:
+                    out["repro_steps"] = [str(s) for s in res["repro_steps"]][:12]
+                out["model"] = f"{prov.name}:{prov.model}"
+                return out or None
+            if self.exhausted():
+                return None
 
     def status(self) -> str:
         avail = [p.name for p in self.active if p.available()]

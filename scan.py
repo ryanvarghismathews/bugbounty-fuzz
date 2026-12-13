@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scanner import ai as ai_mod  # noqa: E402
-from scanner import ci, codechecks, depconf, deepread as deepread_mod, dupcheck, feedback, ledger, report, scoring, tools, variants  # noqa: E402
+from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_mod, dupcheck, feedback, fixdiff, ledger, report, scoring, tools, variants  # noqa: E402
 from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
@@ -96,11 +96,17 @@ def org_watch(api: GitHub, cfg: dict, state: dict, targets: dict, meta: dict, fi
                 if r["full_name"] not in known and not r.get("fork") and not r.get("archived"):
                     meta["new_repos"].append(r["full_name"])
         org_repos[org] = sorted(names)
+        dr_done = state.get("deepread_done", [])
         for r in repos:
             if r.get("archived") or r.get("fork") or r.get("disabled"):
                 continue
             if days_since(r.get("pushed_at")) > max_inactive:
                 continue
+            # a repo with new commits since we last saw it must be re-scanned: drop it from the
+            # "done" set so the backlog re-picks it (otherwise coverage freezes after one sweep).
+            if (pushed.get(r["full_name"]) not in (None, r.get("pushed_at"))
+                    and r["full_name"] in dr_done):
+                dr_done.remove(r["full_name"])
             if pushed.get(r["full_name"]) == r.get("pushed_at") and \
                     (not backfill or r["full_name"] in backfilled):
                 continue
@@ -188,7 +194,8 @@ def _deepread_files(full: str, path: Path, files: list, head: str, deepreader,
     in state['dr_cursor'] so a repo with many files is covered across runs instead of
     restarting from the top each time."""
     out: list = []
-    if deepreader is None or not getattr(deepreader, "enabled", False):
+    # AI detection is off in the report-writer pivot (deepread.detect=false); treat as "nothing to do"
+    if deepreader is None or not getattr(deepreader, "enabled", False) or not getattr(deepreader, "detect", False):
         return out, True
     code = sorted([f for f in files if Path(f).suffix.lower() in deepread_mod.CODE_EXT
                    and not codechecks.is_test_like(f)])
@@ -280,7 +287,12 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
     out += depconf.check(full, path, all_files, files, head, state.setdefault("pkg_exists", {}),
                          meta.setdefault("_dep_budget", [400]))
     out += tools.run_semgrep(full, path, head, None if baseline else files)
+    out += tools.run_codeql(full, path, head)      # gated on CODEQL_ENABLED=1 (weekly only)
     out += tools.run_gitleaks(full, path, head, old)
+    out += tools.run_trufflehog(full, path, head)
+    out += tools.run_osv(full, path, head)
+    if not meta.get("_offline"):
+        out += depconfusion.check(full, path, head)   # network registry checks; no-op offline
     out += tools.run_zizmor(full, path / ".github" / "workflows", path, head)
 
     # AI deep-read: whole files, not just rule hits. Baseline resumes via cursor across runs
@@ -362,9 +374,6 @@ def strict_fail_reason(f: Finding, strict: dict) -> str:
     """Empty string if the finding may open an Issue in strict mode, else the reason it may not."""
     if f.evidence.get("out_of_scope_cap"):
         return "org not in Meta's listed scope"
-    if f.source != "ai-deepread" and not any(
-            f.rule == r or (r.endswith(".") and f.rule.startswith(r)) for r in strict.get("rules", [])):
-        return "not a full-chain rule"
     if SEV_ORDER.get(f.severity, 0) < SEV_ORDER.get(strict.get("min_severity", "high"), 2):
         return f"severity {f.severity}"
     if f.evidence.get("placeholder"):
@@ -373,14 +382,15 @@ def strict_fail_reason(f: Finding, strict: dict) -> str:
         return "fork PRs require maintainer approval (not outsider-triggerable)"
     if f.dup.get("likely"):
         return "possible duplicate"
-    if strict.get("require_ai_yes", True):
-        ai = f.ai or {}
-        if not ai:
-            return "no AI review (AI unavailable or call cap reached)"
-        if str(ai.get("exploitable", "")).lower() != "yes":
-            return f"AI verdict: {ai.get('exploitable', 'unknown')}"
-        if int(ai.get("score", 0) or 0) < int(strict.get("min_ai_score", 70)):
-            return f"AI score {ai.get('score')}"
+    # confidence gate (replaces the old AI gate): a lone generic-tool hit is a watch-list lead;
+    # only a corroborated / high-confidence / full-chain / critical finding opens an Issue.
+    consensus = int(f.evidence.get("consensus", 1))
+    full_chain = any(f.rule == r or (r.endswith(".") and f.rule.startswith(r))
+                     for r in strict.get("rules", []))
+    high_conf_source = (f.source == "depconfusion"
+                        or (f.source == "trufflehog" and "VERIFIED" in f.bug_class))
+    if not (full_chain or consensus >= 2 or high_conf_source or f.severity == "critical"):
+        return "single-tool lead without corroboration (watch list only)"
     return ""
 
 
@@ -565,7 +575,7 @@ def main() -> int:
         keep = ("issued", "suppressed", "rule_stats", "owner_exists", "pkg_exists")
         state = {k: v for k, v in state.items() if k in keep}
     meta = {"scanned": 0, "workflows": 0, "new_repos": [], "changed_workflows": [], "errors": [],
-            "tools": tools.available_tools()}
+            "_offline": args.offline, "tools": tools.available_tools()}
 
     # read-only API client may use a PAT; writes (issues) always use the workflow token
     api = GitHub(token=os.environ.get("SCAN_PAT") or None, offline=args.offline)
@@ -615,7 +625,7 @@ def main() -> int:
             # internal time budget: stop STARTING new repos past this, so scan.py exits cleanly and
             # saves progress (repos it finished are marked done) instead of being killed mid-batch
             # and retrying the same heavy repos forever.
-            batch_budget = int(gen.get("batch_seconds", 1500))
+            batch_budget = int(os.environ.get("BATCH_SECONDS") or gen.get("batch_seconds", 1500))
             batch_start = time.time()
             for full in cand[:n_back]:
                 if time.time() - batch_start > batch_budget:
@@ -624,6 +634,8 @@ def main() -> int:
                 dest = work / "clones" / full.replace("/", "__")
                 if clone_repo(full, dest):
                     findings += scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
+                    if not args.offline:
+                        findings += fixdiff.check(api, full, state)   # n-day lead from recent commits
                 shutil.rmtree(dest, ignore_errors=True)
         elif not args.skip_clones and not args.offline:
             # non-backlog run: just scan targets + new repos, capped
@@ -695,6 +707,7 @@ def main() -> int:
                 fork_approval_check(api, f)
             except Exception as e:  # noqa: BLE001
                 log(f"fork-approval check skipped: {e}")
+    scoring.mark_consensus(active)   # >=2 distinct tools at one spot -> strong true-positive signal
     for f in active:
         scoring.rule_score(f, org_weight, targets, fp_rates, fp_start)
     active.sort(key=lambda f: f.rule_score, reverse=True)
@@ -765,6 +778,15 @@ def main() -> int:
     if can_issue:
         known_fps |= existing_issue_fingerprints(own, own_repo)
     max_new = int(gen.get("max_issues_per_run", 5))
+    # Groq pivot: AI writes the report prose (title/impact/repro) for the few findings that will be
+    # reported - 1 call each, well within the daily budget. Fills f.ai, which report.write_folder uses.
+    if deepreader is not None and getattr(deepreader, "enabled", False):
+        for f in reported[:max_new + 3]:
+            if f.fingerprint in known_fps:
+                continue
+            wr = deepreader.write_report(f, file_texts.get((f.repo, f.path)) or f.snippet or "")
+            if wr:
+                f.ai = {**(f.ai or {}), **wr}
     idx = 0
     for f in reported:
         if f.fingerprint in known_fps:

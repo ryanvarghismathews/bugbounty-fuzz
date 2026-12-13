@@ -34,7 +34,22 @@ CAPS = {
     "ci.overprovisioned-secrets": 35,
     "ci.untrusted-checkout": 60,
 }
-SOURCE_CAPS = {"zizmor": 55, "semgrep": 60}
+SOURCE_CAPS = {"zizmor": 55, "semgrep": 60, "osv": 25, "fixdiff": 45}
+
+
+def mark_consensus(findings: list) -> None:
+    """Flag findings that >=2 DISTINCT tools reported at the same spot (file + nearby line).
+    Agreement across independent tools is a strong true-positive signal (our free substitute for
+    the AI judgment we dropped). Sets evidence['consensus'] = number of distinct sources."""
+    buckets: dict = {}
+    for f in findings:
+        key = (f.repo, f.path, (f.line or 0) // 4)
+        buckets.setdefault(key, set()).add(f.source)
+    for f in findings:
+        key = (f.repo, f.path, (f.line or 0) // 4)
+        n = len(buckets.get(key, {f.source}))
+        if n >= 2:
+            f.evidence["consensus"] = n
 
 
 def rule_score(f: Finding, org_weight: dict, repo_priority: dict, fp_rates: dict, fp_start: float) -> int:
@@ -65,9 +80,14 @@ def rule_score(f: Finding, org_weight: dict, repo_priority: dict, fp_rates: dict
     elif pr == "low":
         s -= 5
         notes.append("priority -5")
+    cons = int(f.evidence.get("consensus", 1))
+    if cons >= 2:
+        b = 12 if cons == 2 else 22
+        s += b
+        notes.append(f"consensus x{cons} +{b}")
     if f.new_code:
-        s += 8
-        notes.append("new code +8")
+        s += 10
+        notes.append("new code +10")
     elif f.source != "variant":
         s -= 5
         notes.append("old code -5")
@@ -105,6 +125,8 @@ def rule_score(f: Finding, org_weight: dict, repo_priority: dict, fp_rates: dict
     # Generic tool hits are leads for the watch list only; only the built-in chain
     # analysis (which checks attacker control + loot) can reach the Issue threshold alone.
     src_cap = SOURCE_CAPS.get(f.source)
+    if cons >= 2:
+        src_cap = None   # multiple tools agree -> not a lone noisy hit; let it reach the threshold
     if src_cap is not None and (cap is None or src_cap < cap):
         cap = src_cap
     if cap is not None and s > cap:
@@ -130,7 +152,9 @@ def final_score(f: Finding) -> int:
             blended = min(blended, 40)
         f.score_notes.append(f"AI {ai['score']} -> blended {blended}")
         s = blended
-    cap = min([c for c in (CAPS.get(f.rule), SOURCE_CAPS.get(f.source), f.evidence.get("out_of_scope_cap"))
+    cons = int(f.evidence.get("consensus", 1))
+    src_cap = None if cons >= 2 else SOURCE_CAPS.get(f.source)
+    cap = min([c for c in (CAPS.get(f.rule), src_cap, f.evidence.get("out_of_scope_cap"))
                if c is not None], default=None)
     if cap is not None and s > cap:
         s = cap

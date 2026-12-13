@@ -2,11 +2,17 @@
 from __future__ import annotations
 
 import json
+import os
+import re
 import shutil
 import tempfile
 from pathlib import Path
 
 from .common import ROOT, Finding, log, read_lines, run, snippet_around
+
+# public semgrep registry packs (fetched over the network in CI, then cached). Free.
+SEMGREP_PACKS = ["p/security-audit", "p/secrets", "p/github-actions",
+                 "p/python", "p/javascript", "p/golang", "p/dockerfile"]
 
 LEVEL_SEV = {"error": "high", "warning": "medium", "note": "low", "none": "low"}
 
@@ -94,24 +100,34 @@ def run_semgrep(repo: str, clone: Path, commit: str, files: list[str] | None) ->
         return []
     targets = ([str(clone / f) for f in files] if files else [str(clone)])[:2000]
 
-    def go(config: Path, td: str) -> list[Finding] | None:
-        out = Path(td) / f"s-{config.stem}.sarif"
-        p = run(["semgrep", "scan", "--config", str(config), "--sarif", "--output", str(out),
-                 "--metrics=off", "--disable-version-check", "--quiet", "--timeout", "20", *targets],
-                timeout=300)
+    def go(configs: list[str], td: str, tag: str) -> list[Finding] | None:
+        out = Path(td) / f"s-{tag}.sarif"
+        cfg_args = []
+        for c in configs:
+            cfg_args += ["--config", c]
+        p = run(["semgrep", "scan", *cfg_args, "--sarif", "--output", str(out),
+                 "--metrics=off", "--disable-version-check", "--quiet", "--timeout", "20",
+                 "--max-target-bytes", "1500000", *targets], timeout=400)
         if not out.exists():
-            log(f"semgrep ({config.name}) failed on {repo}: {p.stderr.strip()[-300:]}")
+            log(f"semgrep ({tag}) failed on {repo}: {p.stderr.strip()[-300:]}")
             return None
         return parse_sarif(out, repo, clone, "semgrep", commit)
 
+    local = str(ROOT / "rules")
+    packs = [] if os.environ.get("SEMGREP_NO_REGISTRY") == "1" else SEMGREP_PACKS
     with tempfile.TemporaryDirectory() as td:
-        res = go(ROOT / "rules", td)
+        # one invocation: local custom rules + public registry packs (stays within one timeout)
+        res = go([local, *packs], td, "all")
         if res is not None:
             return res
-        # one bad rule file should not disable the others
+        # registry unreachable or a bad config: fall back to local rules only, file-by-file
+        log(f"semgrep combined run failed on {repo}; falling back to local rules")
+        res = go([local], td, "local")
+        if res is not None:
+            return res
         merged: list[Finding] = []
         for rf in sorted((ROOT / "rules").glob("*.yml")):
-            merged += go(rf, td) or []
+            merged += go([str(rf)], td, rf.stem) or []
         return merged
 
 
@@ -130,12 +146,119 @@ def run_gitleaks(repo: str, clone: Path, commit: str, old: str | None) -> list[F
         return parse_sarif(out, repo, clone, "gitleaks", commit) if out.exists() else []
 
 
+CODEQL_LANGS = {"python": [".py"], "javascript": [".js", ".ts", ".jsx", ".tsx"], "go": [".go"], "ruby": [".rb"]}
+
+
+def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
+    """Semantic taint analysis (deep SSRF/injection/traversal). Gated: heavy, runs only in the
+    weekly workflow (CODEQL_ENABLED=1). build-mode=none for interpreted langs. Degrades to [] if
+    codeql isn't installed. Findings carry source='codeql' and flow through consensus + scoring."""
+    if os.environ.get("CODEQL_ENABLED") != "1" or not have("codeql"):
+        return []
+    present = {lang for lang, exts in CODEQL_LANGS.items()
+              for ext in exts if next(clone.rglob(f"*{ext}"), None)}
+    if not present:
+        return []
+    out: list[Finding] = []
+    for lang in sorted(present)[:2]:   # at most 2 languages per repo to bound time
+        with tempfile.TemporaryDirectory() as td:
+            db = Path(td) / "db"
+            c = run(["codeql", "database", "create", str(db), f"--language={lang}",
+                     "--build-mode=none", f"--source-root={clone}", "--overwrite"], timeout=1200)
+            if not db.exists():
+                log(f"codeql db create failed ({lang}) on {repo}: {c.stderr.strip()[-200:]}")
+                continue
+            sarif = Path(td) / f"{lang}.sarif"
+            run(["codeql", "database", "analyze", str(db), f"codeql/{lang}-queries",
+                 "--format=sarif-latest", f"--output={sarif}", "--threads=2",
+                 "--ram=4000"], timeout=1800)
+            if sarif.exists():
+                out += parse_sarif(sarif, repo, clone, "codeql", commit)
+    return out
+
+
+def run_osv(repo: str, clone: Path, commit: str) -> list[Finding]:
+    """Dependency CVEs via OSV. Low severity (leads only) - often known/out-of-scope for bounties."""
+    if not have("osv-scanner"):
+        return []
+    p = run(["osv-scanner", "--format", "json", "--recursive", str(clone)], timeout=300)
+    txt = p.stdout.strip()
+    if not txt.startswith("{"):
+        return []
+    try:
+        data = json.loads(txt)
+    except json.JSONDecodeError:
+        return []
+    out: list[Finding] = []
+    seen = set()
+    for res in data.get("results", []):
+        src = (res.get("source") or {}).get("path", "")
+        rel = src.replace(str(clone) + "/", "") or "dependencies"
+        for pkg in res.get("packages", []):
+            name = (pkg.get("package") or {}).get("name", "?")
+            for v in pkg.get("vulnerabilities", [])[:5]:
+                vid = v.get("id", "CVE")
+                if vid in seen:
+                    continue
+                seen.add(vid)
+                out.append(Finding(
+                    repo=repo, rule=f"dep.osv.{vid.lower()}",
+                    bug_class=f"Vulnerable dependency: {name} ({vid})", severity="low",
+                    path=rel, line=1,
+                    message=f"{name} has known vulnerability {vid}: {(v.get('summary') or '')[:160]}. "
+                            f"Dependency CVEs are often known/out-of-scope - verify relevance before reporting.",
+                    source="osv", commit=commit))
+    return out
+
+
+def run_trufflehog(repo: str, clone: Path, commit: str) -> list[Finding]:
+    """Secret scan with live verification. A VERIFIED secret is a near-certain valid finding.
+    Never stores the raw secret value - only detector name + location + verified flag."""
+    if not have("trufflehog"):
+        return []
+    p = run(["trufflehog", "filesystem", str(clone), "--json", "--no-update",
+             "--concurrency", "2"], timeout=400)
+    out: list[Finding] = []
+    seen = set()
+    for line in p.stdout.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        detector = d.get("DetectorName") or "secret"
+        verified = bool(d.get("Verified"))
+        meta = (d.get("SourceMetadata") or {}).get("Data", {}).get("Filesystem", {}) or {}
+        fpath = meta.get("file", "")
+        line_no = int(meta.get("line", 0) or 0) + 1
+        if not fpath:
+            continue
+        rel = fpath.replace(str(clone) + "/", "")
+        key = (rel, line_no, detector)
+        if key in seen:
+            continue
+        seen.add(key)
+        sev = "critical" if verified else "medium"
+        vtxt = "VERIFIED LIVE" if verified else "unverified"
+        out.append(Finding(
+            repo=repo, rule=f"secret.trufflehog.{re.sub(r'[^a-z0-9]+','-',detector.lower())}",
+            bug_class=f"Exposed secret: {detector} ({vtxt})", severity=sev,
+            path=rel, line=line_no,
+            message=(f"TruffleHog detected a {detector} secret at {rel}:{line_no} ({vtxt}). "
+                     + ("The key was confirmed active against the provider - treat as a live leak."
+                        if verified else "Not verified live; confirm before reporting.")),
+            source="trufflehog", commit=commit))
+    return out
+
+
 def run_zizmor(repo: str, workflows_dir: Path, base: Path, commit: str) -> list[Finding]:
     if not have("zizmor") or not workflows_dir.exists():
         return []
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "z.sarif"
-        p = run(["zizmor", "--offline", "--format", "sarif", str(workflows_dir)], timeout=300)
+        p = run(["zizmor", "--offline", "--persona", "auditing", "--format", "sarif", str(workflows_dir)], timeout=300)
         if not p.stdout.strip().startswith("{"):
             return []
         out.write_text(p.stdout, encoding="utf-8")
