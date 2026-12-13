@@ -251,7 +251,11 @@
     "facebookresearch/CParser",
     "facebookresearch/CRAG",
     "facebookresearch/CRAG-MM",
-    "facebookresearch/CRV"
+    "facebookresearch/CRV",
+    "facebookresearch/CSPI-MT",
+    "facebookresearch/CT2Hair",
+    "facebookresearch/CTrLBenchmark",
+    "facebookresearch/CarbonExplorer"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -505,7 +509,11 @@
     "facebookresearch/CParser",
     "facebookresearch/CRAG",
     "facebookresearch/CRAG-MM",
-    "facebookresearch/CRV"
+    "facebookresearch/CRV",
+    "facebookresearch/CSPI-MT",
+    "facebookresearch/CT2Hair",
+    "facebookresearch/CTrLBenchmark",
+    "facebookresearch/CarbonExplorer"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -803,6 +811,10 @@
     "facebookresearch/CRAG": "ad1518887dd4d9ebcd7de95388c7a62751e7705c",
     "facebookresearch/CRAG-MM": "36b6b4bcd5405b440d9f0f6d74cef6f2fcace2be",
     "facebookresearch/CRV": "805a0f7bb6132702f82f2213cce0c63ea7f9d5e9",
+    "facebookresearch/CSPI-MT": "b5af605a38a7866c52745c153e02cb4bf049ea01",
+    "facebookresearch/CT2Hair": "23a81474d02466473bea00f847950a900f6eaf8e",
+    "facebookresearch/CTrLBenchmark": "06efd8649cecfab18d430ca2f366f42fb17e009b",
+    "facebookresearch/CarbonExplorer": "135f21862cb2427b3dbad690519bc05c5f6c539e",
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
@@ -884,7 +896,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T20:35:59+00:00",
+    "time": "2026-12-13T20:45:24+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -1043,7 +1055,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T20:35:59.963706+00:00",
+  "last_run": "2026-12-13T20:45:24.764903+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
