@@ -125,7 +125,12 @@
     "facebookresearch/ACT",
     "facebookresearch/ArtRL",
     "facebookresearch/CutLER",
-    "facebookresearch/DigitalTwinCatalogue"
+    "facebookresearch/DigitalTwinCatalogue",
+    "facebookresearch/ForeSpark",
+    "facebookresearch/Free-Range-Gaussians",
+    "facebookresearch/GazeWAM",
+    "facebookresearch/JEP-AV",
+    "facebookresearch/MemLife"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -253,7 +258,12 @@
     "facebookresearch/ACT",
     "facebookresearch/ArtRL",
     "facebookresearch/CutLER",
-    "facebookresearch/DigitalTwinCatalogue"
+    "facebookresearch/DigitalTwinCatalogue",
+    "facebookresearch/ForeSpark",
+    "facebookresearch/Free-Range-Gaussians",
+    "facebookresearch/GazeWAM",
+    "facebookresearch/JEP-AV",
+    "facebookresearch/MemLife"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -285,13 +295,18 @@
     "facebookresearch/Detic": "436cda2a2347df60a7c66daca0e8c59f93dc5e79",
     "facebookresearch/DigitalTwinCatalogue": "e22ddecf34cbfd17bb62574476ccec922ca0d05c",
     "facebookresearch/EgoBlur": "28133e56a98e11fcce591dcd1d502a45b09d8fab",
+    "facebookresearch/ForeSpark": "66077334d562e1f919c1eb7fea7371de5836e173",
+    "facebookresearch/Free-Range-Gaussians": "022217ac2bb3ba95a674bed698e8171b4a9211d1",
+    "facebookresearch/GazeWAM": "29f7b1455e6598997f88da54c4662e08c18f4dd3",
     "facebookresearch/GenIA": "502e0ecafd04f269ced216e83cae35db74ad739b",
     "facebookresearch/Generic-Grouping": "5408993afb11d196a47093ecf99202e4d659bb01",
     "facebookresearch/HolisticTraceAnalysis": "6bdc67c9cabf4ed73b380d50d7c1b04d5991b71a",
     "facebookresearch/HyperAgents": "59a68f672dfb92c74aeb7e61535d776fb36e172d",
     "facebookresearch/ImageBind": "53680b02d7e37b19b124fa37bae4b6c98c38f5be",
+    "facebookresearch/JEP-AV": "501631dcb373c1221bc8dbb48124bd361106eff7",
     "facebookresearch/Kats": "6eee3e74d61a10a117b6cac706bf68505a6c25fd",
     "facebookresearch/MHR": "eaa6b64da221e15cded4d0141bd85870beb5969d",
+    "facebookresearch/MemLife": "4d987734f65832eb950fb8e7c346d7e69cc2ce16",
     "facebookresearch/MetaCLIP": "f47f7841f6a91cc5676729a3d125519393d87d1e",
     "facebookresearch/Mini-Frontier-Lab": "25de3af9be9063bb77c331ea509b99431908ed85",
     "facebookresearch/MobileLLM": "6cb80c4064183622a64105c875cdd8a35fc8c56b",
@@ -401,18 +416,18 @@
       "groq",
       "cloudflare"
     ],
-    "ai_exhausted": {
-      "cloudflare": "daily limit",
-      "groq": "daily limit"
-    },
-    "ai_up": [],
+    "ai_exhausted": {},
+    "ai_up": [
+      "groq",
+      "cloudflare"
+    ],
     "errors": 0,
     "pool": "private",
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-13T18:49:14+00:00",
+    "time": "2026-12-13T18:51:32+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -763,7 +778,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T16:26:55Z",
-  "last_run": "2026-12-13T18:49:14.211774+00:00",
+  "last_run": "2026-12-13T18:51:32.238550+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2143,6 +2158,7 @@
     "pypi:caio": true,
     "pypi:calflops": true,
     "pypi:catboost": true,
+    "pypi:cattrs": true,
     "pypi:cbor2": true,
     "pypi:ccimport": true,
     "pypi:certifi": true,
@@ -2153,6 +2169,7 @@
     "pypi:chromadb": true,
     "pypi:chromadb-client": true,
     "pypi:ckip-transformers": true,
+    "pypi:clean-fid": true,
     "pypi:click": true,
     "pypi:click-option-group": true,
     "pypi:cloudpickle": true,
@@ -2481,6 +2498,7 @@
     "pypi:mdurl": true,
     "pypi:mecab-python3": true,
     "pypi:mediapy": true,
+    "pypi:megatron-core": true,
     "pypi:milvus-lite": true,
     "pypi:mink": true,
     "pypi:mistral-common": true,
@@ -3047,6 +3065,7 @@
     "pypi:vcs-versioning": true,
     "pypi:vdict": true,
     "pypi:vector-quantize-pytorch": true,
+    "pypi:verl": true,
     "pypi:vidgear": true,
     "pypi:virtualenv": true,
     "pypi:viser": true,
