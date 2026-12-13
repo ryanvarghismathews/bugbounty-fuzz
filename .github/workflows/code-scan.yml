@@ -15,11 +15,7 @@ on:
   workflow_dispatch:
     inputs:
       backlog_repos:
-        description: "repos to deep-scan this run (prime: set high, e.g. 40)"
-        required: false
-        default: ""
-      deepread_files:
-        description: "max files to deep-read this run (prime: set high, e.g. 1500)"
+        description: "repos to scan this run (e.g. 40)"
         required: false
         default: ""
 
@@ -81,12 +77,8 @@ jobs:
           CLOUDFLARE_API_KEY: ${{ secrets.CLOUDFLARE_API_KEY }}
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
-          NVIDIA_API_KEY: ${{ secrets.NVIDIA_API_KEY }}
           SCAN_PAT: ${{ secrets.SCAN_PAT }}
           BACKLOG_PER_RUN: ${{ inputs.backlog_repos }}
-          DEEPREAD_MAX_FILES: ${{ inputs.deepread_files }}
-          # prime mode = this manual run set deepread_files; only then does NVIDIA join the pool
-          PRIME: ${{ inputs.deepread_files != '' && '1' || '' }}
         run: |
           git config user.name "code-scan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

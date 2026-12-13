@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Write backlog_progress.txt: deep-read coverage counts only (safe to publish). No finding content."""
+"""Write backlog_progress.txt: scan coverage counts only (safe to publish). No finding content."""
 from __future__ import annotations
 
 import datetime as dt
@@ -17,7 +17,7 @@ def main() -> int:
         tot = sum(len(v) for k, v in org.items() if k.lower() in elig) or sum(len(v) for v in org.values())
         pct = (100 * done / tot) if tot else 0
         now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
-        line = f"deep-read {done}/{tot} eligible repos ({pct:.0f}%) | resuming {len(s.get('dr_cursor', {}))} | updated {now}"
+        line = f"scanned {done}/{tot} eligible repos ({pct:.0f}%) | resuming {len(s.get('dr_cursor', {}))} | updated {now}"
     except Exception as e:
         line = f"progress: n/a ({e})"
     Path("backlog_progress.txt").write_text(line + "\n", encoding="utf-8")

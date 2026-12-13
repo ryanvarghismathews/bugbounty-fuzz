@@ -84,10 +84,8 @@ class DeepReader:
         self.enabled = bool(cfg.get("enabled", False))
         self.detect = bool(cfg.get("detect", False))   # AI as a bug *detector* (off in the report-writer pivot)
         specs = cfg.get("providers") or DEFAULT_PROVIDERS
-        prime = bool(os.environ.get("PRIME"))   # set only on the manual big-sweep dispatch
         self.providers = [Provider(s) for s in specs]
-        # prime-only providers (e.g. NVIDIA) join the pool ONLY on the big sweep
-        self.active = [p for p in self.providers if p.token and (prime or not p.prime_only)]
+        self.active = [p for p in self.providers if p.token and not p.prime_only]
         self.max_files = int(cfg.get("max_files_per_run", 150))
         self.max_bytes = int(cfg.get("max_file_bytes", 60000))
         self.spacing = float(cfg.get("seconds_between_calls", 2))
