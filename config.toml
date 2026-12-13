@@ -202,6 +202,25 @@ enabled = true
 enabled = true
 min_repeats = 3            # the same (rule, reason) this many times becomes a rule
 
+[checklist]
+# Only a lead whose checklist questions 1-3 are all "yes" opens an Issue (scanner/checklist.py):
+#   1. can an outsider trigger it?  2. does something bad happen?  3. is it new and in scope?
+# Any "unsure" -> "maybe" (one line in the daily digest, re-checked weekly). Any "no" -> watch list.
+# Question 4 (show it in a few steps on a copy you own) is always yours.
+enabled = true
+recheck_days = 7            # how often maybe leads are looked at again
+maybe_expire_weeks = 8      # a maybe lead still unsure after this long is dropped
+import_judge_max = 12       # AI judge calls per hourly import (about 6.6K tokens each)
+unjudged_expire_days = 14   # a lead the judge never reached in this long becomes a maybe
+
+[noisy]
+# A scan rule whose leads were ALL closed as false alarms in the window (at least min_false of them,
+# none kept, submitted or paid) is switched off: its new leads are held back, one digest line says so.
+enabled = true
+window_days = 30
+min_false = 3
+keep_on = []                # rule names here are never switched off, e.g. ["ci.pwn-request"]
+
 [digest]
 # One summary Issue a day instead of a phone push per lead.
 enabled = true

@@ -83,11 +83,14 @@ def point_ai_at(cfg_path: Path, url: str) -> None:
     cfg_path.write_text(s)
 
 
-def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key: bool) -> None:
+def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key: bool,
+             all_dry: bool = False) -> None:
     print(f"\n== {name}")
     fakeserver.S.__init__()
     if dry_first_key:
         fakeserver.S.dry_keys = {"k1"}
+    if all_dry:
+        fakeserver.S.dry_keys = {"k1", "k2"}
     srv = fakeserver.serve(0)
     port = srv.server_address[1]
     base = f"http://127.0.0.1:{port}"
@@ -128,6 +131,43 @@ def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key
     led = st.get("token_ledger") or {}
     check(led.get("date") is not None, "token ledger written to public state")
     check("health" in st and st["health"].get("errors", 0) == 0, "health snapshot saved, 0 errors")
+    if all_dry:
+        fj = json.loads((rep / "findings.json").read_text())
+        check(len(fj["reported"]) >= 1 and all((x.get("evidence") or {}).get("judge") == "deferred"
+                                                for x in fj["reported"]),
+              "out of tokens: lead still goes into the drop, marked for the private judge")
+        r, _ = run([sys.executable, "scanner/encrypt_out.py", f"reports/{date}", "scan_pubkey.txt", "drops"],
+                   pub, env, "encrypt")
+        ienv = dict(env, AGE_PRIVATE_KEY=priv_key, GITHUB_TOKEN="fake", GITHUB_REPOSITORY="me/private")
+        ienv.pop("TOKEN_POOL")
+        r, _ = run([sys.executable, "scanner/import_drops.py", str(pub)], priv, ienv, "import (no tokens)")
+        pst = json.loads((priv / "state" / "state.json").read_text())
+        leads = [i for i in fakeserver.S.issues if any(l["name"] == "lead" for l in i["labels"])]
+        check(r.returncode == 0, "import exits 0 with no tokens")
+        check(len(leads) == 0, "no Issue for an unjudged lead")
+        check(len(pst.get("unjudged") or {}) == 1, "lead waits in the private judge queue")
+        check(len(pst.get("imported_drops") or []) == 1, "drop marked imported (lead is safe in state)")
+        fakeserver.S.dry_keys = set()          # Groq's daily limit resets
+        led_p = pst.get("token_ledger") or {}
+        led_p["dry"], led_p["dry_until"] = [], {}
+        (priv / "state" / "state.json").write_text(json.dumps(pst))
+        r, _ = run([sys.executable, "scanner/import_drops.py", str(pub)], priv, ienv, "import (tokens back)")
+        pst = json.loads((priv / "state" / "state.json").read_text())
+        leads = [i for i in fakeserver.S.issues if any(l["name"] == "lead" for l in i["labels"])]
+        check(r.returncode == 0, "next import exits 0")
+        check(len(leads) == 1, f"queued lead judged privately and opened as an Issue ({len(leads)})")
+        check(not (pst.get("unjudged") or {}), "judge queue empty again")
+        check(bool(leads) and "Is it worth sending?" in leads[0]["body"], "Issue shows the 3-question checklist")
+        sub = list((priv / "reports" / "imported").glob("F*/SUBMIT_TO_META.md"))
+        check(len(sub) == 1 and "not answered yet" not in sub[0].read_text() and "**Yes**" in sub[0].read_text(),
+              "SUBMIT_TO_META.md rewritten with the checklist answers")
+        check(int(((pst.get("token_ledger") or {}).get("used") or {}).get("groq", 0)) > 0,
+              "private judge spent its own token share")
+        r, _ = run([sys.executable, "scanner/import_drops.py", str(pub)], priv, ienv, "import again")
+        leads2 = [i for i in fakeserver.S.issues if any(l["name"] == "lead" for l in i["labels"])]
+        check(len(leads2) == 1, "no duplicate Issue on the next hour")
+        srv.shutdown()
+        return
     if dry_first_key:
         check("groq" in (led.get("dry") or []), "first key marked dry after its daily 429")
         check("groq" in (led.get("dry_until") or {}), "retry time recorded for the dry key")
@@ -183,6 +223,7 @@ def main() -> int:
         return 2
     scenario("normal", pub_src, priv_src, work, dry_first_key=False)
     scenario("groq-key1-dry", pub_src, priv_src, work, dry_first_key=True)
+    scenario("scan-out-of-tokens", pub_src, priv_src, work, dry_first_key=False, all_dry=True)
     print(f"\n{'ALL PASSED' if not FAILS else str(len(FAILS)) + ' FAILED: ' + '; '.join(FAILS)}")
     return 0 if not FAILS else 1
 

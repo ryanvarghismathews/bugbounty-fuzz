@@ -31,6 +31,7 @@ from scanner import ledger  # noqa: E402
 from scanner import digest as digest_mod  # noqa: E402
 from scanner import budget as budget_mod  # noqa: E402
 from scanner import learn  # noqa: E402
+from scanner import importjudge as ij  # noqa: E402
 
 STATE_FILE = ROOT / "state" / "state.json"
 
@@ -114,11 +115,110 @@ def main() -> int:
             log(f"learn step skipped: {e}")
             rules = learn.load_rules()
 
+    ccfg = cfg.get("checklist", {}) or {}
+    use_checklist = bool(ccfg.get("enabled", True))
+    max_judge = int(ccfg.get("import_judge_max", 12))
+    unjudged_days = float(ccfg.get("unjudged_expire_days", 14))
+    dr = ij.make_deepreader(cfg, state, os.environ.get("TOKEN_POOL", "private"))
+    repo_url = f"https://github.com/{own_repo}" if own_repo else None
+    counts = {"issues": 0, "maybe": 0, "watch": 0, "waiting": 0, "judge_calls": 0}
+    if can_issue:
+        try:   # switch off scan rules whose leads were all closed as false alarms lately
+            for r in ij.update_noisy(own.labeled_issues(own_repo, "lead"), state, cfg):
+                log(f"noisy rule switched off: {r}")
+        except Exception as e:  # noqa: BLE001
+            log(f"noisy-rule check skipped: {e}")
+
+    def open_issue(f: Finding, rel: str) -> bool:
+        """Rewrite the report folder (with the checklist and SUBMIT_TO_META.md), then open the Issue."""
+        folder = ROOT / rel
+        code = ij.code_for(folder, f)
+        if dr is not None and getattr(dr, "enabled", False) and not (f.ai or {}).get("title"):
+            try:
+                wr = dr.write_report(f, code, "high" if f.evidence.get("tier") == "high" else "low")
+                if wr:
+                    f.ai = {**(f.ai or {}), **wr}
+            except Exception as e:  # noqa: BLE001
+                log(f"write-up skipped for {f.repo}: {e}")
+        try:
+            m = re.match(r"F(\d+)_", folder.name)
+            report_mod.write_folder(folder.parent, int(m.group(1)) if m else 0, f, code or None)
+        except Exception as e:  # noqa: BLE001 - keep the scan's folder if the rewrite fails
+            log(f"report rewrite skipped for {folder.name}: {e}")
+            try:
+                report_mod.write_submit_file(folder, f)
+            except Exception:  # noqa: BLE001
+                pass
+        ledger.add(state, fp=f.fingerprint, repo=f.repo, path=f.path, line=f.line, cls=f.bug_class,
+                   score=f.score, status="new", source=f.source)
+        if not can_issue:
+            return True
+        fd = f.to_dict()
+        body = report_mod.issue_body(f, rel, repo_url)
+        tier = f.evidence.get("tier")
+        if not use_digest or (tier and tier in urgent):
+            body += f"\n\ncc @{own_repo.split('/')[0]}"   # instant mobile push
+        labels = ["lead", f.severity] + ([f"tier-{tier}"] if tier else [])
+        res = own.create_issue(own_repo, f"[{f.score}] {f.bug_class} - {f.repo}", body, labels)
+        if res and res.get("html_url"):
+            counts["issues"] += 1
+            seen_fps.add(f.fingerprint)
+            if use_digest:
+                digest_mod.enqueue(state, fd, res["html_url"], res.get("number"))
+            return True
+        return False
+
+    def route(f: Finding, rel: str, since: str | None = None) -> str:
+        """judge (if the scan couldn't) -> checklist -> Issue / maybe / watch / wait for tokens."""
+        folder = ROOT / rel
+        if not ij.has_verdict(f) and counts["judge_calls"] >= max_judge:
+            st, why = "deferred", "judge limit for this hour reached"
+        else:
+            if not ij.has_verdict(f):
+                counts["judge_calls"] += 1
+            st, why = ij.judge_lead(f, ij.code_for(folder, f), dr, cfg, gh=own if can_issue else None)
+        if st == "deferred":
+            old = ij._parse(since or "")
+            if old and (dt.datetime.now(dt.timezone.utc) - old).total_seconds() > unjudged_days * 86400:
+                ans = ij.decide(f, cfg)        # never judged: park it as a maybe, rechecked weekly
+                ij.add_maybe(state, f, rel, ans)
+                counts["maybe"] += 1
+                return "maybe"
+            ij.queue_unjudged(state, f.to_dict(), rel, why)
+            counts["waiting"] += 1
+            return "waiting"
+        if st == "rejected":
+            counts["watch"] += 1
+            digest_mod.add_stats(state, {"judge_rejected": 1})
+            _note_watch(state, f, why)
+            return "watch"
+        ans = ij.decide(f, cfg)
+        if not use_checklist or ans["result"] == "pass":
+            return "issue" if open_issue(f, rel) else "error"
+        if ans["result"] == "maybe":
+            ij.add_maybe(state, f, rel, ans)
+            counts["maybe"] += 1
+            return "maybe"
+        counts["watch"] += 1
+        digest_mod.add_stats(state, {"checklist_no": 1})
+        _note_watch(state, f, "checklist: " + ij.checklist.one_line(ans))
+        return "watch"
+
+    # leads still waiting for the AI judge from earlier hours go first
+    for fp, rec in list((state.get("unjudged") or {}).items()):
+        state["unjudged"].pop(fp, None)
+        if fp in seen_fps:
+            continue
+        try:
+            route(_finding_from(rec.get("fd") or {}), rec.get("folder", ""), rec.get("since"))
+        except Exception as e:  # noqa: BLE001 - one bad record must not block the rest
+            log(f"unjudged lead {fp[:8]} skipped: {e}")
+            state.setdefault("unjudged", {})[fp] = rec
+
     with tempfile.TemporaryDirectory() as keyd:
         key_file = Path(keyd) / "key.txt"
         key_file.write_text(key_env if key_env.endswith("\n") else key_env + "\n", encoding="utf-8")
 
-        new_issues = 0
         imported = 0
         drops = sorted(p for p in drops_dir.glob("*.age") if p.name not in done)
         for drop in drops:
@@ -129,7 +229,9 @@ def main() -> int:
                 # find findings.json under extracted reports/
                 for fj in extdir.rglob("findings*.json"):
                     data = load_json(fj, {})
-                    digest_mod.add_stats(state, (data.get("meta") or {}).get("judge_stage"))
+                    js = dict((data.get("meta") or {}).get("judge_stage") or {})
+                    js.pop("deferred", None)     # the import judges those itself (counted there)
+                    digest_mod.add_stats(state, js)
                     for fd in data.get("reported", []):
                         fp = fd.get("fingerprint")
                         if not fp or fp in seen_fps or fp in imported_fps or is_known(fd):
@@ -144,8 +246,12 @@ def main() -> int:
                             state["learned_held"] = state["learned_held"][-200:]
                             log(f"learned rule held back {fd.get('repo')} {fd.get('path')}: {why}")
                             continue
+                        if ij.is_noisy(fd, state, cfg):
+                            imported_fps.add(fp)
+                            digest_mod.add_stats(state, {"noisy": 1})
+                            continue
                         # always copy the report folder into reports/imported/ (the private-repo
-                        # record of the finding); opening an Issue is a separate, best-effort step
+                        # record of the finding); what happens next is up to the judge and checklist
                         src_folder = _folder_for(fj.parent, fp)
                         if not src_folder:
                             continue
@@ -155,31 +261,28 @@ def main() -> int:
                         rel = str(dest.relative_to(ROOT)).replace("\\", "/")
                         imported_fps.add(fp)
                         imported += 1
-                        ledger.add(state, fp=fp, repo=fd.get("repo", ""), path=fd.get("path", ""),
-                                   line=fd.get("line", ""), cls=fd.get("bug_class", ""),
-                                   score=fd.get("score", ""), status="new",
-                                   source=fd.get("source", "scanner"))
-                        if can_issue:
-                            f = _finding_from(fd)
-                            body = report_mod.issue_body(f, rel,
-                                                         f"https://github.com/{own_repo}" if own_repo else None)
-                            tier = (fd.get("evidence") or {}).get("tier")
-                            if not use_digest or (tier and tier in urgent):
-                                body += f"\n\ncc @{own_repo.split('/')[0]}"   # instant mobile push
-                            labels = ["lead", f.severity]
-                            if tier:
-                                labels.append(f"tier-{tier}")   # AI-judge confidence tier
-                            res = own.create_issue(own_repo, f"[{f.score}] {f.bug_class} - {f.repo}",
-                                                   body, labels)
-                            if res and res.get("html_url"):
-                                new_issues += 1
-                                seen_fps.add(fp)
-                                if use_digest:
-                                    digest_mod.enqueue(state, fd, res["html_url"], res.get("number"))
+                        try:
+                            route(_finding_from(fd), rel)
+                        except Exception as e:  # noqa: BLE001 - retried next hour, never lost
+                            log(f"lead {fp[:8]} not routed ({e}); queued for the next run")
+                            ij.queue_unjudged(state, fd, rel, f"error: {e}")
+                save_json(STATE_FILE, state)
             done.add(drop.name)
             state["imported_drops"] = sorted(done)
             state["imported_fps"] = sorted(imported_fps)
             save_json(STATE_FILE, state)
+    if ij.recheck_due(state, cfg):
+        try:
+            gh_ok = own if can_issue else None
+            res = ij.recheck_maybes(
+                state, cfg, dr, gh_ok, ROOT, _finding_from,
+                still_there=(lambda f, folder: ij.still_there(own, f, ij.code_for(folder, f))) if gh_ok else None)
+            for f, rel in res["promote"]:
+                open_issue(f, rel)
+            log(f"maybe re-check: {len(res['promote'])} promoted, {len(res['dropped'])} dropped, "
+                f"{len(res['expired'])} expired, {res['kept']} still maybe")
+        except Exception as e:  # noqa: BLE001
+            log(f"maybe re-check skipped: {e}")
     ledger.write(state)          # refresh reports/ALL_BUGS.md from the running ledger
     if use_digest and can_issue:
         url = digest_mod.maybe_post(own, own_repo, state, dcfg, dt.datetime.now(dt.timezone.utc),
@@ -187,7 +290,9 @@ def main() -> int:
         if url:
             log(f"digest: {url}")
     save_json(STATE_FILE, state)
-    log(f"import: {imported} findings imported ({new_issues} new issues) from {len(drops)} drops")
+    log(f"import: {imported} findings imported from {len(drops)} drops; {counts['issues']} new issues, "
+        f"{counts['maybe']} maybe, {counts['watch']} watch, {counts['waiting']} waiting for the judge "
+        f"({counts['judge_calls']} judge calls)")
     return 0
 
 
@@ -213,6 +318,13 @@ def health_lines(public_dir: Path) -> list[str]:
         bits.append(f"{used} AI tokens used on {led.get('date', '?')}")
         out.append(f"{pool}: " + "; ".join(bits))
     return out
+
+
+def _note_watch(state: dict, f: Finding, why: str) -> None:
+    w = state.setdefault("import_watch", [])
+    w.append({"fp": f.fingerprint, "repo": f.repo, "path": f.path, "line": f.line, "rule": f.rule,
+              "why": (why or "")[:200], "at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")})
+    state["import_watch"] = w[-300:]
 
 
 def _folder_for(reports_date_dir: Path, fp: str) -> Path | None:
