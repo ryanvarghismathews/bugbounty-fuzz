@@ -279,16 +279,29 @@ def analyze_workflow(repo: str, path: str, text: str, commit: str = "") -> list[
                           "chain_parts": parts, "guard": guard_note}))
 
         if token_url:
-            sev = "critical" if (untrusted_checkout_at and exec_after and privileged) else "high"
+            # Exploitability hinges on whether attacker-controlled code EXECUTES while the token is
+            # in scope - not merely that a token appears in a git URL. A token-in-URL with no
+            # execution path (e.g. clone a fork then only `cp`/`git commit`, no build/script) is NOT
+            # reachable by an outsider -> watch-list lead only, never an Issue.
+            if untrusted_checkout_at and exec_after and privileged:
+                sev = "critical"      # attacker fork code runs with the token available
+            elif exec_after and privileged:
+                sev = "high"          # code executes in a privileged job with the token exposed
+            else:
+                sev = "low"           # token in URL but no execution path -> not exploitable
             ln = token_url[1]
             findings.append(Finding(
                 repo=repo, rule="ci.token-in-git-url", bug_class="CI token persisted in git remote URL",
                 path=path, line=ln, commit=commit, severity=sev,
                 message=(f"Job `{job_id}` embeds a token in a git URL. git stores it in .git/config, where "
-                         f"any later step (including checked-out repo code) can read it."
-                         + (" Fork code is executed later in the same job." if exec_after else "")),
+                         f"later steps can read it."
+                         + (" Fork/untrusted code is executed later in the same job - the token can be stolen."
+                            if exec_after else
+                            " No attacker-controlled code executes afterward here, so it is likely not"
+                            " outsider-exploitable; confirm before reporting.")),
                 snippet=_snip(text, ln),
                 evidence={"triggers": sorted(triggers), "job": job_id, "loot": loot,
+                          "outsider_exec": bool(exec_after and privileged),
                           "chain_parts": 2 + bool(exec_after) + bool(privileged)}))
 
         if self_hosted and "pull_request" in triggers and not job_guard:

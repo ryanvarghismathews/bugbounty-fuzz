@@ -131,8 +131,12 @@ def main() -> int:
                             body = report_mod.issue_body(f, rel,
                                                          f"https://github.com/{own_repo}" if own_repo else None)
                             body += f"\n\ncc @{own_repo.split('/')[0]}"   # triggers mobile Direct-Mention push
+                            labels = ["lead", f.severity]
+                            tier = (fd.get("evidence") or {}).get("tier")
+                            if tier:
+                                labels.append(f"tier-{tier}")   # AI-judge confidence tier
                             res = own.create_issue(own_repo, f"[{f.score}] {f.bug_class} - {f.repo}",
-                                                   body, ["lead", f.severity])
+                                                   body, labels)
                             if res and res.get("html_url"):
                                 new_issues += 1
                                 seen_fps.add(fp)

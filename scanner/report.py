@@ -349,13 +349,23 @@ def write_folder(day_dir: Path, idx: int, f: Finding, file_text: str | None) -> 
         "Files to attach via Meta's \"Choose files\" (all in the `attachments/` folder):\n"
         + "\n".join(f"- {x}" for x in proof_files) + "\n", encoding="utf-8")
 
+    j = ai.get("judge") or {}
+    if j:
+        tier = f.evidence.get("tier", "?")
+        judge_block = (f"AI judge verdict: **{j.get('verdict', '?')}** "
+                       f"(confidence {j.get('confidence', 0):.0%}, outsider-triggerable="
+                       f"{j.get('outsider_triggerable')}, tier {tier})\n"
+                       f"Judge reason: {j.get('reason', '')}\n"
+                       f"Most important check: {j.get('verify_step') or 'Confirm an outsider can actually reach and trigger this.'}")
+    else:
+        judge_block = (f"AI verdict: {ai.get('exploitable', 'not triaged')} - {ai.get('attacker', '')}\n"
+                       f"Most important check: {ai.get('verify_first', 'Confirm an outsider can actually reach and trigger this.')}")
     verify = f"""# Verify before submitting (not part of the Meta form)
 
 Score: **{f.score}/100** (rule score {f.rule_score})
 Score breakdown: {'; '.join(f.score_notes)}
 
-AI verdict: {ai.get('exploitable', 'not triaged')} - {ai.get('attacker', '')}
-Most important check: {ai.get('verify_first', 'Confirm an outsider can actually reach and trigger this.')}
+{judge_block}
 
 Possible duplicates found: {', '.join(f.dup.get('matches', [])) or 'none found'}
 

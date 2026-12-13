@@ -6,6 +6,7 @@ from __future__ import annotations
 
 import json
 import re
+import sys
 import urllib.error
 import urllib.request
 from pathlib import Path
@@ -14,6 +15,12 @@ from .common import Finding, log
 
 UA = "Mozilla/5.0 (compatible; dep-check/1.0)"
 MAX_DEPS = 60  # bound registry requests per repo
+
+# Names that are NOT real installable PyPI packages, so "unclaimed on PyPI" means nothing:
+# the Python stdlib (you never pip-install these) plus common non-package / stray requirement lines.
+PY_STOPLIST = {m.lower() for m in getattr(sys, "stdlib_module_names", set())} | {
+    "python", "python3", "pip", "setuptools", "wheel", "pip-tools", "requirements",
+    "test", "tests", "todo", "none", "example", "name", "packaging"}
 
 
 def _exists(url: str) -> bool | None:
@@ -87,6 +94,8 @@ def check(repo: str, clone: Path, commit: str) -> list[Finding]:
             if not m:
                 continue
             name = m.group(1)
+            if name.lower() in PY_STOPLIST:
+                continue   # stdlib / non-package name: "unclaimed" is meaningless, not a finding
             checked += 1
             if _exists(f"https://pypi.org/pypi/{name}/json") is False:
                 out.append(Finding(

@@ -54,6 +54,21 @@ Return STRICT JSON with exactly these keys:
  "impact": "what an attacker gains, 2-3 sentences, concrete but not exaggerated",
  "repro_steps": ["step 1", "step 2", "..."]}
 Output the JSON object only."""
+SYSTEM_JUDGE = """You are a SKEPTICAL senior bug-bounty triager. A static tool flagged a possible
+vulnerability. Your job is to find the reason it is NOT exploitable: assume it is a false positive
+until the code proves otherwise. It only counts if an OUTSIDER with no access can trigger it AND it
+has real security impact on the project. Loading your own data, same-repo-only paths, test/example
+code, and anything needing local access or privileged position do NOT count. Use ONLY the finding
+and the code given; never invent facts, endpoints, or CVEs.
+Return STRICT JSON with exactly these keys:
+{"verdict": "yes" | "no" | "needs-check",
+ "confidence": 0.0 to 1.0,
+ "outsider_triggerable": true | false,
+ "reason": "1-3 sentences: the single most important reason for this verdict",
+ "verify_step": "the one concrete thing a human must check to confirm"}
+"yes" = clearly outsider-exploitable with real impact. "no" = false positive / benign / needs local
+or privileged access. "needs-check" = plausible but depends on something not shown in this code.
+Output the JSON object only."""
 SEV = {"low": 0, "medium": 1, "high": 2, "critical": 3}
 
 
@@ -220,6 +235,39 @@ class DeepReader:
                     "repro_steps": v.get("repro") if isinstance(v.get("repro"), list) else None,
                     "attacker": v.get("attacker", ""), "model": f"{prov.name}:{prov.model}"}))
         return out
+
+    def judge(self, f, code: str) -> dict | None:
+        """Skeptic triage of a reported finding: is it really outsider-exploitable? Returns a verdict
+        dict, or None when disabled/budget-exhausted (caller then DEFERS the finding to a later run,
+        so no un-judged finding opens an Issue). 1 call per finding - only on the few that pass the gate."""
+        if not self.enabled or self.exhausted():
+            return None
+        snippet = (code or "")[: self.max_bytes]
+        user = (f"Finding: {f.bug_class}\nRule: {f.rule}\nRepo: {f.repo}\n"
+                f"Location: {f.path}:{f.line}\nTool: {f.source}\nSeverity: {f.severity}\n"
+                f"Tool message: {f.message}\n\nCode (full relevant file/section):\n{snippet or '(not available)'}")
+        tried: set[str] = set()
+        while True:
+            prov = self._current()
+            if prov is None or prov.name in tried:
+                return None
+            tried.add(prov.name)
+            res = self._call(prov, user, system=SYSTEM_JUDGE)
+            if res is not None:
+                v = str(res.get("verdict", "")).lower().strip()
+                if v not in ("yes", "no", "needs-check"):
+                    v = "needs-check"
+                try:
+                    conf = float(res.get("confidence", 0) or 0)
+                except (TypeError, ValueError):
+                    conf = 0.0
+                return {"verdict": v, "confidence": max(0.0, min(1.0, conf)),
+                        "outsider_triggerable": bool(res.get("outsider_triggerable", False)),
+                        "reason": str(res.get("reason", ""))[:400],
+                        "verify_step": str(res.get("verify_step", ""))[:300],
+                        "model": f"{prov.name}:{prov.model}"}
+            if self.exhausted():
+                return None
 
     def write_report(self, f, code: str) -> dict | None:
         """Write report prose (title/reasoning/impact/repro_steps) for a confirmed finding.

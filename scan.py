@@ -845,8 +845,35 @@ def main() -> int:
     if can_issue:
         known_fps |= existing_issue_fingerprints(own, own_repo)
     max_new = int(gen.get("max_issues_per_run", 5))
-    # Groq pivot: AI writes the report prose (title/impact/repro) for the few findings that will be
-    # reported - 1 call each, well within the daily budget. Fills f.ai, which report.write_folder uses.
+    # AI skeptic judge: for the few findings that passed the gate, an AI reads the finding + full code
+    # and decides if it is really outsider-exploitable. Clear false positives are demoted to the watch
+    # list; the rest are tiered. If the AI budget is dry the finding is DEFERRED (held on watch, not
+    # Issued) and re-judged on a later run when tokens return - so no un-judged finding reaches a phone.
+    if deepreader is not None and getattr(deepreader, "enabled", False):
+        judged = []
+        for f in reported:
+            if f.fingerprint in known_fps:
+                judged.append(f)
+                continue
+            v = deepreader.judge(f, file_texts.get((f.repo, f.path)) or f.snippet or "")
+            if v is None:                       # budget exhausted -> defer, re-judge next run
+                f.score_notes.append("held: AI judge deferred (budget dry; re-judged next run)")
+                f.evidence["judge"] = "deferred"
+                meta.setdefault("judge_deferred", []).append(f"{f.repo} {f.path}:{f.line}")
+                watch.insert(0, f)
+                continue
+            f.ai = {**(f.ai or {}), "judge": v}
+            if v["verdict"] == "no" and v["confidence"] >= 0.6:
+                f.score_notes.append(f"AI judge: not exploitable - {v['reason']}")
+                meta.setdefault("judge_rejected", []).append(f"{f.repo} {f.path}:{f.line} - {v['reason'][:120]}")
+                watch.insert(0, f)
+                continue
+            f.evidence["tier"] = ("high" if (v["verdict"] == "yes" and v["outsider_triggerable"])
+                                  else "low" if v["verdict"] == "needs-check" else "medium")
+            judged.append(f)
+        reported = judged
+    # Groq pivot: AI writes the report prose (title/impact/repro) for the findings that survived the
+    # judge - 1 call each. Fills f.ai, which report.write_folder uses.
     if deepreader is not None and getattr(deepreader, "enabled", False):
         for f in reported[:max_new + 3]:
             if f.fingerprint in known_fps:
