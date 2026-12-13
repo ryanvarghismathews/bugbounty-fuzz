@@ -84,7 +84,12 @@
     "facebookincubator/Web-Tag-for-GoogleTagManager",
     "facebookincubator/cuttlefish-wearables",
     "facebookincubator/fboss.bsp.kmods",
-    "facebookincubator/haberdashery"
+    "facebookincubator/haberdashery",
+    "facebookincubator/pces",
+    "facebookincubator/sado",
+    "facebookincubator/triton-shared",
+    "facebookresearch/APIsynth",
+    "facebookresearch/Ad-Library-API-Script-Repository"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -171,7 +176,12 @@
     "facebookincubator/Web-Tag-for-GoogleTagManager",
     "facebookincubator/cuttlefish-wearables",
     "facebookincubator/fboss.bsp.kmods",
-    "facebookincubator/haberdashery"
+    "facebookincubator/haberdashery",
+    "facebookincubator/pces",
+    "facebookincubator/sado",
+    "facebookincubator/triton-shared",
+    "facebookresearch/APIsynth",
+    "facebookresearch/Ad-Library-API-Script-Repository"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -262,6 +272,8 @@
   "finished_moved": [],
   "fixdiff_seen": [
     "0f4e8f9770bb6b369458ff2d351e45a76e2860d6",
+    "26437d5fcdf9ae3d0d940aafaef224a2eee4b395",
+    "70e9592bd10c2c6a5b70c536571d6e3d0b4f3c5c",
     "7194094bfa7de3700bdc3be3c2483768b2c47adf",
     "819169be894bb7a739c3ce52ef14392d1df0ebaf",
     "d1dd81bb0e69f67262b7a356ce364e649bfb48a5"
@@ -330,8 +342,10 @@
     "facebookincubator/oculus-linux-kernel": "9475755c1a328a7b873721897ef339a8ad35c86a",
     "facebookincubator/oomd": "492c98a6ce4de90b9718f8d06c8b4c76814bdfd3",
     "facebookincubator/optimism": "324ad8adbcd9e6407e15c78460fb002f366109ae",
+    "facebookincubator/pces": "a27fe1047141487679d0ea0c0d660c895cf6cb69",
     "facebookincubator/reindeer": "ec487ada4f9c08d268797a124072e5050155b635",
     "facebookincubator/roxygen": "bc19412dd276a42cafae3537b73e7b76f78a6458",
+    "facebookincubator/sado": "3d211c22cbba3c90d863e4adc6f8d3cb11000257",
     "facebookincubator/scrut": "c9bfa06e15a95607c03e44f57eaf6c8b04ad1f2d",
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template": "5142f0efaa9124119764a5a13ea60d3867cabfcc",
     "facebookincubator/sks": "819169be894bb7a739c3ce52ef14392d1df0ebaf",
@@ -342,7 +356,10 @@
     "facebookincubator/superconsole": "f7a038c445a60ca1256c4ce0a3a51ea5955170bb",
     "facebookincubator/tacquito": "1b2320ba4f398e8c532ceed8f87ae4592b6e763b",
     "facebookincubator/tintype": "a9ff4723d3e8f56ef25320a49746620548ddd1ca",
+    "facebookincubator/triton-shared": "17f0c234ce474bee334af36e351c62eca7852836",
     "facebookincubator/velox": "eed8bc0282c07b14f58474dd96418d9b37603d8a",
+    "facebookresearch/APIsynth": "843484ebdc42c47d267df105bd8f6cae4c4bba56",
+    "facebookresearch/Ad-Library-API-Script-Repository": "7c90db6f9a2f8342fba8e2e908b57220354b8d09",
     "meta-llama/PurpleLlama": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
     "meta-llama/llama": "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7",
     "meta-llama/llama-api-python": "f8a97e1ada0e5543a682b1ac4ab6f209b5eb4fe4",
@@ -367,6 +384,7 @@
     "1d029cd3f036b986": "reports/2026-12-13/F76_MetaPython_secret.gitleaks-private-key_1d029c",
     "1d5e8be67cb9409e": "reports/2026-12-13/F96_MetaPython_secret.gitleaks-private-key_1d5e8b",
     "1e3e17ac0c77872c": "reports/2026-12-13/F20_PurpleLlama_secret.gitleaks-private-key_1e3e17",
+    "1e7a5e75ae390700": "reports/2026-12-13/F03_pces_secret.private-key_1e7a5e",
     "208940e667ca5cae": "reports/2026-12-13/F30_PurpleLlama_secret.gitleaks-generic-api-key_208940",
     "2718ea1ef9014fa4": "reports/2026-12-13/F04_antlir_secret.private-key_2718ea",
     "286fb4ffd776fe61": "reports/2026-12-13/F37_PurpleLlama_secret.gitleaks-private-key_286fb4",
@@ -402,11 +420,13 @@
     "5f2b822c852f373c": "reports/2026-12-13/F33_PurpleLlama_secret.gitleaks-curl-auth-user_5f2b82",
     "65029805d9877f88": "reports/2026-12-13/F44_PurpleLlama_secret.gitleaks-private-key_650298",
     "650ace4f0356f530": "reports/2026-12-13/F02_antlir_secret.gitleaks-generic-api-key_650ace",
+    "664b76678ff8a784": "reports/2026-12-13/F04_pces_secret.gitleaks-private-key_664b76",
     "69a0101494b23df5": "reports/2026-12-13/F09_llama-api-typescript_ci.token-in-git-url_69a010",
     "6a30e45f0839cb97": "reports/2026-12-13/F57_PurpleLlama_secret.gitleaks-gcp-api-key_6a30e4",
     "6acbb4aefda4cbb6": "reports/2026-12-13/F06_PurpleLlama_py.unsafe-deserialization_6acbb4",
     "6ba64f72a88f6b06": "reports/2026-12-13/F85_MetaPython_secret.private-key_6ba64f",
     "6bdfbb09d5b16dba": "reports/2026-12-13/F19_PurpleLlama_secret.gitleaks-gcp-api-key_6bdfbb",
+    "6eea7423a61bde2e": "reports/2026-12-13/F02_pces_secret.private-key_6eea74",
     "71f9100d0da2c30b": "reports/2026-12-13/F68_MetaPython_secret.private-key_71f910",
     "723f5e21dc6b0127": "reports/2026-12-13/F59_PurpleLlama_secret.github-token_723f5e",
     "7664706e7bdd2688": "reports/2026-12-13/F45_PurpleLlama_secret.gitleaks-gcp-api-key_766470",
@@ -415,8 +435,10 @@
     "7b8018080b73a6ee": "reports/2026-12-13/F02_llama-cookbook_secret.gitleaks-curl-auth-header_7b8018",
     "7b9b8a3d53cd6add": "reports/2026-12-13/F74_MetaPython_secret.gitleaks-private-key_7b9b8a",
     "7d9191c069313e8e": "reports/2026-12-13/F09_antlir_secret.gitleaks-private-key_7d9191",
+    "8404ac3c02158991": "reports/2026-12-13/F06_APIsynth_py.unsafe-deserialization_8404ac",
     "85100dbeec36ace8": "reports/2026-12-13/F32_PurpleLlama_secret.gitleaks-private-key_85100d",
     "8598d804949aaabc": "reports/2026-12-13/F80_MetaPython_secret.gitleaks-private-key_8598d8",
+    "87f9b9a354e19624": "reports/2026-12-13/F01_APIsynth_py.unsafe-deserialization_87f9b9",
     "89cfd9b97bd71e04": "reports/2026-12-13/F40_PurpleLlama_secret.gitleaks-gcp-api-key_89cfd9",
     "8afa932da52a55f5": "reports/2026-12-13/F93_MetaPython_secret.gitleaks-private-key_8afa93",
     "8ccd13309855b99d": "reports/2026-12-13/F04_llama-cookbook_secret.gitleaks-curl-auth-header_8ccd13",
@@ -469,12 +491,13 @@
     "ee105b801f4f407d": "reports/2026-12-13/F55_PurpleLlama_secret.gitleaks-private-key_ee105b",
     "ef43b13a2000dcbd": "reports/2026-12-13/F78_MetaPython_secret.gitleaks-private-key_ef43b1",
     "f1f38a7091845141": "reports/2026-12-13/F15_PurpleLlama_secret.gitleaks-private-key_f1f38a",
+    "f56521afb209c6ed": "reports/2026-12-13/F05_pces_secret.gitleaks-private-key_f56521",
     "f7f961997a7767d6": "reports/2026-12-13/F86_MetaPython_secret.private-key_f7f961",
     "f8c8bc41641a2d52": "reports/2026-12-13/F46_PurpleLlama_secret.gitleaks-gcp-api-key_f8c8bc",
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T15:50:43.768404+00:00",
+  "last_run": "2026-12-13T16:04:43.473354+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
