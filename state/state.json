@@ -219,7 +219,11 @@
     "facebookresearch/Aria_data_tools",
     "facebookresearch/ArtRL",
     "facebookresearch/AssoMem",
-    "facebookresearch/AttentiveNAS"
+    "facebookresearch/AttentiveNAS",
+    "facebookresearch/AudioDec",
+    "facebookresearch/AudioMAE",
+    "facebookresearch/AuditoryLocalizationTraining",
+    "facebookresearch/AuditoryPerceptionRangeBias"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -441,7 +445,11 @@
     "facebookresearch/Aria_data_tools",
     "facebookresearch/ArtRL",
     "facebookresearch/AssoMem",
-    "facebookresearch/AttentiveNAS"
+    "facebookresearch/AttentiveNAS",
+    "facebookresearch/AudioDec",
+    "facebookresearch/AudioMAE",
+    "facebookresearch/AuditoryLocalizationTraining",
+    "facebookresearch/AuditoryPerceptionRangeBias"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -705,6 +713,10 @@
     "facebookresearch/ArtRL": "096dd71785ec5a0496c5fdbd460a2360b8dd7283",
     "facebookresearch/AssoMem": "e3d38f2d9dd4b26917e22d9773b535de0652573f",
     "facebookresearch/AttentiveNAS": "c4c16f174dd1acfdeecd93cef1acd5afd92eb317",
+    "facebookresearch/AudioDec": "e451e62580a66fe74426db51d92a6d0d468b70b3",
+    "facebookresearch/AudioMAE": "bd60e29651285f80d32a6405082835ad26e6f19f",
+    "facebookresearch/AuditoryLocalizationTraining": "1ab3d9b3f179c8a4a764592f6b064e12a7890507",
+    "facebookresearch/AuditoryPerceptionRangeBias": "07ee645af84d5971361e50eabebc1d0692aac77a",
     "facebookresearch/BalancingGroups": "72d31e56e168b8ab03348810d4c5bac0f8a90a7a",
     "facebookresearch/CIMemories": "e39806e92ec66db120c0f3b73c9cb105e7ff5314",
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
@@ -777,18 +789,18 @@
       "groq",
       "cloudflare"
     ],
-    "ai_exhausted": {
-      "cloudflare": "daily limit",
-      "groq": "daily limit"
-    },
-    "ai_up": [],
+    "ai_exhausted": {},
+    "ai_up": [
+      "groq",
+      "cloudflare"
+    ],
     "errors": 0,
     "pool": "private",
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T18:58:10+00:00",
+    "time": "2026-12-13T19:12:19+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -947,7 +959,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T18:58:10.891461+00:00",
+  "last_run": "2026-12-13T19:12:19.284908+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3921,6 +3933,7 @@
     "pypi:sniffio": true,
     "pypi:sortedcontainers": true,
     "pypi:sounddevice": true,
+    "pypi:soundfile": true,
     "pypi:soupsieve": true,
     "pypi:spacy": true,
     "pypi:spacy-legacy": true,
