@@ -55,7 +55,12 @@
     "facebookresearch/fairscale",
     "facebookresearch/lingua",
     "facebookresearch/omnilingual-asr",
-    "facebookresearch/MobileLLM"
+    "facebookresearch/MobileLLM",
+    "facebookresearch/large_concept_model",
+    "facebookresearch/perception_models",
+    "facebookresearch/fairseq2",
+    "facebookresearch/fvcore",
+    "facebookresearch/Detic"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -113,7 +118,12 @@
     "facebookresearch/fairscale",
     "facebookresearch/lingua",
     "facebookresearch/omnilingual-asr",
-    "facebookresearch/MobileLLM"
+    "facebookresearch/MobileLLM",
+    "facebookresearch/large_concept_model",
+    "facebookresearch/perception_models",
+    "facebookresearch/fairseq2",
+    "facebookresearch/fvcore",
+    "facebookresearch/Detic"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -131,6 +141,7 @@
     "facebookincubator/muse-gadget-sdk": "6a1630e38ee1444b648beea70b02a2ef10bc9ac1",
     "facebookincubator/velox": "e214f126a910e43f438118b0048f1392c67648b9",
     "facebookresearch/AugLy": "51a6e6f7913d6ee759b9aa326a326f9e730516bf",
+    "facebookresearch/Detic": "436cda2a2347df60a7c66daca0e8c59f93dc5e79",
     "facebookresearch/HyperAgents": "59a68f672dfb92c74aeb7e61535d776fb36e172d",
     "facebookresearch/ImageBind": "53680b02d7e37b19b124fa37bae4b6c98c38f5be",
     "facebookresearch/Kats": "6eee3e74d61a10a117b6cac706bf68505a6c25fd",
@@ -147,10 +158,13 @@
     "facebookresearch/dlrm": "9bc1bc3602aea22afad3206910cec50f2dbe7364",
     "facebookresearch/fairchem": "6381b38e6406c9581e1abafdd3fbc9f6f100956f",
     "facebookresearch/fairscale": "146f160241651e1211c4247979f159a4ef43b54a",
+    "facebookresearch/fairseq2": "7f06d6f4f5d497eec02b1a238d2071eb5dc48df3",
     "facebookresearch/faiss": "2f25f0866f350703d185e7507d97ecb9ea37149e",
     "facebookresearch/flow_matching": "11568d37f8d5a080e12aa7b5305d9c35ae07d136",
+    "facebookresearch/fvcore": "8363d8d9e048e04a528112a15a50696fe125f97f",
     "facebookresearch/habitat-lab": "0fb6f43ffe806a8088a171b036336c093bcf604e",
     "facebookresearch/jepa": "51c59d518fc63c08464af6de585f78ac0c7ed4d5",
+    "facebookresearch/large_concept_model": "fd7db8022113ae2d2ff1219d9a4cb4def897e3ff",
     "facebookresearch/lingua": "437d680e521873bb5971067148a69587790da853",
     "facebookresearch/map-anything": "b9e220cd778b8559e8a868a553bc6890e684ae94",
     "facebookresearch/mmf": "72f898ec35af86567423c7a019dd1dc5175d1a5a",
@@ -159,6 +173,7 @@
     "facebookresearch/nevergrad": "25945f4b5b2bf9e5e9c966104eb06673a59d4798",
     "facebookresearch/nougat": "5a92920d342fb6acf05fc9b594ccb4053dbe8e7a",
     "facebookresearch/omnilingual-asr": "81f51e224ce9e74b02cc2a3eaf21b2d91d743455",
+    "facebookresearch/perception_models": "3e352cca660658d4b5c90f42a7808b11469e4c66",
     "facebookresearch/pytorch3d": "590f1630a5c83e053d7f34af2b2c0b4cb3794282",
     "facebookresearch/pytorchvideo": "2ac6ed361309cb25144636ad82dd8bd6a4970e0c",
     "facebookresearch/sam-3d-body": "b5c765a0d89d789985e186d396315e7590887b94",
@@ -513,7 +528,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T16:26:55Z",
-  "last_run": "2026-12-13T17:04:05.070656+00:00",
+  "last_run": "2026-12-13T17:12:05.242187+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -1777,6 +1792,7 @@
     "pypi:backoff": true,
     "pypi:beartype": true,
     "pypi:beir": true,
+    "pypi:bert-score": true,
     "pypi:bitsandbytes": true,
     "pypi:black": true,
     "pypi:bleak": true,
@@ -1804,6 +1820,7 @@
     "pypi:cuda-python": true,
     "pypi:cuml-cu11": true,
     "pypi:cython": true,
+    "pypi:dacite": true,
     "pypi:dall-e": true,
     "pypi:databricks-sdk": true,
     "pypi:dataclasses": true,
@@ -1834,6 +1851,7 @@
     "pypi:exceptiongroup": true,
     "pypi:fairscale": true,
     "pypi:fairseq2": true,
+    "pypi:fairseq2n": true,
     "pypi:faiss-cpu": true,
     "pypi:fastapi": true,
     "pypi:fastavro": true,
@@ -1854,6 +1872,7 @@
     "pypi:flask": true,
     "pypi:flow-vis": true,
     "pypi:fqdn": true,
+    "pypi:fsspec": true,
     "pypi:ftfy": true,
     "pypi:func-argparse": true,
     "pypi:future": true,
@@ -1884,6 +1903,7 @@
     "pypi:imageio-ffmpeg": true,
     "pypi:imath": true,
     "pypi:importlib-metadata": true,
+    "pypi:importlib-resources": true,
     "pypi:imutils": true,
     "pypi:inquirer": true,
     "pypi:iopath": true,
@@ -1921,6 +1941,7 @@
     "pypi:locust": true,
     "pypi:loguru": true,
     "pypi:lovely-tensors": true,
+    "pypi:lvis": true,
     "pypi:markitdown": true,
     "pypi:markupsafe": true,
     "pypi:matminer": true,
@@ -1937,6 +1958,7 @@
     "pypi:moviepy": true,
     "pypi:msgspec": true,
     "pypi:mslk": true,
+    "pypi:mss": true,
     "pypi:mujoco": true,
     "pypi:mypy": true,
     "pypi:myst-parser": true,
@@ -2012,6 +2034,7 @@
     "pypi:psutil": true,
     "pypi:psycopg2-binary": true,
     "pypi:py7zr": true,
+    "pypi:pyahocorasick": true,
     "pypi:pyarrow": true,
     "pypi:pyarrow-stubs": true,
     "pypi:pyceres": true,
@@ -2083,6 +2106,7 @@
     "pypi:ruff": true,
     "pypi:ruff-api": true,
     "pypi:sacrebleu": true,
+    "pypi:sacremoses": true,
     "pypi:safetensors": true,
     "pypi:sagemaker": true,
     "pypi:scikit-image": true,
@@ -2090,6 +2114,7 @@
     "pypi:scipy": true,
     "pypi:seaborn": true,
     "pypi:sella": true,
+    "pypi:sentence-splitter": true,
     "pypi:sentence-transformers": true,
     "pypi:sentencepiece": true,
     "pypi:setuptools": true,
@@ -2101,6 +2126,7 @@
     "pypi:smpclient": true,
     "pypi:smplx": true,
     "pypi:sniffio": true,
+    "pypi:sonar-space": true,
     "pypi:sounddevice": true,
     "pypi:soundfile": true,
     "pypi:spaces": true,
@@ -2124,6 +2150,7 @@
     "pypi:sqlite-vec": true,
     "pypi:statsmodels": true,
     "pypi:stdlibs": true,
+    "pypi:stopes": true,
     "pypi:streamlit": true,
     "pypi:streamlit-option-menu": true,
     "pypi:structlog": true,
@@ -2131,9 +2158,11 @@
     "pypi:sympy": true,
     "pypi:syrupy": true,
     "pypi:tabulate": true,
+    "pypi:tbb-devel": true,
     "pypi:tenacity": true,
     "pypi:tensorboard": true,
     "pypi:termcolor": true,
+    "pypi:textdescriptives": true,
     "pypi:threadpoolctl": true,
     "pypi:tiktoken": true,
     "pypi:timm": true,
@@ -2146,6 +2175,7 @@
     "pypi:torch-sim-atomistic": true,
     "pypi:torchaudio": true,
     "pypi:torchcodec": true,
+    "pypi:torchdata": true,
     "pypi:torchdiffeq": true,
     "pypi:torchmetrics": true,
     "pypi:torchrec-nightly": true,
@@ -2191,6 +2221,7 @@
     "pypi:websockets": true,
     "pypi:werkzeug": true,
     "pypi:wheel": true,
+    "pypi:wtpsplit": true,
     "pypi:x-transformers": true,
     "pypi:x3dase": true,
     "pypi:xatlas": true,
@@ -11029,6 +11060,44 @@
         "setup-pixi",
         "v0.8.1",
         26
+      ]
+    ],
+    "facebookresearch/large_concept_model/.github/workflows/lint_and_test.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        14
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        21
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        28
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        36
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        43
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        50
       ]
     ],
     "facebookresearch/lean_kernel_verify/.github/workflows/ci.yml": [
