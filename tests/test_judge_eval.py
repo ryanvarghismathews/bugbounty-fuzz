@@ -106,6 +106,29 @@ class Eval(unittest.TestCase):
             self.assertIn("| fp-python | fp | ok | facts |", (Path(d) / "LAST_RESULT.md").read_text())
             self.assertEqual(judge_eval.main(["--offline", "--cases", str(Path(d) / "none.jsonl"), "--out", d]), 0)
 
+    def test_partial_run_never_becomes_baseline(self):
+        # a live run that ran out of tokens part way must not set the bar for later runs
+        with tempfile.TemporaryDirectory() as d:
+            p = Path(d) / "cases.jsonl"
+            p.write_text("\n".join(json.dumps(c) for c in cases()))
+            with mock.patch("scanner.deepread.DeepReader", return_value=FakeDR(None)):
+                rc = judge_eval.main(["--cases", str(p), "--out", d, "--set-baseline"])
+            self.assertEqual(rc, 0)
+            self.assertFalse((Path(d) / "BASELINE.json").exists())
+            md = (Path(d) / "LAST_RESULT.md").read_text()
+            self.assertIn("Real bugs kept: 0 of 0 judged (2 cases", md)
+            # a complete run is saved
+            with mock.patch("scanner.deepread.DeepReader",
+                            return_value=FakeDR({"verdict": "yes", "confidence": 0.9,
+                                                 "outsider_triggerable": True, "reason": "r"})):
+                judge_eval.main(["--cases", str(p), "--out", d, "--set-baseline"])
+            self.assertTrue((Path(d) / "BASELINE.json").exists())
+
+    def test_baseline_ok_rules(self):
+        self.assertTrue(judge_eval.baseline_ok({"errors": 0, "not_judged": 0})[0])
+        self.assertFalse(judge_eval.baseline_ok({"errors": 0, "not_judged": 3})[0])
+        self.assertFalse(judge_eval.baseline_ok({"errors": 1, "not_judged": 0})[0])
+
     def test_crashing_case_counts_as_error(self):
         c = cases()[:1]
         with mock.patch("scanner.facts.gather", side_effect=RuntimeError("x")):

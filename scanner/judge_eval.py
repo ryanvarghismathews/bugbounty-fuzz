@@ -161,10 +161,26 @@ def compare(res: dict, base: dict | None) -> tuple[bool, str]:
     return bool(msgs), "; ".join(msgs)
 
 
+def _judged(res: dict, label: str) -> int:
+    return sum(1 for r in res.get("rows", []) if r["label"] == label and r["outcome"] in ("stopped", "kept"))
+
+
+def baseline_ok(res: dict) -> tuple[bool, str]:
+    """Only a complete run may become the baseline: a run cut short by missing tokens would set
+    the bar too low (or too high) for every later run."""
+    if res.get("errors"):
+        return False, f"{res['errors']} cases crashed"
+    if res.get("not_judged"):
+        return False, f"{res['not_judged']} cases were not judged (no tokens)"
+    return True, ""
+
+
 def to_markdown(res: dict) -> str:
     lines = [f"# Judge test set ({res['mode']}, {res['time']})", "",
-             f"- False positives stopped: {res['fp_stopped']} of {res['fp_cases']} ({res['fp_stop_rate']})",
-             f"- Real bugs kept: {res['tp_kept']} of {res['tp_cases']} ({res['tp_keep_rate']})",
+             f"- False positives stopped: {res['fp_stopped']} of {_judged(res, 'fp')} judged "
+             f"({res['fp_cases']} cases, rate {res['fp_stop_rate']})",
+             f"- Real bugs kept: {res['tp_kept']} of {_judged(res, 'tp')} judged "
+             f"({res['tp_cases']} cases, rate {res['tp_keep_rate']})",
              f"- Not judged (no tokens): {res['not_judged']}; errors: {res['errors']}; tokens used: {res['tokens']}",
              f"- Regression: {'YES - ' + res.get('regression_detail', '') if res.get('regression') else 'no'}",
              "", "| case | label | outcome | stage | why |", "|---|---|---|---|---|"]
@@ -205,7 +221,11 @@ def main(argv: list[str] | None = None) -> int:
     save_json(out / "judge_cache.json", cache)
     save_json(out / "eval_state.json", state)
     if a.set_baseline:
-        save_json(out / "BASELINE.json", {k: v for k, v in res.items() if k != "rows"})
+        ok, why_not = baseline_ok(res)
+        if ok:
+            save_json(out / "BASELINE.json", {k: v for k, v in res.items() if k != "rows"})
+        else:
+            log(f"eval: not saving a baseline: {why_not}")
     print(to_markdown(res))
     return 1 if reg else 0
 
