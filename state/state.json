@@ -69,7 +69,12 @@
     "facebookincubator/ft_utils",
     "facebookincubator/iks",
     "facebookincubator/later",
-    "facebookincubator/metaroce"
+    "facebookincubator/metaroce",
+    "facebookincubator/observite",
+    "facebookincubator/optimism",
+    "facebookincubator/roxygen",
+    "facebookincubator/scrut",
+    "facebookincubator/socket-lb"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -141,7 +146,12 @@
     "facebookincubator/ft_utils",
     "facebookincubator/iks",
     "facebookincubator/later",
-    "facebookincubator/metaroce"
+    "facebookincubator/metaroce",
+    "facebookincubator/observite",
+    "facebookincubator/optimism",
+    "facebookincubator/roxygen",
+    "facebookincubator/scrut",
+    "facebookincubator/socket-lb"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -232,6 +242,7 @@
   "finished_moved": [],
   "fixdiff_seen": [
     "0f4e8f9770bb6b369458ff2d351e45a76e2860d6",
+    "7194094bfa7de3700bdc3be3c2483768b2c47adf",
     "819169be894bb7a739c3ce52ef14392d1df0ebaf",
     "d1dd81bb0e69f67262b7a356ce364e649bfb48a5"
   ],
@@ -289,11 +300,16 @@
     "facebookincubator/metaroce": "dadbaf35817a3f720c1f8345f02b003d39065b0b",
     "facebookincubator/muse-gadget-sdk": "6a1630e38ee1444b648beea70b02a2ef10bc9ac1",
     "facebookincubator/nimble": "acead744054eb006da753390ba80d3b6a29212ce",
+    "facebookincubator/observite": "36a90ea255c694afc2b48b85586087f125ab2c06",
     "facebookincubator/oculus-linux-kernel": "9475755c1a328a7b873721897ef339a8ad35c86a",
     "facebookincubator/oomd": "492c98a6ce4de90b9718f8d06c8b4c76814bdfd3",
+    "facebookincubator/optimism": "324ad8adbcd9e6407e15c78460fb002f366109ae",
     "facebookincubator/reindeer": "ec487ada4f9c08d268797a124072e5050155b635",
+    "facebookincubator/roxygen": "bc19412dd276a42cafae3537b73e7b76f78a6458",
+    "facebookincubator/scrut": "c9bfa06e15a95607c03e44f57eaf6c8b04ad1f2d",
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template": "5142f0efaa9124119764a5a13ea60d3867cabfcc",
     "facebookincubator/sks": "819169be894bb7a739c3ce52ef14392d1df0ebaf",
+    "facebookincubator/socket-lb": "de00341e37d6273aecbd33876704eeaa724b114d",
     "facebookincubator/submitit": "fc9bf82fc214ec550764ab76f36b475f9feb008b",
     "facebookincubator/superconsole": "f7a038c445a60ca1256c4ce0a3a51ea5955170bb",
     "facebookincubator/tacquito": "1b2320ba4f398e8c532ceed8f87ae4592b6e763b",
@@ -428,7 +444,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T15:23:36.429496+00:00",
+  "last_run": "2026-12-13T15:35:56.989406+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2349,8 +2365,11 @@
     "npm:@radix-ui/react-slot": true,
     "npm:@radix-ui/react-tabs": true,
     "npm:@radix-ui/react-tooltip": true,
+    "npm:@rollup/plugin-commonjs": true,
     "npm:@rollup/plugin-eslint": true,
     "npm:@rollup/plugin-node-resolve": true,
+    "npm:@rollup/plugin-replace": true,
+    "npm:@rollup/plugin-terser": true,
     "npm:@rollup/plugin-typescript": true,
     "npm:@svgr/webpack": true,
     "npm:@swc/core": true,
@@ -2379,6 +2398,7 @@
     "npm:docusaurus": true,
     "npm:docusaurus-plugin-internaldocs-fb": true,
     "npm:docusaurus-plugin-llms": true,
+    "npm:dts-bundle-generator": true,
     "npm:eslint": true,
     "npm:eslint-config-airbnb": true,
     "npm:eslint-config-next": true,
@@ -2459,6 +2479,7 @@
     "npm:tailwindcss": true,
     "npm:ts-jest": true,
     "npm:ts-node": true,
+    "npm:tsc-alias": true,
     "npm:tsconfig-paths": true,
     "npm:tslib": true,
     "npm:tw-animate-css": true,
@@ -2470,6 +2491,7 @@
     "npm:vscode": true,
     "npm:web-vitals": true,
     "npm:yarn": true,
+    "npm:yarn-audit-fix": true,
     "npm:zod": true,
     "pypi:accelerate": true,
     "pypi:aiohappyeyeballs": true,
