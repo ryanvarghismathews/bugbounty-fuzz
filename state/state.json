@@ -99,7 +99,12 @@
     "facebookresearch/DepthLM_Official",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs",
     "facebookresearch/FDC1004_CapacitiveSensing",
-    "facebookresearch/FFCV-SSL"
+    "facebookresearch/FFCV-SSL",
+    "facebookresearch/Implicit-HRTF",
+    "facebookresearch/KeypointNeRF",
+    "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation",
+    "facebookresearch/OccupancyAnticipation",
+    "facebookresearch/PSSL"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -201,7 +206,12 @@
     "facebookresearch/DepthLM_Official",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs",
     "facebookresearch/FDC1004_CapacitiveSensing",
-    "facebookresearch/FFCV-SSL"
+    "facebookresearch/FFCV-SSL",
+    "facebookresearch/Implicit-HRTF",
+    "facebookresearch/KeypointNeRF",
+    "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation",
+    "facebookresearch/OccupancyAnticipation",
+    "facebookresearch/PSSL"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -390,6 +400,11 @@
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
     "facebookresearch/FDC1004_CapacitiveSensing": "f2d5d38487315501d96cf158f0941e7cc6c67ed7",
     "facebookresearch/FFCV-SSL": "6458e33f0753e7a35bc639517a763350a0fc2177",
+    "facebookresearch/Implicit-HRTF": "437e8fca0570dd088935c329291a9eefe5ba5509",
+    "facebookresearch/KeypointNeRF": "b9841ff4633ae689f9f1805a60bc75fb3323b56c",
+    "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation": "19859a7596b05a0f66c8bded864ccad1d03d4e03",
+    "facebookresearch/OccupancyAnticipation": "aea6a2c0d9701336c01c9c85f5c3b8565d7c52ba",
+    "facebookresearch/PSSL": "abd58bccf8ab603ae6efc7e0a9293c85a9d89a90",
     "meta-llama/PurpleLlama": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
     "meta-llama/llama": "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7",
     "meta-llama/llama-api-python": "f8a97e1ada0e5543a682b1ac4ab6f209b5eb4fe4",
@@ -402,7 +417,8 @@
   },
   "history_scanned": [
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template",
-    "facebookincubator/ConversionsAPI-Client-for-GoogleTagManager"
+    "facebookincubator/ConversionsAPI-Client-for-GoogleTagManager",
+    "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager"
   ],
   "issued": {
     "03db1bc73f957f01": "reports/2026-12-13/F54_PurpleLlama_secret.gitleaks-curl-auth-user_03db1b",
@@ -541,7 +557,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T16:20:39.567224+00:00",
+  "last_run": "2026-12-13T16:42:45.536547+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2715,6 +2731,7 @@
     "pypi:gradio": true,
     "pypi:groq": true,
     "pypi:h11": true,
+    "pypi:h5py": true,
     "pypi:httpx": true,
     "pypi:httpx-aiohttp": true,
     "pypi:httpx2": true,
@@ -2764,6 +2781,7 @@
     "pypi:models-dev": true,
     "pypi:moreorless": true,
     "pypi:moto": true,
+    "pypi:moviepy": true,
     "pypi:multidict": true,
     "pypi:mypy": true,
     "pypi:myst-parser": true,
@@ -2911,6 +2929,7 @@
     "pypi:tokenizers": true,
     "pypi:tomli": true,
     "pypi:torch": true,
+    "pypi:torch-scatter": true,
     "pypi:torchmetrics": true,
     "pypi:torchrec-nightly": true,
     "pypi:torchtune": true,
