@@ -115,7 +115,7 @@
     },
     "meta-llama/llama-stack": {
       "head": "4c20a572242fcad0756024243e114503964661fd",
-      "n": 89
+      "n": 91
     }
   },
   "finished_moved": [],
@@ -148,7 +148,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T08:35:20.249513+00:00",
+  "last_run": "2026-12-13T08:35:38.200612+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -1782,7 +1782,216 @@
       "meta-llama/synthetic-data-kit"
     ]
   },
-  "owner_exists": {},
+  "owner_exists": {
+    "actions": [
+      true,
+      "2026-12-13"
+    ],
+    "actions-rs": [
+      true,
+      "2026-12-13"
+    ],
+    "amannn": [
+      true,
+      "2026-12-13"
+    ],
+    "anthropics": [
+      true,
+      "2026-12-13"
+    ],
+    "apache": [
+      true,
+      "2026-12-13"
+    ],
+    "aquasecurity": [
+      true,
+      "2026-12-13"
+    ],
+    "astral-sh": [
+      true,
+      "2026-12-13"
+    ],
+    "bytecodealliance": [
+      true,
+      "2026-12-13"
+    ],
+    "cachix": [
+      true,
+      "2026-12-13"
+    ],
+    "codecov": [
+      true,
+      "2026-12-13"
+    ],
+    "conda-incubator": [
+      true,
+      "2026-12-13"
+    ],
+    "depends-on": [
+      true,
+      "2026-12-13"
+    ],
+    "docker": [
+      true,
+      "2026-12-13"
+    ],
+    "dorny": [
+      true,
+      "2026-12-13"
+    ],
+    "dtolnay": [
+      true,
+      "2026-12-13"
+    ],
+    "easimon": [
+      true,
+      "2026-12-13"
+    ],
+    "espressif": [
+      true,
+      "2026-12-13"
+    ],
+    "facebook": [
+      true,
+      "2026-12-13"
+    ],
+    "github": [
+      true,
+      "2026-12-13"
+    ],
+    "google-github-actions": [
+      true,
+      "2026-12-13"
+    ],
+    "gradle": [
+      true,
+      "2026-12-13"
+    ],
+    "hendrikmuhs": [
+      true,
+      "2026-12-13"
+    ],
+    "ilammy": [
+      true,
+      "2026-12-13"
+    ],
+    "izaitsevfb": [
+      true,
+      "2026-12-13"
+    ],
+    "j178": [
+      true,
+      "2026-12-13"
+    ],
+    "jamesives": [
+      true,
+      "2026-12-13"
+    ],
+    "kim-em": [
+      true,
+      "2026-12-13"
+    ],
+    "mamba-org": [
+      true,
+      "2026-12-13"
+    ],
+    "martinbeentjes": [
+      true,
+      "2026-12-13"
+    ],
+    "medyagh": [
+      true,
+      "2026-12-13"
+    ],
+    "mheap": [
+      true,
+      "2026-12-13"
+    ],
+    "mozilla-actions": [
+      true,
+      "2026-12-13"
+    ],
+    "ocaml": [
+      true,
+      "2026-12-13"
+    ],
+    "ogx-ai": [
+      true,
+      "2026-12-13"
+    ],
+    "oven-sh": [
+      true,
+      "2026-12-13"
+    ],
+    "peaceiris": [
+      true,
+      "2026-12-13"
+    ],
+    "peter-evans": [
+      true,
+      "2026-12-13"
+    ],
+    "pre-commit": [
+      true,
+      "2026-12-13"
+    ],
+    "prefix-dev": [
+      true,
+      "2026-12-13"
+    ],
+    "pypa": [
+      true,
+      "2026-12-13"
+    ],
+    "pytooling": [
+      true,
+      "2026-12-13"
+    ],
+    "re-actors": [
+      true,
+      "2026-12-13"
+    ],
+    "release-drafter": [
+      true,
+      "2026-12-13"
+    ],
+    "reproducible-containers": [
+      true,
+      "2026-12-13"
+    ],
+    "rust-lang": [
+      true,
+      "2026-12-13"
+    ],
+    "schneegans": [
+      true,
+      "2026-12-13"
+    ],
+    "sebrollen": [
+      true,
+      "2026-12-13"
+    ],
+    "shivammathur": [
+      true,
+      "2026-12-13"
+    ],
+    "sigstore": [
+      true,
+      "2026-12-13"
+    ],
+    "softprops": [
+      true,
+      "2026-12-13"
+    ],
+    "swatinem": [
+      true,
+      "2026-12-13"
+    ],
+    "tj-actions": [
+      true,
+      "2026-12-13"
+    ]
+  },
   "pkg_exists": {
     "npm:@arethetypeswrong/cli": true,
     "npm:@docusaurus/core": true,
