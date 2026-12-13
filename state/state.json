@@ -25,7 +25,8 @@
     "facebookincubator/Bowler",
     "facebookincubator/CG-SQL",
     "facebookincubator/CP-Bench",
-    "facebookincubator/CP4M"
+    "facebookincubator/CP4M",
+    "facebookincubator/CommutingZones"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -53,7 +54,8 @@
     "facebookincubator/Bowler",
     "facebookincubator/CG-SQL",
     "facebookincubator/CP-Bench",
-    "facebookincubator/CP4M"
+    "facebookincubator/CP4M",
+    "facebookincubator/CommutingZones"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -155,6 +157,7 @@
     "facebookincubator/CG-SQL": "c32ca40310a322e82ec4d6d863d77eed1633ef02",
     "facebookincubator/CP-Bench": "bc4343097f9dd77b6136d4608b76617b4cf78214",
     "facebookincubator/CP4M": "f40ce475ef740df7871f840c164e4aaebb79dc92",
+    "facebookincubator/CommutingZones": "2d13aa449f5944ae834bc03023cd25fd51903392",
     "facebookincubator/ConversionsAPI-Client-for-GoogleTagManager": "4a9505d9d5fe3112b9f756d96ac82b65ba25da14",
     "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager": "f33845b19e87df52e6e1a59966399558b7ad2ca0",
     "facebookincubator/Facebook-Pixel-for-Wordpress": "2e912cf1278108e3ed6d96f2a7357340f79a6487",
@@ -173,7 +176,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:39:55.538206+00:00",
+  "last_run": "2026-12-13T09:40:08.950151+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2035,6 +2038,7 @@
   },
   "pkg_exists": {
     "npm:@arethetypeswrong/cli": true,
+    "npm:@babel/eslint-parser": true,
     "npm:@docusaurus/core": true,
     "npm:@docusaurus/module-type-aliases": true,
     "npm:@docusaurus/plugin-google-gtag": true,
@@ -2054,6 +2058,7 @@
     "npm:@radix-ui/react-slot": true,
     "npm:@radix-ui/react-tabs": true,
     "npm:@radix-ui/react-tooltip": true,
+    "npm:@svgr/webpack": true,
     "npm:@swc/core": true,
     "npm:@swc/jest": true,
     "npm:@tailwindcss/postcss": true,
@@ -2086,6 +2091,7 @@
     "npm:eslint-plugin-react": true,
     "npm:eslint-plugin-react-hooks": true,
     "npm:eslint-plugin-unused-imports": true,
+    "npm:file-loader": true,
     "npm:framer-motion": true,
     "npm:html-loader": true,
     "npm:iconv-lite": true,
@@ -2117,6 +2123,8 @@
     "npm:tw-animate-css": true,
     "npm:typescript": true,
     "npm:typescript-eslint": true,
+    "npm:url-loader": true,
+    "npm:yarn": true,
     "pypi:aiohttp": true,
     "pypi:aiosqlite": true,
     "pypi:annotated-types": true,
