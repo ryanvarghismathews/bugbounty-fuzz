@@ -201,6 +201,8 @@ class Workflows(unittest.TestCase):
         self.assertIn("50 */2 * * *", crons)
         self.assertIn("50 */2 * * *", f.read_text().split("Backup slot")[1].split("Check key")[0])
         self.assertEqual(w["permissions"].get("actions"), "read")
+        co = w["jobs"]["import"]["steps"][0]
+        self.assertEqual(co.get("with", {}).get("ref"), "${{ github.ref_name }}")
         # at most 36 slots a day: keeps worst-case minutes well under the free 2000/month
         per_day = sum(24 if c.split()[1] == "*" else 12 for c in crons)
         self.assertLessEqual(per_day, 36)

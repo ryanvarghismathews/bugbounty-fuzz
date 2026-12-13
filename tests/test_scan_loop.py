@@ -108,17 +108,46 @@ class ScanLoop(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr[-500:])
         self.assertTrue(any(s.startswith("heartbeat ") for s in self._remote_log()))
 
-    def test_push_conflict_never_leaves_repo_stuck_and_loop_goes_on(self):
+    def _remote_change(self, content):
         other = self.d / "other"
-        self._git("clone", "-q", str(self.d / "remote.git"), str(other))
-        (other / "state/state.json").write_text('{"other": 1}')
+        if not other.exists():
+            self._git("clone", "-q", str(self.d / "remote.git"), str(other))
+        else:
+            self._git("-C", str(other), "pull", "-q")
+        (other / "state/state.json").write_text(content)
         self._git("-C", str(other), "commit", "-qam", "other")
         self._git("-C", str(other), "push", "-q", "origin", "main")
-        p, _ = self._run("find", 9)
-        self.assertEqual(p.returncode, 0, p.stderr[-500:])
-        self.assertIn("push failed 3 times", p.stdout)
+
+    def _not_stuck(self):
         g = self.d / "work/.git"
         self.assertFalse((g / "rebase-merge").exists() or (g / "rebase-apply").exists())
+
+    def test_stale_checkout_catches_up_before_the_first_batch(self):
+        # Dec 13: a run queued for 1.5h checked out old state, then every save clashed with the
+        # commits made meanwhile and the loop spun stuck mid-rebase. Now it pulls first.
+        self._remote_change('{"saved_by_last_run": 1}')
+        p, _ = self._run("find", 9)
+        self.assertEqual(p.returncode, 0, p.stderr[-500:])
+        self.assertNotIn("push failed", p.stdout)
+        self.assertTrue(any(s.startswith("scan ") for s in self._remote_log()))
+        self._not_stuck()
+
+    def test_clash_in_own_files_keeps_this_runs_copy_and_saves(self):
+        # a change lands on the remote after this run's first pull: the batch's save clashes
+        p_first = self._git("-C", str(self.d / "work"), "log", "-1")
+        self.assertEqual(p_first.returncode, 0)
+        # simulate: local run committed its state on an old base, remote moved on
+        w = self.d / "work"
+        (w / "state/state.json").write_text('{"local": 1}')
+        self._git("-C", str(w), "commit", "-qam", "scan local")
+        self._remote_change('{"remote": 1}')
+        p, _ = self._run("find", 9)
+        self.assertEqual(p.returncode, 0, p.stderr[-500:])
+        self.assertNotIn("push failed", p.stdout)
+        self._not_stuck()
+        log = self._remote_log()
+        self.assertIn("other", log)
+        self.assertTrue(any(s.startswith("scan ") for s in log))
 
     def test_facebook_loop_same_behaviour(self):
         p, took = self._run("hang", 10, WFS[1])
@@ -141,8 +170,10 @@ class Wiring(unittest.TestCase):
             self.assertIn("!cancelled()", cond)
             self.assertIn("steps.loop.outcome == 'failure'", cond)
             self.assertIn('-lt 1800', chain["run"])       # a fast failure still never chains
+            co = next(x for x in steps if str(x.get("uses", "")).startswith("actions/checkout"))
+            self.assertEqual(co.get("with", {}).get("ref"), "${{ github.ref_name }}", f.name)
             for cmd in ("timeout --kill-after=60 2400 python scan.py", "timeout --kill-after=30 600 python scanner/shoot.py",
-                        "git rebase --abort"):
+                        "git rebase --abort", "git pull --rebase -X theirs"):
                 self.assertIn(cmd, loop["run"], f.name)
 
 
