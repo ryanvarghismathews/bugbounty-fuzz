@@ -14,6 +14,7 @@ import urllib.request
 from pathlib import Path
 
 from .common import Finding, is_test_like, log, read_lines, snippet_around
+from .depconfusion import PY_STOPLIST   # stdlib + non-package names: never a confusion target
 
 UA = {"User-Agent": "meta-bounty-scanner/1.0 (+https://github.com)"}
 REQ_LINE_RE = re.compile(r"^\s*([A-Za-z0-9][A-Za-z0-9._-]*)\s*(\[[^\]]*\])?\s*([<>=!~;].*)?$")
@@ -174,7 +175,7 @@ def check(repo: str, clone: Path, all_files: list[str], changed: list[str], comm
         else:
             deps, extra = _python_deps(clone, rel)
             for name, line in deps:
-                if _norm_py(name) in local:
+                if _norm_py(name) in local or name.lower() in PY_STOPLIST or _norm_py(name) in PY_STOPLIST:
                     continue
                 ex = lookup(f"pypi:{_norm_py(name)}", pypi_exists, name)
                 if ex is False:
