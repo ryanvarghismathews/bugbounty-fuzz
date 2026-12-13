@@ -247,7 +247,11 @@
     "facebookresearch/CMR",
     "facebookresearch/CODD",
     "facebookresearch/CPA",
-    "facebookresearch/CPC_audio"
+    "facebookresearch/CPC_audio",
+    "facebookresearch/CParser",
+    "facebookresearch/CRAG",
+    "facebookresearch/CRAG-MM",
+    "facebookresearch/CRV"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -497,7 +501,11 @@
     "facebookresearch/CMR",
     "facebookresearch/CODD",
     "facebookresearch/CPA",
-    "facebookresearch/CPC_audio"
+    "facebookresearch/CPC_audio",
+    "facebookresearch/CParser",
+    "facebookresearch/CRAG",
+    "facebookresearch/CRAG-MM",
+    "facebookresearch/CRV"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -791,6 +799,10 @@
     "facebookresearch/CODD": "dabb908f3643cd37d9fad0eba5429b8fa0359e24",
     "facebookresearch/CPA": "50e283a7a1b3d43470d8adc5e11d3be4c10a534c",
     "facebookresearch/CPC_audio": "b98a1bdf1fe9ea219816db7a6c28115d404a3510",
+    "facebookresearch/CParser": "156f398f7976e7b5d4885d0507cac74774cd5086",
+    "facebookresearch/CRAG": "ad1518887dd4d9ebcd7de95388c7a62751e7705c",
+    "facebookresearch/CRAG-MM": "36b6b4bcd5405b440d9f0f6d74cef6f2fcace2be",
+    "facebookresearch/CRV": "805a0f7bb6132702f82f2213cce0c63ea7f9d5e9",
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
@@ -872,7 +884,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T20:12:29+00:00",
+    "time": "2026-12-13T20:35:59+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -1031,7 +1043,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T20:12:29.371275+00:00",
+  "last_run": "2026-12-13T20:35:59.963706+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3399,6 +3411,7 @@
     "pypi:bleach": true,
     "pypi:bleak": true,
     "pypi:blessings": true,
+    "pypi:blingfire": true,
     "pypi:blinker": true,
     "pypi:blis": true,
     "pypi:blobfile": true,
@@ -3438,6 +3451,7 @@
     "pypi:confection": true,
     "pypi:contourpy": true,
     "pypi:coverage": true,
+    "pypi:cragmm-search-pipeline": true,
     "pypi:crewai": true,
     "pypi:cryptacular": true,
     "pypi:cryptography": true,
@@ -3566,6 +3580,7 @@
     "pypi:google-auth-httplib2": true,
     "pypi:google-auth-oauthlib": true,
     "pypi:google-genai": true,
+    "pypi:google-generativeai": true,
     "pypi:google-pasta": true,
     "pypi:googleapis-common-protos": true,
     "pypi:gpustat": true,
@@ -3585,6 +3600,7 @@
     "pypi:harbor": true,
     "pypi:heapdict": true,
     "pypi:helion": true,
+    "pypi:hf-transfer": true,
     "pypi:hf-xet": true,
     "pypi:hpack": true,
     "pypi:html5lib": true,
@@ -3987,6 +4003,7 @@
     "pypi:qtpy": true,
     "pypi:quack-kernels": true,
     "pypi:qwen-vl-utils": true,
+    "pypi:rank-bm25": true,
     "pypi:rarfile": true,
     "pypi:realtime": true,
     "pypi:redis": true,
@@ -4071,6 +4088,7 @@
     "pypi:spmd-types": true,
     "pypi:sqlalchemy": true,
     "pypi:sqlite-vec": true,
+    "pypi:sqlitedict": true,
     "pypi:sqlparse": true,
     "pypi:srsly": true,
     "pypi:sse-starlette": true,
@@ -4231,6 +4249,7 @@
     "pypi:wsproto": true,
     "pypi:wtforms": true,
     "pypi:wtforms-recaptcha": true,
+    "pypi:xai-sdk": true,
     "pypi:xformers": true,
     "pypi:xgrammar": true,
     "pypi:xicorpy": true,
