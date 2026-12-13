@@ -525,10 +525,11 @@ def main() -> int:
     findings: list[Finding] = []
     file_texts: dict = {}
     deepreader = deepread_mod.DeepReader(dict(cfg.get("deepread", {})))
-    # one-time "prime" override: a manual run can raise the per-run deep-read cap
+    # per-run deep-read cap: a manual run may raise it, but it is clamped to a safe ceiling
+    # so a run always finishes inside the job limit and commits its progress (small batches only).
     _dr_env = os.environ.get("DEEPREAD_MAX_FILES")
     if _dr_env:
-        deepreader.max_files = int(_dr_env)
+        deepreader.max_files = min(int(_dr_env), 300)
     work = ROOT / gen.get("work_dir", ".work")
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True, exist_ok=True)
@@ -554,7 +555,7 @@ def main() -> int:
                            for r in state["org_repos"][org]
                            if r not in heads and r not in queue and r not in targets]
                 backlog.sort(key=_repo_value, reverse=True)   # scan high-value repos first
-                n_back = int(os.environ.get("BACKLOG_PER_RUN") or gen.get("backlog_per_run", 5))
+                n_back = min(int(os.environ.get("BACKLOG_PER_RUN") or gen.get("backlog_per_run", 5)), 10)
                 if backlog:
                     meta["backlog_remaining"] = len(backlog)
                     queue += backlog[:n_back]
