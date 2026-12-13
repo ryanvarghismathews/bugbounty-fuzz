@@ -59,7 +59,8 @@ vulnerability. Your job is to find the reason it is NOT exploitable: assume it i
 until the code proves otherwise. It only counts if an OUTSIDER with no access can trigger it AND it
 has real security impact on the project. Loading your own data, same-repo-only paths, test/example
 code, and anything needing local access or privileged position do NOT count. Use ONLY the finding
-and the code given; never invent facts, endpoints, or CVEs.
+and the code given; never invent facts, endpoints, or CVEs. If a "Verified facts" block is given,
+those were checked by code: treat them as true and do not contradict them.
 Return STRICT JSON with exactly these keys:
 {"verdict": "yes" | "no" | "needs-check",
  "confidence": 0.0 to 1.0,
@@ -107,6 +108,9 @@ class DeepReader:
         self.min_sev = cfg.get("min_severity", "high")
         self.files_done = 0
         self._last = 0.0
+        self.budget = None          # optional budget.TokenBudget (set by the caller)
+        self.tokens_used = 0        # this process, all providers
+        self.calls = 0
         if self.enabled and not self.active:
             self.enabled = False
             log("deep-read: no provider API keys set; disabled this run")
@@ -114,10 +118,13 @@ class DeepReader:
     def exhausted(self) -> bool:
         return not any(p.available() for p in self.active)
 
-    def _current(self) -> Provider | None:
+    def _current(self, est: int = 0, priority: str = "high") -> Provider | None:
         for p in self.active:
-            if p.available():
-                return p
+            if not p.available():
+                continue
+            if self.budget is not None and est and not self.budget.can_spend(p.name, est, priority):
+                continue
+            return p
         return None
 
     def _call(self, prov: Provider, user: str, _retried: bool = False, system: str | None = None) -> dict | None:
@@ -159,6 +166,8 @@ class DeepReader:
                     return self._call(prov, user, _retried=True, system=system)
                 prov.exhausted = True
                 prov.reason = "daily limit" if daily else "HTTP 429"
+                if daily and self.budget is not None:
+                    self.budget.mark_dry(prov.name)
                 log(f"deep-read: provider {prov.name} exhausted ({prov.reason}); failing over")
                 return None
             if code in (401, 403) or code >= 500:
@@ -174,6 +183,18 @@ class DeepReader:
             prov.reason = str(e)
             log(f"deep-read: provider {prov.name} unreachable ({e}); failing over")
             return None
+        used = 0
+        try:
+            used = int((data.get("usage") or {}).get("total_tokens") or 0)
+        except (TypeError, ValueError, AttributeError):
+            used = 0
+        if not used:
+            from .budget import estimate_tokens
+            used = estimate_tokens(system or SYSTEM, user)
+        self.tokens_used += used
+        self.calls += 1
+        if self.budget is not None:
+            self.budget.record(prov.name, used)
         try:
             text = data["choices"][0]["message"]["content"] or ""
         except (KeyError, IndexError, TypeError):
@@ -197,8 +218,10 @@ class DeepReader:
         user = f"repo: {repo}\npath: {path}\n<file>\n{safe}\n</file>"
         res = None
         tried: set[str] = set()
+        from .budget import estimate_tokens
+        est = estimate_tokens(SYSTEM, user)
         while True:
-            prov = self._current()
+            prov = self._current(est, "low")   # detection never eats the judge's reserve
             if prov is None or prov.name in tried:
                 return []          # no untried provider left -> skip this file (no infinite retry)
             tried.add(prov.name)
@@ -236,19 +259,24 @@ class DeepReader:
                     "attacker": v.get("attacker", ""), "model": f"{prov.name}:{prov.model}"}))
         return out
 
-    def judge(self, f, code: str) -> dict | None:
+    def judge(self, f, code: str, facts: dict | None = None, priority: str = "high") -> dict | None:
         """Skeptic triage of a reported finding: is it really outsider-exploitable? Returns a verdict
         dict, or None when disabled/budget-exhausted (caller then DEFERS the finding to a later run,
         so no un-judged finding opens an Issue). 1 call per finding - only on the few that pass the gate."""
         if not self.enabled or self.exhausted():
             return None
         snippet = (code or "")[: self.max_bytes]
+        from .facts import as_prompt
+        fblock = as_prompt(facts) if facts else ""
         user = (f"Finding: {f.bug_class}\nRule: {f.rule}\nRepo: {f.repo}\n"
                 f"Location: {f.path}:{f.line}\nTool: {f.source}\nSeverity: {f.severity}\n"
-                f"Tool message: {f.message}\n\nCode (full relevant file/section):\n{snippet or '(not available)'}")
+                f"Tool message: {f.message}\n" + (f"\n{fblock}\n" if fblock else "") +
+                f"\nCode (full relevant file/section):\n{snippet or '(not available)'}")
+        from .budget import estimate_tokens
+        est = estimate_tokens(SYSTEM_JUDGE, user)
         tried: set[str] = set()
         while True:
-            prov = self._current()
+            prov = self._current(est, priority)
             if prov is None or prov.name in tried:
                 return None
             tried.add(prov.name)
@@ -269,7 +297,7 @@ class DeepReader:
             if self.exhausted():
                 return None
 
-    def write_report(self, f, code: str) -> dict | None:
+    def write_report(self, f, code: str, priority: str = "high") -> dict | None:
         """Write report prose (title/reasoning/impact/repro_steps) for a confirmed finding.
         This is the Groq pivot: AI writes reports, it does not detect. 1 call per finding."""
         if not self.enabled or self.exhausted():
@@ -278,9 +306,11 @@ class DeepReader:
         user = (f"Finding: {f.bug_class}\nRule: {f.rule}\nRepo: {f.repo}\n"
                 f"Location: {f.path}:{f.line}\nTool: {f.source}\nTool message: {f.message}\n\n"
                 f"Relevant code:\n{snippet or '(not available)'}")
+        from .budget import estimate_tokens
+        est = estimate_tokens(SYSTEM_WRITEUP, user)
         tried: set[str] = set()
         while True:
-            prov = self._current()
+            prov = self._current(est, priority)
             if prov is None or prov.name in tried:
                 return None
             tried.add(prov.name)
@@ -303,4 +333,11 @@ class DeepReader:
     def status(self) -> str:
         avail = [p.name for p in self.active if p.available()]
         dead = [f"{p.name}({p.reason})" for p in self.active if p.exhausted]
-        return f"deep-read: {self.files_done} files; up={avail or 'none'}; exhausted={dead or 'none'}"
+        return (f"deep-read: {self.files_done} files; {self.calls} AI calls, {self.tokens_used} tokens; "
+                f"up={avail or 'none'}; exhausted={dead or 'none'}")
+
+    def provider_health(self) -> dict:
+        return {"configured": [p.name for p in self.active],
+                "up": [p.name for p in self.active if p.available()],
+                "exhausted": {p.name: p.reason for p in self.active if p.exhausted},
+                "calls": self.calls, "tokens": self.tokens_used}

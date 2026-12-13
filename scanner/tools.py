@@ -43,12 +43,17 @@ def mask_secrets(text: str) -> str:
     return _TOKENISH.sub(lambda m: m.group(0)[:4] + "*" * (len(m.group(0)) - 8) + m.group(0)[-4:], text)
 
 
+# per-process health counters, saved into state["health"] by scan.py for the daily health check
+HEALTH: dict = {"semgrep_runs": 0, "semgrep_combined_failed": 0, "semgrep_local_failed": 0,
+                "rule_files_failed": []}
+
+
 def have(tool: str) -> bool:
     return shutil.which(tool) is not None
 
 
 def available_tools() -> dict[str, bool]:
-    return {t: have(t) for t in ("semgrep", "gitleaks", "zizmor")}
+    return {t: have(t) for t in ("semgrep", "gitleaks", "zizmor", "trufflehog", "osv-scanner")}
 
 
 def parse_sarif(path: Path, repo: str, base: Path, tool: str, commit: str) -> list[Finding]:
@@ -118,19 +123,25 @@ def run_semgrep(repo: str, clone: Path, commit: str, files: list[str] | None) ->
 
     local = str(ROOT / "rules")
     packs = [] if os.environ.get("SEMGREP_NO_REGISTRY") == "1" else SEMGREP_PACKS
+    HEALTH["semgrep_runs"] += 1
     with tempfile.TemporaryDirectory() as td:
         # one invocation: local custom rules + public registry packs (stays within one timeout)
         res = go([local, *packs], td, "all")
         if res is not None:
             return res
         # registry unreachable or a bad config: fall back to local rules only, file-by-file
+        HEALTH["semgrep_combined_failed"] += 1
         log(f"semgrep combined run failed on {repo}; falling back to local rules")
         res = go([local], td, "local")
         if res is not None:
             return res
+        HEALTH["semgrep_local_failed"] += 1
         merged: list[Finding] = []
         for rf in sorted((ROOT / "rules").glob("*.yml")):
-            merged += go([str(rf)], td, rf.stem) or []
+            r1 = go([str(rf)], td, rf.stem)
+            if r1 is None and rf.name not in HEALTH["rule_files_failed"]:
+                HEALTH["rule_files_failed"].append(rf.name)
+            merged += r1 or []
         return merged
 
 

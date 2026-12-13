@@ -133,6 +133,38 @@ def _local_package_names(clone: Path, files: list[str]) -> set[str]:
     return names
 
 
+_BUILD_FILE_RE = re.compile(r"(^|/)(\.github/workflows/[^/]+\.ya?ml|Dockerfile[^/]*|Makefile|[^/]+\.sh|tox\.ini|noxfile\.py|"
+                            r"setup\.cfg|\.gitlab-ci\.yml|azure-pipelines\.yml|\.circleci/config\.yml)$")
+
+
+def ci_installs_manifest(clone: Path, all_files: list[str], manifest_rel: str) -> bool:
+    """Read-only fact: does any CI/build file in the repo install from this manifest?
+    requirements*.txt -> referenced by name (pip install -r X); package.json/pyproject -> an
+    npm/yarn/pnpm/pip install that runs in (or names) that directory."""
+    name = Path(manifest_rel).name
+    d = str(Path(manifest_rel).parent).replace("\\", "/")
+    d = "" if d == "." else d
+    for rel in all_files[:20000]:
+        if not _BUILD_FILE_RE.search(rel):
+            continue
+        try:
+            t = (clone / rel).read_text(encoding="utf-8", errors="replace")[:200000]
+        except OSError:
+            continue
+        if name.startswith("requirements"):
+            if re.search(r"-r\s*\S*" + re.escape(name), t) or re.search(r"--requirement[ =]\S*" + re.escape(name), t):
+                return True
+        elif name == "package.json":
+            if re.search(r"\b(npm\s+(ci|install|i)\b|yarn(\s+install)?\b|pnpm\s+(i|install)\b)", t) and \
+                    (not d or d in t):
+                return True
+        elif name == "pyproject.toml":
+            if re.search(r"pip3?\s+install\s+[^\n]*(\.|-e)\b|uv\s+sync|poetry\s+install|pip install \.", t) and \
+                    (not d or d in t):
+                return True
+    return False
+
+
 def check(repo: str, clone: Path, all_files: list[str], changed: list[str], commit: str,
           cache: dict, budget: list[int]) -> list[Finding]:
     """cache: name-key -> bool (exists). budget: [remaining lookups] shared across repos."""
@@ -171,7 +203,10 @@ def check(repo: str, clone: Path, all_files: list[str], changed: list[str], comm
                         if sc is not False:
                             continue  # scope owned (or unknown): not reportable
                         scope_note = f" The scope `{scope}` also appears unclaimed."
-                    out.append(_finding(repo, rel, line, lines, commit, "npm", name, sev, scope_note))
+                    fd = _finding(repo, rel, line, lines, commit, "npm", name, sev, scope_note)
+                    fd.evidence["defined_in_repo"] = False
+                    fd.evidence["ci_installs_manifest"] = ci_installs_manifest(clone, all_files, rel)
+                    out.append(fd)
         else:
             deps, extra = _python_deps(clone, rel)
             for name, line in deps:
@@ -180,7 +215,11 @@ def check(repo: str, clone: Path, all_files: list[str], changed: list[str], comm
                 ex = lookup(f"pypi:{_norm_py(name)}", pypi_exists, name)
                 if ex is False:
                     note = " The project also configures an extra package index, the classic confusion setup." if extra else ""
-                    out.append(_finding(repo, rel, line, lines, commit, "PyPI", name, "high", note))
+                    fd = _finding(repo, rel, line, lines, commit, "PyPI", name, "high", note)
+                    fd.evidence["defined_in_repo"] = False
+                    fd.evidence["private_index"] = bool(extra)
+                    fd.evidence["ci_installs_manifest"] = ci_installs_manifest(clone, all_files, rel)
+                    out.append(fd)
     if out:
         log(f"{repo}: {len(out)} unclaimed dependency names")
     return out

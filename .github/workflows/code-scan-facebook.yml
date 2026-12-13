@@ -81,6 +81,7 @@ jobs:
           # this pipeline scans the smaller orgs; the facebook pipeline handles facebook+facebookresearch
           ORGS: "facebook,facebookresearch"
           STATE_FILE: "state_fb.json"
+          TOKEN_POOL: "code-scan-fb"       # this pipeline's share of the daily Groq tokens ([budget])
           PROGRESS_FILE: "backlog_progress-fb.txt"
         run: |
           HB="heartbeat-fb.txt"            # per-pipeline files so two committers never conflict

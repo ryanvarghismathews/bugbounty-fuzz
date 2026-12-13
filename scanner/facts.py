@@ -1,0 +1,414 @@
+"""Hard facts before the AI judge.
+
+Plain code answers the yes/no questions a triager would ask first, so the judge weighs facts
+instead of guessing, and clear false positives are dropped with NO AI call:
+
+  CI classes   - can a fork/outsider trigger the workflow? is the job guarded? does attacker code
+                 run? is the token stored in .git/config or only passed inline to one git command?
+  dep confusion- is the name stdlib / not a package? is it registered on the registry NOW?
+                 is it defined inside the repo (monorepo)? does the repo's CI install that manifest?
+  secrets      - live-verified? test/example/fixture path? placeholder-looking value?
+  deserial.    - weights_only=True? is the data from the network or from a local file path?
+
+Everything here is READ-ONLY: it parses text already downloaded and, for dep confusion, does a
+GET on the public registry (pypi.org / registry.npmjs.org). It never registers anything and never
+touches Meta systems.
+"""
+from __future__ import annotations
+
+import re
+import sys
+
+from .common import Finding, is_test_like
+
+try:
+    import yaml
+except ImportError:  # pragma: no cover
+    yaml = None
+
+VERSION = "facts-v1"     # bump when fact logic changes (judge eval cache key)
+
+# Triggers an outsider (no repo access) can fire.
+OUTSIDER_TRIGGERS = {"pull_request_target", "issue_comment", "pull_request_review_comment",
+                     "issues", "discussion", "discussion_comment", "pull_request",
+                     "pull_request_review", "fork", "watch"}
+# Of those, the ones that run with the BASE repo's secrets / write token.
+PRIVILEGED_TRIGGERS = {"pull_request_target", "issue_comment", "pull_request_review_comment",
+                       "issues", "discussion", "discussion_comment", "workflow_run"}
+# Triggers only maintainers (or the clock) can fire.
+INSIDER_TRIGGERS = {"push", "schedule", "workflow_dispatch", "release", "create", "delete",
+                    "deployment", "deployment_status", "page_build", "registry_package",
+                    "repository_dispatch", "merge_group", "milestone", "label", "public", "status",
+                    "check_run", "check_suite", "branch_protection_rule", "project", "project_card",
+                    "project_column", "gollum", "member", "workflow_call"}
+
+GUARD_RE = re.compile(
+    r"head\.repo\.full_name\s*==\s*github\.repository|head_repository\.full_name\s*==\s*"
+    r"github\.repository|author_association|github\.actor\s*==\s*['\"](?![^'\"]*\[bot\])|"
+    r"contains\(\s*github\.event\.pull_request\.labels|github\.event\.label\.name|"
+    r"head\.repo\.fork\s*==\s*false|github\.repository_owner\s*==|"
+    r"github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository", re.I)
+ENV_GATE_RE = re.compile(r"head_repository|head\.repo|external|fork|approv", re.I)
+# git commands that WRITE the URL into .git/config (persist the token)
+PERSIST_RE = re.compile(
+    r"git\s+(clone|remote\s+(add|set-url)|submodule\s+add|config\s+[^\n]*\burl\b)", re.I)
+# git commands that only USE the URL for one network operation (nothing stored)
+INLINE_RE = re.compile(r"git\s+(push|fetch|pull|ls-remote)\b", re.I)
+TOKEN_IN_URL_RE = re.compile(r"https://[^\s\"'@/]*(token|pat|secret|\$\{\{|\$\{?[A-Z_]*TOKEN)[^\s\"'@]*@",
+                             re.I)
+
+PY_STOPLIST = {m.lower() for m in getattr(sys, "stdlib_module_names", set())} | {
+    "python", "python3", "pip", "setuptools", "wheel", "pip-tools", "requirements",
+    "test", "tests", "todo", "none", "example", "name", "packaging"}
+NET_SOURCE_RE = re.compile(
+    r"recv_pyobj|recv_multipart|\.recv\(|socket\.|zmq\.|request\.(data|body|files|get_data|stream|json)|"
+    r"await\s+request\.|requests\.(get|post)\(|urlopen\(|websocket|UploadFile|Form\(|flask\.request|"
+    r"from\s+flask\s+import[^\n]*request|fastapi|aiohttp|grpc", re.I)
+PLACEHOLDER_RE = re.compile(
+    r"example|dummy|placeholder|changeme|your[_-]?(api|key|token|secret)|xxxx|<[a-z_ ]+>|fake|"
+    r"sample|test[_-]?(key|token|secret)|not[_-]?a[_-]?real|redacted|\*\*\*", re.I)
+CERT_DIR_RE = re.compile(r"(^|/)(certs?|certdata|ssl|tls|keys|testdata|fixtures?|test|tests)(/|$)", re.I)
+
+
+def _flagged_lines(f: Finding) -> str:
+    """The flagged line plus a few after it, from the numbered snippet (falls back to the whole snippet)."""
+    out = []
+    for ln in (f.snippet or "").splitlines():
+        m = re.match(r"^\s*(\d+): ?(.*)$", ln)
+        if m and f.line <= int(m.group(1)) <= f.line + 3:
+            out.append(m.group(2))
+    return "\n".join(out) or (f.snippet or "")
+
+
+def _workflow_doc(text: str):
+    if not yaml or not text:
+        return None
+    try:
+        doc = yaml.safe_load(text)
+    except Exception:  # noqa: BLE001
+        return None
+    return doc if isinstance(doc, dict) else None
+
+
+def _triggers(doc: dict) -> dict:
+    on = doc.get("on", doc.get(True))
+    if isinstance(on, str):
+        return {on: None}
+    if isinstance(on, list):
+        return {str(x): None for x in on}
+    if isinstance(on, dict):
+        return {str(k): v for k, v in on.items()}
+    return {}
+
+
+def _job_for_line(text: str, doc: dict, line: int) -> tuple[str, dict]:
+    """The job whose block contains `line` (by finding job-id lines under `jobs:`)."""
+    jobs = doc.get("jobs") or {}
+    if not isinstance(jobs, dict) or not jobs:
+        return "", {}
+    lines = text.splitlines()
+    starts = []
+    for jid in jobs:
+        rx = re.compile(rf"^\s+['\"]?{re.escape(str(jid))}['\"]?\s*:")
+        for i, l in enumerate(lines, 1):
+            if rx.match(l):
+                starts.append((i, jid))
+                break
+    starts.sort()
+    cur = ""
+    for i, jid in starts:
+        if i <= line:
+            cur = jid
+    if not cur and starts:
+        cur = starts[0][1]
+    job = jobs.get(cur)
+    return str(cur), job if isinstance(job, dict) else {}
+
+
+def ci_facts(f: Finding, text: str, repo_workflows: dict | None = None) -> dict:
+    """Facts for a GitHub Actions finding. repo_workflows: {path: text} of the repo's other workflows
+    (used to resolve which workflows can fire a workflow_run trigger)."""
+    c: dict = {}
+    doc = _workflow_doc(text)
+    if doc is None:
+        c["parsed"] = False
+        return c
+    c["parsed"] = True
+    trig = _triggers(doc)
+    names = set(trig)
+    c["triggers"] = sorted(names)
+    c["privileged_trigger"] = bool(names & PRIVILEGED_TRIGGERS)
+
+    # --- can an outsider fire it?
+    can = None
+    if names & OUTSIDER_TRIGGERS:
+        can = True
+    elif "workflow_run" in names:
+        upstream = []
+        wr = trig.get("workflow_run")
+        if isinstance(wr, dict):
+            upstream = [str(x) for x in (wr.get("workflows") or [])]
+        c["workflow_run_upstream"] = upstream
+        if repo_workflows and upstream:
+            hits, known = False, 0
+            for _p, t in repo_workflows.items():
+                d = _workflow_doc(t)
+                if not d:
+                    continue
+                if str(d.get("name", "")) in upstream:
+                    known += 1
+                    if set(_triggers(d)) & {"pull_request", "pull_request_target", "issue_comment",
+                                             "pull_request_review", "pull_request_review_comment"}:
+                        hits = True
+            if hits:
+                can = True
+            elif known == len(upstream):
+                can = False     # every upstream workflow is insider-only
+        # unknown upstream -> leave None (judge must check)
+    elif names and names <= INSIDER_TRIGGERS:
+        can = False
+    c["fork_can_trigger"] = can
+
+    # --- guards
+    job_id, job = _job_for_line(text, doc, f.line)
+    c["job"] = job_id
+    guard = bool(GUARD_RE.search(str(job.get("if", ""))))
+    env_field = job.get("environment")
+    env_text = str(env_field.get("name", "") if isinstance(env_field, dict) else env_field or "")
+    env_gate = bool(env_text and ENV_GATE_RE.search(env_text))
+    c["job_guard"] = guard
+    c["environment_gate"] = env_gate
+
+    # --- does attacker code run? (from the chain analysis that produced the finding)
+    ev = f.evidence or {}
+    if "outsider_exec" in ev:
+        c["attacker_code_executes"] = bool(ev.get("outsider_exec"))
+    elif ev.get("exec"):
+        c["attacker_code_executes"] = True
+    elif f.rule in ("ci.pwn-request", "ci.comment-command"):
+        c["attacker_code_executes"] = True
+    elif f.rule == "ci.untrusted-checkout":
+        c["attacker_code_executes"] = False
+    loot = [x for x in (ev.get("loot") or []) if "unset" not in str(x)]
+    c["secrets_or_write_token"] = bool(loot)
+
+    # --- token-in-URL specifics
+    if f.rule == "ci.token-in-git-url":
+        seg = _flagged_lines(f)
+        persisted = bool(PERSIST_RE.search(seg))
+        inline = bool(INLINE_RE.search(seg))
+        c["token_persisted"] = True if persisted else (False if inline else None)
+        c["token_use"] = "stored in .git/config" if persisted else (
+            "passed inline to one git command" if inline else "unclear")
+
+    if f.rule == "ci.expression-injection":
+        c["context"] = ev.get("context", "")
+
+    fa = (ev.get("fork_approval") or {}).get("verdict")
+    if fa:
+        c["fork_approval"] = fa
+    return c
+
+
+def ci_reject(f: Finding, c: dict) -> str:
+    if not c.get("parsed"):
+        return ""
+    if c.get("fork_can_trigger") is False:
+        return ("outsiders cannot trigger this workflow (triggers: "
+                + ", ".join(c.get("triggers", [])) + ")")
+    if c.get("job_guard"):
+        return "job is guarded by a same-repo / author / label check"
+    if c.get("environment_gate"):
+        return "job runs in an approval-gated environment for fork PRs"
+    if c.get("fork_approval") == "approval-required":
+        return "fork PR runs wait for maintainer approval"
+    if f.rule == "ci.token-in-git-url":
+        if c.get("token_persisted") is False and not c.get("attacker_code_executes"):
+            return ("token is passed inline to one git command (not stored in .git/config) "
+                    "and no attacker code runs in the job")
+        if not c.get("attacker_code_executes") and not c.get("privileged_trigger"):
+            return "no attacker-controlled code runs and the trigger is not privileged"
+    if f.rule == "ci.expression-injection" and not c.get("privileged_trigger") \
+            and not c.get("secrets_or_write_token"):
+        return "runs only in the fork's unprivileged context (no secrets, read-only token)"
+    return ""
+
+
+# ---------------------------------------------------------------- dependency confusion
+def _pkg_name(f: Finding) -> str:
+    ev = f.evidence or {}
+    if ev.get("package"):
+        return str(ev["package"])
+    m = re.search(r"`([^`]+)`", f.message or "")
+    return m.group(1) if m else ""
+
+
+def _registry(f: Finding) -> str:
+    ev = f.evidence or {}
+    r = str(ev.get("registry") or "")
+    if r:
+        return "npm" if r.lower().startswith("npm") else "pypi"
+    if "npm" in f.rule or f.path.endswith("package.json"):
+        return "npm"
+    return "pypi"
+
+
+def dep_facts(f: Finding, lookup=None) -> dict:
+    """lookup(registry, name) -> True/False/None (exists?). None = skip the network recheck."""
+    c: dict = {}
+    name = _pkg_name(f)
+    reg = _registry(f)
+    c["package"] = name
+    c["registry"] = reg
+    norm = re.sub(r"[-_.]+", "-", name).lower()
+    c["stdlib_or_nonpackage"] = reg == "pypi" and (name.lower() in PY_STOPLIST or norm in PY_STOPLIST)
+    c["valid_name"] = bool(re.fullmatch(r"@?[A-Za-z0-9][A-Za-z0-9._/-]*", name or ""))
+    ev = f.evidence or {}
+    if "defined_in_repo" in ev:
+        c["defined_in_repo"] = bool(ev["defined_in_repo"])
+    if "ci_installs_manifest" in ev:
+        c["ci_installs_manifest"] = bool(ev["ci_installs_manifest"])
+    if "private_index" in ev:
+        c["private_index_configured"] = bool(ev["private_index"])
+    c["claimed_now"] = None
+    if lookup and name and c["valid_name"] and not c["stdlib_or_nonpackage"]:
+        try:
+            c["claimed_now"] = lookup(reg, name)
+        except Exception:  # noqa: BLE001
+            c["claimed_now"] = None
+    return c
+
+
+def dep_reject(f: Finding, c: dict) -> str:
+    if not c.get("package"):
+        return "no package name could be read from the finding"
+    if c.get("stdlib_or_nonpackage"):
+        return f"`{c['package']}` is a Python stdlib / non-package name, not installable from PyPI"
+    if not c.get("valid_name"):
+        return f"`{c['package']}` is not a valid registry package name"
+    if c.get("claimed_now") is True:
+        return f"`{c['package']}` is registered on {c['registry']} now (nothing to claim)"
+    if c.get("defined_in_repo"):
+        return f"`{c['package']}` is a package defined inside this repo (workspace), not a registry install"
+    return ""
+
+
+def registry_lookup(reg: str, name: str):
+    """Real read-only registry check (GET). True=exists, False=404, None=unknown."""
+    from . import depconf
+    return depconf.npm_exists(name) if reg == "npm" else depconf.pypi_exists(name)
+
+
+# ---------------------------------------------------------------- secrets
+def secret_facts(f: Finding) -> dict:
+    c: dict = {}
+    c["verified_live"] = bool(f.source == "trufflehog" and "VERIFIED" in (f.bug_class or "").upper()) \
+        or bool((f.evidence or {}).get("verified"))
+    c["test_or_example_path"] = is_test_like(f.path) or bool(CERT_DIR_RE.search(f.path or ""))
+    seg = _flagged_lines(f)
+    c["placeholder_like"] = bool((f.evidence or {}).get("placeholder")) or bool(PLACEHOLDER_RE.search(seg))
+    c["private_key_in_cert_dir"] = ("private-key" in f.rule or "PRIVATE KEY" in seg) and \
+        bool(CERT_DIR_RE.search(f.path or ""))
+    c["doc_file"] = bool(re.search(r"\.(md|rst|txt|ipynb|html)$", f.path or "", re.I))
+    return c
+
+
+def secret_reject(f: Finding, c: dict) -> str:
+    if c.get("verified_live"):
+        return ""
+    if c.get("private_key_in_cert_dir"):
+        return "private key in a test/cert fixture directory (not live-verified)"
+    if c.get("test_or_example_path"):
+        return "secret is in a test / example / fixture path and is not live-verified"
+    if c.get("placeholder_like"):
+        return "value looks like a placeholder / example and is not live-verified"
+    if c.get("doc_file"):
+        return "secret appears in documentation and is not live-verified"
+    return ""
+
+
+# ---------------------------------------------------------------- deserialization
+def deserial_facts(f: Finding, code: str) -> dict:
+    c: dict = {}
+    seg = _flagged_lines(f)
+    c["weights_only_true"] = bool(re.search(r"weights_only\s*=\s*True", seg))
+    c["safe_loader"] = bool(re.search(r"safe_load|SafeLoader|yaml\.load\([^)]*Loader\s*=\s*(yaml\.)?(C?SafeLoader|BaseLoader)", seg))
+    net_line = bool(NET_SOURCE_RE.search(seg))
+    net_file = bool(NET_SOURCE_RE.search(code or ""))
+    c["network_source"] = net_line or (net_file and bool(re.search(r"recv|request|socket|upload", seg, re.I)))
+    c["network_code_in_file"] = net_file
+    c["source"] = "network" if c["network_source"] else "local-file"
+    c["test_or_example_path"] = is_test_like(f.path)
+    return c
+
+
+def deserial_reject(f: Finding, c: dict) -> str:
+    if c.get("weights_only_true"):
+        return "torch.load uses weights_only=True (safe unpickler)"
+    if c.get("safe_loader"):
+        return "uses a safe YAML loader"
+    if c.get("test_or_example_path"):
+        return "deserialization is in test / example code"
+    if not c.get("network_source") and not c.get("network_code_in_file"):
+        return "loads a local file path (model weights / own data), no network input reaches it"
+    return ""
+
+
+# ---------------------------------------------------------------- dispatcher
+def kind_of(f: Finding) -> str:
+    r = f.rule.lower()
+    if r.startswith("ci."):
+        return "ci"
+    if r.startswith(("dep.confusion", "depconfusion")):
+        return "dep"
+    if r.startswith("secret.") or f.source in ("gitleaks", "trufflehog"):
+        return "secret"
+    if "deserial" in r or "pickle" in r:
+        return "deserial"
+    return "other"
+
+
+def gather(f: Finding, code: str = "", repo_workflows: dict | None = None, lookup=None) -> dict:
+    """Return {"kind", "checks", "reject", "version"}. reject = reason string when the facts alone
+    prove it is not outsider-exploitable (no AI call needed), else ""."""
+    k = kind_of(f)
+    if k == "ci":
+        c = ci_facts(f, code, repo_workflows)
+        rej = ci_reject(f, c)
+    elif k == "dep":
+        c = dep_facts(f, lookup)
+        rej = dep_reject(f, c)
+    elif k == "secret":
+        c = secret_facts(f)
+        rej = secret_reject(f, c)
+    elif k == "deserial":
+        c = deserial_facts(f, code)
+        rej = deserial_reject(f, c)
+    else:
+        c = {"test_or_example_path": is_test_like(f.path)}
+        rej = "finding is in test / example code" if c["test_or_example_path"] else ""
+    return {"kind": k, "checks": c, "reject": rej, "version": VERSION}
+
+
+def as_prompt(facts: dict) -> str:
+    """Facts block for the judge prompt (the judge must not contradict these)."""
+    if not facts:
+        return ""
+    lines = [f"- {k}: {v}" for k, v in (facts.get("checks") or {}).items()
+             if v is not None and v != "" and v != []]
+    return "Verified facts (computed by code, treat as true):\n" + "\n".join(lines) if lines else ""
+
+
+def context_window(f: Finding, code: str, max_bytes: int, around: int = 60) -> str:
+    """Smaller judge input = fewer tokens. A workflow file is sent whole (triggers at the top matter)
+    when it fits; otherwise the header + a window around the line. Other files: a window."""
+    code = code or ""
+    if len(code) <= max_bytes and (f.path.startswith(".github/workflows/") or len(code) <= 6000):
+        return code
+    lines = code.splitlines()
+    lo, hi = max(1, f.line - around), min(len(lines), f.line + around)
+    head = ""
+    if f.path.startswith(".github/workflows/") and lo > 1:
+        head = "\n".join(f"{i}: {lines[i - 1]}" for i in range(1, min(lo, 25))) + "\n...\n"
+    body = "\n".join(f"{i}: {lines[i - 1]}" for i in range(lo, hi + 1))
+    return (head + body)[:max_bytes]

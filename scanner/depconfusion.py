@@ -48,9 +48,20 @@ def _npm_names(data: dict) -> list[str]:
     return names
 
 
+def _local_names(clone: Path) -> set[str]:
+    """Packages defined inside the repo (monorepo workspaces): an 'unclaimed' one is not confusion."""
+    from .depconf import _local_package_names
+    files = []
+    for pat in ("package.json", "pyproject.toml", "setup.py"):
+        files += [str(p.relative_to(clone)) for p in list(clone.rglob(pat))[:200] if "node_modules" not in p.parts]
+    names = _local_package_names(clone, files)
+    return names | {re.sub(r"[-_.]+", "-", n).lower() for n in names}
+
+
 def check(repo: str, clone: Path, commit: str) -> list[Finding]:
     out: list[Finding] = []
     checked = 0
+    local = _local_names(clone)
     # ---- npm (package.json) ----
     for pj in list(clone.rglob("package.json"))[:20]:
         if "node_modules" in pj.parts:
@@ -63,6 +74,8 @@ def check(repo: str, clone: Path, commit: str) -> list[Finding]:
         for name in _npm_names(data):
             if checked >= MAX_DEPS:
                 break
+            if name.lower() in local:
+                continue   # workspace package defined in this repo
             scoped = name.startswith("@")
             # registry URL (scopes are URL-encoded)
             url = "https://registry.npmjs.org/" + name.replace("/", "%2f")
@@ -76,7 +89,8 @@ def check(repo: str, clone: Path, commit: str) -> list[Finding]:
                              f"If an internal build resolves it from the public registry, an attacker "
                              f"can publish `{name}` and run code in the pipeline. Verify it isn't served "
                              f"only from a private registry."),
-                    source="depconfusion", commit=commit))
+                    source="depconfusion", commit=commit,
+                    evidence={"registry": "npm", "package": name, "defined_in_repo": False}))
     # ---- PyPI (requirements*.txt) ----
     for rq in list(clone.rglob("requirements*.txt"))[:20]:
         try:
@@ -94,7 +108,7 @@ def check(repo: str, clone: Path, commit: str) -> list[Finding]:
             if not m:
                 continue
             name = m.group(1)
-            if name.lower() in PY_STOPLIST:
+            if name.lower() in PY_STOPLIST or re.sub(r"[-_.]+", "-", name).lower() in local:
                 continue   # stdlib / non-package name: "unclaimed" is meaningless, not a finding
             checked += 1
             if _exists(f"https://pypi.org/pypi/{name}/json") is False:
@@ -104,7 +118,8 @@ def check(repo: str, clone: Path, commit: str) -> list[Finding]:
                     message=(f"Requirement `{name}` in {rel} is NOT on PyPI. If the build installs from "
                              f"the public index, an attacker can publish `{name}` and achieve code "
                              f"execution. Confirm it isn't private-index only."),
-                    source="depconfusion", commit=commit))
+                    source="depconfusion", commit=commit,
+                    evidence={"registry": "PyPI", "package": name, "defined_in_repo": False}))
     if out:
         log(f"depconfusion: {len(out)} unclaimed dependency name(s) in {repo}")
     return out

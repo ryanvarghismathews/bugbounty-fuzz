@@ -16,7 +16,7 @@ import urllib.request
 
 from .common import log
 
-API = "https://api.github.com"
+API = os.environ.get("GITHUB_API_URL") or "https://api.github.com"   # Actions sets this; tests point it at a fake
 
 
 class GitHub:

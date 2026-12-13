@@ -80,6 +80,7 @@ jobs:
           # this pipeline scans the smaller orgs; the facebook pipeline handles facebook+facebookresearch
           ORGS: "facebookincubator,meta-llama"
           STATE_FILE: "state.json"
+          TOKEN_POOL: "code-scan"          # this pipeline's share of the daily Groq tokens ([budget])
           PROGRESS_FILE: "backlog_progress.txt"
         run: |
           HB="heartbeat.txt"               # per-pipeline files so two committers never conflict

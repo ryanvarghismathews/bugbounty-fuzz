@@ -167,3 +167,50 @@ name = "cloudflare"
 endpoint = "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/v1/chat/completions"
 model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 key_env = "CLOUDFLARE_API_KEY"
+
+[judge]
+# The stage after the strict gate (scanner/judgeflow.py): facts -> value -> AI judge -> known-bug.
+facts_reject = true        # findings the code-checked facts disprove go to watch, no AI call
+skip_low_value = true      # low-paying classes go to watch, no AI call
+reject_confidence = 0.6    # AI "no" at or above this confidence -> watch
+max_code_bytes = 16000     # judge sees a trimmed window around the line (fewer tokens)
+
+[value]
+# Classes worth an AI call and an Issue. Anything else goes to the watch list.
+# (empty = built-in list in scanner/value.py: CI chains, dependency confusion, live secrets,
+#  command/code injection, SSRF, path traversal, network deserialization, unfixed variants)
+high_value_rules = []
+low_value_orgs_for_code_bugs = ["facebookresearch"]
+
+[budget]
+# Free Groq: about 200,000 tokens a day per key, split between the workflows that share it.
+daily_tokens_per_key = 200000
+reserve_high_fraction = 0.5   # half of each share is kept for judging high-value leads
+[budget.shares]
+code-scan = 0.35
+code-scan-fb = 0.35
+private = 0.15
+eval = 0.15
+
+[knownbug]
+# Before an Issue: is a public advisory (GitHub Advisory DB, OSV) already naming this file?
+enabled = true
+
+[learn]
+# Learn from close reasons (why:<reason> label or a "reason:" comment on a closed lead Issue).
+enabled = true
+min_repeats = 3            # the same (rule, reason) this many times becomes a rule
+
+[digest]
+# One summary Issue a day instead of a phone push per lead.
+enabled = true
+hour_utc = 3               # 08:30 India time
+post_when_empty = false
+urgent_push_tiers = []     # e.g. ["high"] to still get an instant push for high-tier leads
+
+[health]
+# Daily self-check (health.yml) opens an Issue when something is wrong.
+scan_stale_hours = 12
+heartbeat_stale_hours = 6
+failed_runs_in_a_row = 3
+groq_alert_fraction = 0.95

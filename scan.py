@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scanner import ai as ai_mod  # noqa: E402
-from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_mod, dupcheck, feedback, fixdiff, ledger, patternsweep, report, scoring, tools, variants  # noqa: E402
+from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_mod, budget as budget_mod, dupcheck, health as health_mod, judgeflow, feedback, fixdiff, ledger, patternsweep, report, scoring, tools, variants  # noqa: E402
 from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
@@ -637,6 +637,9 @@ def main() -> int:
     _dr_env = os.environ.get("DEEPREAD_MAX_FILES")
     if _dr_env:
         deepreader.max_files = min(int(_dr_env), 300)
+    # daily Groq token split (state["token_ledger"]): each workflow has its own share, and low-priority
+    # work (detection, low-tier write-ups) can never use the reserve kept for judging high-tier leads.
+    deepreader.budget = budget_mod.TokenBudget(state, cfg.get("budget", {}), os.environ.get("TOKEN_POOL"))
     work = ROOT / gen.get("work_dir", ".work")
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True, exist_ok=True)
@@ -845,40 +848,19 @@ def main() -> int:
     if can_issue:
         known_fps |= existing_issue_fingerprints(own, own_repo)
     max_new = int(gen.get("max_issues_per_run", 5))
-    # AI skeptic judge: for the few findings that passed the gate, an AI reads the finding + full code
-    # and decides if it is really outsider-exploitable. Clear false positives are demoted to the watch
-    # list; the rest are tiered. If the AI budget is dry the finding is DEFERRED (held on watch, not
-    # Issued) and re-judged on a later run when tokens return - so no un-judged finding reaches a phone.
-    if deepreader is not None and getattr(deepreader, "enabled", False):
-        judged = []
-        for f in reported:
-            if f.fingerprint in known_fps:
-                judged.append(f)
-                continue
-            v = deepreader.judge(f, file_texts.get((f.repo, f.path)) or f.snippet or "")
-            if v is None:                       # budget exhausted -> defer, re-judge next run
-                f.score_notes.append("held: AI judge deferred (budget dry; re-judged next run)")
-                f.evidence["judge"] = "deferred"
-                meta.setdefault("judge_deferred", []).append(f"{f.repo} {f.path}:{f.line}")
-                watch.insert(0, f)
-                continue
-            f.ai = {**(f.ai or {}), "judge": v}
-            if v["verdict"] == "no" and v["confidence"] >= 0.6:
-                f.score_notes.append(f"AI judge: not exploitable - {v['reason']}")
-                meta.setdefault("judge_rejected", []).append(f"{f.repo} {f.path}:{f.line} - {v['reason'][:120]}")
-                watch.insert(0, f)
-                continue
-            f.evidence["tier"] = ("high" if (v["verdict"] == "yes" and v["outsider_triggerable"])
-                                  else "low" if v["verdict"] == "needs-check" else "medium")
-            judged.append(f)
-        reported = judged
+    # facts -> value -> AI judge -> known-bug check (scanner/judgeflow.py). Facts and value need no AI;
+    # only high-value findings the facts don't disprove are judged. A dry budget DEFERS the finding
+    # (held on watch, re-judged next run), so no un-judged finding reaches a phone.
+    reported = judgeflow.run(reported, watch, known_fps, deepreader, file_texts, cfg, meta,
+                             offline=args.offline, gh=api)
     # Groq pivot: AI writes the report prose (title/impact/repro) for the findings that survived the
     # judge - 1 call each. Fills f.ai, which report.write_folder uses.
     if deepreader is not None and getattr(deepreader, "enabled", False):
         for f in reported[:max_new + 3]:
             if f.fingerprint in known_fps:
                 continue
-            wr = deepreader.write_report(f, file_texts.get((f.repo, f.path)) or f.snippet or "")
+            wr = deepreader.write_report(f, file_texts.get((f.repo, f.path)) or f.snippet or "",
+                                         "high" if f.evidence.get("tier") == "high" else "low")
             if wr:
                 f.ai = {**(f.ai or {}), **wr}
     idx = 0
@@ -920,6 +902,9 @@ def main() -> int:
             issued[f.fingerprint] = rel
             known_fps.add(f.fingerprint)
 
+    meta["deepread"] = deepreader.status()
+    if deepreader.budget is not None:
+        meta["tokens"] = deepreader.budget.summary()
     # a second run on the same day keeps the first run's files
     suffix = "" if not (day_dir / "SUMMARY.md").exists() else "-" + dt.datetime.now().strftime("%H%M%S")
     summary_path = report.write_summary(day_dir, reported, watch, suppressed, leads, meta, suffix)
@@ -945,6 +930,13 @@ def main() -> int:
     if pushes:
         state["last_push_seen"] = max(pushes + [state.get("last_push_seen", "")])
     state["last_run"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    try:   # numbers only (no finding data): read by the private daily health check
+        health_mod.snapshot(state, os.environ.get("TOKEN_POOL", "private"), tools.available_tools(),
+                            tools.HEALTH, deepreader.provider_health(),
+                            deepreader.budget.summary() if deepreader.budget else None,
+                            len(meta.get("errors", [])))
+    except Exception as e:  # noqa: BLE001
+        log(f"health snapshot skipped: {e}")
     if own_repo and not args.no_issues and not args.offline and gen.get("weekly_digest", True):
         try:
             post_weekly_digest(own, own_repo, watch, meta, state)

@@ -360,12 +360,30 @@ def write_folder(day_dir: Path, idx: int, f: Finding, file_text: str | None) -> 
     else:
         judge_block = (f"AI verdict: {ai.get('exploitable', 'not triaged')} - {ai.get('attacker', '')}\n"
                        f"Most important check: {ai.get('verify_first', 'Confirm an outsider can actually reach and trigger this.')}")
+    fx = f.evidence.get("facts") or {}
+    fact_lines = [f"- {k}: {v}" for k, v in (fx.get("checks") or {}).items() if v not in (None, "", [])]
+    facts_block = ("Facts checked by code (read-only):\n" + "\n".join(fact_lines)) if fact_lines else \
+        "Facts checked by code: none for this class"
+    kb = f.evidence.get("known_bug") or {}
+    if kb.get("checked"):
+        rel = kb.get("related") or []
+        known_block = ("Public advisories (GitHub Advisory DB / OSV): "
+                       + ("same weakness in this project: " + ", ".join(f"{r['id']} ({r['why']})" for r in rel[:4])
+                          if rel else "none about this file or bug class"))
+    elif kb:
+        known_block = "Public advisories: could not check (" + "; ".join(kb.get("errors", [])[:2]) + ")"
+    else:
+        known_block = "Public advisories: not checked"
     verify = f"""# Verify before submitting (not part of the Meta form)
 
 Score: **{f.score}/100** (rule score {f.rule_score})
 Score breakdown: {'; '.join(f.score_notes)}
 
 {judge_block}
+
+{facts_block}
+
+{known_block}
 
 Possible duplicates found: {', '.join(f.dup.get('matches', [])) or 'none found'}
 
@@ -376,7 +394,7 @@ Checklist:
 - [ ] Confirmed it is in scope on bugbounty.meta.com
 - [ ] Rewrote title / impact / steps in your own words and checked every claim
 - [ ] Checked the repo's latest commit: not already fixed
-- [ ] After submitting, label the GitHub Issue `submitted` (or `false-positive` / `duplicate`)
+- [ ] After submitting, label the GitHub Issue `submitted` (or `false-positive` / `duplicate`)\n- [ ] Closing it as not worth it? Add a `why:` label (e.g. `why:test-code`) or a comment starting `reason:` so the scanner learns
 """
     (folder / "VERIFY_FIRST.md").write_text(verify, encoding="utf-8")
     return folder
