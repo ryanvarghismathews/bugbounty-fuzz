@@ -956,7 +956,7 @@ def main() -> int:
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True, exist_ok=True)
     ctx = make_ctx(args, cfg, state, meta, api, own, own_repo, deepreader, file_texts, targets, known, fp_rates)
-    rest: list[Finding] = []   # findings with no single repo (history, sweeps, variants): judged at the end
+    leftover: list[Finding] = []   # findings with no single repo (history, sweeps, variants): judged at the end
 
     try:
         if not args.skip_orgs and not args.offline:
@@ -1027,28 +1027,28 @@ def main() -> int:
         # full-git-history secret scan: heavy (full clone), so first batch of a job only
         if args.backlog and not args.offline and not args.skip_orgs:
             log("history secret scan (git mode)")
-            rest += history_secret_scan(cfg, state, meta, work)
+            leftover += history_secret_scan(cfg, state, meta, work)
             save_json(STATE_FILE, state)   # checkpoint history rotation cursor before more heavy work
             # pattern sweeps: code-search for dangerous shapes across all orgs (watch-level leads)
             ps = cfg.get("patternsweep", {})
             if ps.get("enabled", True):
                 log("pattern sweep (code search)")
                 eorgs = [o for o in cfg.get("scope", {}).get("eligible_orgs", [])]
-                rest += patternsweep.sweep(api, eorgs, ps)
+                leftover += patternsweep.sweep(api, eorgs, ps)
 
         if not args.offline:
-            rest += repojacking_pass(api, state, file_texts, meta)
+            leftover += repojacking_pass(api, state, file_texts, meta)
 
         if not args.skip_variants and not args.offline:
             log("variant hunting")
             vf, ctx.leads = variants.hunt(api, cfg.get("orgs", {}).get("watch", []), cfg.get("variants", {}))
             for f in vf:
                 f.new_code = True
-            rest += vf
+            leftover += vf
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
-    finalize(rest, ctx, final=True)
+    finalize(leftover, ctx, final=True)
     return 0
 
 if __name__ == "__main__":
