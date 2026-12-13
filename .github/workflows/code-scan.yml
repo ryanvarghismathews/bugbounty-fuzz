@@ -101,10 +101,14 @@ jobs:
             python scanner/write_progress.py || echo "progress: n/a" > backlog_progress.txt
             rm -rf reports   # never let plaintext findings be committed
             git add drops state heartbeat.txt backlog_progress.txt 2>/dev/null || true
-            if git diff --cached --quiet; then
-              echo "no change this batch; idle backoff"; sleep 300; continue
+            # "real progress" = drops or state changed; heartbeat/progress always change, so they
+            # alone must NOT keep the loop busy. No real progress -> commit heartbeat, then back off.
+            if git diff --cached --quiet -- drops state; then
+              git commit -q -m "heartbeat $(date -u +%FT%TZ)" >/dev/null 2>&1 || true
+              git pull --rebase --autostash --quiet origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 && git push >/dev/null 2>&1 || true
+              echo "no new progress; idle backoff 300s"; sleep 300; continue
             fi
-            git commit -q -m "scan drop $(date -u +%FT%TZ)"
+            git commit -q -m "scan $(date -u +%FT%TZ)"
             for i in 1 2 3; do
               git pull --rebase --autostash --quiet origin "${GITHUB_REF_NAME}" && git push && break
               sleep 5
