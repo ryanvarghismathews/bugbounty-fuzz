@@ -4,7 +4,8 @@
     "facebookincubator/catalogue-of-api-solutions",
     "facebookincubator/language-capirca",
     "facebookincubator/.github",
-    "meta-llama/llama-stack"
+    "meta-llama/llama-stack",
+    "meta-llama/llama-models"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -120,6 +121,7 @@
     }
   },
   "finished_moved": [],
+  "fixdiff_seen": [],
   "heads": {
     "facebook/facebook.github.io": "9edb7118e7a371fe1a753de4cdbf4ccd28e26242",
     "facebook/folly": "9f460f456a7854bf36542845a63448ddd470b64c",
@@ -149,7 +151,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:38:38.232310+00:00",
+  "last_run": "2026-12-13T09:38:41.159701+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
