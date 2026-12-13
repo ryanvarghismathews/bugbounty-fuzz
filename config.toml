@@ -20,7 +20,7 @@ max_clones_per_run = 15
 backlog_per_run = 6
 # Max repos whose workflow files are (re)downloaded per run. Repos not reached
 # are picked up on the next run. Raise this if you add a SCAN_PAT secret (5000 API calls/hour).
-max_workflow_repos_per_run = 150
+max_workflow_repos_per_run = 25
 # Used instead when a SCAN_PAT secret is set (5000 API calls/hour).
 max_workflow_repos_with_pat = 600
 # Where clones go (deleted at the end of each run).

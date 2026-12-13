@@ -83,11 +83,15 @@ jobs:
           git config user.name "code-scan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           END=$(( $(date +%s) + 18000 ))   # ~5h of back-to-back batches, then the job ends and a fresh one starts
+          FIRST=1
           while [ "$(date +%s)" -lt "$END" ]; do
             if [ -f STOP ]; then echo "STOP flag present; ending loop"; break; fi
             D="$(date -u +%F)"
+            # org/workflow API crawl runs only on the FIRST batch of the job (slow, repo-list refresh);
+            # every later batch is backlog-only so it commits fast and truly runs back-to-back.
+            if [ "$FIRST" = "1" ]; then EXTRA=""; FIRST=0; else EXTRA="--skip-orgs --skip-clones"; fi
             # all scan output -> log -> encrypted into the drop. Nothing finding-related hits the console.
-            timeout 2400 python scan.py --backlog --no-issues --skip-variants --date "$D" > /tmp/run.log 2>&1 || true
+            timeout 2400 python scan.py --backlog --no-issues --skip-variants $EXTRA --date "$D" > /tmp/run.log 2>&1 || true
             # only make an encrypted drop when this batch actually produced a reported finding
             if ls "reports/$D"/F*/ >/dev/null 2>&1; then
               # add the live github.com proof screenshot (lazy playwright install, rare path)
