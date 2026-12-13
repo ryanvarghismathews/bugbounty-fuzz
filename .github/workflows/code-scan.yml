@@ -11,7 +11,7 @@ name: code-scan
 
 on:
   schedule:
-    - cron: "0 * * * *"      # hourly; encrypt any new findings into drops/
+    - cron: "7 * * * *"      # hourly backup start (off the busy top of the hour); each run also starts the next
   workflow_dispatch:
     inputs:
       backlog_repos:
@@ -21,6 +21,7 @@ on:
 
 permissions:
   contents: write
+  actions: write     # lets a finished run start the next one (GitHub often skips scheduled runs)
 
 concurrency:
   group: code-scan
@@ -66,6 +67,7 @@ jobs:
           echo "$HOME/bin" >> "$GITHUB_PATH"
 
       - name: Continuous scan loop (back-to-back batches, no plaintext to console)
+        id: loop
         if: steps.gate.outputs.go == 'true'
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || secrets.BUGBOUNTY }}
@@ -88,9 +90,12 @@ jobs:
           PF="${PROGRESS_FILE}"
           git config user.name "code-scan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
-          END=$(( $(date +%s) + 18000 ))   # ~5h of back-to-back batches, then the job ends and a fresh one starts
+          echo "LOOP_START=$(date +%s)" >> "$GITHUB_ENV"
+          END=$(( $(date +%s) + 18900 ))   # ~5h15m of back-to-back batches, then the job ends and starts the next run
           FIRST=1
-          while [ "$(date +%s)" -lt "$END" ]; do
+          # start a batch only if it (2400s cap) plus the idle backoff (300s) ends before END, so the job
+          # always finishes inside timeout-minutes and reaches the "start the next run" step below
+          while [ $(( $(date +%s) + 2700 )) -lt "$END" ]; do
             if [ -f STOP ]; then echo "STOP flag present; ending loop"; break; fi
             D="$(date -u +%F)"
             # org/workflow API crawl runs only on the FIRST batch of the job (slow, repo-list refresh);
@@ -124,3 +129,21 @@ jobs:
               sleep 5
             done
           done
+
+      - name: Start the next run (GitHub's hourly schedule is often skipped, so each run chains the next)
+        if: success() && steps.gate.outputs.go == 'true' && steps.loop.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git pull --quiet origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
+          if [ -f STOP ]; then echo "STOP flag present; not starting the next run"; exit 0; fi
+          ran=$(( $(date +%s) - ${LOOP_START:-$(date +%s)} ))
+          if [ "$ran" -lt 1800 ]; then
+            echo "loop ran only ${ran}s; not chaining (the hourly schedule will retry), so a fast failure can't loop"; exit 0
+          fi
+          code=$(curl -sS -o /tmp/dispatch.out -w "%{http_code}" -X POST \
+            -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
+            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/code-scan.yml/dispatches" \
+            -d "{\"ref\":\"${GITHUB_REF_NAME}\"}") || code=000
+          echo "next run requested: HTTP $code"
+          [ "$code" = "204" ] || { head -c 300 /tmp/dispatch.out 2>/dev/null; echo; echo "could not start the next run; the hourly schedule is the fallback"; }
