@@ -253,6 +253,53 @@ def run_trufflehog(repo: str, clone: Path, commit: str) -> list[Finding]:
     return out
 
 
+def run_trufflehog_git(repo: str, clone: Path) -> list[Finding]:
+    """Scan the FULL git history for secrets (git mode), catching secrets that were committed and
+    later deleted from HEAD but remain in history and often still live. Needs a full (non-shallow)
+    clone. Never stores the raw secret value - only detector + commit + location + verified flag."""
+    if not have("trufflehog"):
+        return []
+    p = run(["trufflehog", "git", f"file://{clone}", "--json", "--no-update",
+             "--concurrency", "2"], timeout=1200)
+    out: list[Finding] = []
+    seen = set()
+    for line in p.stdout.splitlines():
+        line = line.strip()
+        if not line.startswith("{"):
+            continue
+        try:
+            d = json.loads(line)
+        except json.JSONDecodeError:
+            continue
+        detector = d.get("DetectorName") or "secret"
+        verified = bool(d.get("Verified"))
+        g = (d.get("SourceMetadata") or {}).get("Data", {}).get("Git", {}) or {}
+        fpath = g.get("file", "")
+        commit = (g.get("commit") or "")[:40]
+        line_no = int(g.get("line", 0) or 0) + 1
+        if not fpath:
+            continue
+        key = (fpath, detector, commit[:12])
+        if key in seen:
+            continue
+        seen.add(key)
+        # history-only secrets (not at HEAD) are still reportable if verified live; unverified
+        # history hits are noisier, so keep them lower. Verified = near-certain live leak.
+        sev = "critical" if verified else "low"
+        vtxt = "VERIFIED LIVE" if verified else "unverified (history)"
+        out.append(Finding(
+            repo=repo, rule=f"secret.history.{re.sub(r'[^a-z0-9]+','-',detector.lower())}",
+            bug_class=f"Secret in git history: {detector} ({vtxt})", severity=sev,
+            path=fpath, line=line_no, commit=commit,
+            message=(f"TruffleHog found a {detector} secret in git history at {fpath} "
+                     f"(commit {commit[:12]}, {vtxt}). "
+                     + ("Confirmed active against the provider - treat as a live leak and rotate."
+                        if verified else "Not verified live; may be stale. Confirm before reporting.")),
+            source="trufflehog",
+            evidence={"history": True, "commit": commit, "verified": verified}))
+    return out
+
+
 def run_zizmor(repo: str, workflows_dir: Path, base: Path, commit: str) -> list[Finding]:
     if not have("zizmor") or not workflows_dir.exists():
         return []

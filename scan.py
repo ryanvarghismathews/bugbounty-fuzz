@@ -26,7 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scanner import ai as ai_mod  # noqa: E402
-from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_mod, dupcheck, feedback, fixdiff, ledger, report, scoring, tools, variants  # noqa: E402
+from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_mod, dupcheck, feedback, fixdiff, ledger, patternsweep, report, scoring, tools, variants  # noqa: E402
 from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
@@ -182,6 +182,47 @@ def clone_repo(full: str, dest: Path) -> bool:
     if p.returncode != 0:
         log(f"clone failed {full}: {p.stderr.strip()[-200:]}")
     return p.returncode == 0
+
+
+def clone_repo_full(full: str, dest: Path, timeout: int = 600) -> bool:
+    """Full-history clone of the default branch (no --depth), for git-history secret scanning."""
+    p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
+             "clone", "--no-tags", "--single-branch", "--quiet",
+             f"https://github.com/{full}.git", str(dest)], timeout=timeout)
+    if p.returncode != 0:
+        log(f"full clone failed {full}: {p.stderr.strip()[-200:]}")
+    return p.returncode == 0
+
+
+def history_secret_scan(cfg: dict, state: dict, meta: dict, work: Path) -> list[Finding]:
+    """Bounded, rotating full-git-history secret scan. Each run full-clones a few not-yet-scanned
+    eligible repos and runs TruffleHog git mode (finds secrets deleted from HEAD but live in history).
+    Rotates via state['history_scanned']; resets the set once every eligible repo has been scanned."""
+    gen = cfg.get("general", {})
+    n = int(os.environ.get("HISTORY_REPOS_PER_RUN") or gen.get("history_repos_per_run", 1))
+    if n <= 0:
+        return []
+    eligible = {o.lower() for o in cfg.get("scope", {}).get("eligible_orgs", [])}
+    all_repos = [r for org in state.get("org_repos", {}) if org.lower() in eligible
+                 for r in state["org_repos"][org]]
+    if not all_repos:
+        return []
+    done = set(state.setdefault("history_scanned", []))
+    todo = [r for r in all_repos if r not in done]
+    if not todo:                      # full sweep complete -> start over (catch newly-added secrets)
+        state["history_scanned"] = []
+        todo = list(all_repos)
+    todo.sort(key=_repo_value, reverse=True)
+    out: list[Finding] = []
+    for full in todo[:n]:
+        dest = work / "histclones" / full.replace("/", "__")
+        if clone_repo_full(full, dest):
+            hits = tools.run_trufflehog_git(full, dest)
+            out += hits
+            meta.setdefault("history_scanned", []).append(f"{full} ({len(hits)} hist-secret hits)")
+        shutil.rmtree(dest, ignore_errors=True)
+        state["history_scanned"].append(full)
+    return out
 
 
 _SERVERISH = re.compile(r"(server|provider|api|route|handler|auth|tool|endpoint|webhook|upload|exec|deserial|pickle)", re.I)
@@ -618,6 +659,17 @@ def main() -> int:
                 if clone_repo(full, dest):
                     findings += scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
                 shutil.rmtree(dest, ignore_errors=True)
+
+        # full-git-history secret scan: heavy (full clone), so first batch of a job only
+        if args.backlog and not args.offline and not args.skip_orgs:
+            log("history secret scan (git mode)")
+            findings += history_secret_scan(cfg, state, meta, work)
+            # pattern sweeps: code-search for dangerous shapes across all orgs (watch-level leads)
+            ps = cfg.get("patternsweep", {})
+            if ps.get("enabled", True):
+                log("pattern sweep (code search)")
+                eorgs = [o for o in cfg.get("scope", {}).get("eligible_orgs", [])]
+                findings += patternsweep.sweep(api, eorgs, ps)
 
         if not args.offline:
             findings += repojacking_pass(api, state, file_texts, meta)

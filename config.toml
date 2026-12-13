@@ -14,6 +14,17 @@ max_inactive_days = 180
 # Cap repos listed per org (sorted by most-recently-pushed) so huge orgs like
 # facebookresearch (~1500 repos) keep only their freshest N, where new bugs live.
 max_repos_per_org = 800
+# Full-git-history secret scan: repos to deep-clone + history-scan per job (first batch only).
+# Heavy (full clone), so keep small; rotates through all eligible repos over time.
+history_repos_per_run = 2
+
+[patternsweep]
+# Code-search sweeps for dangerous code shapes across eligible orgs (first batch only).
+# Hits are watch-level LEADS (not auto-Issues); needs SCAN_PAT for the search API limits.
+enabled = true
+max_hits_per_pattern = 8
+max_hits_per_run = 40
+sleep_seconds = 6.5
 # Max repos to fully clone and code-scan per run (keeps runs short).
 max_clones_per_run = 15
 # Deep-scan this many not-yet-scanned in-scope repos per --backlog run, to work
