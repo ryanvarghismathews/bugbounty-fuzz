@@ -130,6 +130,7 @@ def main() -> int:
                             f = _finding_from(fd)
                             body = report_mod.issue_body(f, rel,
                                                          f"https://github.com/{own_repo}" if own_repo else None)
+                            body += f"\n\ncc @{own_repo.split('/')[0]}"   # triggers mobile Direct-Mention push
                             res = own.create_issue(own_repo, f"[{f.score}] {f.bug_class} - {f.repo}",
                                                    body, ["lead", f.severity])
                             if res and res.get("html_url"):

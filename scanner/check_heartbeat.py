@@ -58,7 +58,7 @@ def main() -> int:
             return 0
     body = (f"The public scanner heartbeat looks stale: {stale_reason}.\n\n"
             f"Check the `bugbounty-fuzz` repo's Actions tab for a failed/disabled `code-scan` run, "
-            f"a `STOP` kill-switch file, or an expired key.\n\n{MARKER}")
+            f"a `STOP` kill-switch file, or an expired key.\n\ncc @{repo.split('/')[0]}\n\n{MARKER}")
     gh.create_issue(repo, "Scanner liveness alert: heartbeat stale", body, ["monitor"])
     return 0
 

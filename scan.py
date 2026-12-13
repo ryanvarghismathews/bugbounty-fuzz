@@ -708,7 +708,8 @@ def main() -> int:
         rel = str(folder.relative_to(ROOT)).replace("\\", "/")
         if can_issue:
             res = own.create_issue(own_repo, f"[{f.score}] {f.bug_class} - {f.repo} ({Path(f.path).name})",
-                                   report.issue_body(f, rel, repo_url), ["lead", f.severity])
+                                   report.issue_body(f, rel, repo_url) + f"\n\ncc @{own_repo.split('/')[0]}",
+                                   ["lead", f.severity])
             if res and res.get("html_url"):
                 issued[f.fingerprint] = res["html_url"]
                 known_fps.add(f.fingerprint)
