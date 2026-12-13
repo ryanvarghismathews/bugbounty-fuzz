@@ -5,8 +5,6 @@
 score_threshold = 70
 # Post a once-a-week digest Issue (Mondays) of top watch/held-back leads.
 weekly_digest = true
-# Public fuzz repo whose fuzz-lead Issues get mirrored into THIS repo (no token needed).
-public_fuzz_repo = "ryanvarghismathews/bugbounty-fuzz"
 # Findings between this and the threshold are listed in the daily summary only.
 summary_threshold = 45
 # Safety valve: never open more Issues than this in one run (rest stay in SUMMARY.md).

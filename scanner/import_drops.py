@@ -54,7 +54,7 @@ def decrypt(drop: Path, key_file: Path, dest: Path) -> bool:
 
 def existing_fps(own: GitHub, own_repo: str) -> set[str]:
     fps = set()
-    for label in ("lead", "fuzz-lead"):
+    for label in ("lead",):
         for it in own.labeled_issues(own_repo, label):
             m = re.search(r"fp:([0-9a-f]{16})", it.get("body") or "")
             if m:

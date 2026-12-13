@@ -419,41 +419,6 @@ def post_weekly_digest(own: GitHub, own_repo: str, watch: list, meta: dict, stat
         log(f"posted weekly digest {wk}")
 
 
-def mirror_public_fuzz(own: GitHub, own_repo: str, public_repo: str, state: dict) -> int:
-    """Copy new fuzz-lead Issues from the public fuzz repo into this repo, so all leads live here.
-    Reads public data with the built-in token (no secret). Deduped by crash fingerprint."""
-    if not public_repo or own.offline:
-        return 0
-    import re as _re
-    seen = set(state.setdefault("fuzz_mirrored", []))
-    # also treat fingerprints already present in local fuzz-lead issues as seen
-    for it in own.labeled_issues(own_repo, "fuzz-lead"):
-        m = _re.search(r"fuzzfp:([0-9a-f]{16})", it.get("body") or "")
-        if m:
-            seen.add(m.group(1))
-    pub = own.paginate(f"/repos/{public_repo}/issues?state=all&labels=fuzz-lead&per_page=50", limit=100)
-    if pub is None:
-        return 0
-    own.ensure_label(own_repo, "fuzz-lead", "b60205")
-    n = 0
-    for it in pub:
-        if it.get("pull_request"):
-            continue
-        body = it.get("body") or ""
-        m = _re.search(r"fuzzfp:([0-9a-f]{16})", body)
-        if not m or m.group(1) in seen:
-            continue
-        fp = m.group(1)
-        res = own.create_issue(own_repo, it.get("title", "[fuzz] crash"),
-                               body + f"\n\nMirrored from {it.get('html_url', public_repo)}", ["fuzz-lead"])
-        if res and res.get("html_url"):
-            n += 1
-            seen.add(fp)
-            state["fuzz_mirrored"].append(fp)
-    if n:
-        log(f"mirrored {n} fuzz leads from {public_repo}")
-    return n
-
 
 def move_finished(state: dict) -> list:
     """Move report folders whose Issue is labeled submitted/paid into <date>/finished/.
@@ -847,11 +812,6 @@ def main() -> int:
         done = move_finished(state)
         if done:
             meta["moved_to_finished"] = done
-        if own_repo and not args.no_issues:
-            try:
-                mirror_public_fuzz(own, own_repo, cfg.get("general", {}).get("public_fuzz_repo", ""), state)
-            except Exception as e:  # mirroring is best-effort
-                log(f"fuzz mirror skipped: {e}")
     pushes = [v for v in (state.get("pushed") or {}).values() if v]
     if pushes:
         state["last_push_seen"] = max(pushes + [state.get("last_push_seen", "")])
