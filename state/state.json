@@ -10,7 +10,8 @@
     "meta-llama/llama-api-typescript",
     "facebookincubator/muse-gadget-sdk",
     "facebookincubator/Facebook-Pixel-for-Wordpress",
-    "facebookincubator/fizz"
+    "facebookincubator/fizz",
+    "facebook/proxygen"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -156,7 +157,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:38:56.307280+00:00",
+  "last_run": "2026-12-13T09:38:59.559184+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
