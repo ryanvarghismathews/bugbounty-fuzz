@@ -98,13 +98,13 @@ class DeepReader:
                 return p
         return None
 
-    def _call(self, prov: Provider, user: str) -> dict | None:
+    def _call(self, prov: Provider, user: str, _retried: bool = False) -> dict | None:
         if self.spacing:
             gap = time.time() - self._last
             if gap < self.spacing:
                 time.sleep(self.spacing - gap)
         self._last = time.time()
-        body = {"model": prov.model, "temperature": 0.1, "max_tokens": 1500,
+        body = {"model": prov.model, "temperature": 0.1, "max_tokens": 1200,
                 "messages": [{"role": "system", "content": SYSTEM}, {"role": "user", "content": user}]}
         req = urllib.request.Request(
             prov.endpoint, data=json.dumps(body).encode(),
@@ -115,10 +115,37 @@ class DeepReader:
                 data = json.loads(r.read())
         except urllib.error.HTTPError as e:
             code = e.code
-            if code in (401, 403, 429) or code >= 500:
+            detail = ""
+            try:
+                detail = e.read()[:300].decode("utf-8", "replace").lower()
+            except Exception:  # noqa: BLE001
+                pass
+            if code == 429:
+                # per-DAY/RPD limit -> done for the day, fail over. per-MINUTE (TPM/RPM) -> recoverable:
+                # wait once and retry the SAME provider so we keep using its daily budget.
+                daily = ("per day" in detail or "tpd" in detail or "rpd" in detail
+                         or "daily" in detail)
+                if not daily and not _retried:
+                    wait = 0
+                    try:
+                        wait = int(e.headers.get("retry-after", "0") or 0)
+                    except (TypeError, ValueError):
+                        wait = 0
+                    wait = wait if 0 < wait <= 65 else 20
+                    log(f"deep-read: {prov.name} per-minute limit; waiting {wait}s and retrying")
+                    time.sleep(wait + 1)
+                    return self._call(prov, user, _retried=True)
+                prov.exhausted = True
+                prov.reason = "daily limit" if daily else "HTTP 429"
+                log(f"deep-read: provider {prov.name} exhausted ({prov.reason}); failing over")
+                return None
+            if code in (401, 403) or code >= 500:
                 prov.exhausted = True
                 prov.reason = f"HTTP {code}"
                 log(f"deep-read: provider {prov.name} exhausted ({code}); failing over")
+                return None
+            # 400/413 (request too large / bad request): skip this file, keep the provider
+            log(f"deep-read: {prov.name} HTTP {code} on {prov.model}; skipping file")
             return None
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as e:
             prov.exhausted = True
@@ -147,10 +174,12 @@ class DeepReader:
         safe = numbered.replace("</file>", "</ file>").replace("<file>", "< file>")
         user = f"repo: {repo}\npath: {path}\n<file>\n{safe}\n</file>"
         res = None
+        tried: set[str] = set()
         while True:
             prov = self._current()
-            if prov is None:
-                return []
+            if prov is None or prov.name in tried:
+                return []          # no untried provider left -> skip this file (no infinite retry)
+            tried.add(prov.name)
             res = self._call(prov, user)
             if res is not None:
                 break
