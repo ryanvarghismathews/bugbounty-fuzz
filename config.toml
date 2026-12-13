@@ -106,7 +106,7 @@ fp_rate_penalty_start = 0.5
 # Off until at least one provider key is set as a repo secret. Add any of:
 # GROQ_API_KEY, CEREBRAS_API_KEY, OPENROUTER_API_KEY, GEMINI_API_KEY.
 enabled = true
-max_files_per_run = 40
+max_files_per_run = 20
 max_file_bytes = 60000
 seconds_between_calls = 2
 min_severity = "high"

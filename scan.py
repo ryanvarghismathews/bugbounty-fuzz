@@ -15,6 +15,7 @@ from __future__ import annotations
 import argparse
 import re
 import datetime as dt
+import time
 import json
 import os
 import shutil
@@ -168,7 +169,7 @@ def clone_repo(full: str, dest: Path) -> bool:
     # local. blob:none made every file read a separate network fetch -> very slow for this workload.
     p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
              "clone", "--depth", "1", "--no-tags", "--single-branch", "--quiet",
-             f"https://github.com/{full}.git", str(dest)], timeout=600)
+             f"https://github.com/{full}.git", str(dest)], timeout=400)
     if p.returncode != 0:
         log(f"clone failed {full}: {p.stderr.strip()[-200:]}")
     return p.returncode == 0
@@ -611,7 +612,15 @@ def main() -> int:
             cand += [r for r in meta["new_repos"] if r not in dr_done and r not in cand]
             n_back = min(int(os.environ.get("BACKLOG_PER_RUN") or gen.get("backlog_per_run", 5)), 10)
             meta["backlog_remaining"] = len(cand)
+            # internal time budget: stop STARTING new repos past this, so scan.py exits cleanly and
+            # saves progress (repos it finished are marked done) instead of being killed mid-batch
+            # and retrying the same heavy repos forever.
+            batch_budget = int(gen.get("batch_seconds", 1500))
+            batch_start = time.time()
             for full in cand[:n_back]:
+                if time.time() - batch_start > batch_budget:
+                    meta["errors"].append(f"batch time budget hit; deferred {len(cand[:n_back]) - cand[:n_back].index(full)} repos")
+                    break
                 dest = work / "clones" / full.replace("/", "__")
                 if clone_repo(full, dest):
                     findings += scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)

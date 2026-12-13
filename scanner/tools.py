@@ -126,7 +126,7 @@ def run_gitleaks(repo: str, clone: Path, commit: str, old: str | None) -> list[F
             cmd += ["--log-opts", f"{old}..{commit}"]
         else:
             cmd += ["--no-git"]  # first run: current tree only, history is mostly already public/known
-        run(cmd, timeout=400)
+        run(cmd, timeout=300)
         return parse_sarif(out, repo, clone, "gitleaks", commit) if out.exists() else []
 
 

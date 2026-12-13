@@ -111,7 +111,7 @@ class DeepReader:
             headers={"Content-Type": "application/json", "Authorization": f"Bearer {prov.token}",
                      "User-Agent": UA})
         try:
-            with urllib.request.urlopen(req, timeout=45) as r:
+            with urllib.request.urlopen(req, timeout=30) as r:
                 data = json.loads(r.read())
         except urllib.error.HTTPError as e:
             code = e.code
