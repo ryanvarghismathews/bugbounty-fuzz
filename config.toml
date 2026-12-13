@@ -143,11 +143,9 @@ name = "cerebras"
 endpoint = "https://api.cerebras.ai/v1/chat/completions"
 model = "gpt-oss-120b"
 key_env = "CEREBRAS_API_KEY"
-[[deepread.providers]]
-name = "openrouter"
-endpoint = "https://openrouter.ai/api/v1/chat/completions"
-model = "meta-llama/llama-3.3-70b-instruct:free"
-key_env = "OPENROUTER_API_KEY"
+# OpenRouter removed: as of 2026-12 its ":free" models (deepseek, llama-3.3-70b) require a one-time
+# ~$10 credit load; a $0 account gets HTTP 404 "use the paid slug". Groq alone covers report-writing
+# (~1 call per finding). To re-enable, load credits on OpenRouter and restore this provider block.
 # Cloudflare Workers AI (free daily allowance). Needs CLOUDFLARE_API_KEY + CF_ACCOUNT_ID secrets.
 # Verify the model slug at developers.cloudflare.com/workers-ai/models; swap if needed.
 [[deepread.providers]]
