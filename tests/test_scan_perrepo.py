@@ -64,10 +64,11 @@ class PerRepo(unittest.TestCase):
         self.tmp = Path(tempfile.mkdtemp())
         self.p1 = mock.patch.object(scan, "ROOT", self.tmp)
         self.p2 = mock.patch.object(scan, "STATE_FILE", self.tmp / "state.json")
-        self.p1.start()
-        self.p2.start()
-        self.addCleanup(self.p1.stop)
-        self.addCleanup(self.p2.stop)
+        # never touch the repo's own ledger (reports/ALL_BUGS.md) from a test
+        self.p3 = mock.patch.object(scan.ledger, "LEDGER_MD", self.tmp / "ALL_BUGS.md")
+        for p in (self.p1, self.p2, self.p3):
+            p.start()
+            self.addCleanup(p.stop)
         self.addCleanup(shutil.rmtree, self.tmp, True)
 
     def ctx(self, dr=None, no_issues=True, own=None, own_repo=None):
