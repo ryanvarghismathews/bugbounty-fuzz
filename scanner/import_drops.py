@@ -11,6 +11,7 @@ drops in state so each is processed once.
 """
 from __future__ import annotations
 
+import datetime as dt
 import json
 import os
 import re
@@ -27,6 +28,8 @@ from scanner.common import ROOT, Finding, load_json, load_toml, log, save_json  
 from scanner.gh import GitHub  # noqa: E402
 from scanner import report as report_mod  # noqa: E402
 from scanner import ledger  # noqa: E402
+from scanner import digest as digest_mod  # noqa: E402
+from scanner import learn  # noqa: E402
 
 STATE_FILE = ROOT / "state" / "state.json"
 
@@ -91,6 +94,24 @@ def main() -> int:
     own_repo = os.environ.get("GITHUB_REPOSITORY")
     can_issue = bool(own_repo)
     seen_fps = existing_fps(own, own_repo) if can_issue else set()
+    cfg = load_toml("config.toml")
+    lcfg, dcfg = cfg.get("learn", {}), cfg.get("digest", {})
+    urgent = set(dcfg.get("urgent_push_tiers", []) or [])
+    use_digest = bool(dcfg.get("enabled", True))
+    rules: list = []
+    if lcfg.get("enabled", True):
+        # learn from close reasons (why:<reason> label / "reason:" comment) before opening anything
+        try:
+            if can_issue and not state.get("why_labels_done"):
+                learn.ensure_labels(own, own_repo)
+                state["why_labels_done"] = True
+            seed = {k: v for k, v in load_toml("close_reasons_seed.toml").items() if isinstance(v, dict)}
+            n = learn.collect(own if can_issue else None, own_repo, state, seed)
+            rules = learn.merge_and_write(learn.derive(state, int(lcfg.get("min_repeats", 3))))
+            log(f"learn: {n} new close reasons; {sum(1 for r in rules if r.get('enabled', True))} active rules")
+        except Exception as e:  # noqa: BLE001 - learning must never block the import
+            log(f"learn step skipped: {e}")
+            rules = learn.load_rules()
 
     with tempfile.TemporaryDirectory() as keyd:
         key_file = Path(keyd) / "key.txt"
@@ -105,11 +126,22 @@ def main() -> int:
                 if not decrypt(drop, key_file, extdir):
                     continue
                 # find findings.json under extracted reports/
-                for fj in extdir.rglob("findings.json"):
+                for fj in extdir.rglob("findings*.json"):
                     data = load_json(fj, {})
+                    digest_mod.add_stats(state, (data.get("meta") or {}).get("judge_stage"))
                     for fd in data.get("reported", []):
                         fp = fd.get("fingerprint")
                         if not fp or fp in seen_fps or fp in imported_fps or is_known(fd):
+                            continue
+                        why = learn.match(fd, rules)
+                        if why:      # a rule learned from your own closes says this is junk
+                            imported_fps.add(fp)
+                            digest_mod.add_stats(state, {"learned": 1})
+                            state.setdefault("learned_held", []).append(
+                                {"fp": fp, "repo": fd.get("repo", ""), "path": fd.get("path", ""),
+                                 "rule": fd.get("rule", ""), "why": why[:200]})
+                            state["learned_held"] = state["learned_held"][-200:]
+                            log(f"learned rule held back {fd.get('repo')} {fd.get('path')}: {why}")
                             continue
                         # always copy the report folder into reports/imported/ (the private-repo
                         # record of the finding); opening an Issue is a separate, best-effort step
@@ -130,9 +162,10 @@ def main() -> int:
                             f = _finding_from(fd)
                             body = report_mod.issue_body(f, rel,
                                                          f"https://github.com/{own_repo}" if own_repo else None)
-                            body += f"\n\ncc @{own_repo.split('/')[0]}"   # triggers mobile Direct-Mention push
-                            labels = ["lead", f.severity]
                             tier = (fd.get("evidence") or {}).get("tier")
+                            if not use_digest or (tier and tier in urgent):
+                                body += f"\n\ncc @{own_repo.split('/')[0]}"   # instant mobile push
+                            labels = ["lead", f.severity]
                             if tier:
                                 labels.append(f"tier-{tier}")   # AI-judge confidence tier
                             res = own.create_issue(own_repo, f"[{f.score}] {f.bug_class} - {f.repo}",
@@ -140,14 +173,44 @@ def main() -> int:
                             if res and res.get("html_url"):
                                 new_issues += 1
                                 seen_fps.add(fp)
+                                if use_digest:
+                                    digest_mod.enqueue(state, fd, res["html_url"], res.get("number"))
             done.add(drop.name)
             state["imported_drops"] = sorted(done)
             state["imported_fps"] = sorted(imported_fps)
             save_json(STATE_FILE, state)
     ledger.write(state)          # refresh reports/ALL_BUGS.md from the running ledger
+    if use_digest and can_issue:
+        url = digest_mod.maybe_post(own, own_repo, state, dcfg, dt.datetime.now(dt.timezone.utc),
+                                    health_lines(public_dir))
+        if url:
+            log(f"digest: {url}")
     save_json(STATE_FILE, state)
     log(f"import: {imported} findings imported ({new_issues} new issues) from {len(drops)} drops")
     return 0
+
+
+def health_lines(public_dir: Path) -> list[str]:
+    """One line per public scan pipeline, from state["health"] (numbers only, written by the scan)."""
+    out = []
+    for fname, pool in (("state.json", "code-scan"), ("state_fb.json", "code-scan-fb")):
+        st = load_json(public_dir / "state" / fname, {})
+        h = st.get("health") or {}
+        if not h:
+            continue
+        led = st.get("token_ledger") or {}
+        used = sum(int(v) for v in (led.get("used") or {}).values())
+        bits = [f"last batch {str(st.get('last_run', '?'))[:16].replace('T', ' ')} UTC"]
+        if h.get("rule_files_failed"):
+            bits.append(f"{len(h['rule_files_failed'])} rule files failed to load")
+        miss = [t for t in h.get("tools_missing", []) if t in ("semgrep", "gitleaks", "zizmor")]
+        if miss:
+            bits.append("missing tools: " + ", ".join(miss))
+        if led.get("dry"):
+            bits.append("out of AI tokens: " + ", ".join(led["dry"]))
+        bits.append(f"{used} AI tokens used on {led.get('date', '?')}")
+        out.append(f"{pool}: " + "; ".join(bits))
+    return out
 
 
 def _folder_for(reports_date_dir: Path, fp: str) -> Path | None:
