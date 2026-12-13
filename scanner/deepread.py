@@ -94,6 +94,28 @@ class Provider:
         return bool(self.token) and "${" not in self.endpoint and not self.exhausted
 
 
+def shrink_to_fit(user: str, detail: str = "") -> str:
+    """Cut the middle out of a prompt that was too large (HTTP 413).
+
+    Groq's message says e.g. "Limit 8000, Requested 15234": scale to fit with room for the
+    system prompt and the reply. Without numbers, halve it. Keeps the start (what the file
+    is) and the end (the question), and marks the cut so the model knows text is missing."""
+    import re
+    n = len(user)
+    ratio = 0.5
+    m = re.search(r"limit\D{0,3}(\d+)\D{1,20}requested\D{0,3}(\d+)", detail or "")
+    if m:
+        limit, asked = int(m.group(1)), int(m.group(2))
+        if asked > 0 and limit > 0:
+            ratio = max(0.1, min(0.9, (limit - 2000) / asked * 0.9))
+    keep = int(n * ratio)
+    if keep < 2000 or keep >= n:
+        return ""
+    head = keep * 2 // 3
+    tail = keep - head
+    return user[:head] + f"\n\n[... {n - keep} characters cut to fit the free AI limit ...]\n\n" + user[n - tail:]
+
+
 class DeepReader:
     def __init__(self, cfg: dict):
         self.cfg = cfg
@@ -127,7 +149,8 @@ class DeepReader:
             return p
         return None
 
-    def _call(self, prov: Provider, user: str, _retried: bool = False, system: str | None = None) -> dict | None:
+    def _call(self, prov: Provider, user: str, _retried: bool = False, system: str | None = None,
+              _shrunk: bool = False) -> dict | None:
         if self.spacing:
             gap = time.time() - self._last
             if gap < self.spacing:
@@ -163,7 +186,7 @@ class DeepReader:
                     wait = wait if 0 < wait <= 65 else 20
                     log(f"deep-read: {prov.name} per-minute limit; waiting {wait}s and retrying")
                     time.sleep(wait + 1)
-                    return self._call(prov, user, _retried=True, system=system)
+                    return self._call(prov, user, _retried=True, system=system, _shrunk=_shrunk)
                 prov.exhausted = True
                 prov.reason = "daily limit" if daily else "HTTP 429"
                 if daily and self.budget is not None:
@@ -177,7 +200,14 @@ class DeepReader:
                 prov.reason = f"HTTP {code}"
                 log(f"deep-read: provider {prov.name} exhausted ({code}); failing over")
                 return None
-            # 400/413 (request too large / bad request): skip this file, keep the provider
+            # 413: bigger than the free tier's per-minute token limit. Cut the middle of the
+            # file once so it fits, and try again; otherwise skip this file, keep the provider.
+            if code == 413 and not _shrunk:
+                smaller = shrink_to_fit(user, detail)
+                if smaller and len(smaller) < len(user):
+                    log(f"deep-read: {prov.name} request too large ({len(user)} chars); "
+                        f"retrying with {len(smaller)}")
+                    return self._call(prov, smaller, _retried=_retried, system=system, _shrunk=True)
             log(f"deep-read: {prov.name} HTTP {code} on {prov.model}; skipping file")
             return None
         except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as e:

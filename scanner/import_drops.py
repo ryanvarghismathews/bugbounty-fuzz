@@ -45,16 +45,27 @@ def decrypt(drop: Path, key_file: Path, dest: Path) -> bool:
         if p.returncode != 0:
             log(f"decrypt failed for {drop.name}: {p.stderr.strip()[-200:]}")
             return False
-        with tarfile.open(tar_path) as tar:
-            # guard against path traversal in the archive
-            for m in tar.getmembers():
-                if m.name.startswith("/") or ".." in Path(m.name).parts:
-                    log(f"unsafe path in {drop.name}: {m.name}; skipping drop")
-                    return False
-            tar.extractall(dest)
-        return True
+        try:
+            return _unpack(tar_path, drop, dest)
+        except (tarfile.TarError, OSError) as e:
+            log(f"bad archive in {drop.name}: {e}; skipping drop")
+            return False
     finally:
         tar_path.unlink(missing_ok=True)
+
+
+def _unpack(tar_path: Path, drop: Path, dest: Path) -> bool:
+    with tarfile.open(tar_path) as tar:
+        # guard against path traversal in the archive
+        for m in tar.getmembers():
+            if m.name.startswith("/") or ".." in Path(m.name).parts:
+                log(f"unsafe path in {drop.name}: {m.name}; skipping drop")
+                return False
+        try:
+            tar.extractall(dest, filter="data")   # also refuses links and device files
+        except TypeError:                          # Python older than 3.12
+            tar.extractall(dest)
+    return True
 
 
 def existing_fps(own: GitHub, own_repo: str) -> set[str]:
