@@ -29,6 +29,7 @@ from scanner.gh import GitHub  # noqa: E402
 from scanner import report as report_mod  # noqa: E402
 from scanner import ledger  # noqa: E402
 from scanner import digest as digest_mod  # noqa: E402
+from scanner import budget as budget_mod  # noqa: E402
 from scanner import learn  # noqa: E402
 
 STATE_FILE = ROOT / "state" / "state.json"
@@ -206,8 +207,9 @@ def health_lines(public_dir: Path) -> list[str]:
         miss = [t for t in h.get("tools_missing", []) if t in ("semgrep", "gitleaks", "zizmor")]
         if miss:
             bits.append("missing tools: " + ", ".join(miss))
-        if led.get("dry"):
-            bits.append("out of AI tokens: " + ", ".join(led["dry"]))
+        dry_now = budget_mod.active_dry(led)
+        if dry_now:
+            bits.append("out of AI tokens: " + ", ".join(dry_now))
         bits.append(f"{used} AI tokens used on {led.get('date', '?')}")
         out.append(f"{pool}: " + "; ".join(bits))
     return out

@@ -11,6 +11,8 @@
       - a rule file or config file in either repo no longer parses, or semgrep had to drop packs/rules
       - a scan tool is missing
       - Groq (or another AI key) is out of tokens, or nearly ([health] groq_alert_fraction)
+      - the private import hasn't run for [health] import_stale_hours, or public drops have waited
+        longer than that without being imported
       - the judge test set got worse (eval/LAST_RESULT.json says regression)
     It never closes Issues; a later day with problems adds a comment to the open alert instead.
 
@@ -27,6 +29,7 @@ from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scanner.common import ROOT, load_json, load_toml, log  # noqa: E402
+from scanner.budget import active_dry  # noqa: E402
 
 PIPELINES = {"state.json": ("code-scan", "code-scan.yml"),
              "state_fb.json": ("code-scan-fb", "code-scan-facebook.yml")}
@@ -112,11 +115,12 @@ def pipeline_problems(public_dir: Path, cfg: dict, now: dt.datetime) -> list[str
             out.append(f"{pool}: no AI provider is up ({', '.join(f'{k}: {v}' for k, v in h.get('ai_exhausted', {}).items()) or 'keys missing'})")
         led = st.get("token_ledger") or {}
         if led.get("date") == now.strftime("%Y-%m-%d"):
-            if led.get("dry"):
-                out.append(f"{pool}: AI key out of daily tokens: {', '.join(led['dry'])}")
+            dry_now = active_dry(led, now)
+            if dry_now:
+                out.append(f"{pool}: AI key out of daily tokens: {', '.join(dry_now)}")
             cap = int((h.get("tokens") or {}).get("cap_per_key") or 0)
             for prov, used in (led.get("used") or {}).items():
-                if cap and int(used) >= frac * cap and prov not in (led.get("dry") or []):
+                if cap and int(used) >= frac * cap and prov not in dry_now:
                     out.append(f"{pool}: {prov} used {int(used)} of its {cap} token share today")
     return out
 
@@ -139,6 +143,50 @@ def run_problems(gh, public_repo: str, own_repo: str, cfg: dict) -> list[str]:
     return out
 
 
+def _drop_time(name: str) -> dt.datetime | None:
+    """drop-20261213T182716Z.age -> its UTC time."""
+    try:
+        return dt.datetime.strptime(name[5:20], "%Y%m%dT%H%M%S").replace(tzinfo=dt.timezone.utc)
+    except (ValueError, IndexError):
+        return None
+
+
+def import_problems(public_dir: Path, own_state: dict, cfg: dict, now: dt.datetime,
+                    last_import_iso: str | None = None) -> list[str]:
+    """The private import is what turns drops into Issues; GitHub's scheduler can skip its hourly
+    runs for hours, so say so when it hasn't run lately or drops are waiting too long."""
+    out = []
+    stale_h = float(cfg.get("import_stale_hours", 8))
+    if last_import_iso is not None:
+        age = _age_h(last_import_iso, now)
+        if age is None:
+            out.append("import-drops: has never run")
+        elif age > stale_h:
+            out.append(f"import-drops: last run {age:.1f}h ago (limit {stale_h:.0f}h); "
+                       "start it from the Actions tab if GitHub skipped its schedule")
+    done = set(own_state.get("imported_drops") or [])
+    ddir = public_dir / "drops"
+    waiting = [p.name for p in ddir.glob("*.age")] if ddir.is_dir() else []
+    waiting = [n for n in waiting if n not in done]
+    old = [n for n in waiting if (t := _drop_time(n)) is not None and (now - t).total_seconds() > stale_h * 3600]
+    if old:
+        out.append(f"import-drops: {len(old)} encrypted drop{'s' if len(old) > 1 else ''} waiting more than "
+                   f"{stale_h:.0f}h to be imported ({len(waiting)} waiting in all)")
+    return out
+
+
+def last_import_run(gh, own_repo: str) -> str | None:
+    """created_at of the newest import-drops run of any kind, "" if none, None if unknown."""
+    if gh is None or not own_repo:
+        return None
+    try:
+        d = gh.get(f"/repos/{own_repo}/actions/workflows/import-drops.yml/runs?per_page=1")
+    except Exception:  # noqa: BLE001
+        return None
+    runs = (d or {}).get("workflow_runs", []) if isinstance(d, dict) else []
+    return (runs[0].get("created_at") or "") if runs else ""
+
+
 def eval_problems(base: Path) -> list[str]:
     r = load_json(base / "eval" / "LAST_RESULT.json", None)
     if not r:
@@ -157,6 +205,9 @@ def collect(public_dir: Path, gh=None, public_repo: str = "", own_repo: str = ""
     if public_dir.resolve() != ROOT.resolve():
         probs += [f"private repo: {p}" for p in parse_problems(ROOT)]
     probs += eval_problems(ROOT)
+    if public_dir.resolve() != ROOT.resolve():   # only the private repo imports drops
+        probs += import_problems(public_dir, load_json(ROOT / "state" / "state.json", {}), cfg, now,
+                                 last_import_run(gh, own_repo))
     if gh is not None:
         probs += run_problems(gh, public_repo, own_repo, cfg)
     return probs
@@ -171,7 +222,8 @@ def report(gh, own_repo: str, problems: list[str], now: dt.datetime) -> str:
     gh.ensure_label(own_repo, "monitor", "b60205")
     for it in gh.labeled_issues(own_repo, "monitor"):
         if it.get("state") == "open" and marker in (it.get("body") or ""):
-            if (it.get("updated_at") or "")[:10] == today and it.get("comments", 0):
+            if (it.get("created_at") or "")[:10] == today or \
+                    ((it.get("updated_at") or "")[:10] == today and it.get("comments", 0)):
                 return "already-reported-today"
             gh._req("POST", f"/repos/{own_repo}/issues/{it['number']}/comments",
                     body={"body": f"Still wrong on {today}:\n{body}"})

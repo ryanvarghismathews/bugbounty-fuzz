@@ -146,7 +146,7 @@ class DeepReader:
             code = e.code
             detail = ""
             try:
-                detail = e.read()[:300].decode("utf-8", "replace").lower()
+                detail = e.read()[:800].decode("utf-8", "replace").lower()
             except Exception:  # noqa: BLE001
                 pass
             if code == 429:
@@ -167,7 +167,9 @@ class DeepReader:
                 prov.exhausted = True
                 prov.reason = "daily limit" if daily else "HTTP 429"
                 if daily and self.budget is not None:
-                    self.budget.mark_dry(prov.name)
+                    from .budget import parse_retry_seconds
+                    hdr = e.headers.get("retry-after") if e.headers is not None else None
+                    self.budget.mark_dry(prov.name, parse_retry_seconds(hdr, detail))
                 log(f"deep-read: provider {prov.name} exhausted ({prov.reason}); failing over")
                 return None
             if code in (401, 403) or code >= 500:

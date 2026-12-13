@@ -21,6 +21,8 @@ class State:
         self.log = []
         self.lock = threading.Lock()
         self.groq_tokens = 0
+        self.dry_keys = set()       # bearer tokens that get Groq's daily-limit 429 (TPD)
+        self.last_import = "2026-01-01T00:00:00Z"
 
 
 S = State()
@@ -62,7 +64,8 @@ class H(BaseHTTPRequestHandler):
             if m:
                 return self._send(200, S.comments.get(int(m.group(1)), []))
             if "/actions/workflows/" in p:
-                return self._send(200, {"workflow_runs": [{"conclusion": "success"}] * 3})
+                return self._send(200, {"workflow_runs": [{"conclusion": "success",
+                                                           "created_at": S.last_import}] * 3})
             return self._send(200, [])
 
     def do_POST(self):
@@ -80,7 +83,8 @@ class H(BaseHTTPRequestHandler):
                 n = len(S.issues) + 1
                 it = {"number": n, "title": b["title"], "body": b["body"], "state": "open",
                       "labels": [{"name": l} for l in b.get("labels", [])], "comments": 0,
-                      "html_url": f"https://github.com/{m.group(1)}/issues/{n}", "updated_at": ""}
+                      "html_url": f"https://github.com/{m.group(1)}/issues/{n}", "updated_at": "",
+                      "created_at": __import__("datetime").datetime.now(__import__("datetime").timezone.utc).isoformat()}
                 S.issues.append(it)
                 return self._send(201, it)
             m = re.match(r"/repos/[^/]+/[^/]+/issues/(\d+)/comments$", p)
@@ -90,6 +94,17 @@ class H(BaseHTTPRequestHandler):
             return self._send(404, {})
 
     def _groq(self, b):
+        key = (self.headers.get("Authorization") or "").replace("Bearer ", "")
+        if key in S.dry_keys:
+            msg = ("Rate limit reached for model `openai/gpt-oss-120b` on tokens per day (TPD): "
+                   "Limit 200000, Used 199500, Requested 6600. Please try again in 9m30s.")
+            raw = json.dumps({"error": {"message": msg, "type": "tokens", "code": "rate_limit_exceeded"}}).encode()
+            self.send_response(429)
+            self.send_header("Content-Type", "application/json")
+            self.send_header("Content-Length", str(len(raw)))
+            self.end_headers()
+            self.wfile.write(raw)
+            return None
         sysmsg = b["messages"][0]["content"]
         user = b["messages"][1]["content"]
         tokens = (len(sysmsg) + len(user)) // 4 + 150
