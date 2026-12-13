@@ -211,7 +211,11 @@
     "facebookresearch/Adversarial-Continual-Learning",
     "facebookresearch/AdversarialAndDimensionality",
     "facebookresearch/AlignedMultiObjectiveOptimization",
-    "facebookresearch/AlphaNet"
+    "facebookresearch/AlphaNet",
+    "facebookresearch/AmbiGUI",
+    "facebookresearch/AnalyticTextXR",
+    "facebookresearch/AnimalAvatar",
+    "facebookresearch/AnimatedDrawings"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -425,7 +429,11 @@
     "facebookresearch/Adversarial-Continual-Learning",
     "facebookresearch/AdversarialAndDimensionality",
     "facebookresearch/AlignedMultiObjectiveOptimization",
-    "facebookresearch/AlphaNet"
+    "facebookresearch/AlphaNet",
+    "facebookresearch/AmbiGUI",
+    "facebookresearch/AnalyticTextXR",
+    "facebookresearch/AnimalAvatar",
+    "facebookresearch/AnimatedDrawings"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -681,6 +689,10 @@
     "facebookresearch/AdversarialAndDimensionality": "0fd28e59a5b161b2eb385bb7747af10ca0adc28a",
     "facebookresearch/AlignedMultiObjectiveOptimization": "b2859ac79e747219391bb2df448403ef3a3f462e",
     "facebookresearch/AlphaNet": "1df57bf0e5c4f09e83d985d73d9a5711c7850da8",
+    "facebookresearch/AmbiGUI": "36625125c690573257b807c2a1028812a9a8d13d",
+    "facebookresearch/AnalyticTextXR": "9bea87cf58c0b23775533035fc1df0f44eeb57d4",
+    "facebookresearch/AnimalAvatar": "a28e90567f263280473628f03c93aefa8a0c70b4",
+    "facebookresearch/AnimatedDrawings": "b859684857519c7424da51a0b0862fbd1fd258f4",
     "facebookresearch/BalancingGroups": "72d31e56e168b8ab03348810d4c5bac0f8a90a7a",
     "facebookresearch/CIMemories": "e39806e92ec66db120c0f3b73c9cb105e7ff5314",
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
@@ -764,7 +776,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T18:36:51+00:00",
+    "time": "2026-12-13T18:47:00+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -920,7 +932,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T18:36:51.042002+00:00",
+  "last_run": "2026-12-13T18:47:00.402202+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3276,6 +3288,7 @@
     "pypi:botocore": true,
     "pypi:breathe": true,
     "pypi:brotlipy": true,
+    "pypi:browsergym-core": true,
     "pypi:bs4": true,
     "pypi:build": true,
     "pypi:cachetools": true,
@@ -3397,6 +3410,7 @@
     "pypi:groq": true,
     "pypi:grpcio": true,
     "pypi:gsplat": true,
+    "pypi:gymnasium": true,
     "pypi:h11": true,
     "pypi:h5py": true,
     "pypi:heapdict": true,
@@ -3602,6 +3616,7 @@
     "pypi:plaster": true,
     "pypi:plaster-pastedeploy": true,
     "pypi:platformdirs": true,
+    "pypi:playwright": true,
     "pypi:plotly": true,
     "pypi:pluggy": true,
     "pypi:plyfile": true,
@@ -3636,6 +3651,7 @@
     "pypi:pydantic-core": true,
     "pypi:pydantic-settings": true,
     "pypi:pydot": true,
+    "pypi:pyee": true,
     "pypi:pyflakes": true,
     "pypi:pygments": true,
     "pypi:pygtrie": true,
@@ -10236,6 +10252,34 @@
         "mamba-org",
         "setup-micromamba",
         "v1.9.0",
+        18
+      ]
+    ],
+    "facebookresearch/AmbiGUI/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        21
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        22
+      ]
+    ],
+    "facebookresearch/AnimatedDrawings/.github/workflows/python-package.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        15
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
         18
       ]
     ],
