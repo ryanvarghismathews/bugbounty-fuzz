@@ -164,7 +164,12 @@
     "facebookincubator/gazebo",
     "facebookincubator/gazebo_lint",
     "facebookincubator/glTFVariantMeld",
-    "facebookincubator/go-belt"
+    "facebookincubator/go-belt",
+    "facebookincubator/go-qfext",
+    "facebookincubator/go2chef",
+    "facebookincubator/hwbits_lib",
+    "facebookincubator/isometric_pattern_matcher",
+    "facebookincubator/kernel-patches-daemon"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -331,7 +336,12 @@
     "facebookincubator/gazebo",
     "facebookincubator/gazebo_lint",
     "facebookincubator/glTFVariantMeld",
-    "facebookincubator/go-belt"
+    "facebookincubator/go-belt",
+    "facebookincubator/go-qfext",
+    "facebookincubator/go2chef",
+    "facebookincubator/hwbits_lib",
+    "facebookincubator/isometric_pattern_matcher",
+    "facebookincubator/kernel-patches-daemon"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -431,6 +441,7 @@
     "819169be894bb7a739c3ce52ef14392d1df0ebaf",
     "8d59a167b1625540bf69e4eeec944640bfbdc770",
     "9222364ab7c7b02e10a393d6604e247a42dec61c",
+    "be555b012b666cd7264e303456755f92bacbca15",
     "c3e290aff26f0ae32af1a446d375990a1528e161",
     "d1dd81bb0e69f67262b7a356ce364e649bfb48a5"
   ],
@@ -499,12 +510,17 @@
     "facebookincubator/gazebo_lint": "4d3e339ec16445bfdfe3e035454a7bd987e6b548",
     "facebookincubator/glTFVariantMeld": "165df2c7225db442546a8aa8060a63fa007ee0d1",
     "facebookincubator/go-belt": "62fb7027b11f76d52a898641d0945c8c011f205b",
+    "facebookincubator/go-qfext": "5c99afde6350d448fafadd37bbfdcf7cfb9e73d7",
+    "facebookincubator/go2chef": "cc3c5d1ce471dd8edbeab0ed5023f53be3bca468",
     "facebookincubator/haberdashery": "13b6e1d445cb70ef7c448b98ea14954a8ca40b63",
     "facebookincubator/hsthrift": "6e26dbae08d6a44bdeb6957a446d82f8f6361acd",
+    "facebookincubator/hwbits_lib": "4da71c788c02de09e34af0d1dd2e3cef88b9e012",
     "facebookincubator/iks": "0c03656f8c293349b9b683ca6c2859ff4ff9c9c0",
     "facebookincubator/infima": "ebd117fc0ad82a4fd3fdab1dd79c26747522ae50",
+    "facebookincubator/isometric_pattern_matcher": "48f9d7873191aa43d9337520ec04f48b41a54567",
     "facebookincubator/jupyterhub_fb_authenticator": "824a00cef5e97710ac98faded65939a81e206c6e",
     "facebookincubator/katran": "eb7de93bda0eb130e007f59bee5ed5a657d267c5",
+    "facebookincubator/kernel-patches-daemon": "a8a21bedc4011db96ecf50d46e49884c403b7090",
     "facebookincubator/language-capirca": "657c7fe3ef85766991391f10cbf7fa50397b17bd",
     "facebookincubator/later": "4625d78cef666460dfaa524e01fb2943863d145f",
     "facebookincubator/meta-code-verify": "da90e677a6b5f299323d8f8fa5b56f38509d099f",
@@ -617,7 +633,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-13T17:48:58+00:00",
+    "time": "2026-12-13T17:49:49+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -770,7 +786,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T17:48:58.939348+00:00",
+  "last_run": "2026-12-13T17:49:49.371708+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -6830,6 +6846,20 @@
         13
       ]
     ],
+    "facebookincubator/go2chef/.github/workflows/go.yml": [
+      [
+        "actions",
+        "setup-go",
+        "v1",
+        12
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        17
+      ]
+    ],
     "facebookincubator/hsthrift/.github/workflows/ci-getdeps.yml": [
       [
         "actions",
@@ -6896,6 +6926,26 @@
         "sticky-pull-request-comment",
         "v2",
         43
+      ]
+    ],
+    "facebookincubator/isometric_pattern_matcher/.github/workflows/main.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        20
+      ],
+      [
+        "DoozyX",
+        "clang-format-lint-action",
+        "v0.12",
+        23
+      ],
+      [
+        "hendrikmuhs",
+        "ccache-action",
+        "v1",
+        31
       ]
     ],
     "facebookincubator/katran/.github/workflows/getdeps_linux.yml": [
@@ -6994,6 +7044,52 @@
         "stale",
         "v8",
         10
+      ]
+    ],
+    "facebookincubator/kernel-patches-daemon/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        23
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        26
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        39
+      ]
+    ],
+    "facebookincubator/kernel-patches-daemon/.github/workflows/docker.yml": [
+      [
+        "docker",
+        "setup-qemu-action",
+        "v3",
+        22
+      ],
+      [
+        "docker",
+        "setup-buildx-action",
+        "v3",
+        25
+      ],
+      [
+        "docker",
+        "login-action",
+        "v3",
+        28
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "v6",
+        35
       ]
     ],
     "facebookincubator/later/.github/workflows/ci.yml": [
