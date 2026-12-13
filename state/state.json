@@ -159,7 +159,12 @@
     "facebookincubator/dcrpm",
     "facebookincubator/devmemtpm",
     "facebookincubator/dnf-plugin-cow",
-    "facebookincubator/electron"
+    "facebookincubator/electron",
+    "facebookincubator/fbc_owrt_feed",
+    "facebookincubator/gazebo",
+    "facebookincubator/gazebo_lint",
+    "facebookincubator/glTFVariantMeld",
+    "facebookincubator/go-belt"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -321,7 +326,12 @@
     "facebookincubator/dcrpm",
     "facebookincubator/devmemtpm",
     "facebookincubator/dnf-plugin-cow",
-    "facebookincubator/electron"
+    "facebookincubator/electron",
+    "facebookincubator/fbc_owrt_feed",
+    "facebookincubator/gazebo",
+    "facebookincubator/gazebo_lint",
+    "facebookincubator/glTFVariantMeld",
+    "facebookincubator/go-belt"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -413,7 +423,9 @@
   "fixdiff_seen": [
     "0a60bd52d576aa87807bc318a1efc78b3b596285",
     "0f4e8f9770bb6b369458ff2d351e45a76e2860d6",
+    "183aff7fd17edc9f3dc487f0ecac7b5184ba6478",
     "26437d5fcdf9ae3d0d940aafaef224a2eee4b395",
+    "3a4eb49526234beacf5e3167e81e4021b4594b05",
     "70e9592bd10c2c6a5b70c536571d6e3d0b4f3c5c",
     "7194094bfa7de3700bdc3be3c2483768b2c47adf",
     "819169be894bb7a739c3ce52ef14392d1df0ebaf",
@@ -476,12 +488,17 @@
     "facebookincubator/dynolog": "2caa51710b1622db221ddc63cb431ff55f474034",
     "facebookincubator/electron": "3768a7b25f3db505a25582706de58e7f81121565",
     "facebookincubator/fastmod": "f38a9da7c4afac8b1835b03e1c4bde02e04b45f6",
+    "facebookincubator/fbc_owrt_feed": "a80fe85422ea1aa2d1e6340a5c9af34c1b907c7f",
     "facebookincubator/fbjni": "be82b86c5598afb20b0ba07b25ad927d5f21225e",
     "facebookincubator/fboss.bsp.kmods": "37b9c2f60957f3199ab2087084e21b1df8ff9dc7",
     "facebookincubator/fboss.bsp.nexthop": "be75c2c5e2cc02886da34b71605b004ceee39fe4",
     "facebookincubator/fizz": "5b1f29435cbfad0b5f4bed5f2548d893a012f8dd",
     "facebookincubator/flowtorch": "867a1c7a840b4ef3de21983fa02a0227e115a756",
     "facebookincubator/ft_utils": "788f86e2ea79bdc0a148e467685f6c13deb93bed",
+    "facebookincubator/gazebo": "7c9c7304a1dbd451e9e448749228e88de1c193ce",
+    "facebookincubator/gazebo_lint": "4d3e339ec16445bfdfe3e035454a7bd987e6b548",
+    "facebookincubator/glTFVariantMeld": "165df2c7225db442546a8aa8060a63fa007ee0d1",
+    "facebookincubator/go-belt": "62fb7027b11f76d52a898641d0945c8c011f205b",
     "facebookincubator/haberdashery": "13b6e1d445cb70ef7c448b98ea14954a8ca40b63",
     "facebookincubator/hsthrift": "6e26dbae08d6a44bdeb6957a446d82f8f6361acd",
     "facebookincubator/iks": "0c03656f8c293349b9b683ca6c2859ff4ff9c9c0",
@@ -600,7 +617,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-13T17:48:07+00:00",
+    "time": "2026-12-13T17:48:58+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -753,7 +770,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T17:48:07.022616+00:00",
+  "last_run": "2026-12-13T17:48:58.939348+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2484,6 +2501,10 @@
       true,
       "2026-12-13"
     ],
+    "golangci": [
+      true,
+      "2026-12-13"
+    ],
     "google-github-actions": [
       true,
       "2026-12-13"
@@ -2493,6 +2514,10 @@
       "2026-12-13"
     ],
     "gradle": [
+      true,
+      "2026-12-13"
+    ],
+    "hecrj": [
       true,
       "2026-12-13"
     ],
@@ -2649,6 +2674,10 @@
       "2026-12-13"
     ],
     "super-linter": [
+      true,
+      "2026-12-13"
+    ],
+    "svenstaro": [
       true,
       "2026-12-13"
     ],
@@ -6683,6 +6712,122 @@
         "gh-action-sigstore-python",
         "v3.0.0",
         189
+      ]
+    ],
+    "facebookincubator/gazebo/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        22
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "master",
+        23
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        35
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "master",
+        36
+      ]
+    ],
+    "facebookincubator/gazebo_lint/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        17
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "master",
+        18
+      ]
+    ],
+    "facebookincubator/glTFVariantMeld/.github/workflows/release.yml": [
+      [
+        "actions",
+        "checkout",
+        "v1",
+        26
+      ],
+      [
+        "hecrj",
+        "setup-rust-action",
+        "v1",
+        28
+      ],
+      [
+        "svenstaro",
+        "upload-release-action",
+        "v1-release",
+        36
+      ]
+    ],
+    "facebookincubator/glTFVariantMeld/.github/workflows/smoke.yml": [
+      [
+        "actions",
+        "checkout",
+        "v1",
+        21
+      ],
+      [
+        "hecrj",
+        "setup-rust-action",
+        "v1",
+        23
+      ]
+    ],
+    "facebookincubator/go-belt/.github/workflows/go-test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        13
+      ],
+      [
+        "actions",
+        "setup-go",
+        "v3",
+        15
+      ]
+    ],
+    "facebookincubator/go-belt/.github/workflows/golangci-lint.yml": [
+      [
+        "actions",
+        "setup-go",
+        "v3",
+        17
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        20
+      ],
+      [
+        "golangci",
+        "golangci-lint-action",
+        "v3",
+        22
+      ]
+    ],
+    "facebookincubator/go-belt/.github/workflows/license-check.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        13
       ]
     ],
     "facebookincubator/hsthrift/.github/workflows/ci-getdeps.yml": [
