@@ -174,7 +174,11 @@
     "facebookresearch/projectaria_timecode_bridge",
     "facebookresearch/pyvrs",
     "facebookresearch/r3d",
-    "facebookresearch/real-acoustic-fields"
+    "facebookresearch/real-acoustic-fields",
+    "facebookresearch/rlr_scale4d",
+    "facebookresearch/sara",
+    "facebookresearch/schlepp",
+    "facebookresearch/secpriv-skill"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -351,7 +355,11 @@
     "facebookresearch/projectaria_timecode_bridge",
     "facebookresearch/pyvrs",
     "facebookresearch/r3d",
-    "facebookresearch/real-acoustic-fields"
+    "facebookresearch/real-acoustic-fields",
+    "facebookresearch/rlr_scale4d",
+    "facebookresearch/sara",
+    "facebookresearch/schlepp",
+    "facebookresearch/secpriv-skill"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -366,6 +374,8 @@
     "882a325c6d4690482eb2576b772f06d55f398f7a",
     "8b62ee4efa651fc4a12c56d54ded30625f025904",
     "a9eb2c251f685deaec78170b50974db2a5d319c8",
+    "aa835027984811ef59b5797586fd97ec3bf24c64",
+    "df96a3c6db7eb57a2303da85e236d091d97fbba9",
     "fc4a48e273a1b765f5abc37bc4a573d85943b985"
   ],
   "heads": {
@@ -513,6 +523,7 @@
     "facebookresearch/r3d": "05943d7708e9e7d734c588cf5db3587c790c7aa4",
     "facebookresearch/real-acoustic-fields": "7f52058a04c81c340a4b62183f948df05eb7cdac",
     "facebookresearch/recipes": "a211517af0f8e38e0db00994636234355935bf1e",
+    "facebookresearch/rlr_scale4d": "d1928b1ba191b7b21329c971d4a93d15de3d6ade",
     "facebookresearch/sam-3d-body": "b5c765a0d89d789985e186d396315e7590887b94",
     "facebookresearch/sam-3d-objects": "f91db411c50efee93d8db7aeb323885650f6f722",
     "facebookresearch/sam-audio": "bb4c6999d2677c7402360e426afc01ddfad6dce0",
@@ -520,8 +531,11 @@
     "facebookresearch/sam3": "e5c4f025d249bee7882e25251e6c331f3830d101",
     "facebookresearch/sapiens": "2cb07227a740cf09896309ea3a3b8fa44429865c",
     "facebookresearch/sapiens2": "7e5bae88456ac418ff0e58e74106c9fe192055d4",
+    "facebookresearch/sara": "c535f0730ddc876e7b242d2450ba8ed987f56b2f",
     "facebookresearch/schedule_free": "70785b53e778d0e872c0bbb75ff4ee54ee10c291",
+    "facebookresearch/schlepp": "61adbb5b2d14f230bc680691d77e29f998cc04fa",
     "facebookresearch/seamless_communication": "bbef466fb2071367c67b9b4e0e48d51952b464f5",
+    "facebookresearch/secpriv-skill": "cbda04eb140ee8c2071898b6b53b27efc64f180a",
     "facebookresearch/segment-anything": "dca509fe793f601edb92606367a655c15ac00fdf",
     "facebookresearch/silk": "b0deeb1569114d654f776d80944ddb7b1a647542",
     "facebookresearch/sira": "57f9cbbe5d0a00c91a60f14f3532c8268edd6332",
@@ -561,7 +575,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T23:39:40+00:00",
+    "time": "2026-12-13T23:50:49+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-13",
@@ -913,7 +927,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-13T23:39:40.402550+00:00",
+  "last_run": "2026-12-13T23:50:49.624376+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2567,6 +2581,7 @@
     "pypi:flake8": true,
     "pypi:flake8-annotations": true,
     "pypi:flake8-copyright": true,
+    "pypi:flake8-docstrings": true,
     "pypi:flake8-pyi": true,
     "pypi:flake8-pyproject": true,
     "pypi:flake8-tidy-imports": true,
@@ -2789,6 +2804,7 @@
     "pypi:mecab-python3": true,
     "pypi:mediapy": true,
     "pypi:megatron-core": true,
+    "pypi:mhr": true,
     "pypi:milvus-lite": true,
     "pypi:mini-swe-agent": true,
     "pypi:mink": true,
@@ -3065,6 +3081,7 @@
     "pypi:pymeshfix": true,
     "pypi:pymeshlab": true,
     "pypi:pymilvus": true,
+    "pypi:pymomentum": true,
     "pypi:pymomentum-core": true,
     "pypi:pymomentum-cpu": true,
     "pypi:pymomentum-gpu": true,
