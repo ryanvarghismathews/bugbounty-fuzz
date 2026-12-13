@@ -98,7 +98,7 @@ def run_semgrep(repo: str, clone: Path, commit: str, files: list[str] | None) ->
         out = Path(td) / f"s-{config.stem}.sarif"
         p = run(["semgrep", "scan", "--config", str(config), "--sarif", "--output", str(out),
                  "--metrics=off", "--disable-version-check", "--quiet", "--timeout", "20", *targets],
-                timeout=1500)
+                timeout=300)
         if not out.exists():
             log(f"semgrep ({config.name}) failed on {repo}: {p.stderr.strip()[-300:]}")
             return None
@@ -126,7 +126,7 @@ def run_gitleaks(repo: str, clone: Path, commit: str, old: str | None) -> list[F
             cmd += ["--log-opts", f"{old}..{commit}"]
         else:
             cmd += ["--no-git"]  # first run: current tree only, history is mostly already public/known
-        run(cmd, timeout=1200)
+        run(cmd, timeout=400)
         return parse_sarif(out, repo, clone, "gitleaks", commit) if out.exists() else []
 
 
@@ -135,7 +135,7 @@ def run_zizmor(repo: str, workflows_dir: Path, base: Path, commit: str) -> list[
         return []
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "z.sarif"
-        p = run(["zizmor", "--offline", "--format", "sarif", str(workflows_dir)], timeout=600)
+        p = run(["zizmor", "--offline", "--format", "sarif", str(workflows_dir)], timeout=300)
         if not p.stdout.strip().startswith("{"):
             return []
         out.write_text(p.stdout, encoding="utf-8")

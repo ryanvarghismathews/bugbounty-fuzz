@@ -164,9 +164,11 @@ def org_watch(api: GitHub, cfg: dict, state: dict, targets: dict, meta: dict, fi
 
 # ---------------------------------------------------------------- clone scans
 def clone_repo(full: str, dest: Path) -> bool:
+    # --depth 1: download the tree+blobs at HEAD once, so file reads (semgrep + deep-read) are
+    # local. blob:none made every file read a separate network fetch -> very slow for this workload.
     p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
-             "clone", "--filter=blob:none", "--no-tags", "--single-branch", "--quiet",
-             f"https://github.com/{full}.git", str(dest)], timeout=900)
+             "clone", "--depth", "1", "--no-tags", "--single-branch", "--quiet",
+             f"https://github.com/{full}.git", str(dest)], timeout=600)
     if p.returncode != 0:
         log(f"clone failed {full}: {p.stderr.strip()[-200:]}")
     return p.returncode == 0
