@@ -239,7 +239,11 @@
     "facebookresearch/BioSkin",
     "facebookresearch/Blackbox-Coresets-VI",
     "facebookresearch/Brittlebench",
-    "facebookresearch/CASAL"
+    "facebookresearch/CASAL",
+    "facebookresearch/CATransformers",
+    "facebookresearch/CCQA",
+    "facebookresearch/CL-LNS",
+    "facebookresearch/CLOD-3DGS"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -481,7 +485,11 @@
     "facebookresearch/BioSkin",
     "facebookresearch/Blackbox-Coresets-VI",
     "facebookresearch/Brittlebench",
-    "facebookresearch/CASAL"
+    "facebookresearch/CASAL",
+    "facebookresearch/CATransformers",
+    "facebookresearch/CCQA",
+    "facebookresearch/CL-LNS",
+    "facebookresearch/CLOD-3DGS"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -766,7 +774,11 @@
     "facebookresearch/Blackbox-Coresets-VI": "66cc60f8e0a284e5b2c480b8fcec26578a57d9a9",
     "facebookresearch/Brittlebench": "fc86103c275e3b6aab767003f7c46b98a815dcd7",
     "facebookresearch/CASAL": "940b4b1b6a61cce9882c9fcc5562f7f297480329",
+    "facebookresearch/CATransformers": "e9ae12875b152f2937dcdad711328cb7308e73e2",
+    "facebookresearch/CCQA": "eaed88300fe00bdbdcde5b20abac274fff3a6be0",
     "facebookresearch/CIMemories": "e39806e92ec66db120c0f3b73c9cb105e7ff5314",
+    "facebookresearch/CL-LNS": "16dd3b62688aa3ab50196d6088c55ff6e784c831",
+    "facebookresearch/CLOD-3DGS": "243fbcef01ad9fcccfa183e6de63224aa92a3f49",
     "facebookresearch/CiT": "5caecada93496d38adbb8dba378d824bfb2fc0fb",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
@@ -848,7 +860,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T19:52:20+00:00",
+    "time": "2026-12-13T20:02:37+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -1007,7 +1019,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T19:52:20.999897+00:00",
+  "last_run": "2026-12-13T20:02:37.812367+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3520,6 +3532,7 @@
     "pypi:fvcore": true,
     "pypi:gast": true,
     "pypi:gdown": true,
+    "pypi:geco": true,
     "pypi:gensim": true,
     "pypi:ghstack": true,
     "pypi:gitdb": true,
@@ -3582,6 +3595,7 @@
     "pypi:inflect": true,
     "pypi:iniconfig": true,
     "pypi:interegular": true,
+    "pypi:intervaltree": true,
     "pypi:iopath": true,
     "pypi:ipdb": true,
     "pypi:ipykernel": true,
@@ -4046,6 +4060,7 @@
     "pypi:sympy": true,
     "pypi:tabulate": true,
     "pypi:tblib": true,
+    "pypi:tdqm": true,
     "pypi:tenacity": true,
     "pypi:tensorboard": true,
     "pypi:tensorboard-data-server": true,
@@ -4081,8 +4096,10 @@
     "pypi:toolz": true,
     "pypi:torch": true,
     "pypi:torch-c-dlpack-ext": true,
+    "pypi:torch-geometric": true,
     "pypi:torch-model-archiver": true,
     "pypi:torch-scatter": true,
+    "pypi:torch-sparse": true,
     "pypi:torchaudio": true,
     "pypi:torchcodec": true,
     "pypi:torchcomms": true,
@@ -4181,6 +4198,7 @@
     "pypi:xlrd": true,
     "pypi:xlsxwriter": true,
     "pypi:xopen": true,
+    "pypi:xpress": true,
     "pypi:xxhash": true,
     "pypi:yacs": true,
     "pypi:yarg": true,
