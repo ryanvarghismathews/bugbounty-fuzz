@@ -702,9 +702,14 @@ def main() -> int:
     meta["ai"] = f"{triage.provider} ({triage.calls} calls{'; ' + triage.reason if triage.reason else ''})"
 
     active.sort(key=lambda f: f.score, reverse=True)
-    reported = [f for f in active if f.score >= thr]
-    watch = [f for f in active if sthr <= f.score < thr]
     strict = cfg.get("strict", {})
+    # In strict mode the categorical strict gate is the real arbiter, not the numeric score.
+    # So the pre-filter floor drops to the summary threshold (sthr): every finding >= sthr is
+    # handed to strict_fail_reason, which decides Issue vs watch by class/consensus/severity.
+    # This stops real high-severity findings being lost at the 70 border before the gate runs.
+    floor = sthr if strict.get("enabled") else thr
+    reported = [f for f in active if f.score >= floor]
+    watch = [f for f in active if sthr <= f.score < floor]
     if strict.get("enabled"):
         passed = []
         for f in reported:
