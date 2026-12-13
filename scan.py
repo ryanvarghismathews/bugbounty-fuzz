@@ -26,6 +26,7 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scanner import ai as ai_mod  # noqa: E402
+from scanner import checklist  # noqa: E402
 from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_mod, budget as budget_mod, dupcheck, health as health_mod, judgeflow, feedback, fixdiff, ledger, patternsweep, report, scoring, tools, variants  # noqa: E402
 from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
@@ -585,6 +586,318 @@ def fork_approval_check(api: GitHub, f: Finding) -> None:
                                    "gated_fork_runs": gated, "examples": ex_urls}
 
 
+# ---------------------------------------------------------------- per-repo pipeline
+# Per-call meta keys: each findings*.json file carries only its own call's values for these, so the
+# private side can add them up without counting anything twice.
+CALL_KEYS = ("held_back", "fixed_before_alert", "deferred_alerts", "judge_stage", "facts_rejected",
+             "low_value", "judge_deferred", "judge_rejected", "known_bug", "checklist")
+
+
+class Ctx:
+    """What the post-scan pipeline shares across the per-repo calls of one scan.py run."""
+
+
+def make_ctx(args, cfg, state, meta, api, own, own_repo, deepreader, file_texts, targets, known, fp_rates):
+    c = Ctx()
+    c.args, c.cfg, c.gen, c.state, c.meta = args, cfg, cfg.get("general", {}), state, meta
+    c.api, c.own, c.own_repo, c.deepreader, c.file_texts = api, own, own_repo, deepreader, file_texts
+    c.targets, c.known, c.fp_rates = targets, known, fp_rates
+    c.leads = []
+    c.day_dir = ROOT / "reports" / args.date
+    c.day_dir.mkdir(parents=True, exist_ok=True)
+    nums = [int(m.group(1)) for d in c.day_dir.glob("F*_*") if (m := re.match(r"F(\d+)_", d.name))]
+    c.idx = max(nums, default=0)          # report folders keep unique numbers across calls
+    c.calls = 0
+    c.wrote_findings = 0
+    c.new_issues = 0
+    c.repo_url = f"https://github.com/{own_repo}" if own_repo else None
+    c.can_issue = bool(own_repo and not args.no_issues and not args.offline)
+    ai_cfg = dict(cfg.get("ai", {}))
+    if args.ai:
+        ai_cfg["provider"] = args.ai
+    if args.offline and ai_cfg.get("provider") == "github":
+        ai_cfg["provider"] = "none"
+    c.triage = ai_mod.Triage(ai_cfg)
+    c.min_ai = int(ai_cfg.get("min_rule_score_for_ai", 40))
+    c.issued = state.setdefault("issued", {})
+    state.pop("issued_locs", None)   # replaced by fingerprint matching
+    c.known_fps = set(c.issued)
+    if c.can_issue:
+        c.known_fps |= existing_issue_fingerprints(own, own_repo)
+    if own_repo and not args.no_issues and not args.offline:
+        own.ensure_label(own_repo, "lead", "d93f0b")
+        for lbl, col in (("false-positive", "cccccc"), ("duplicate", "cfd3d7"),
+                         ("submitted", "0e8a16"), ("paid", "fbca04")):
+            own.ensure_label(own_repo, lbl, col)
+    c.adv_cache = {}
+    c.all_reported, c.all_watch, c.all_suppressed = [], [], []
+    c.active_total = 0
+    return c
+
+
+def _merge_call_meta(meta: dict, cm: dict) -> None:
+    for k, v in cm.items():
+        if k == "judge_stage" and isinstance(v, dict):
+            tot = meta.setdefault("judge_stage", {})
+            for kk, n in v.items():
+                try:
+                    tot[kk] = tot.get(kk, 0) + int(n or 0)
+                except (TypeError, ValueError):
+                    tot[kk] = n
+        elif isinstance(v, list):
+            meta.setdefault(k, []).extend(v)
+        else:
+            meta[k] = v
+
+
+def finalize(findings: list, ctx, final: bool = False) -> list:
+    """dedupe -> suppress -> score -> strict gate -> facts/value/AI judge -> report -> outputs, for one
+    repo's findings (or the run's leftovers when final=True). Each call writes its own report folders
+    and findings*.json, so a batch killed later still hands every finished repo's leads to the drop."""
+    args, cfg, gen, state, meta = ctx.args, ctx.cfg, ctx.gen, ctx.state, ctx.meta
+    api, own, own_repo, deepreader, file_texts = ctx.api, ctx.own, ctx.own_repo, ctx.deepreader, ctx.file_texts
+    targets, known, fp_rates = ctx.targets, ctx.known, ctx.fp_rates
+    issued, known_fps, day_dir = ctx.issued, ctx.known_fps, ctx.day_dir
+    ctx.calls += 1
+    cm: dict = {}       # this call's own meta (merged into the run's meta at the end)
+    findings = list(findings or [])
+
+    # ---- dedupe: same rule at the same location from several tools -> keep the most severe
+    by_loc: dict[tuple, Finding] = {}
+    for f in findings:
+        k = (f.repo, f.path, f.line, f.rule)
+        if k not in by_loc or scoring.SEV_BASE.get(f.severity, 0) > scoring.SEV_BASE.get(by_loc[k].severity, 0):
+            by_loc[k] = f
+    # identical flagged lines at different places in one file are separate bugs: number them
+    groups: dict[str, list[Finding]] = {}
+    for f in by_loc.values():
+        f.occurrence = 1
+        groups.setdefault(f.fingerprint, []).append(f)
+    for same in groups.values():
+        for n, f in enumerate(sorted(same, key=lambda x: x.line), 1):
+            f.occurrence = n
+    findings = list(by_loc.values())
+
+    # ---- suppressions
+    suppressed_state = state.get("suppressed", {})
+    active, suppressed = [], []
+    for f in findings:
+        for k in known:
+            if k.get("repo") == f.repo and (not k.get("path") or k["path"] in f.path) and \
+                    (not k.get("rule") or k["rule"].lower() in (f.rule + " " + f.message).lower()):
+                f.suppressed_by = f"known:{k.get('id')}"
+                break
+        if not f.suppressed_by and f.fingerprint in suppressed_state:
+            f.suppressed_by = f"label:{suppressed_state[f.fingerprint]}"
+        (suppressed if f.suppressed_by else active).append(f)
+
+    # ---- scoring, dup check, AI
+    org_weight = cfg.get("orgs", {}).get("weight", {})
+    fp_start = float(cfg.get("feedback", {}).get("fp_rate_penalty_start", 0.5))
+    scope = cfg.get("scope", {})
+    eligible = {o.lower() for o in scope.get("eligible_orgs", [])}
+    for f in active:
+        if eligible and f.repo.split("/")[0].lower() not in eligible:
+            f.evidence["out_of_scope_cap"] = int(scope.get("unlisted_org_cap", 60))
+    # fork-PR approval inference, only for the top in-scope fork-class candidates (API budget)
+    if not args.offline:
+        pre = sorted([f for f in active if f.rule in FORK_CLASSES
+                      and not f.evidence.get("out_of_scope_cap")],
+                     key=lambda x: scoring.SEV_BASE.get(x.severity, 0), reverse=True)[:15]
+        for f in pre:
+            try:
+                fork_approval_check(api, f)
+            except Exception as e:  # noqa: BLE001
+                log(f"fork-approval check skipped: {e}")
+    scoring.mark_consensus(active)   # >=2 distinct tools at one spot -> strong true-positive signal
+    for f in active:
+        scoring.rule_score(f, org_weight, targets, fp_rates, fp_start)
+    active.sort(key=lambda f: f.rule_score, reverse=True)
+
+    thr = int(gen.get("score_threshold", 70))
+    sthr = int(gen.get("summary_threshold", 45))
+    if cfg.get("dupcheck", {}).get("enabled", True):
+        for f in [f for f in active if f.rule_score >= sthr and f.fingerprint not in issued][:25]:
+            f.dup = dupcheck.check(api, f, ctx.adv_cache)
+            if f.dup.get("likely"):
+                scoring.rule_score(f, org_weight, targets, fp_rates, fp_start)
+
+    triage = ctx.triage
+    for f in sorted(active, key=lambda f: f.rule_score, reverse=True):
+        if f.rule_score >= ctx.min_ai and f.fingerprint not in issued and f.source not in scoring.SOURCE_CAPS \
+                and f.source != "ai-deepread" and not f.evidence.get("out_of_scope_cap"):
+            f.ai = triage.judge(f, file_texts.get((f.repo, f.path)))
+        scoring.final_score(f)
+    meta["ai"] = f"{triage.provider} ({triage.calls} calls{'; ' + triage.reason if triage.reason else ''})"
+
+    active.sort(key=lambda f: f.score, reverse=True)
+    strict = cfg.get("strict", {})
+    # In strict mode the categorical strict gate is the real arbiter, not the numeric score.
+    floor = sthr if strict.get("enabled") else thr
+    reported = [f for f in active if f.score >= floor]
+    watch = [f for f in active if sthr <= f.score < floor]
+    if strict.get("enabled"):
+        passed = []
+        for f in reported:
+            why = strict_fail_reason(f, strict)
+            if why:
+                f.score_notes.append(f"strict mode: held back ({why})")
+                cm.setdefault("held_back", []).append(f"{f.score} `{f.rule}` {f.repo} `{f.path}:{f.line}` - {why}")
+                watch.insert(0, f)
+            else:
+                passed.append(f)
+        reported = passed
+
+    if not args.offline:
+        still = []
+        for f in reported:
+            if still_present(api, f, file_texts):
+                still.append(f)
+            else:
+                f.suppressed_by = "fixed-upstream"
+                suppressed.append(f)
+                cm.setdefault("fixed_before_alert", []).append(f"{f.repo} {f.path}:{f.line} ({f.rule})")
+        reported = still
+    max_new = int(gen.get("max_issues_per_run", 5))
+    # facts -> value -> AI judge -> known-bug check (scanner/judgeflow.py). In the public no-issues
+    # scan a finding the judge couldn't reach (no tokens) still goes into the drop, marked deferred,
+    # and the private import judges it; in Issue mode it waits on the watch list.
+    reported = judgeflow.run(reported, watch, known_fps, deepreader, file_texts, cfg, cm,
+                             offline=args.offline, gh=api, keep_deferred=bool(args.no_issues))
+    # Groq writes the report prose (title/impact/repro) for findings that survived the judge.
+    if deepreader is not None and getattr(deepreader, "enabled", False):
+        for f in reported[:max_new + 3]:
+            if f.fingerprint in known_fps or f.evidence.get("judge") == "deferred":
+                continue
+            wr = deepreader.write_report(f, file_texts.get((f.repo, f.path)) or f.snippet or "",
+                                         "high" if f.evidence.get("tier") == "high" else "low")
+            if wr:
+                f.ai = {**(f.ai or {}), **wr}
+    # Checklist answers ride along with every lead. In Issue mode only a pass (questions 1-3 all yes)
+    # opens an Issue; the public scan hands every lead to the private import, which decides there.
+    rc = float(cfg.get("judge", {}).get("reject_confidence", 0.6))
+    keep = []
+    for f in reported:
+        if f.fingerprint in known_fps or f.evidence.get("judge") == "deferred":
+            keep.append(f)
+            continue
+        ans = checklist.answer(f, rc)
+        f.evidence["checklist"] = ans
+        if ctx.can_issue and ans["result"] != "pass" and cfg.get("checklist", {}).get("enabled", True):
+            f.score_notes.append(f"checklist {ans['result']}: {checklist.one_line(ans)}")
+            cm.setdefault("checklist", []).append(f"{ans['result']}: {f.repo} {f.path}:{f.line} ({f.rule})")
+            watch.insert(0, f)
+        else:
+            keep.append(f)
+    reported = keep
+    for f in reported:
+        if f.fingerprint in known_fps:
+            issued.setdefault(f.fingerprint, "already-alerted")
+            continue
+        if ctx.can_issue and ctx.new_issues >= max_new:
+            cm.setdefault("deferred_alerts", []).append(f"{f.repo} {f.path}:{f.line} ({f.rule}, {f.score})")
+            continue  # not marked as issued: retried next run
+        ctx.idx += 1
+        folder = report.write_folder(day_dir, ctx.idx, f, file_texts.get((f.repo, f.path)))
+        rel = str(folder.relative_to(ROOT)).replace("\\", "/")
+        if ctx.can_issue:
+            res = own.create_issue(own_repo, f"[{f.score}] {f.bug_class} - {f.repo} ({Path(f.path).name})",
+                                   report.issue_body(f, rel, ctx.repo_url) + f"\n\ncc @{own_repo.split('/')[0]}",
+                                   ["lead", f.severity])
+            if res and res.get("html_url"):
+                issued[f.fingerprint] = res["html_url"]
+                known_fps.add(f.fingerprint)
+                ctx.new_issues += 1
+                # safe real-runner PoC for injection findings: trigger the poc-injection
+                # workflow in THIS repo (own token, benign payload, no Meta, no extra secret)
+                ref = os.environ.get("GITHUB_REF_NAME", "main")
+                num = str(res.get("number", ""))
+                try:
+                    if f.rule == "ci.expression-injection" and f.evidence.get("context"):
+                        own.dispatch_workflow(own_repo, "poc-injection.yml", ref,
+                                              {"fp": f.fingerprint,
+                                               "context": str(f.evidence["context"])[:200],
+                                               "issue": num})
+                    elif f.rule in ("ci.pwn-request", "ci.comment-command", "ci.token-in-git-url"):
+                        own.dispatch_workflow(own_repo, "poc-pwn.yml", ref,
+                                              {"fp": f.fingerprint, "kind": f.rule,
+                                               "target": f.repo, "issue": num})
+                except Exception as e:  # PoC is best-effort
+                    log(f"poc dispatch skipped: {e}")
+        else:
+            issued[f.fingerprint] = rel
+            known_fps.add(f.fingerprint)
+
+    # ---- this call's findings file (the private import reads every findings*.json)
+    ctx.all_reported += reported
+    ctx.all_watch += watch
+    ctx.all_suppressed += suppressed
+    ctx.active_total += len(active)
+    _merge_call_meta(meta, cm)
+    meta["deepread"] = deepreader.status()
+    if deepreader.budget is not None:
+        meta["tokens"] = deepreader.budget.summary()
+    if reported or watch or suppressed or (final and ctx.wrote_findings == 0):
+        fmeta = {k: v for k, v in meta.items() if k not in CALL_KEYS}
+        fmeta.update(cm)
+        name = "findings.json"
+        if (day_dir / name).exists():
+            name = f"findings-{ctx.calls:03d}-{dt.datetime.now().strftime('%H%M%S%f')}.json"
+        save_json(day_dir / name, {
+            "date": args.date, "meta": fmeta,
+            "reported": [f.to_dict() for f in reported],
+            "watch": [slim(f) for f in watch[:300]],
+            "suppressed": [slim(f) for f in suppressed],
+            "counts": {"active": len(active), "watch": len(watch),
+                       "below": len(active) - len(reported) - len(watch)},
+        })
+        ctx.wrote_findings += 1
+    # master ledger: append each reported bug (deduped by fingerprint), refresh ALL_BUGS.md.
+    # Skipped in --no-issues runs (the public encrypted scan); the private import keeps the ledger.
+    if not args.no_issues and reported:
+        for f in reported:
+            ledger.add(state, fp=f.fingerprint, repo=f.repo, path=f.path, line=f.line,
+                       cls=f.bug_class, score=f.score, status="new", source=f.source)
+        ledger.write(state)
+    if not final:
+        return reported
+
+    # ---- end of run: summary, housekeeping, health, state
+    reported, watch, suppressed = ctx.all_reported, ctx.all_watch, ctx.all_suppressed
+    if not args.offline:
+        done = move_finished(state)
+        if done:
+            meta["moved_to_finished"] = done
+    pushes = [v for v in (state.get("pushed") or {}).values() if v]
+    if pushes:
+        state["last_push_seen"] = max(pushes + [state.get("last_push_seen", "")])
+    state["last_run"] = dt.datetime.now(dt.timezone.utc).isoformat()
+    # a second run on the same day keeps the first run's files
+    suffix = "" if not (day_dir / "SUMMARY.md").exists() else "-" + dt.datetime.now().strftime("%H%M%S")
+    summary_path = report.write_summary(day_dir, reported, watch, suppressed, ctx.leads, meta, suffix)
+    try:   # numbers only (no finding data): read by the private daily health check
+        health_mod.snapshot(state, os.environ.get("TOKEN_POOL", "private"), tools.available_tools(),
+                            tools.HEALTH, deepreader.provider_health(),
+                            deepreader.budget.summary() if deepreader.budget else None,
+                            len(meta.get("errors", [])))
+    except Exception as e:  # noqa: BLE001
+        log(f"health snapshot skipped: {e}")
+    if own_repo and not args.no_issues and not args.offline and gen.get("weekly_digest", True):
+        try:
+            post_weekly_digest(own, own_repo, watch, meta, state)
+        except Exception as e:  # digest is best-effort; never fail the run over it
+            log(f"weekly digest skipped: {e}")
+    save_json(STATE_FILE, state)
+
+    log(f"done: {len(reported)} reported ({ctx.new_issues} new issues), {len(watch)} watch, "
+        f"{len(suppressed)} suppressed, {ctx.active_total} total active, {ctx.calls} judge passes")
+    log(f"summary: {summary_path}")
+    if os.environ.get("GITHUB_STEP_SUMMARY"):
+        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
+            fh.write(summary_path.read_text(encoding="utf-8"))
+    return reported
+
+
 # ---------------------------------------------------------------- main
 def main() -> int:
     args = parse_args()
@@ -629,7 +942,6 @@ def main() -> int:
     feedback.collect(own, own_repo, cfg.get("feedback", {}), state)
     fp_rates = feedback.fp_rates(state)
 
-    findings: list[Finding] = []
     file_texts: dict = {}
     deepreader = deepread_mod.DeepReader(dict(cfg.get("deepread", {})))
     # per-run deep-read cap: a manual run may raise it, but it is clamped to a safe ceiling
@@ -643,18 +955,23 @@ def main() -> int:
     work = ROOT / gen.get("work_dir", ".work")
     shutil.rmtree(work, ignore_errors=True)
     work.mkdir(parents=True, exist_ok=True)
+    ctx = make_ctx(args, cfg, state, meta, api, own, own_repo, deepreader, file_texts, targets, known, fp_rates)
+    rest: list[Finding] = []   # findings with no single repo (history, sweeps, variants): judged at the end
 
     try:
         if not args.skip_orgs and not args.offline:
             log("org watch: checking workflows across orgs")
-            findings += org_watch(api, cfg, state, targets, meta, file_texts, work / "workflows")
+            org_found = org_watch(api, cfg, state, targets, meta, file_texts, work / "workflows")
             # checkpoint the (expensive) org crawl immediately: if a later heavy step (history scan,
             # backlog) is killed by the batch timeout, the workflow still commits this crawl progress.
+            save_json(STATE_FILE, state)
+            finalize(org_found, ctx)        # judge + report the crawl's leads now, not at batch end
             save_json(STATE_FILE, state)
 
         for spec in args.local_target:
             p, _, full = spec.partition("=")
-            findings += scan_checkout(full or Path(p).name, Path(p).resolve(), state, args.full, meta, file_texts, deepreader)
+            finalize(scan_checkout(full or Path(p).name, Path(p).resolve(), state, args.full, meta, file_texts,
+                                   deepreader), ctx)
 
         # Unified work queue, scanned a few repos per call (cursor-resumable) so no batch is huge.
         # Order: targets.toml first (curated high-value), then eligible backlog by value, then new
@@ -686,9 +1003,14 @@ def main() -> int:
                     break
                 dest = work / "clones" / full.replace("/", "__")
                 if clone_repo(full, dest):
-                    findings += scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
+                    found = scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
                     if not args.offline:
-                        findings += fixdiff.check(api, full, state)   # n-day lead from recent commits
+                        found += fixdiff.check(api, full, state)   # n-day lead from recent commits
+                    shutil.rmtree(dest, ignore_errors=True)
+                    # filter -> judge -> report -> drop-ready folder for THIS repo now, so a batch
+                    # killed later keeps every finished repo's leads (the workflow encrypts after a kill)
+                    finalize(found, ctx)
+                    save_json(STATE_FILE, state)
                 shutil.rmtree(dest, ignore_errors=True)
         elif not args.skip_clones and not args.offline:
             # non-backlog run: just scan targets + new repos, capped
@@ -696,262 +1018,38 @@ def main() -> int:
             for full in queue:
                 dest = work / "clones" / full.replace("/", "__")
                 if clone_repo(full, dest):
-                    findings += scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
+                    found = scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
+                    shutil.rmtree(dest, ignore_errors=True)
+                    finalize(found, ctx)
+                    save_json(STATE_FILE, state)
                 shutil.rmtree(dest, ignore_errors=True)
 
         # full-git-history secret scan: heavy (full clone), so first batch of a job only
         if args.backlog and not args.offline and not args.skip_orgs:
             log("history secret scan (git mode)")
-            findings += history_secret_scan(cfg, state, meta, work)
+            rest += history_secret_scan(cfg, state, meta, work)
             save_json(STATE_FILE, state)   # checkpoint history rotation cursor before more heavy work
             # pattern sweeps: code-search for dangerous shapes across all orgs (watch-level leads)
             ps = cfg.get("patternsweep", {})
             if ps.get("enabled", True):
                 log("pattern sweep (code search)")
                 eorgs = [o for o in cfg.get("scope", {}).get("eligible_orgs", [])]
-                findings += patternsweep.sweep(api, eorgs, ps)
+                rest += patternsweep.sweep(api, eorgs, ps)
 
         if not args.offline:
-            findings += repojacking_pass(api, state, file_texts, meta)
+            rest += repojacking_pass(api, state, file_texts, meta)
 
-        leads = []
         if not args.skip_variants and not args.offline:
             log("variant hunting")
-            vf, leads = variants.hunt(api, cfg.get("orgs", {}).get("watch", []), cfg.get("variants", {}))
+            vf, ctx.leads = variants.hunt(api, cfg.get("orgs", {}).get("watch", []), cfg.get("variants", {}))
             for f in vf:
                 f.new_code = True
-            findings += vf
+            rest += vf
     finally:
         shutil.rmtree(work, ignore_errors=True)
 
-    # ---- dedupe: same rule at the same location from several tools -> keep the most severe
-    by_loc: dict[tuple, Finding] = {}
-    for f in findings:
-        k = (f.repo, f.path, f.line, f.rule)
-        if k not in by_loc or scoring.SEV_BASE.get(f.severity, 0) > scoring.SEV_BASE.get(by_loc[k].severity, 0):
-            by_loc[k] = f
-    # identical flagged lines at different places in one file are separate bugs: number them
-    groups: dict[str, list[Finding]] = {}
-    for f in by_loc.values():
-        f.occurrence = 1
-        groups.setdefault(f.fingerprint, []).append(f)
-    for same in groups.values():
-        for n, f in enumerate(sorted(same, key=lambda x: x.line), 1):
-            f.occurrence = n
-    findings = list(by_loc.values())
-
-    # ---- suppressions
-    suppressed_state = state.get("suppressed", {})
-    issued = state.setdefault("issued", {})
-    active, suppressed = [], []
-    for f in findings:
-        for k in known:
-            if k.get("repo") == f.repo and (not k.get("path") or k["path"] in f.path) and \
-                    (not k.get("rule") or k["rule"].lower() in (f.rule + " " + f.message).lower()):
-                f.suppressed_by = f"known:{k.get('id')}"
-                break
-        if not f.suppressed_by and f.fingerprint in suppressed_state:
-            f.suppressed_by = f"label:{suppressed_state[f.fingerprint]}"
-        (suppressed if f.suppressed_by else active).append(f)
-
-    # ---- scoring, dup check, AI
-    org_weight = cfg.get("orgs", {}).get("weight", {})
-    fp_start = float(cfg.get("feedback", {}).get("fp_rate_penalty_start", 0.5))
-    scope = cfg.get("scope", {})
-    eligible = {o.lower() for o in scope.get("eligible_orgs", [])}
-    for f in active:
-        if eligible and f.repo.split("/")[0].lower() not in eligible:
-            f.evidence["out_of_scope_cap"] = int(scope.get("unlisted_org_cap", 60))
-    # fork-PR approval inference, only for the top in-scope fork-class candidates (API budget)
-    if not args.offline:
-        pre = sorted([f for f in active if f.rule in FORK_CLASSES
-                      and not f.evidence.get("out_of_scope_cap")],
-                     key=lambda x: scoring.SEV_BASE.get(x.severity, 0), reverse=True)[:15]
-        for f in pre:
-            try:
-                fork_approval_check(api, f)
-            except Exception as e:  # noqa: BLE001
-                log(f"fork-approval check skipped: {e}")
-    scoring.mark_consensus(active)   # >=2 distinct tools at one spot -> strong true-positive signal
-    for f in active:
-        scoring.rule_score(f, org_weight, targets, fp_rates, fp_start)
-    active.sort(key=lambda f: f.rule_score, reverse=True)
-
-    thr = int(gen.get("score_threshold", 70))
-    sthr = int(gen.get("summary_threshold", 45))
-    if cfg.get("dupcheck", {}).get("enabled", True):
-        adv_cache: dict = {}
-        for f in [f for f in active if f.rule_score >= sthr and f.fingerprint not in issued][:25]:
-            f.dup = dupcheck.check(api, f, adv_cache)
-            if f.dup.get("likely"):
-                scoring.rule_score(f, org_weight, targets, fp_rates, fp_start)
-
-    meta["deepread"] = deepreader.status()
-    ai_cfg = dict(cfg.get("ai", {}))
-    if args.ai:
-        ai_cfg["provider"] = args.ai
-    if args.offline and ai_cfg.get("provider") == "github":
-        ai_cfg["provider"] = "none"
-    triage = ai_mod.Triage(ai_cfg)
-    min_ai = int(ai_cfg.get("min_rule_score_for_ai", 40))
-    for f in sorted(active, key=lambda f: f.rule_score, reverse=True):
-        if f.rule_score >= min_ai and f.fingerprint not in issued and f.source not in scoring.SOURCE_CAPS \
-                and f.source != "ai-deepread" and not f.evidence.get("out_of_scope_cap"):
-            f.ai = triage.judge(f, file_texts.get((f.repo, f.path)))
-        scoring.final_score(f)
-    meta["ai"] = f"{triage.provider} ({triage.calls} calls{'; ' + triage.reason if triage.reason else ''})"
-
-    active.sort(key=lambda f: f.score, reverse=True)
-    strict = cfg.get("strict", {})
-    # In strict mode the categorical strict gate is the real arbiter, not the numeric score.
-    # So the pre-filter floor drops to the summary threshold (sthr): every finding >= sthr is
-    # handed to strict_fail_reason, which decides Issue vs watch by class/consensus/severity.
-    # This stops real high-severity findings being lost at the 70 border before the gate runs.
-    floor = sthr if strict.get("enabled") else thr
-    reported = [f for f in active if f.score >= floor]
-    watch = [f for f in active if sthr <= f.score < floor]
-    if strict.get("enabled"):
-        passed = []
-        for f in reported:
-            why = strict_fail_reason(f, strict)
-            if why:
-                f.score_notes.append(f"strict mode: held back ({why})")
-                meta.setdefault("held_back", []).append(f"{f.score} `{f.rule}` {f.repo} `{f.path}:{f.line}` - {why}")
-                watch.insert(0, f)
-            else:
-                passed.append(f)
-        reported = passed
-
-    # ---- outputs
-    day_dir = ROOT / "reports" / args.date
-    day_dir.mkdir(parents=True, exist_ok=True)
-    repo_url = f"https://github.com/{own_repo}" if own_repo else None
-    new_issues = 0
-    if own_repo and not args.no_issues and not args.offline:
-        own.ensure_label(own_repo, "lead", "d93f0b")
-        for lbl, col in (("false-positive", "cccccc"), ("duplicate", "cfd3d7"),
-                         ("submitted", "0e8a16"), ("paid", "fbca04")):
-            own.ensure_label(own_repo, lbl, col)
-    if not args.offline:
-        still = []
-        for f in reported:
-            if still_present(api, f, file_texts):
-                still.append(f)
-            else:
-                f.suppressed_by = "fixed-upstream"
-                suppressed.append(f)
-                meta.setdefault("fixed_before_alert", []).append(f"{f.repo} {f.path}:{f.line} ({f.rule})")
-        reported = still
-    can_issue = bool(own_repo and not args.no_issues and not args.offline)
-    state.pop("issued_locs", None)   # replaced by fingerprint matching
-    known_fps = set(issued)
-    if can_issue:
-        known_fps |= existing_issue_fingerprints(own, own_repo)
-    max_new = int(gen.get("max_issues_per_run", 5))
-    # facts -> value -> AI judge -> known-bug check (scanner/judgeflow.py). Facts and value need no AI;
-    # only high-value findings the facts don't disprove are judged. A dry budget DEFERS the finding
-    # (held on watch, re-judged next run), so no un-judged finding reaches a phone.
-    reported = judgeflow.run(reported, watch, known_fps, deepreader, file_texts, cfg, meta,
-                             offline=args.offline, gh=api)
-    # Groq pivot: AI writes the report prose (title/impact/repro) for the findings that survived the
-    # judge - 1 call each. Fills f.ai, which report.write_folder uses.
-    if deepreader is not None and getattr(deepreader, "enabled", False):
-        for f in reported[:max_new + 3]:
-            if f.fingerprint in known_fps:
-                continue
-            wr = deepreader.write_report(f, file_texts.get((f.repo, f.path)) or f.snippet or "",
-                                         "high" if f.evidence.get("tier") == "high" else "low")
-            if wr:
-                f.ai = {**(f.ai or {}), **wr}
-    idx = 0
-    for f in reported:
-        if f.fingerprint in known_fps:
-            issued.setdefault(f.fingerprint, "already-alerted")
-            continue
-        if can_issue and new_issues >= max_new:
-            meta.setdefault("deferred_alerts", []).append(f"{f.repo} {f.path}:{f.line} ({f.rule}, {f.score})")
-            continue  # not marked as issued: retried next run
-        idx += 1
-        folder = report.write_folder(day_dir, idx, f, file_texts.get((f.repo, f.path)))
-        rel = str(folder.relative_to(ROOT)).replace("\\", "/")
-        if can_issue:
-            res = own.create_issue(own_repo, f"[{f.score}] {f.bug_class} - {f.repo} ({Path(f.path).name})",
-                                   report.issue_body(f, rel, repo_url) + f"\n\ncc @{own_repo.split('/')[0]}",
-                                   ["lead", f.severity])
-            if res and res.get("html_url"):
-                issued[f.fingerprint] = res["html_url"]
-                known_fps.add(f.fingerprint)
-                new_issues += 1
-                # safe real-runner PoC for injection findings: trigger the poc-injection
-                # workflow in THIS repo (own token, benign payload, no Meta, no extra secret)
-                ref = os.environ.get("GITHUB_REF_NAME", "main")
-                num = str(res.get("number", ""))
-                try:
-                    if f.rule == "ci.expression-injection" and f.evidence.get("context"):
-                        own.dispatch_workflow(own_repo, "poc-injection.yml", ref,
-                                              {"fp": f.fingerprint,
-                                               "context": str(f.evidence["context"])[:200],
-                                               "issue": num})
-                    elif f.rule in ("ci.pwn-request", "ci.comment-command", "ci.token-in-git-url"):
-                        own.dispatch_workflow(own_repo, "poc-pwn.yml", ref,
-                                              {"fp": f.fingerprint, "kind": f.rule,
-                                               "target": f.repo, "issue": num})
-                except Exception as e:  # PoC is best-effort
-                    log(f"poc dispatch skipped: {e}")
-        else:
-            issued[f.fingerprint] = rel
-            known_fps.add(f.fingerprint)
-
-    meta["deepread"] = deepreader.status()
-    if deepreader.budget is not None:
-        meta["tokens"] = deepreader.budget.summary()
-    # a second run on the same day keeps the first run's files
-    suffix = "" if not (day_dir / "SUMMARY.md").exists() else "-" + dt.datetime.now().strftime("%H%M%S")
-    summary_path = report.write_summary(day_dir, reported, watch, suppressed, leads, meta, suffix)
-    save_json(day_dir / f"findings{suffix}.json", {
-        "date": args.date, "meta": meta,
-        "reported": [f.to_dict() for f in reported],
-        "watch": [slim(f) for f in watch[:300]],
-        "suppressed": [slim(f) for f in suppressed],
-        "counts": {"active": len(active), "watch": len(watch), "below": len(active) - len(reported) - len(watch)},
-    })
-    # master ledger: append each reported bug (deduped by fingerprint), refresh ALL_BUGS.md.
-    # Skipped in --no-issues runs (the public encrypted scan); the private import keeps the ledger.
-    if not args.no_issues:
-        for f in reported:
-            ledger.add(state, fp=f.fingerprint, repo=f.repo, path=f.path, line=f.line,
-                       cls=f.bug_class, score=f.score, status="new", source=f.source)
-        ledger.write(state)
-    if not args.offline:
-        done = move_finished(state)
-        if done:
-            meta["moved_to_finished"] = done
-    pushes = [v for v in (state.get("pushed") or {}).values() if v]
-    if pushes:
-        state["last_push_seen"] = max(pushes + [state.get("last_push_seen", "")])
-    state["last_run"] = dt.datetime.now(dt.timezone.utc).isoformat()
-    try:   # numbers only (no finding data): read by the private daily health check
-        health_mod.snapshot(state, os.environ.get("TOKEN_POOL", "private"), tools.available_tools(),
-                            tools.HEALTH, deepreader.provider_health(),
-                            deepreader.budget.summary() if deepreader.budget else None,
-                            len(meta.get("errors", [])))
-    except Exception as e:  # noqa: BLE001
-        log(f"health snapshot skipped: {e}")
-    if own_repo and not args.no_issues and not args.offline and gen.get("weekly_digest", True):
-        try:
-            post_weekly_digest(own, own_repo, watch, meta, state)
-        except Exception as e:  # digest is best-effort; never fail the run over it
-            log(f"weekly digest skipped: {e}")
-    save_json(STATE_FILE, state)
-
-    log(f"done: {len(reported)} reported ({new_issues} new issues), {len(watch)} watch, "
-        f"{len(suppressed)} suppressed, {len(active)} total active")
-    log(f"summary: {summary_path}")
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
-        with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
-            fh.write(summary_path.read_text(encoding="utf-8"))
+    finalize(rest, ctx, final=True)
     return 0
-
 
 if __name__ == "__main__":
     sys.exit(main())

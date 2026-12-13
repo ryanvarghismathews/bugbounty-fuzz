@@ -29,8 +29,12 @@ def _demote(f, watch: list, meta: dict, key: str, note: str) -> None:
 
 
 def run(reported: list, watch: list, known_fps: set, deepreader, file_texts: dict, cfg: dict,
-        meta: dict, offline: bool = False, gh=None, lookup="default", post=None) -> list:
-    """Returns the findings that may open an Issue. Demoted ones are inserted into `watch`."""
+        meta: dict, offline: bool = False, gh=None, lookup="default", post=None,
+        keep_deferred: bool = False) -> list:
+    """Returns the findings that may open an Issue. Demoted ones are inserted into `watch`.
+    keep_deferred: a finding the judge could not reach (no tokens) stays in the output, marked
+    evidence["judge"]="deferred", so the private import judges it later instead of it being lost
+    (the public scan marks a repo done once scanned, so "re-judged next run" would never happen)."""
     jcfg = cfg.get("judge", {}) or {}
     vcfg = cfg.get("value", {}) or {}
     kcfg = cfg.get("knownbug", {}) or {}
@@ -79,6 +83,10 @@ def run(reported: list, watch: list, known_fps: set, deepreader, file_texts: dic
         if v is None:
             stats["deferred"] += 1
             f.evidence["judge"] = "deferred"
+            if keep_deferred:
+                f.score_notes.append("AI judge deferred (no tokens): the private import judges it")
+                judged.append(f)
+                continue
             _demote(f, watch, meta, "judge_deferred", "held: AI judge deferred (budget dry; re-judged next run)")
             continue
         stats["judged"] += 1
