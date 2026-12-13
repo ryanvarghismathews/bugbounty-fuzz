@@ -1,12 +1,16 @@
 {
   "deepread_done": [
-    "meta-llama/llama-stack"
+    "meta-llama/llama-stack",
+    "meta-llama/llama-models"
   ],
   "depconf_done": [
-    "meta-llama/llama-stack"
+    "meta-llama/llama-stack",
+    "meta-llama/llama-models"
   ],
   "finished_moved": [],
+  "fixdiff_seen": [],
   "heads": {
+    "meta-llama/llama-models": "0e0b8c519242d5833d8c11bffc1232b77ad7f301",
     "meta-llama/llama-stack": "4c20a572242fcad0756024243e114503964661fd"
   },
   "issued": {
@@ -14,18 +18,20 @@
     "12d0131395e5b513": "reports/2026-12-13/F06_llama-stack_secret.aws-key_12d013",
     "280448b7b8c80858": "reports/2026-12-13/F11_llama-stack_secret.gitleaks-aws-access-token_280448",
     "3182955da36d9002": "reports/2026-12-13/F01_llama-stack_ci.token-in-git-url_318295",
+    "4d3961ffc8fea086": "reports/2026-12-13/F02_llama-models_py.unsafe-deserialization_4d3961",
     "611f3e8f4e414843": "reports/2026-12-13/F10_llama-stack_secret.gitleaks-aws-access-token_611f3e",
     "777686738e69cc39": "reports/2026-12-13/F03_llama-stack_ci.token-in-git-url_777686",
     "88d2d56832327856": "reports/2026-12-13/F12_llama-stack_secret.gitleaks-aws-access-token_88d2d5",
     "9666c0f2ed7bb61c": "reports/2026-12-13/F07_llama-stack_secret.aws-key_9666c0",
     "9ba1ea9af414dfbd": "reports/2026-12-13/F05_llama-stack_secret.aws-key_9ba1ea",
+    "b176440848c8b161": "reports/2026-12-13/F01_llama-models_py.unsafe-deserialization_b17644",
     "bd56db5c45746430": "reports/2026-12-13/F14_llama-stack_secret.gitleaks-aws-access-token_bd56db",
     "be43f6bfa9c0ec5c": "reports/2026-12-13/F13_llama-stack_secret.gitleaks-aws-access-token_be43f6",
     "c31770a57d3b2fb0": "reports/2026-12-13/F04_llama-stack_secret.aws-key_c31770",
     "caa10f71d0d9f1f0": "reports/2026-12-13/F08_llama-stack_secret.aws-key_caa10f",
     "ebbb019e9c7e9e06": "reports/2026-12-13/F09_llama-stack_secret.gitleaks-generic-api-key_ebbb01"
   },
-  "last_run": "2026-12-13T12:28:49.179611+00:00",
+  "last_run": "2026-12-13T12:37:33.661149+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -433,7 +439,64 @@
       "facebookresearch/xr-ed-bv0-sample-code"
     ]
   },
-  "owner_exists": {},
+  "owner_exists": {
+    "actions": [
+      true,
+      "2026-12-13"
+    ],
+    "amannn": [
+      true,
+      "2026-12-13"
+    ],
+    "aquasecurity": [
+      true,
+      "2026-12-13"
+    ],
+    "astral-sh": [
+      true,
+      "2026-12-13"
+    ],
+    "depends-on": [
+      true,
+      "2026-12-13"
+    ],
+    "docker": [
+      true,
+      "2026-12-13"
+    ],
+    "dorny": [
+      true,
+      "2026-12-13"
+    ],
+    "github": [
+      true,
+      "2026-12-13"
+    ],
+    "google-github-actions": [
+      true,
+      "2026-12-13"
+    ],
+    "medyagh": [
+      true,
+      "2026-12-13"
+    ],
+    "ogx-ai": [
+      true,
+      "2026-12-13"
+    ],
+    "oven-sh": [
+      true,
+      "2026-12-13"
+    ],
+    "pypa": [
+      true,
+      "2026-12-13"
+    ],
+    "sigstore": [
+      true,
+      "2026-12-13"
+    ]
+  },
   "pkg_exists": {
     "npm:@eslint/eslintrc": true,
     "npm:@playwright/test": true,
@@ -485,6 +548,7 @@
     "npm:typescript": true,
     "pypi:aiohttp": true,
     "pypi:aiosqlite": true,
+    "pypi:annotated-types": true,
     "pypi:anthropic": true,
     "pypi:asyncpg": true,
     "pypi:autoevals": true,
@@ -493,7 +557,9 @@
     "pypi:blobfile": true,
     "pypi:boto3": true,
     "pypi:boto3-stubs": true,
+    "pypi:certifi": true,
     "pypi:chardet": true,
+    "pypi:charset-normalizer": true,
     "pypi:chromadb": true,
     "pypi:chromadb-client": true,
     "pypi:click": true,
@@ -508,11 +574,16 @@
     "pypi:fairscale": true,
     "pypi:faiss-cpu": true,
     "pypi:fastapi": true,
+    "pypi:fbgemm-gpu-genai": true,
     "pypi:fire": true,
     "pypi:google-genai": true,
     "pypi:httpx": true,
     "pypi:httpx2": true,
+    "pypi:huggingface-hub": true,
+    "pypi:idna": true,
+    "pypi:isort": true,
     "pypi:jinja2": true,
+    "pypi:json-strong-typing": true,
     "pypi:langchain-core": true,
     "pypi:langchain-openai": true,
     "pypi:langdetect": true,
@@ -521,6 +592,7 @@
     "pypi:lm-format-enforcer": true,
     "pypi:locust": true,
     "pypi:markitdown": true,
+    "pypi:markupsafe": true,
     "pypi:matplotlib": true,
     "pypi:mcp": true,
     "pypi:milvus-lite": true,
@@ -548,6 +620,7 @@
     "pypi:pre-commit": true,
     "pypi:psycopg2-binary": true,
     "pypi:pydantic": true,
+    "pypi:pydantic-core": true,
     "pypi:pyjwt": true,
     "pypi:pymilvus": true,
     "pypi:pymongo": true,
@@ -565,6 +638,7 @@
     "pypi:pyyaml": true,
     "pypi:qdrant-client": true,
     "pypi:redis": true,
+    "pypi:regex": true,
     "pypi:requests": true,
     "pypi:rich": true,
     "pypi:rouge-score": true,
@@ -610,7 +684,9 @@
     "pypi:types-setuptools": true,
     "pypi:types-tqdm": true,
     "pypi:typesafe-sdk": true,
+    "pypi:typing-extensions": true,
     "pypi:unstructured-client": true,
+    "pypi:urllib3": true,
     "pypi:uvicorn": true,
     "pypi:weaviate-client": true,
     "pypi:websockets": true,
@@ -622,6 +698,38 @@
   "wf_backfilled": [],
   "wf_sha": {},
   "wf_uses": {
+    "meta-llama/llama-models/.github/workflows/publish-to-test-pypi.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        20
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        35
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        47
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        67
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "release/v1",
+        72
+      ]
+    ],
     "meta-llama/llama-stack/.github/workflows/backward-compat.yml": [
       [
         "actions",
