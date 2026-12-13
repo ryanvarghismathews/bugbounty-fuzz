@@ -129,7 +129,12 @@
     "facebookresearch/genecis",
     "facebookresearch/language-model-plasticity",
     "facebookresearch/low-shot-shrink-hallucinate",
-    "facebookresearch/mcp-tool-authorization"
+    "facebookresearch/mcp-tool-authorization",
+    "facebookresearch/mixup-cifar10",
+    "facebookresearch/recipes",
+    "facebookresearch/sapiens",
+    "facebookresearch/sapiens2",
+    "facebookresearch/social-catalysts"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -261,7 +266,12 @@
     "facebookresearch/genecis",
     "facebookresearch/language-model-plasticity",
     "facebookresearch/low-shot-shrink-hallucinate",
-    "facebookresearch/mcp-tool-authorization"
+    "facebookresearch/mcp-tool-authorization",
+    "facebookresearch/mixup-cifar10",
+    "facebookresearch/recipes",
+    "facebookresearch/sapiens",
+    "facebookresearch/sapiens2",
+    "facebookresearch/social-catalysts"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -483,6 +493,11 @@
     "facebookresearch/language-model-plasticity": "4159c45368c0a8473ceca61a644f8a18c2d3b970",
     "facebookresearch/low-shot-shrink-hallucinate": "1356595bc1551ee1f505e4764416416c7d5d4672",
     "facebookresearch/mcp-tool-authorization": "a5e87b8dd298661d53a2495b6d21b6f10a0e6120",
+    "facebookresearch/mixup-cifar10": "eaff31ab397a90fbc0a4aac71fb5311144b3608b",
+    "facebookresearch/recipes": "a211517af0f8e38e0db00994636234355935bf1e",
+    "facebookresearch/sapiens": "2cb07227a740cf09896309ea3a3b8fa44429865c",
+    "facebookresearch/sapiens2": "7e5bae88456ac418ff0e58e74106c9fe192055d4",
+    "facebookresearch/social-catalysts": "bc2bd0ca9339e4d3f2901ba6d335339067847175",
     "meta-llama/PurpleLlama": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
     "meta-llama/llama": "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7",
     "meta-llama/llama-api-python": "f8a97e1ada0e5543a682b1ac4ab6f209b5eb4fe4",
@@ -635,7 +650,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T13:31:32Z",
-  "last_run": "2026-12-13T17:18:08.635678+00:00",
+  "last_run": "2026-12-13T17:22:21.498547+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2398,6 +2413,10 @@
       true,
       "2026-12-13"
     ],
+    "ludeeus": [
+      true,
+      "2026-12-13"
+    ],
     "mamba-org": [
       true,
       "2026-12-13"
@@ -3032,6 +3051,7 @@
     "pypi:ollama": true,
     "pypi:omegaconf": true,
     "pypi:onnx": true,
+    "pypi:open3d": true,
     "pypi:openai": true,
     "pypi:openapi-spec-validator": true,
     "pypi:opencv-python": true,
@@ -3078,6 +3098,7 @@
     "pypi:ppk2-api": true,
     "pypi:pre-commit": true,
     "pypi:preshed": true,
+    "pypi:prettytable": true,
     "pypi:prometheus-client": true,
     "pypi:promise": true,
     "pypi:prompt-toolkit": true,
@@ -3120,6 +3141,7 @@
     "pypi:pyphen": true,
     "pypi:pyramid": true,
     "pypi:pyramid-mailer": true,
+    "pypi:pyre-extensions": true,
     "pypi:pyrender": true,
     "pypi:pyright": true,
     "pypi:pyrsistent": true,
@@ -3251,6 +3273,7 @@
     "pypi:tensorflow-io-gcs-filesystem": true,
     "pypi:termcolor": true,
     "pypi:terminado": true,
+    "pypi:testslide": true,
     "pypi:text-generation": true,
     "pypi:textstat": true,
     "pypi:thinc": true,
@@ -3265,11 +3288,14 @@
     "pypi:tomli": true,
     "pypi:toolz": true,
     "pypi:torch": true,
+    "pypi:torch-model-archiver": true,
     "pypi:torch-scatter": true,
     "pypi:torchaudio": true,
     "pypi:torchinfo": true,
     "pypi:torchmetrics": true,
     "pypi:torchrec-nightly": true,
+    "pypi:torchserve": true,
+    "pypi:torchsnapshot-nightly": true,
     "pypi:torchtext": true,
     "pypi:torchtune": true,
     "pypi:torchvision": true,
@@ -11813,6 +11839,38 @@
         "download-artifact",
         "37930b1c2abaa49bbe596cd826c3c89aef350131",
         382
+      ]
+    ],
+    "facebookresearch/sapiens2/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        14
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        15
+      ],
+      [
+        "ludeeus",
+        "action-shellcheck",
+        "master",
+        28
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        37
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        38
       ]
     ],
     "meta-llama/PurpleLlama/.github/workflows/lint.yml": [
