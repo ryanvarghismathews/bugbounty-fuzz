@@ -34,7 +34,8 @@
     "facebookincubator/ForgeArmory",
     "facebookincubator/GeoLift-Legacy",
     "facebookincubator/Glean",
-    "facebookincubator/InjKit"
+    "facebookincubator/InjKit",
+    "facebookincubator/LTVision"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -71,7 +72,8 @@
     "facebookincubator/ForgeArmory",
     "facebookincubator/GeoLift-Legacy",
     "facebookincubator/Glean",
-    "facebookincubator/InjKit"
+    "facebookincubator/InjKit",
+    "facebookincubator/LTVision"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -185,6 +187,7 @@
     "facebookincubator/GeoLift-Legacy": "5ec1b6ca380b7b2632a5b1208d31a9d0a0c449c4",
     "facebookincubator/Glean": "0bf16a4c4c1f10ee75ee9ab8d12ec9123183b460",
     "facebookincubator/InjKit": "d76e2cef5aa76835f0fb1132009305939f116e1d",
+    "facebookincubator/LTVision": "73d4d6155dc2fee9a79583656fccdaf5462ef784",
     "facebookincubator/catalogue-of-api-solutions": "24184eb08af2a7e48ea805792fc9d928a40747f1",
     "facebookincubator/cinderx": "8bda308c19ca94a52be9e14c4f72711617370dd3",
     "facebookincubator/fizz": "5b1f29435cbfad0b5f4bed5f2548d893a012f8dd",
@@ -200,7 +203,7 @@
   },
   "issued": {},
   "last_push_seen": "2026-12-13T07:36:07Z",
-  "last_run": "2026-12-13T09:47:58.115694+00:00",
+  "last_run": "2026-12-13T09:48:12.033347+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2051,6 +2054,10 @@
       true,
       "2026-12-13"
     ],
+    "super-linter": [
+      true,
+      "2026-12-13"
+    ],
     "swatinem": [
       true,
       "2026-12-13"
@@ -2117,6 +2124,7 @@
     "npm:eslint-plugin-unused-imports": true,
     "npm:file-loader": true,
     "npm:framer-motion": true,
+    "npm:gh-pages": true,
     "npm:html-loader": true,
     "npm:iconv-lite": true,
     "npm:internaldocs-fb-helpers": true,
@@ -2197,9 +2205,12 @@
     "pypi:httpx2": true,
     "pypi:huggingface-hub": true,
     "pypi:idna": true,
+    "pypi:ipykernel": true,
+    "pypi:ipython": true,
     "pypi:isort": true,
     "pypi:jinja2": true,
     "pypi:json-strong-typing": true,
+    "pypi:kaleido": true,
     "pypi:langchain-core": true,
     "pypi:langchain-openai": true,
     "pypi:langdetect": true,
@@ -2220,6 +2231,7 @@
     "pypi:nbval": true,
     "pypi:neo4j": true,
     "pypi:nest-asyncio": true,
+    "pypi:notebook": true,
     "pypi:numpy": true,
     "pypi:ogx-client": true,
     "pypi:onnx": true,
@@ -2235,6 +2247,7 @@
     "pypi:peft": true,
     "pypi:pgvector": true,
     "pypi:pillow": true,
+    "pypi:plotly": true,
     "pypi:ppk2-api": true,
     "pypi:pre-commit": true,
     "pypi:psycopg2-binary": true,
@@ -2272,6 +2285,7 @@
     "pypi:safetensors": true,
     "pypi:scikit-learn": true,
     "pypi:scipy": true,
+    "pypi:seaborn": true,
     "pypi:sentence-transformers": true,
     "pypi:sentencepiece": true,
     "pypi:setuptools": true,
@@ -2319,6 +2333,7 @@
     "pypi:types-setuptools": true,
     "pypi:types-tqdm": true,
     "pypi:typesafe-sdk": true,
+    "pypi:typing": true,
     "pypi:typing-extensions": true,
     "pypi:unstructured-client": true,
     "pypi:urllib3": true,
@@ -3592,6 +3607,20 @@
         "build-push-action",
         "v5",
         36
+      ]
+    ],
+    "facebookincubator/LTVision/.github/workflows/pylint.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        25
+      ],
+      [
+        "super-linter",
+        "super-linter",
+        "v8.6.0",
+        32
       ]
     ],
     "facebookincubator/MCGrad/.github/workflows/main.yaml": [
