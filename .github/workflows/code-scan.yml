@@ -86,6 +86,17 @@ jobs:
           python scan.py --backlog --no-issues --skip-variants --date "$D" > /tmp/run.log 2>&1 || true
           python scanner/encrypt_out.py "reports/$D" scan_pubkey.txt drops /tmp/run.log || echo "encrypt step skipped"
           date -u +%FT%TZ > heartbeat.txt
+          # always-visible backlog coverage (counts only, no finding content -> safe to publish)
+          python - > backlog_progress.txt 2>/dev/null <<'PY' || echo "progress: n/a" > backlog_progress.txt
+          import json, tomllib, datetime
+          s = json.load(open('state/state.json'))
+          elig = {o.lower() for o in tomllib.load(open('config.toml','rb')).get('scope',{}).get('eligible_orgs',[])}
+          done = len(s.get('deepread_done', []))
+          org = s.get('org_repos', {})
+          tot = sum(len(v) for k,v in org.items() if k.lower() in elig) or sum(len(v) for v in org.values())
+          pct = (100*done/tot) if tot else 0
+          print(f"deep-read {done}/{tot} eligible repos ({pct:.0f}%) | resuming {len(s.get('dr_cursor',{}))} | updated {datetime.datetime.now(datetime.timezone.utc):%Y-%m-%dT%H:%M}Z")
+          PY
           rm -rf reports   # never let plaintext findings be committed
 
       - name: Commit ciphertext drops + progress + heartbeat
@@ -94,7 +105,7 @@ jobs:
           git config user.name "code-scan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           rm -rf reports 2>/dev/null || true
-          git add drops state heartbeat.txt 2>/dev/null || true
+          git add drops state heartbeat.txt backlog_progress.txt 2>/dev/null || true
           if git diff --cached --quiet; then echo "nothing to commit"; exit 0; fi
           git commit -m "scan drop $(date -u +%FT%TZ)"
           for i in 1 2 3; do

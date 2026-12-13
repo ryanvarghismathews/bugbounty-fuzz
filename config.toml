@@ -17,7 +17,7 @@ max_inactive_days = 180
 max_clones_per_run = 15
 # Deep-scan this many not-yet-scanned in-scope repos per --backlog run, to work
 # through existing code over time (0 disables).
-backlog_per_run = 5
+backlog_per_run = 10
 # Max repos whose workflow files are (re)downloaded per run. Repos not reached
 # are picked up on the next run. Raise this if you add a SCAN_PAT secret (5000 API calls/hour).
 max_workflow_repos_per_run = 150
