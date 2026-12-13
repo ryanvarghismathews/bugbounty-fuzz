@@ -143,7 +143,11 @@
     "facebookresearch/autoformbench",
     "facebookresearch/benchmarking-with-surrogates-paper",
     "facebookresearch/bites",
-    "facebookresearch/bouquet"
+    "facebookresearch/bouquet",
+    "facebookresearch/cdeets",
+    "facebookresearch/co3d",
+    "facebookresearch/compression_bench",
+    "facebookresearch/cumbiostats"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -289,7 +293,11 @@
     "facebookresearch/autoformbench",
     "facebookresearch/benchmarking-with-surrogates-paper",
     "facebookresearch/bites",
-    "facebookresearch/bouquet"
+    "facebookresearch/bouquet",
+    "facebookresearch/cdeets",
+    "facebookresearch/co3d",
+    "facebookresearch/compression_bench",
+    "facebookresearch/cumbiostats"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -371,9 +379,13 @@
     "facebookresearch/boxer": "3fd6a70594a923dbf72d6b7585a0c05ac34b7019",
     "facebookresearch/brain-perception-decoder": "2dd06b003e5b2c469f92052083258948dbc5d800",
     "facebookresearch/brain2qwerty": "5f9889621d0df391c5aab37c996683d308e6e926",
+    "facebookresearch/cdeets": "a3a7bed9d3c296ecb3444b650d57ae4c2836df2d",
     "facebookresearch/co-tracker": "82e02e8029753ad4ef13cf06be7f4fc5facdda4d",
+    "facebookresearch/co3d": "eb51d7583c56ff23dc918d9deafee50f4d8178c3",
     "facebookresearch/coconut": "27273cb8cca4bb763c041a63b036d0c3b7cbbb48",
+    "facebookresearch/compression_bench": "ed0eedad49d4bcbad4c82687f61338695e9a803e",
     "facebookresearch/context-language-models": "46608f8d40b64eae1589c3f1f460f9a8f44f9029",
+    "facebookresearch/cumbiostats": "e7e1e2a1e1fc69a87469e4568bcc64e9422ddd5d",
     "facebookresearch/detectron2": "120de07ce38535a4ad7de8b0d88112a6d4f693c5",
     "facebookresearch/dinov2": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
     "facebookresearch/dinov3": "6876159a11b4df116f30f667f8c9888617df0751",
@@ -466,7 +478,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T19:11:20+00:00",
+    "time": "2026-12-13T19:18:45+00:00",
     "tokens": {
       "cap_per_key": 30000,
       "date": "2026-12-13",
@@ -817,7 +829,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T16:26:55Z",
-  "last_run": "2026-12-13T19:11:20.020661+00:00",
+  "last_run": "2026-12-13T19:18:45.777209+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2546,6 +2558,7 @@
     "pypi:mediapy": true,
     "pypi:megatron-core": true,
     "pypi:milvus-lite": true,
+    "pypi:mini-swe-agent": true,
     "pypi:mink": true,
     "pypi:mistral-common": true,
     "pypi:mkdocs": true,
@@ -3133,6 +3146,7 @@
     "pypi:verl": true,
     "pypi:vidgear": true,
     "pypi:virtualenv": true,
+    "pypi:visdom": true,
     "pypi:viser": true,
     "pypi:vit-pytorch": true,
     "pypi:viztracer": true,
@@ -3141,6 +3155,7 @@
     "pypi:wadllib": true,
     "pypi:wandb": true,
     "pypi:warp-lang": true,
+    "pypi:wasmtime": true,
     "pypi:watchfiles": true,
     "pypi:wcmatch": true,
     "pypi:wcwidth": true,
@@ -3170,6 +3185,7 @@
     "pypi:yellowbrick": true,
     "pypi:yt-dlp": true,
     "pypi:z3-solver": true,
+    "pypi:ziglang": true,
     "pypi:zipp": true,
     "pypi:zss": true,
     "pypi:zstandard": true
