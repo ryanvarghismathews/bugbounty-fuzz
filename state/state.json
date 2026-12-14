@@ -301,7 +301,10 @@
     "facebookincubator/superconsole",
     "facebookincubator/reindeer",
     "facebookincubator/sks",
-    "facebookincubator/axiom"
+    "facebookincubator/axiom",
+    "facebookincubator/hsthrift",
+    "facebookincubator/metaroce",
+    "facebookincubator/socket-lb"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -786,7 +789,7 @@
     "facebookincubator/go-qfext": "5c99afde6350d448fafadd37bbfdcf7cfb9e73d7",
     "facebookincubator/go2chef": "cc3c5d1ce471dd8edbeab0ed5023f53be3bca468",
     "facebookincubator/haberdashery": "13b6e1d445cb70ef7c448b98ea14954a8ca40b63",
-    "facebookincubator/hsthrift": "69f5e9addb99f70974a77c4cf509f5cc498f0300",
+    "facebookincubator/hsthrift": "8f84eeb72e6beab15a47883872466000532937aa",
     "facebookincubator/hwbits_lib": "4da71c788c02de09e34af0d1dd2e3cef88b9e012",
     "facebookincubator/iks": "0c03656f8c293349b9b683ca6c2859ff4ff9c9c0",
     "facebookincubator/infima": "ebd117fc0ad82a4fd3fdab1dd79c26747522ae50",
@@ -799,7 +802,7 @@
     "facebookincubator/later": "4625d78cef666460dfaa524e01fb2943863d145f",
     "facebookincubator/meta-code-verify": "da90e677a6b5f299323d8f8fa5b56f38509d099f",
     "facebookincubator/meta-fbvuln": "f5aa5c12e2cc3133bb53f7a308f7de581ec3b815",
-    "facebookincubator/metaroce": "eb7ce4a0635255b8e57bdb9f49b5d457bec56768",
+    "facebookincubator/metaroce": "e4e0983948c68bbe3e38c690bbf0a8da3af9bb71",
     "facebookincubator/muse-gadget-sdk": "f5543a6648f5b383440d9c8f3be1d369f6c71d41",
     "facebookincubator/nimble": "acead744054eb006da753390ba80d3b6a29212ce",
     "facebookincubator/npe-toolkit": "766ffcb9c46760b342271661c3d0d05c18b69996",
@@ -822,7 +825,7 @@
     "facebookincubator/senpai": "c51e8e21de5c459406a015c1860d5f6c5ff6a426",
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template": "5142f0efaa9124119764a5a13ea60d3867cabfcc",
     "facebookincubator/sks": "819169be894bb7a739c3ce52ef14392d1df0ebaf",
-    "facebookincubator/socket-lb": "436ed5d1ff76edd7b5c1f867d86e322c9e451495",
+    "facebookincubator/socket-lb": "8cca4e88552bf7e30ad3ef19da5f2cde8584ae00",
     "facebookincubator/spark-ar-core-libs": "861426fa717de54ce0b1f5c06325cf6090cf336d",
     "facebookincubator/spectrum": "9c6aadde17f6d36557f9531104de0472b2cef7ac",
     "facebookincubator/strobelight": "8dcdc60877fa18e845b6ee600a5219ad4a381aa1",
@@ -1044,8 +1047,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 4,
-    "time": "2026-12-14T18:08:47+00:00",
+    "semgrep_runs": 3,
+    "time": "2026-12-14T18:22:54+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1204,7 +1207,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-14T17:51:38Z",
-  "last_run": "2026-12-14T18:08:47.625897+00:00",
+  "last_run": "2026-12-14T18:22:54.590152+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
