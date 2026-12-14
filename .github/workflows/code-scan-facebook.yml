@@ -97,8 +97,9 @@ jobs:
           CF_ACCOUNT_ID: ${{ secrets.CF_ACCOUNT_ID }}
           SCAN_PAT: ${{ secrets.SCAN_PAT }}
           BACKLOG_PER_RUN: ${{ inputs.backlog_repos }}
-          # this pipeline scans the smaller orgs; the facebook pipeline handles facebook+facebookresearch
-          ORGS: "facebook,facebookresearch"
+          # this pipeline: facebookresearch (largest org); the main pipeline handles facebook and the
+          # smaller orgs. Each pipeline only works through its own orgs.
+          ORGS: "facebookresearch"
           STATE_FILE: "state_fb.json"
           TOKEN_POOL: "code-scan-fb"       # this pipeline's share of the daily Groq tokens ([budget])
           PROGRESS_FILE: "backlog_progress-fb.txt"

@@ -16,6 +16,9 @@ def main() -> int:
     try:
         s = json.loads(state_path.read_text())
         elig = {o.lower() for o in tomllib.loads(Path("config.toml").read_text()).get("scope", {}).get("eligible_orgs", [])}
+        mine = {o.strip().lower() for o in os.environ.get("ORGS", "").split(",") if o.strip()}
+        if mine:              # this pipeline's own orgs only
+            elig &= mine
         done = len(s.get("deepread_done", []))
         org = s.get("org_repos", {})
         tot = sum(len(v) for k, v in org.items() if k.lower() in elig) or sum(len(v) for v in org.values())

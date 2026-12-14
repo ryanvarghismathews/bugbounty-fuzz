@@ -617,5 +617,73 @@ class JobGuard(unittest.TestCase):
         self.assertFalse(_is_guard("github.actor == 'dependabot[bot]'"))
 
 
+class OrgSplit(unittest.TestCase):
+    def test_org_listing_falls_back_to_search(self):
+        g = GitHub(token="t")
+        page = _resp({"items": [{"full_name": "facebook/react"}]})
+        page.headers = {}
+        with mock.patch("urllib.request.urlopen", side_effect=[_http_err(500), _http_err(500), _http_err(500), page]), \
+                mock.patch("time.sleep"):
+            out = g.org_repos("facebook", limit=50)
+        self.assertEqual([r["full_name"] for r in out], ["facebook/react"])
+
+    def test_org_listing_ok_no_search(self):
+        g = GitHub(token="t")
+        page = _resp([{"full_name": "facebook/react"}])
+        page.headers = {}
+        with mock.patch("urllib.request.urlopen", side_effect=[page]) as m:
+            self.assertEqual(len(g.org_repos("facebook")), 1)
+        self.assertEqual(m.call_count, 1)
+
+    def test_progress_counts_own_orgs(self):
+        from scanner import write_progress
+        d = Path(tempfile.mkdtemp())
+        (d / "state").mkdir()
+        (d / "state" / "s.json").write_text(json.dumps({
+            "org_repos": {"facebookresearch": ["a"] * 1000, "meta-llama": ["b"] * 10, "facebookincubator": ["c"] * 90},
+            "deepread_done": ["x"] * 50}))
+        (d / "config.toml").write_text('[scope]\neligible_orgs = ["facebookresearch", "meta-llama", "facebookincubator"]\n')
+        cwd = os.getcwd()
+        try:
+            os.chdir(d)
+            with mock.patch.dict("os.environ", {"STATE_FILE": "s.json", "PROGRESS_FILE": "p.txt",
+                                                "ORGS": "facebookincubator,meta-llama"}):
+                write_progress.main()
+            self.assertIn("50/100 ", (d / "p.txt").read_text())
+            with mock.patch.dict("os.environ", {"STATE_FILE": "s.json", "PROGRESS_FILE": "p.txt", "ORGS": ""}):
+                write_progress.main()
+            self.assertIn("50/1100 ", (d / "p.txt").read_text())
+        finally:
+            os.chdir(cwd)
+
+
+class Backlog(unittest.TestCase):
+    CFG = {"scope": {"eligible_orgs": ["facebook", "facebookresearch", "meta-llama", "facebookincubator"]},
+           "orgs": {"watch": ["facebookincubator", "meta-llama"]}}
+    ST = {"org_repos": {"facebookresearch": ["facebookresearch/a", "facebookresearch/b"],
+                        "facebookincubator": ["facebookincubator/c"], "meta-llama": ["meta-llama/d"],
+                        "other": ["other/e"]},
+          "deepread_done": ["meta-llama/d"]}
+
+    def test_split_pipeline_only_own_orgs(self):
+        import scan
+        with mock.patch.dict("os.environ", {"ORGS": "facebookincubator,meta-llama"}):
+            c = scan.backlog_candidates(self.ST, self.CFG, ["facebook/react", "meta-llama/x"], ["meta-llama/new"])
+        self.assertEqual(c, ["meta-llama/x", "facebookincubator/c", "meta-llama/new"])
+
+    def test_unsplit_takes_all_eligible(self):
+        import scan
+        with mock.patch.dict("os.environ", {"ORGS": ""}):
+            c = scan.backlog_candidates(self.ST, self.CFG, ["facebook/react"], [])
+        self.assertEqual(c[0], "facebook/react")
+        self.assertEqual(sorted(c[1:]), ["facebookincubator/c", "facebookresearch/a", "facebookresearch/b"])
+
+    def test_targets_first_done_skipped_no_dupes(self):
+        import scan
+        with mock.patch.dict("os.environ", {"ORGS": "facebookincubator,meta-llama"}):
+            c = scan.backlog_candidates(self.ST, self.CFG, ["facebookincubator/c"], ["facebookincubator/c", "meta-llama/d"])
+        self.assertEqual(c, ["facebookincubator/c"])
+
+
 if __name__ == "__main__":
     unittest.main()

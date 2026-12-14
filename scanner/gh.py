@@ -120,7 +120,15 @@ class GitHub:
     def org_repos(self, org: str, limit: int = 3000):
         # sort=pushed => freshest repos first, so a cap keeps the most-recently-changed (where new
         # bugs live) and skips the long stale tail of huge orgs like facebookresearch.
-        return self.paginate(f"/orgs/{org}/repos?type=public&sort=pushed", limit=limit)
+        out = self.paginate(f"/orgs/{org}/repos?type=public&sort=pushed", limit=limit)
+        if not out and not self.disabled_reason:
+            # the org listing failed or came back empty: the search API lists the same repos
+            # (same fields), up to 1000, freshest first
+            q = urllib.parse.quote(f"org:{org} fork:true")
+            out = self.paginate(f"/search/repositories?q={q}&sort=updated", limit=min(limit, 1000), key="items")
+            if out:
+                log(f"org {org}: listed {len(out)} repos through search (org listing failed)")
+        return out
 
     def user_exists(self, login: str) -> bool | None:
         """True/False, or None if unknown (API trouble)."""

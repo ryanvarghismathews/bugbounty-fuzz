@@ -107,6 +107,9 @@ def org_watch(api: GitHub, cfg: dict, state: dict, targets: dict, meta: dict, fi
     backfilled = set(state.setdefault("wf_backfilled", []))
     for org in cfg.get("orgs", {}).get("watch", []):
         repos = api.org_repos(org, limit=per_org)
+        # how many repos each org listing gave (no finding data): shows a broken listing at a glance
+        state.setdefault("org_list", {})[org] = {"repos": len(repos or []), "status": api.last_status,
+                                                 "date": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")}
         if not repos:
             meta["errors"].append(f"could not list repos for org {org} ({api.disabled_reason or 'empty'})")
             continue
@@ -244,6 +247,8 @@ def history_secret_scan(cfg: dict, state: dict, meta: dict, work: Path) -> list[
     if n <= 0:
         return []
     eligible = {o.lower() for o in cfg.get("scope", {}).get("eligible_orgs", [])}
+    if os.environ.get("ORGS"):        # this pipeline's own orgs only (see the backlog)
+        eligible &= {o.lower() for o in cfg.get("orgs", {}).get("watch", [])}
     all_repos = [r for org in state.get("org_repos", {}) if org.lower() in eligible
                  for r in state["org_repos"][org]]
     if not all_repos:
@@ -440,6 +445,26 @@ def repojacking_pass(api: GitHub, state: dict, file_texts: dict, meta: dict) -> 
             out.append(f)
     log(f"repo-jacking: {len(owners)} action owners known, {len(missing)} missing, {len(out)} findings")
     return out
+
+
+def backlog_candidates(state: dict, cfg: dict, targets, new_repos) -> list[str]:
+    """Repos still to deep-read, best first: targets.toml, then the crawl ranked by value, then new repos.
+    A pipeline given its own orgs (ORGS) works only through those: the two scan loops used to both
+    work through facebookresearch (old crawl data in the main state)."""
+    eligible = {o.lower() for o in cfg.get("scope", {}).get("eligible_orgs", [])}
+    split = bool(os.environ.get("ORGS"))
+    mine = {o.lower() for o in cfg.get("orgs", {}).get("watch", [])} if split else eligible
+    dr_done = set(state.get("deepread_done", []))
+    cand = [t for t in targets if t not in dr_done and (not split or t.split("/")[0].lower() in mine)]
+    rest = [r for org in state.get("org_repos", {}) if org.lower() in eligible and org.lower() in mine
+            for r in state["org_repos"][org] if r not in dr_done and r not in targets]
+    # rank by impact score from the crawl (popularity+activity+keywords); fall back to the
+    # name-keyword value for repos not yet scored. Concentrates effort on repos that can pay.
+    rv = state.get("repo_value", {})
+    rest.sort(key=lambda r: rv.get(r, _repo_value(r)), reverse=True)
+    cand += rest
+    cand += [r for r in new_repos if r not in dr_done and r not in cand]
+    return cand
 
 
 def take_scan_attempt(state: dict, full: str, max_tries: int) -> bool:
@@ -1026,17 +1051,7 @@ def main() -> int:
         # partly-read repos are retried. NOTE: this is gated on --backlog, NOT --skip-clones, so a
         # loop batch that skips the org crawl still advances the backlog.
         if args.backlog and not args.offline:
-            eligible = {o.lower() for o in cfg.get("scope", {}).get("eligible_orgs", [])}
-            dr_done = set(state.get("deepread_done", []))
-            cand = [t for t in targets if t not in dr_done]
-            rest = [r for org in state.get("org_repos", {}) if org.lower() in eligible
-                    for r in state["org_repos"][org] if r not in dr_done and r not in targets]
-            # rank by impact score from the crawl (popularity+activity+keywords); fall back to the
-            # name-keyword value for repos not yet scored. Concentrates effort on repos that can pay.
-            rv = state.get("repo_value", {})
-            rest.sort(key=lambda r: rv.get(r, _repo_value(r)), reverse=True)
-            cand += rest
-            cand += [r for r in meta["new_repos"] if r not in dr_done and r not in cand]
+            cand = backlog_candidates(state, cfg, targets, meta.get("new_repos", []))
             n_back = min(int(os.environ.get("BACKLOG_PER_RUN") or gen.get("backlog_per_run", 5)), 10)
             meta["backlog_remaining"] = len(cand)
             # internal time budget: stop STARTING new repos past this, so scan.py exits cleanly and
