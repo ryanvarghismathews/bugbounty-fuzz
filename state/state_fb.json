@@ -182,7 +182,11 @@
     "facebookresearch/sgl-muse-mega",
     "facebookresearch/sixthview_benchmark",
     "facebookresearch/sparse-delta-memory",
-    "facebookresearch/sphere-encoder"
+    "facebookresearch/sphere-encoder",
+    "facebookresearch/spidr",
+    "facebookresearch/stereo-splat",
+    "facebookresearch/stereo_crossinjection",
+    "facebookresearch/surrogate"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -367,7 +371,11 @@
     "facebookresearch/sgl-muse-mega",
     "facebookresearch/sixthview_benchmark",
     "facebookresearch/sparse-delta-memory",
-    "facebookresearch/sphere-encoder"
+    "facebookresearch/sphere-encoder",
+    "facebookresearch/spidr",
+    "facebookresearch/stereo-splat",
+    "facebookresearch/stereo_crossinjection",
+    "facebookresearch/surrogate"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -376,6 +384,7 @@
     "2b437434793f4bf45ad1883036debcbd3a64b80b",
     "528cb738fda1c097a0b18ce3054ba434400a869b",
     "53ced64328864b03709a5697785620a81f02f4b7",
+    "70c71053fc10a19a23e97dd8416c1e7cfee39ca7",
     "7d0fc642c8b99497bec5b0c775760b32fd93937e",
     "7e53374d0ba10d346ec4d33b6d90d65c52f08e66",
     "825fca8617778f9cc9acf0c321ac873e6e2880da",
@@ -553,6 +562,10 @@
     "facebookresearch/spdl": "80ecc9fc077a9ef858f974a4652e0a34da9682ff",
     "facebookresearch/sphere-encoder": "29d9095c6dbc6bb4b48797770ee8fac026fc1174",
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
+    "facebookresearch/spidr": "0add969980a0001b416e6427aa41762d29f4657c",
+    "facebookresearch/stereo-splat": "70c71053fc10a19a23e97dd8416c1e7cfee39ca7",
+    "facebookresearch/stereo_crossinjection": "2a3c0eb9a0add8d881c49dbdbb75d2d0e8f6d36e",
+    "facebookresearch/surrogate": "399f949cc1543b313aaaf071226abaeadd5beba8",
     "facebookresearch/swe-sweep": "3cd65a2d8dd9275da8ec24963aa807ebff9243f2",
     "facebookresearch/theseus": "c8583de41824613fb135ee9bad0e930ded6be404",
     "facebookresearch/tribev2": "af58661791a351a448a489042a28f6c37e1c14b7",
@@ -587,7 +600,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-13T23:59:29+00:00",
+    "time": "2026-12-14T00:10:12+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-13",
@@ -939,7 +952,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-13T23:59:29.935053+00:00",
+  "last_run": "2026-12-14T00:10:12.210562+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2569,6 +2582,7 @@
     "pypi:faiss-cpu": true,
     "pypi:faiss-gpu": true,
     "pypi:fast-simplification": true,
+    "pypi:fastabx": true,
     "pypi:fastapi": true,
     "pypi:fastapi-cli": true,
     "pypi:fastapi-cloud-cli": true,
@@ -3028,6 +3042,7 @@
     "pypi:ppk2-api": true,
     "pypi:praatio": true,
     "pypi:pre-commit": true,
+    "pypi:prek": true,
     "pypi:prettytable": true,
     "pypi:prime-pydantic-config": true,
     "pypi:projectaria-client-sdk": true,
