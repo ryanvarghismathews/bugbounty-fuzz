@@ -310,7 +310,9 @@
     "facebookincubator/antlir",
     "facebookincubator/hsthrift",
     "meta-llama/codellama",
-    "meta-llama/llama-stack-ops"
+    "meta-llama/llama-stack-ops",
+    "meta-llama/llama-verifications",
+    "meta-llama/llama3"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -623,7 +625,9 @@
     "facebookresearch/DejaVuOSS",
     "facebookresearch/DeltaCNN",
     "meta-llama/codellama",
-    "meta-llama/llama-stack-ops"
+    "meta-llama/llama-stack-ops",
+    "meta-llama/llama-verifications",
+    "meta-llama/llama3"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1043,6 +1047,8 @@
     "meta-llama/llama-models": "0e0b8c519242d5833d8c11bffc1232b77ad7f301",
     "meta-llama/llama-stack": "4c20a572242fcad0756024243e114503964661fd",
     "meta-llama/llama-stack-ops": "269bf53679860e09d6e0d3f21b2c94c518b9230e",
+    "meta-llama/llama-verifications": "dbd1426d79d13c61720a456925d697f6e3ac78c0",
+    "meta-llama/llama3": "a0940f9cf7065d45bb6675660f80d305c041a754",
     "meta-llama/prompt-ops": "f6ce9977392c10aae51b9832c8558cf0001e68f2",
     "meta-llama/synthetic-data-kit": "27a5541b2cc3537954c381eafc5398ab0838a397"
   },
@@ -1065,8 +1071,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 4,
-    "time": "2026-12-14T19:19:10+00:00",
+    "semgrep_runs": 2,
+    "time": "2026-12-14T19:19:44+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1226,7 +1232,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-14T19:06:35Z",
-  "last_run": "2026-12-14T19:19:10.910383+00:00",
+  "last_run": "2026-12-14T19:19:44.872363+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-14",
@@ -3614,6 +3620,7 @@
     "pypi:beautifulsoup4": true,
     "pypi:beir": true,
     "pypi:bert-score": true,
+    "pypi:bfcl-eval": true,
     "pypi:bidict": true,
     "pypi:bitarray": true,
     "pypi:bitsandbytes": true,
@@ -4206,6 +4213,7 @@
     "pypi:pytest-cov": true,
     "pypi:pytest-html": true,
     "pypi:pytest-json-report": true,
+    "pypi:pytest-metadata": true,
     "pypi:pytest-mock": true,
     "pypi:pytest-mpi": true,
     "pypi:pytest-socket": true,
@@ -4235,6 +4243,7 @@
     "pypi:pytz-deprecation-shim": true,
     "pypi:pyusb": true,
     "pypi:pywavelets": true,
+    "pypi:pywin32": true,
     "pypi:pyyaml": true,
     "pypi:pyzmq": true,
     "pypi:pyzstd": true,
@@ -4432,6 +4441,8 @@
     "pypi:translationstring": true,
     "pypi:tree-sitter": true,
     "pypi:tree-sitter-cpp": true,
+    "pypi:tree-sitter-java": true,
+    "pypi:tree-sitter-javascript": true,
     "pypi:trimesh": true,
     "pypi:triton": true,
     "pypi:trl": true,
@@ -4499,6 +4510,7 @@
     "pypi:whichcraft": true,
     "pypi:widgetsnbextension": true,
     "pypi:wilds": true,
+    "pypi:win32-setctime": true,
     "pypi:wordcloud": true,
     "pypi:wordfreq": true,
     "pypi:wrapt": true,
@@ -15914,6 +15926,100 @@
         "upload-artifact",
         "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
         56
+      ]
+    ],
+    "meta-llama/llama-verifications/.github/workflows/integration-tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "11bd71901bbe5b1630ceea73d27597364c9af683",
+        24
+      ],
+      [
+        "actions",
+        "setup-python",
+        "a26af69be951a213d495a4c3e4e4022e16d87065",
+        27
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c7f87aa956e4c323abf06d5dec078e358f6b4d04",
+        30
+      ]
+    ],
+    "meta-llama/llama-verifications/.github/workflows/pre-commit.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        18
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        21
+      ],
+      [
+        "pre-commit",
+        "action",
+        "2c7b3805fd2a0fd8c1884dcaebf91fc102a13ecd",
+        28
+      ]
+    ],
+    "meta-llama/llama-verifications/.github/workflows/publish.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        29
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        32
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "v3",
+        37
+      ],
+      [
+        "softprops",
+        "action-gh-release",
+        "v1",
+        88
+      ]
+    ],
+    "meta-llama/llama-verifications/.github/workflows/semantic-pr.yml": [
+      [
+        "amannn",
+        "action-semantic-pull-request",
+        "0723387faaf9b38adef4775cd42cfd5155ed6017",
+        23
+      ]
+    ],
+    "meta-llama/llama-verifications/.github/workflows/unit-tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "11bd71901bbe5b1630ceea73d27597364c9af683",
+        24
+      ],
+      [
+        "actions",
+        "setup-python",
+        "a26af69be951a213d495a4c3e4e4022e16d87065",
+        27
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c7f87aa956e4c323abf06d5dec078e358f6b4d04",
+        30
       ]
     ],
     "meta-llama/prompt-ops/.github/workflows/ci-with-coverage.yml": [
