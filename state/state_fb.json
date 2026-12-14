@@ -294,7 +294,11 @@
     "facebookresearch/verbal_uncertainty_feature_calibration",
     "facebookresearch/vissl",
     "facebookresearch/ContactPose",
-    "facebookresearch/DocAgent"
+    "facebookresearch/DocAgent",
+    "facebookresearch/HighResCanopyHeight",
+    "facebookresearch/MovieGenBench",
+    "facebookresearch/emg2pose",
+    "facebookresearch/hyperreel"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -591,7 +595,11 @@
     "facebookresearch/verbal_uncertainty_feature_calibration",
     "facebookresearch/vissl",
     "facebookresearch/ContactPose",
-    "facebookresearch/DocAgent"
+    "facebookresearch/DocAgent",
+    "facebookresearch/HighResCanopyHeight",
+    "facebookresearch/MovieGenBench",
+    "facebookresearch/emg2pose",
+    "facebookresearch/hyperreel"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -660,6 +668,7 @@
     "facebookresearch/GazeWAM": "29f7b1455e6598997f88da54c4662e08c18f4dd3",
     "facebookresearch/GenIA": "502e0ecafd04f269ced216e83cae35db74ad739b",
     "facebookresearch/Generic-Grouping": "5408993afb11d196a47093ecf99202e4d659bb01",
+    "facebookresearch/HighResCanopyHeight": "84971392fb3a017e53d19e28ee0409d0de5d5d61",
     "facebookresearch/HolisticTraceAnalysis": "6bdc67c9cabf4ed73b380d50d7c1b04d5991b71a",
     "facebookresearch/HyperAgents": "59a68f672dfb92c74aeb7e61535d776fb36e172d",
     "facebookresearch/ImageBind": "53680b02d7e37b19b124fa37bae4b6c98c38f5be",
@@ -675,6 +684,7 @@
     "facebookresearch/MetaCLIP": "f47f7841f6a91cc5676729a3d125519393d87d1e",
     "facebookresearch/Mini-Frontier-Lab": "25de3af9be9063bb77c331ea509b99431908ed85",
     "facebookresearch/MobileLLM": "6cb80c4064183622a64105c875cdd8a35fc8c56b",
+    "facebookresearch/MovieGenBench": "bab7753fce1108def167a1efb4c1ae1d69b8f03a",
     "facebookresearch/Omnistream": "098a87d78b2d6ea24b89a759e5323a5d9915babe",
     "facebookresearch/Online-3DGS-Monocular": "54395996de215928f6c2d2a907f30988ff14c934",
     "facebookresearch/OpenApps": "e50dca96162f61d1afc581ccaadb4e1e563d5977",
@@ -761,6 +771,7 @@
     "facebookresearch/efm3d": "62e8534eccd5a9030b70103b8a0d9e4f4117426c",
     "facebookresearch/egagent": "a3081e7228522a8dd221dcf5f38ee7da7613d6fd",
     "facebookresearch/egobabyvlm": "0071ef4047afdf0a533f50bec63c9f9a79deda19",
+    "facebookresearch/emg2pose": "5f6f62b1a0a08426adffe55900842e75a8adb38c",
     "facebookresearch/exca": "8b3c8235a441871d708f4ef5b62e725acd1a0e88",
     "facebookresearch/fairchem": "6381b38e6406c9581e1abafdd3fbc9f6f100956f",
     "facebookresearch/fairo": "0a01a7fa7a7c65b2f9a3aebf5e79040940daf9d2",
@@ -782,6 +793,7 @@
     "facebookresearch/hiera": "b12b842542ee5c757fcfec8c41f6b56fcbe89b65",
     "facebookresearch/home-robot": "ede6a67a2d0c0c8e12ad3b9726f330cea6cf90f5",
     "facebookresearch/hot3d": "b3a2082239cc26866851ad99f714581297147f35",
+    "facebookresearch/hyperreel": "c38063a02bc2549549a80efbce9bb71ddf4a748b",
     "facebookresearch/iopath": "97e3ced91e730d8d40b09eb2ebf7c0c2b6462742",
     "facebookresearch/jepa": "51c59d518fc63c08464af6de585f78ac0c7ed4d5",
     "facebookresearch/jepa-wms": "13cf1d9c7e476f53c17714d2e0f1dc239a883ce0",
@@ -931,7 +943,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T05:25:17+00:00",
+    "time": "2026-12-14T05:34:13+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1284,7 +1296,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T03:15:31Z",
-  "last_run": "2026-12-14T05:25:17.011368+00:00",
+  "last_run": "2026-12-14T05:34:13.377403+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -11289,6 +11301,20 @@
         "deploy-pages",
         "v4",
         36
+      ]
+    ],
+    "facebookresearch/emg2pose/.github/workflows/main.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        10
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v2.2.0",
+        13
       ]
     ],
     "facebookresearch/exca/.github/workflows/codespell.yml": [
