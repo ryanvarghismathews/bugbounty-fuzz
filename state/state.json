@@ -4653,15 +4653,10 @@
   "rule_stats": {},
   "suppressed": {},
   "token_ledger": {
-    "date": "2026-12-13",
+    "date": "2026-12-14",
     "denied": 0,
-    "dry": [
-      "groq",
-      "cloudflare"
-    ],
-    "used": {
-      "groq": 4394
-    }
+    "dry": [],
+    "used": {}
   },
   "wf_backfilled": [],
   "wf_sha": {
