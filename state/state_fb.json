@@ -497,7 +497,12 @@
     "facebookresearch/MotionIsTheMessageDataset",
     "facebookresearch/MuLoCo",
     "facebookresearch/Multi-IF",
-    "facebookresearch/MultiModalExplorer"
+    "facebookresearch/MultiModalExplorer",
+    "facebookresearch/NEST",
+    "facebookresearch/NORD",
+    "facebookresearch/Neural-Code-Search-Evaluation-Dataset",
+    "facebookresearch/NeuralCompression",
+    "facebookresearch/Opacus-lab"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -994,7 +999,12 @@
     "facebookresearch/MotionIsTheMessageDataset",
     "facebookresearch/MuLoCo",
     "facebookresearch/Multi-IF",
-    "facebookresearch/MultiModalExplorer"
+    "facebookresearch/MultiModalExplorer",
+    "facebookresearch/NEST",
+    "facebookresearch/NORD",
+    "facebookresearch/Neural-Code-Search-Evaluation-Dataset",
+    "facebookresearch/NeuralCompression",
+    "facebookresearch/Opacus-lab"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1218,8 +1228,13 @@
     "facebookresearch/Multi-IF": "1cdb53ed18499ad729e0766e5d3099dd5344406f",
     "facebookresearch/Multi-SpatialMLLM": "d35aca6baca3c4641be992e58d445b3a825a78b0",
     "facebookresearch/MultiModalExplorer": "5eb213ddbde0b42963a45eaa0c1208bec339e0ee",
+    "facebookresearch/NEST": "0f4fe5cb50328dcc42a493937fbf84f9cd7c11e7",
+    "facebookresearch/NORD": "b15a34876c7aa8a5f0e59d5841283a1e60dfbb1f",
+    "facebookresearch/Neural-Code-Search-Evaluation-Dataset": "e3d1b6e6b869b6853d11ecc9469618e1d27a7713",
+    "facebookresearch/NeuralCompression": "3f122808255a2278eea049119367eb3abc434862",
     "facebookresearch/Omnistream": "098a87d78b2d6ea24b89a759e5323a5d9915babe",
     "facebookresearch/Online-3DGS-Monocular": "54395996de215928f6c2d2a907f30988ff14c934",
+    "facebookresearch/Opacus-lab": "6d0b57fafeff6dbc93d83051f6ca58d46b4be3a3",
     "facebookresearch/OpenApps": "e50dca96162f61d1afc581ccaadb4e1e563d5977",
     "facebookresearch/OrienterNet": "0280b6e248046dc7d714801d7d0651a162fd5a63",
     "facebookresearch/PALM": "a745799995e1cf016782c68a93788583bc01eb3a",
@@ -1542,7 +1557,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T20:32:14+00:00",
+    "time": "2026-12-14T20:37:14+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1903,7 +1918,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T20:32:14.073912+00:00",
+  "last_run": "2026-12-14T20:37:14.898040+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3727,6 +3742,7 @@
     "pypi:comm": true,
     "pypi:compiler-gym": true,
     "pypi:complexpytorch": true,
+    "pypi:compressai": true,
     "pypi:compressed-tensors": true,
     "pypi:conda-pack": true,
     "pypi:confection": true,
@@ -4323,6 +4339,7 @@
     "pypi:nest-asyncio": true,
     "pypi:networkx": true,
     "pypi:neuralbench": true,
+    "pypi:neuralcompression": true,
     "pypi:neuralfetch": true,
     "pypi:neuralset": true,
     "pypi:neuraltrain": true,
@@ -10880,6 +10897,52 @@
         "cache",
         "v3",
         43
+      ]
+    ],
+    "facebookresearch/NeuralCompression/.github/workflows/build-and-test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        24
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        26
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        50
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        52
+      ]
+    ],
+    "facebookresearch/NeuralCompression/.github/workflows/publish-package.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        9
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        11
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "v1.4.2",
+        19
       ]
     ],
     "facebookresearch/OpenApps/.github/workflows/static.yml": [
