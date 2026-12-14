@@ -572,7 +572,11 @@
     "facebookresearch/Whac-A-Mole",
     "facebookresearch/WinQ",
     "facebookresearch/WorldPrediction",
-    "facebookresearch/XRM"
+    "facebookresearch/XRM",
+    "facebookresearch/ZeroSumEval",
+    "facebookresearch/abel",
+    "facebookresearch/abtest_opportunity_cost",
+    "facebookresearch/acs"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1143,7 +1147,11 @@
     "facebookresearch/Whac-A-Mole",
     "facebookresearch/WinQ",
     "facebookresearch/WorldPrediction",
-    "facebookresearch/XRM"
+    "facebookresearch/XRM",
+    "facebookresearch/ZeroSumEval",
+    "facebookresearch/abel",
+    "facebookresearch/abtest_opportunity_cost",
+    "facebookresearch/acs"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1477,6 +1485,10 @@
     "facebookresearch/WinQ": "222385e66a5795459623c6d3d1d17bd60503f599",
     "facebookresearch/WorldPrediction": "d0659efb69f45cb3da77629f7229dfbde04b395c",
     "facebookresearch/XRM": "5e90815250aedea546b9e17ffd5d7e0a7c34c20f",
+    "facebookresearch/ZeroSumEval": "4f0c2414603b969d37bb8731b219b674a3284289",
+    "facebookresearch/abel": "f02d5997155a27d587007b7df1969982bdaff6be",
+    "facebookresearch/abtest_opportunity_cost": "f566793ea73694f890344d9eb66c291f8c044a9b",
+    "facebookresearch/acs": "3d2a4c4af1ce6396b123f00edb05a2f13ca1613c",
     "facebookresearch/actionmesh": "9a08c8cd80b43900eb096e7c903fa4ea3982c4ec",
     "facebookresearch/ad_ranking_simulation": "d30c7b88e4add5b01add8c1c1baf7bb1b7a8e187",
     "facebookresearch/ads_model_kernel_library": "cdd7f669d582069651a7a1ce8522470efa08ee81",
@@ -1768,7 +1780,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T22:35:36+00:00",
+    "time": "2026-12-14T22:45:27+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2130,7 +2142,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T22:35:36.903357+00:00",
+  "last_run": "2026-12-14T22:45:27.809178+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -3975,6 +3987,7 @@
     "pypi:chardet": true,
     "pypi:charset-normalizer": true,
     "pypi:checklist": true,
+    "pypi:chess": true,
     "pypi:chex": true,
     "pypi:chgnet": true,
     "pypi:chromadb": true,
@@ -4113,6 +4126,7 @@
     "pypi:draccus": true,
     "pypi:dreamsim": true,
     "pypi:dscribe": true,
+    "pypi:dspy": true,
     "pypi:dtw-python": true,
     "pypi:duckduckgo-search": true,
     "pypi:e3nn": true,
@@ -5001,6 +5015,7 @@
     "pypi:pytest-random-order": true,
     "pypi:pytest-regressions": true,
     "pypi:pytest-rerunfailures": true,
+    "pypi:pytest-runner": true,
     "pypi:pytest-socket": true,
     "pypi:pytest-subprocess": true,
     "pypi:pytest-subtests": true,
@@ -5059,6 +5074,7 @@
     "pypi:qwen-omni-utils": true,
     "pypi:qwen-vl-utils": true,
     "pypi:ragas": true,
+    "pypi:random-word": true,
     "pypi:randomname": true,
     "pypi:rank-bm25": true,
     "pypi:rapidfuzz": true,
@@ -5240,6 +5256,7 @@
     "pypi:statsmodels": true,
     "pypi:stdlibs": true,
     "pypi:stock-indicators": true,
+    "pypi:stockfish": true,
     "pypi:stopes": true,
     "pypi:storage3": true,
     "pypi:strawberry-graphql": true,
@@ -6419,7 +6436,7 @@
   },
   "rule_stats": {},
   "scan_attempts": {
-    "facebookresearch/WearVox": 2
+    "facebookresearch/WearVox": 3
   },
   "scan_set_aside": {
     "facebookresearch/AcousticRooms": "2026-12-14",
@@ -12278,6 +12295,20 @@
         "setup-python",
         "v5",
         19
+      ]
+    ],
+    "facebookresearch/ZeroSumEval/.github/workflows/tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        13
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        15
       ]
     ],
     "facebookresearch/aepsych/.github/workflows/build-lint-test.yml": [
