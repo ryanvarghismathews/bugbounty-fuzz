@@ -457,7 +457,12 @@
     "facebookresearch/GridMarginalEmissions",
     "facebookresearch/Group-MATES",
     "facebookresearch/GuidedDistillation",
-    "facebookresearch/HalluLens"
+    "facebookresearch/HalluLens",
+    "facebookresearch/HighResolutionSettlementLayer",
+    "facebookresearch/HoneyBee_VLM",
+    "facebookresearch/ICRM",
+    "facebookresearch/IMGUR5K-Handwriting-Dataset",
+    "facebookresearch/InterHand2.6M"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -914,7 +919,12 @@
     "facebookresearch/GridMarginalEmissions",
     "facebookresearch/Group-MATES",
     "facebookresearch/GuidedDistillation",
-    "facebookresearch/HalluLens"
+    "facebookresearch/HalluLens",
+    "facebookresearch/HighResolutionSettlementLayer",
+    "facebookresearch/HoneyBee_VLM",
+    "facebookresearch/ICRM",
+    "facebookresearch/IMGUR5K-Handwriting-Dataset",
+    "facebookresearch/InterHand2.6M"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1074,10 +1084,15 @@
     "facebookresearch/GuidedDistillation": "b48f2a81578a763a93464daf3b1b1b69137edfae",
     "facebookresearch/HalluLens": "80307ac6bc9fd396a38b7a0de4196b931611b728",
     "facebookresearch/HighResCanopyHeight": "84971392fb3a017e53d19e28ee0409d0de5d5d61",
+    "facebookresearch/HighResolutionSettlementLayer": "a594d71cdb5b34a8506e4f27f681cb969cec58dd",
     "facebookresearch/HolisticTraceAnalysis": "6bdc67c9cabf4ed73b380d50d7c1b04d5991b71a",
+    "facebookresearch/HoneyBee_VLM": "987a1cba97a496c3f9ad43ade65c4504a4428ce0",
     "facebookresearch/HyperAgents": "59a68f672dfb92c74aeb7e61535d776fb36e172d",
+    "facebookresearch/ICRM": "f021278733e346a405e5c5ae7ebd8ecea2670e48",
+    "facebookresearch/IMGUR5K-Handwriting-Dataset": "756a9ac9ed5201345661e1d9b7a5eb53502b97d5",
     "facebookresearch/ImageBind": "53680b02d7e37b19b124fa37bae4b6c98c38f5be",
     "facebookresearch/IntPhys2": "7f3f589b81168049c6330d077976ac4e76ef7d46",
+    "facebookresearch/InterHand2.6M": "5d0e456f2345ef524bf71374141fbf3e11dd93f8",
     "facebookresearch/InteractiveWorld": "40957c7243aa38ea8550d929dd3f10e99d8733d6",
     "facebookresearch/JEP-AV": "501631dcb373c1221bc8dbb48124bd361106eff7",
     "facebookresearch/Kats": "6eee3e74d61a10a117b6cac706bf68505a6c25fd",
@@ -1422,7 +1437,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T19:46:01+00:00",
+    "time": "2026-12-14T19:49:07+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1779,7 +1794,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T19:46:01.141951+00:00",
+  "last_run": "2026-12-14T19:49:07.434415+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
