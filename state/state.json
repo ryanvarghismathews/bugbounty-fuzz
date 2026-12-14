@@ -302,7 +302,9 @@
     "facebookincubator/metaroce",
     "facebookincubator/socket-lb",
     "facebookresearch/DeepFovea",
-    "facebookresearch/DeepHandMesh"
+    "facebookresearch/DeepHandMesh",
+    "facebookresearch/DeepRL-continuing-tasks",
+    "facebookresearch/DeepSDF"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -607,7 +609,9 @@
     "facebookresearch/DePALM",
     "facebookresearch/DeepConvexity",
     "facebookresearch/DeepFovea",
-    "facebookresearch/DeepHandMesh"
+    "facebookresearch/DeepHandMesh",
+    "facebookresearch/DeepRL-continuing-tasks",
+    "facebookresearch/DeepSDF"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -961,6 +965,8 @@
     "facebookresearch/DeepConvexity": "84daf4b90004a322b810f36eaf7510e5c0916916",
     "facebookresearch/DeepFovea": "bf36c2daf8f0cb351f2fdabbff17bc21caeff7ff",
     "facebookresearch/DeepHandMesh": "582b9f951dc255a41e9c826ee10b0361d13e5779",
+    "facebookresearch/DeepRL-continuing-tasks": "def090b876b1866a263834d88b174476b36b4216",
+    "facebookresearch/DeepSDF": "48c19b8d49ed5293da4edd7da8c3941444bc5cd7",
     "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
     "facebookresearch/FDC1004_CapacitiveSensing": "f2d5d38487315501d96cf158f0941e7cc6c67ed7",
@@ -1042,7 +1048,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 2,
-    "time": "2026-12-14T14:15:39+00:00",
+    "time": "2026-12-14T16:08:32+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1200,7 +1206,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-14T10:46:23Z",
-  "last_run": "2026-12-14T14:15:39.854325+00:00",
+  "last_run": "2026-12-14T16:08:32.312134+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
