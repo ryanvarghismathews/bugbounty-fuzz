@@ -98,17 +98,14 @@
     "facebookresearch/hot3d",
     "facebookresearch/SustainableConcrete",
     "facebookresearch/meshrcnn",
-    "facebookresearch/nymeria_dataset",
     "facebookresearch/param",
     "facebookresearch/swe-sweep",
     "facebookresearch/DRTK",
     "facebookresearch/GenIA",
     "facebookresearch/Generic-Grouping",
     "facebookresearch/Mini-Frontier-Lab",
-    "facebookresearch/OpenApps",
     "facebookresearch/aepsych",
     "facebookresearch/brain-perception-decoder",
-    "facebookresearch/exca",
     "facebookresearch/iopath",
     "facebookresearch/silk",
     "facebookresearch/sira",
@@ -142,8 +139,6 @@
     "facebookresearch/grog3d",
     "facebookresearch/hand_tracking_toolkit",
     "facebookresearch/laxe",
-    "facebookresearch/lean_kernel_verify",
-    "facebookresearch/logact",
     "facebookresearch/logbook",
     "facebookresearch/metamulti",
     "facebookresearch/modality-maturity-index",
@@ -175,7 +170,6 @@
     "facebookresearch/stereo-splat",
     "facebookresearch/stereo_crossinjection",
     "facebookresearch/surrogate",
-    "facebookresearch/surround",
     "facebookresearch/telephony-watermark-replay",
     "facebookresearch/textseal",
     "facebookresearch/veripy",
@@ -206,7 +200,6 @@
     "facebookresearch/nwm",
     "facebookresearch/swe-rl",
     "facebookresearch/EUPE",
-    "facebookresearch/Ego4d",
     "facebookresearch/Online-3DGS-Monocular",
     "facebookresearch/airs-bench",
     "facebookresearch/denoised_mdp",
@@ -388,7 +381,6 @@
     "facebookresearch/BinauralSDM",
     "facebookresearch/BioSkin",
     "facebookresearch/Brittlebench",
-    "facebookresearch/project_superdex",
     "facebookresearch/CASAL",
     "facebookresearch/CATransformers",
     "facebookresearch/CLOD-3DGS",
@@ -411,17 +403,10 @@
     "facebookresearch/DePALM",
     "facebookresearch/DeepRL-continuing-tasks",
     "facebookresearch/DejaVuOSS",
-    "facebookresearch/faiss",
-    "facebookresearch/fairchem",
     "facebookresearch/multimodal",
     "facebookresearch/recipes",
     "facebookresearch/mvdust3r",
     "facebookresearch/neuroai",
-    "facebookresearch/RAM",
-    "facebookresearch/atlas-lean",
-    "facebookresearch/spdl",
-    "facebookresearch/ArtRL",
-    "facebookresearch/agentbox",
     "facebookresearch/llm-speedrunner",
     "facebookresearch/DiT",
     "facebookresearch/DiffAvatar",
@@ -554,7 +539,12 @@
     "facebookresearch/ToMe",
     "facebookresearch/ToolVerifier",
     "facebookresearch/UHM",
-    "facebookresearch/UmeTrack"
+    "facebookresearch/UmeTrack",
+    "facebookresearch/faiss",
+    "facebookresearch/fairchem",
+    "facebookresearch/project_superdex",
+    "facebookresearch/Ego4d",
+    "facebookresearch/RAM"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1226,7 +1216,7 @@
     "facebookresearch/EGG": "54eb11c6b4ba3d3171811378f7ad7a117fa93a97",
     "facebookresearch/EUPE": "f6cdf04d82b97009941a27e9bed3ca17ac7e0366",
     "facebookresearch/EdgeTAM": "7711e012a30a2402c4eaab637bdb00a521302c91",
-    "facebookresearch/Ego4d": "4bd10ed40b4f8d8ad26344afc2c8526f7d1dedeb",
+    "facebookresearch/Ego4d": "cd00c26e6cc3059de310aa3da51ec65daa2cd810",
     "facebookresearch/EgoAVU": "15bd5bb8daf734f7450dd1ccb59454057fe30a0a",
     "facebookresearch/EgoBlur": "28133e56a98e11fcce591dcd1d502a45b09d8fab",
     "facebookresearch/EgoBody3M": "14d2cc9f6e816fea2d4d033557a9a10059126b8c",
@@ -1364,7 +1354,7 @@
     "facebookresearch/PyTorch-BigGraph": "6fccd3f572f530469fe97ee63669524c686bcc2a",
     "facebookresearch/Qinco": "5a324954d5c9b3700d4407d6cc24c3db6e52890e",
     "facebookresearch/RA-DIT": "754c76e159c3bc3c2134de355f113ee96c931a9a",
-    "facebookresearch/RAM": "b326286945415861e9cdb5c61ee60672f2b5b6c4",
+    "facebookresearch/RAM": "67e953aa642e3677163133af87395dec6897db42",
     "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks": "d4893f7a9aacdfee0fa025f17b443ea09b00a318",
     "facebookresearch/RPG_KDD2025": "7dcf95ce9e08601810efdd1c850ed6dada5f97c2",
     "facebookresearch/Radlibrary": "11536c48a3f95a60fe4ae5a5732f4246e8247924",
@@ -1710,8 +1700,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 5,
-    "time": "2026-12-14T21:37:43+00:00",
+    "semgrep_runs": 2,
+    "time": "2026-12-14T21:45:52+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1733,7 +1723,8 @@
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs",
     "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation",
     "facebookresearch/PSSL",
-    "facebookresearch/SSLForPDEs"
+    "facebookresearch/SSLForPDEs",
+    "facebookresearch/SelfCite"
   ],
   "issued": {
     "00e20f7abc2ac904": "reports/2026-12-13/F50_mmf_py.unsafe-deserialization_00e20f",
@@ -2071,8 +2062,18 @@
     "ff3be41b1be36cbe": "reports/2026-12-13/F22_map-anything_py.unsafe-deserialization_ff3be4",
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
-  "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T21:37:43.285392+00:00",
+  "last_push_seen": "2026-12-14T21:40:09Z",
+  "last_run": "2026-12-14T21:45:52.913410+00:00",
+  "org_list": {
+    "facebookresearch": {
+      "date": "2026-12-14",
+      "repos": 800,
+      "sources": {
+        "org": 800
+      },
+      "status": 200
+    }
+  },
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2300,7 +2301,6 @@
       "facebookresearch/RAM",
       "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks",
       "facebookresearch/RPG_KDD2025",
-      "facebookresearch/Radlibrary",
       "facebookresearch/ReAgent",
       "facebookresearch/Reality-Labs-Egocentric-ET",
       "facebookresearch/ReasonIR",
@@ -2354,7 +2354,6 @@
       "facebookresearch/UmeTrack",
       "facebookresearch/UnSAMFlow",
       "facebookresearch/UnStep",
-      "facebookresearch/UnifiedUncertaintyCalibration",
       "facebookresearch/VC-1K",
       "facebookresearch/VLM3",
       "facebookresearch/VLMDejaVu",
@@ -2419,7 +2418,6 @@
       "facebookresearch/ava-256",
       "facebookresearch/ax-paper",
       "facebookresearch/balance",
-      "facebookresearch/banmo",
       "facebookresearch/baspacho",
       "facebookresearch/bcos",
       "facebookresearch/bel-female-talker",
@@ -2448,6 +2446,7 @@
       "facebookresearch/co3d",
       "facebookresearch/cocktail_party_attack",
       "facebookresearch/coconut",
+      "facebookresearch/code-proof",
       "facebookresearch/collaborative-reasoner",
       "facebookresearch/community-alignment-dataset",
       "facebookresearch/composable-llm",
@@ -2528,7 +2527,6 @@
       "facebookresearch/embody-3d",
       "facebookresearch/emg2pose",
       "facebookresearch/emg2qwerty",
-      "facebookresearch/essim",
       "facebookresearch/estimate-level-adjustment",
       "facebookresearch/exca",
       "facebookresearch/factual_reasoning",
@@ -2560,6 +2558,7 @@
       "facebookresearch/fresco",
       "facebookresearch/fuxi",
       "facebookresearch/fvcore",
+      "facebookresearch/gate-delivery-control-replay",
       "facebookresearch/gcm",
       "facebookresearch/gen_dgrl",
       "facebookresearch/generalized-schrodinger-bridge-matching",
@@ -2613,7 +2612,9 @@
       "facebookresearch/large_concept_model",
       "facebookresearch/latent_dynamics",
       "facebookresearch/laxe",
+      "facebookresearch/lean-compcert",
       "facebookresearch/lean_kernel_verify",
+      "facebookresearch/leanified-hoare-logic",
       "facebookresearch/liger",
       "facebookresearch/lightplane",
       "facebookresearch/lilo",
@@ -2721,7 +2722,6 @@
       "facebookresearch/playtorch",
       "facebookresearch/poincare-embeddings",
       "facebookresearch/polymath",
-      "facebookresearch/pplbench",
       "facebookresearch/preference_discerning",
       "facebookresearch/pretraining-poisoning",
       "facebookresearch/prism",
@@ -2735,6 +2735,7 @@
       "facebookresearch/projectaria_tools",
       "facebookresearch/projectaria_unity_tools",
       "facebookresearch/prompt-siren",
+      "facebookresearch/proofcert",
       "facebookresearch/proxymate",
       "facebookresearch/pycls",
       "facebookresearch/pyrobot",
@@ -5482,7 +5483,7 @@
     "facebookresearch/ACT": "2026-12-07T13:15:50Z",
     "facebookresearch/ATEK": "2026-11-08T13:15:53Z",
     "facebookresearch/AmbiGUI": "2026-10-23T16:40:06Z",
-    "facebookresearch/ArtRL": "2026-12-14T14:31:10Z",
+    "facebookresearch/ArtRL": "2026-12-14T21:03:18Z",
     "facebookresearch/AugLy": "2026-12-09T01:38:37Z",
     "facebookresearch/AutoPartGen": "2026-06-28T17:19:20Z",
     "facebookresearch/CASAL": "2026-07-02T14:01:44Z",
@@ -5494,7 +5495,7 @@
     "facebookresearch/DigitalTwinCatalogue": "2026-12-09T20:24:21Z",
     "facebookresearch/DuoMo": "2026-07-17T23:05:56Z",
     "facebookresearch/E2E-SWE": "2026-10-28T17:54:32Z",
-    "facebookresearch/Ego4d": "2026-07-25T16:23:16Z",
+    "facebookresearch/Ego4d": "2026-12-14T19:57:46Z",
     "facebookresearch/EgoBlur": "2026-11-14T18:15:09Z",
     "facebookresearch/EgocentricUserAdaptation": "2026-07-24T15:09:02Z",
     "facebookresearch/EmoRES-TTS": "2026-10-01T08:53:06Z",
@@ -5530,7 +5531,7 @@
     "facebookresearch/MobileLLM": "2026-12-01T21:36:17Z",
     "facebookresearch/Omnistream": "2026-12-04T08:00:59Z",
     "facebookresearch/Online-3DGS-Monocular": "2026-10-20T09:14:12Z",
-    "facebookresearch/OpenApps": "2026-12-10T16:22:27Z",
+    "facebookresearch/OpenApps": "2026-12-14T20:29:54Z",
     "facebookresearch/OrienterNet": "2026-10-29T03:58:37Z",
     "facebookresearch/PALM": "2026-10-14T22:47:00Z",
     "facebookresearch/Pearl": "2026-12-08T13:14:39Z",
@@ -5540,7 +5541,7 @@
     "facebookresearch/ProvenChance": "2026-12-11T15:07:27Z",
     "facebookresearch/Qinco": "2026-07-17T22:56:59Z",
     "facebookresearch/RA-DIT": "2026-10-10T03:24:12Z",
-    "facebookresearch/RAM": "2026-12-14T15:37:43Z",
+    "facebookresearch/RAM": "2026-12-14T17:51:00Z",
     "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks": "2026-08-03T05:15:23Z",
     "facebookresearch/ReAgent": "2026-12-12T07:31:29Z",
     "facebookresearch/S-EMBER": "2026-07-08T05:30:21Z",
@@ -5569,14 +5570,14 @@
     "facebookresearch/ads_model_kernel_library": "2026-12-07T18:31:00Z",
     "facebookresearch/aepsych": "2026-11-18T02:04:14Z",
     "facebookresearch/agent-write-then-execute": "2026-12-03T13:54:37Z",
-    "facebookresearch/agentbox": "2026-12-14T16:19:04Z",
+    "facebookresearch/agentbox": "2026-12-14T17:33:01Z",
     "facebookresearch/ai4animationpy": "2026-10-24T13:47:11Z",
     "facebookresearch/airs-bench": "2026-10-10T04:16:44Z",
     "facebookresearch/ambient-authority-replay": "2026-12-05T00:43:06Z",
     "facebookresearch/any4": "2026-07-02T06:54:45Z",
     "facebookresearch/approval-decisions-replay": "2026-12-05T00:43:28Z",
     "facebookresearch/atlas": "2026-12-08T17:21:53Z",
-    "facebookresearch/atlas-lean": "2026-12-14T17:05:41Z",
+    "facebookresearch/atlas-lean": "2026-12-14T21:40:09Z",
     "facebookresearch/audioseal": "2026-12-11T15:48:26Z",
     "facebookresearch/autoformbench": "2026-11-15T05:30:27Z",
     "facebookresearch/balance": "2026-12-06T03:52:13Z",
@@ -5591,6 +5592,7 @@
     "facebookresearch/cdeets": "2026-12-03T21:29:58Z",
     "facebookresearch/clusterscope": "2026-09-22T04:39:49Z",
     "facebookresearch/coconut": "2026-07-02T08:17:30Z",
+    "facebookresearch/code-proof": "2026-12-14T21:20:29Z",
     "facebookresearch/compression_bench": "2026-12-10T14:31:14Z",
     "facebookresearch/content-seal": "2026-11-05T11:10:45Z",
     "facebookresearch/context-language-models": "2026-12-12T00:14:45Z",
@@ -5612,17 +5614,18 @@
     "facebookresearch/efm3d": "2026-11-08T13:14:01Z",
     "facebookresearch/egagent": "2026-12-02T19:30:40Z",
     "facebookresearch/egobabyvlm": "2026-11-06T19:44:42Z",
-    "facebookresearch/exca": "2026-12-07T12:24:53Z",
+    "facebookresearch/exca": "2026-12-14T17:12:16Z",
     "facebookresearch/factual_reasoning": "2026-09-01T23:01:59Z",
-    "facebookresearch/fairchem": "2026-12-14T15:22:21Z",
+    "facebookresearch/fairchem": "2026-12-14T19:33:23Z",
     "facebookresearch/fairseq2": "2026-11-19T15:00:23Z",
-    "facebookresearch/faiss": "2026-12-14T15:33:40Z",
+    "facebookresearch/faiss": "2026-12-14T21:03:19Z",
     "facebookresearch/fastgen": "2026-07-17T22:09:53Z",
     "facebookresearch/fbcddisgraph": "2026-12-03T21:15:35Z",
     "facebookresearch/fbcdgraph": "2026-12-03T21:14:20Z",
     "facebookresearch/fillerbuster": "2026-07-02T16:07:20Z",
     "facebookresearch/fuxi": "2026-12-02T00:59:19Z",
     "facebookresearch/fvcore": "2026-08-19T05:36:55Z",
+    "facebookresearch/gate-delivery-control-replay": "2026-12-14T19:03:29Z",
     "facebookresearch/gcm": "2026-12-04T03:19:45Z",
     "facebookresearch/generic-neuromotor-interface": "2026-11-23T21:36:12Z",
     "facebookresearch/gim": "2026-08-21T21:39:45Z",
@@ -5637,8 +5640,10 @@
     "facebookresearch/jailbreak-objectives": "2026-07-02T06:21:39Z",
     "facebookresearch/kernel_bench_verified": "2026-07-17T20:13:48Z",
     "facebookresearch/laxe": "2026-12-11T04:22:29Z",
-    "facebookresearch/lean_kernel_verify": "2026-12-13T02:01:51Z",
-    "facebookresearch/logact": "2026-12-12T06:47:30Z",
+    "facebookresearch/lean-compcert": "2026-12-11T17:22:03Z",
+    "facebookresearch/lean_kernel_verify": "2026-12-14T19:42:04Z",
+    "facebookresearch/leanified-hoare-logic": "2026-12-14T13:49:28Z",
+    "facebookresearch/logact": "2026-12-14T17:36:15Z",
     "facebookresearch/logbook": "2026-12-08T22:22:47Z",
     "facebookresearch/loopmap": "2026-12-11T14:59:26Z",
     "facebookresearch/luxremix-dataset": "2026-09-24T17:22:16Z",
@@ -5666,7 +5671,7 @@
     "facebookresearch/mvdust3r": "2026-12-14T16:08:53Z",
     "facebookresearch/neuroai": "2026-12-14T15:41:57Z",
     "facebookresearch/nevergrad": "2026-12-02T17:38:28Z",
-    "facebookresearch/nymeria_dataset": "2026-12-09T20:21:11Z",
+    "facebookresearch/nymeria_dataset": "2026-12-14T18:15:20Z",
     "facebookresearch/ocean": "2026-12-10T22:10:01Z",
     "facebookresearch/omnifacerig": "2026-11-13T17:04:45Z",
     "facebookresearch/optimizers": "2026-10-23T23:42:31Z",
@@ -5676,7 +5681,7 @@
     "facebookresearch/pippo": "2026-07-02T11:17:08Z",
     "facebookresearch/pixio": "2026-08-21T18:53:31Z",
     "facebookresearch/prism": "2026-12-02T18:08:27Z",
-    "facebookresearch/project_superdex": "2026-12-14T12:19:22Z",
+    "facebookresearch/project_superdex": "2026-12-14T21:29:57Z",
     "facebookresearch/projectaria-plugins": "2026-12-10T22:51:22Z",
     "facebookresearch/projectaria_eyetracking": "2026-11-06T15:46:03Z",
     "facebookresearch/projectaria_gen2_pilot_dataset": "2026-12-02T03:18:38Z",
@@ -5685,6 +5690,7 @@
     "facebookresearch/projectaria_tools": "2026-12-11T02:41:47Z",
     "facebookresearch/projectaria_unity_tools": "2026-07-10T16:51:00Z",
     "facebookresearch/prompt-siren": "2026-07-24T10:55:58Z",
+    "facebookresearch/proofcert": "2026-12-14T21:20:40Z",
     "facebookresearch/proxymate": "2026-10-11T00:37:53Z",
     "facebookresearch/pytorch3d": "2026-12-04T16:50:01Z",
     "facebookresearch/pytorchvideo": "2026-10-16T17:09:48Z",
@@ -5712,7 +5718,7 @@
     "facebookresearch/sixthview_benchmark": "2026-12-11T05:16:08Z",
     "facebookresearch/sol": "2026-08-09T17:45:14Z",
     "facebookresearch/sparse-delta-memory": "2026-12-02T22:11:56Z",
-    "facebookresearch/spdl": "2026-12-14T17:04:49Z",
+    "facebookresearch/spdl": "2026-12-14T21:37:24Z",
     "facebookresearch/sphere-encoder": "2026-12-04T16:15:35Z",
     "facebookresearch/spider": "2026-11-21T02:31:34Z",
     "facebookresearch/spidr": "2026-12-06T21:08:45Z",
@@ -5722,7 +5728,7 @@
     "facebookresearch/stereo_crossinjection": "2026-11-18T12:33:31Z",
     "facebookresearch/stopes": "2026-08-16T05:06:26Z",
     "facebookresearch/surrogate": "2026-11-15T21:11:55Z",
-    "facebookresearch/surround": "2026-12-11T15:49:36Z",
+    "facebookresearch/surround": "2026-12-14T20:13:32Z",
     "facebookresearch/svinfer": "2026-09-01T11:02:08Z",
     "facebookresearch/swe-sweep": "2026-12-06T19:06:07Z",
     "facebookresearch/telephony-watermark-replay": "2026-12-08T17:37:33Z",
@@ -5805,9 +5811,9 @@
     "facebookresearch/E2E-SWE": 6,
     "facebookresearch/EUPE": 7,
     "facebookresearch/EdgeTAM": 11,
-    "facebookresearch/Ego4d": 7,
+    "facebookresearch/Ego4d": 19,
     "facebookresearch/EgoAVU": 0,
-    "facebookresearch/EgoBlur": 16,
+    "facebookresearch/EgoBlur": 10,
     "facebookresearch/EgoBody3M": 0,
     "facebookresearch/EgoToM": 0,
     "facebookresearch/EgocentricUserAdaptation": 0,
@@ -5998,7 +6004,7 @@
     "facebookresearch/bouquet": 12,
     "facebookresearch/boxer": 20,
     "facebookresearch/brain-perception-decoder": 13,
-    "facebookresearch/brain2qwerty": 22,
+    "facebookresearch/brain2qwerty": 23,
     "facebookresearch/ca_body": 0,
     "facebookresearch/capi": 6,
     "facebookresearch/cca-swebench": 0,
@@ -6009,6 +6015,7 @@
     "facebookresearch/co-tracker": 32,
     "facebookresearch/co3d": 12,
     "facebookresearch/coconut": 21,
+    "facebookresearch/code-proof": 12,
     "facebookresearch/collaborative-reasoner": 1,
     "facebookresearch/community-alignment-dataset": 0,
     "facebookresearch/compression_bench": 12,
@@ -6088,6 +6095,7 @@
     "facebookresearch/fresco": 0,
     "facebookresearch/fuxi": 12,
     "facebookresearch/fvcore": 26,
+    "facebookresearch/gate-delivery-control-replay": 12,
     "facebookresearch/gcm": 15,
     "facebookresearch/generic-neuromotor-interface": 15,
     "facebookresearch/gim": 0,
@@ -6126,7 +6134,9 @@
     "facebookresearch/large_concept_model": 27,
     "facebookresearch/latent_dynamics": 0,
     "facebookresearch/laxe": 12,
+    "facebookresearch/lean-compcert": 17,
     "facebookresearch/lean_kernel_verify": 12,
+    "facebookresearch/leanified-hoare-logic": 12,
     "facebookresearch/liger": 0,
     "facebookresearch/lightplane": 2,
     "facebookresearch/lilo": 0,
@@ -6216,6 +6226,7 @@
     "facebookresearch/projectaria_tools": 22,
     "facebookresearch/projectaria_unity_tools": 0,
     "facebookresearch/prompt-siren": 0,
+    "facebookresearch/proofcert": 17,
     "facebookresearch/proxymate": 6,
     "facebookresearch/pytorch3d": 47,
     "facebookresearch/pytorchvideo": 39,
@@ -6308,7 +6319,7 @@
     "facebookresearch/uco3d": 16,
     "facebookresearch/unibench": 2,
     "facebookresearch/unity": 0,
-    "facebookresearch/universal-brain": 31,
+    "facebookresearch/universal-brain": 32,
     "facebookresearch/univlg": 1,
     "facebookresearch/vector_db_id_compression": 0,
     "facebookresearch/veripy": 12,
@@ -6434,7 +6445,7 @@
     "facebookresearch/atlas-lean/.github/workflows/bump-cache.yml": "77740981f8a7325476276611a7d3bfb65b152340",
     "facebookresearch/atlas-lean/.github/workflows/bump-guard.yml": "deb9f08905da764bcc7b2783fd261333f3d9e1f1",
     "facebookresearch/atlas-lean/.github/workflows/bump-pinned-release.yml": "962dc665c09abee3d1fb7c472f60893618798dd2",
-    "facebookresearch/atlas-lean/.github/workflows/ci.yml": "3cae18fdf4ffb45a401698aa6a80bfc6ee04b6af",
+    "facebookresearch/atlas-lean/.github/workflows/ci.yml": "4889eb0598670479caa5ca8310315da26cefd3f8",
     "facebookresearch/atlas-lean/.github/workflows/graph-sync.yml": "78d9ecefade8c8dc18fd73f2525c8b22f7098b78",
     "facebookresearch/atlas-lean/.github/workflows/public-references.yml": "a2c6c1f184a193bb11a3ba65fde19a88c0728cad",
     "facebookresearch/atlas-lean/.github/workflows/source-diagnostics.yml": "c019f6556c24a0c7745dd6ab83b16450a65b9067",
@@ -6454,6 +6465,7 @@
     "facebookresearch/clusterscope/.github/workflows/ci.yml": "04d96ebc9fe26b6d3efea9d87afddb649dda7baf",
     "facebookresearch/clusterscope/.github/workflows/deploy-docs.yml": "3eccda0b1e3f7fdbaa03b9d3d23276cbce867312",
     "facebookresearch/clusterscope/.github/workflows/release.yml": "27b1417937ac8fb7f9f63ee427eafebadd0f6f1a",
+    "facebookresearch/code-proof/.github/workflows/skill.yml": "ab0528265a7394093fbc5a290f2924564cc722f7",
     "facebookresearch/compression_bench/.github/workflows/pages.yml": "ebf686df9c415bf3129edab275cd0767359ebdad",
     "facebookresearch/compression_bench/.github/workflows/test.yml": "895a54affdbea41c0dfd3c79a9e12549b11e8c8d",
     "facebookresearch/content-seal/.github/workflows/ci.yml": "4bde34e9a79252df342b364f419c27d73f36fd3b",
@@ -6531,6 +6543,7 @@
     "facebookresearch/faiss/.github/workflows/update-doxygen.yml": "64d9435b5f96c04b6c07e786b68b1e9f6f1947f2",
     "facebookresearch/fuxi/.github/workflows/ci.yml": "bf267e755cd4faa9a1a7844b725bde5e12be182c",
     "facebookresearch/fvcore/.github/workflows/workflow.yml": "c09b1847db450edc0097cc8ea73c04c6f29980f3",
+    "facebookresearch/gate-delivery-control-replay/.github/workflows/reader.yml": "bcdc759a759dec641fc6e59db75d85a6a6ec3cbc",
     "facebookresearch/gcm/.github/workflows/claude.yml": "654cb722ae6488f33299c9433a78dc0bb87c0c15",
     "facebookresearch/gcm/.github/workflows/deploy_docs.yml": "e8e9d0b4e15b17ed89050eaf625a2b62c1638be5",
     "facebookresearch/gcm/.github/workflows/docker.yml": "1055ccb258ff13a9575aa73378a4ddffc516b43f",
@@ -6545,7 +6558,9 @@
     "facebookresearch/hace/.github/workflows/ci.yml": "341480510a4126c8924c168f462fd69372e3792b",
     "facebookresearch/hand_tracking_toolkit/.github/workflows/python-app.yml": "df9d2867ab811ca093af9baea8626477135d25f4",
     "facebookresearch/hot3d/.github/workflows/build-and-test-pixi.yml": "6bca5321c68ffb932de72a44744ee74b8fad1863",
+    "facebookresearch/lean-compcert/.github/workflows/ci.yml": "0c4fabfa72207c92fe0782bf5e43935719c4a684",
     "facebookresearch/lean_kernel_verify/.github/workflows/ci.yml": "5752863f5037060744982d48a9debc5f0126c360",
+    "facebookresearch/leanified-hoare-logic/.github/workflows/ci.yml": "739861773c4f1e012f663c5e84e8f955b2efc719",
     "facebookresearch/logact/.github/workflows/macos-release.yml": "a446a5608c9430160ff18df7e1cf333f56d6cf73",
     "facebookresearch/logact/.github/workflows/publish-stable-release.yml": "449dc114b5522600c838417585f2326b2e0c668e",
     "facebookresearch/logact/.github/workflows/rust.yml": "42061e9f612e662f70db306e9481ab0cfe211c72",
@@ -6618,6 +6633,7 @@
     "facebookresearch/projectaria_tools/.github/workflows/test-for-build-wheels.yml": "e6a65ce8ae68c4953a5a92449a82d9f04a00735c",
     "facebookresearch/prompt-siren/.github/workflows/ci.yml": "25e7e9119a17cef5039b7170aab3bedaabff1876",
     "facebookresearch/prompt-siren/.github/workflows/publish.yml": "803c4c56d828da12ed13bdcecb078f17e6ec2591",
+    "facebookresearch/proofcert/.github/workflows/ci.yml": "3ea340ed773256909b88abe48094c484297e7853",
     "facebookresearch/proxymate/.github/workflows/ci.yml": "98df755951d4e0786a38b98645d6aaa68afe2944",
     "facebookresearch/proxymate/.github/workflows/docs.yml": "36a571a98fc95733a7708f02543ecc1292d8c4bf",
     "facebookresearch/proxymate/.github/workflows/publish-to-pypi.yml": "daec2f6402f7c0c9c8fa3f2cfb38a37233f57aaf",
@@ -12847,85 +12863,79 @@
         "actions",
         "checkout",
         "3d3c42e5aac5ba805825da76410c181273ba90b1",
-        37
+        39
       ],
       [
         "actions",
         "setup-node",
         "249970729cb0ef3589644e2896645e5dc5ba9c38",
-        67
+        69
       ],
       [
         "astral-sh",
         "setup-uv",
         "c771a70e6277c0a99b617c7a806ffedaca235ff9",
-        84
+        86
       ],
       [
         "actions",
         "checkout",
         "3d3c42e5aac5ba805825da76410c181273ba90b1",
-        143
+        145
       ],
       [
         "actions",
         "checkout",
         "3d3c42e5aac5ba805825da76410c181273ba90b1",
-        156
+        158
       ],
       [
         "astral-sh",
         "setup-uv",
         "c771a70e6277c0a99b617c7a806ffedaca235ff9",
-        170
+        172
       ],
       [
         "actions",
         "checkout",
         "3d3c42e5aac5ba805825da76410c181273ba90b1",
-        251
+        253
       ],
       [
         "actions",
         "checkout",
         "3d3c42e5aac5ba805825da76410c181273ba90b1",
-        311
+        319
       ],
       [
         "actions",
         "cache",
         "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-        389
+        397
       ],
       [
         "actions",
         "cache",
         "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-        414
+        422
       ],
       [
         "actions",
         "cache",
         "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-        470
+        478
       ],
       [
         "actions",
         "cache",
         "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-        497
+        505
       ],
       [
         "actions",
         "cache",
         "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-        560
-      ],
-      [
-        "actions",
-        "cache",
-        "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
-        567
+        578
       ],
       [
         "actions",
@@ -12935,9 +12945,15 @@
       ],
       [
         "actions",
+        "cache",
+        "55cc8345863c7cc4c66a329aec7e433d2d1c52a9",
+        603
+      ],
+      [
+        "actions",
         "upload-artifact",
         "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
-        604
+        622
       ]
     ],
     "facebookresearch/atlas-lean/.github/workflows/graph-sync.yml": [
@@ -13545,6 +13561,20 @@
         "action-gh-release",
         "v2",
         40
+      ]
+    ],
+    "facebookresearch/code-proof/.github/workflows/skill.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        15
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "v6",
+        16
       ]
     ],
     "facebookresearch/compression_bench/.github/workflows/pages.yml": [
@@ -15595,6 +15625,20 @@
         16
       ]
     ],
+    "facebookresearch/gate-delivery-control-replay/.github/workflows/reader.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        10
+      ],
+      [
+        "actions",
+        "setup-python",
+        "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0",
+        13
+      ]
+    ],
     "facebookresearch/gcm/.github/workflows/claude.yml": [
       [
         "actions",
@@ -16279,12 +16323,46 @@
         50
       ]
     ],
+    "facebookresearch/lean-compcert/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        19
+      ],
+      [
+        "leanprover",
+        "lean-action",
+        "v1",
+        23
+      ]
+    ],
     "facebookresearch/lean_kernel_verify/.github/workflows/ci.yml": [
       [
         "actions",
         "checkout",
         "v7",
         29
+      ]
+    ],
+    "facebookresearch/leanified-hoare-logic/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        23
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        33
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        49
       ]
     ],
     "facebookresearch/logact/.github/workflows/macos-release.yml": [
@@ -18872,6 +18950,32 @@
         "setup-uv",
         "v7",
         24
+      ]
+    ],
+    "facebookresearch/proofcert/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        22
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        28
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        73
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        77
       ]
     ],
     "facebookresearch/proxymate/.github/workflows/ci.yml": [
