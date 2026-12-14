@@ -728,3 +728,30 @@ class Backlog(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class CondaListNotPip(unittest.TestCase):
+    MMCSG = ["omegaconf", "hydra-core", "pytorch", "pytorch-cuda=12.1", "torchaudio", "pysoundfile",
+             "sentencepiece", "pybind11", "folly==2024.02.12.00", "eigen==3.4.0", "icu", "glog==0.6.0"]
+
+    def test_lone_equals_stops_pip(self):
+        from scanner.depconf import requirements_problem as rp
+        self.assertEqual(rp(self.MMCSG), (4, "pytorch-cuda=12.1"))
+        for bad in ("a=1", "a=>1", "a =1.0"):
+            self.assertIsNotNone(rp([bad]), bad)
+
+    def test_valid_operators_still_read(self):
+        from scanner.depconf import requirements_problem as rp
+        for ok in ("a==1", "a>=1,<2", "a ~= 1.0", "a===1", "a<2", "a>1", "a<=1", "a!=1", "a==1.*",
+                   "a (>=1.0)", "a[x]==1; python_version<'3.9'", "a; sys_platform=='linux'",
+                   "a==1 --hash=sha256:ab", "a @ https://x/y.whl", "numpy", "install==1.3.5"):
+            self.assertIsNone(rp([ok]), ok)
+
+    def test_conda_list_gives_no_names(self):
+        from scanner.depconf import _python_deps
+        d = Path(tempfile.mkdtemp())
+        (d / "requirements.txt").write_text("\n".join(self.MMCSG) + "\n")
+        self.assertEqual(_python_deps(d, "requirements.txt"), ([], False))
+        (d / "requirements.txt").write_text("hydra-core==1.3.2\ninstall==1.3.5\n")
+        names = [n for n, _ in _python_deps(d, "requirements.txt")[0]]
+        self.assertIn("install", names)

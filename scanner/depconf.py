@@ -64,7 +64,10 @@ def npm_scope_exists(scope: str) -> bool | None:
 
 
 # a requirement line pip accepts: name, optional [extras], then a version, marker or "@ url"
-_PIP_REQ_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?\s*(\[[^\]]*\])?\s*(\(?\s*[<>=!~].*|;.*|@.*)?$")
+# The version operator must be one pip knows: a lone "=" (conda's "pytorch-cuda=12.1") makes pip
+# stop on the whole file (Dec 14: facebookresearch/MMCSG's conda list was read as a pip file).
+_PIP_REQ_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?\s*(\[[^\]]*\])?\s*"
+                         r"(\(?\s*(?:===|==|!=|<=|>=|~=|<(?!=)|>(?!=))\s*[^<>=!~\s,;]*\S*.*|;.*|@.*)?$")
 _ABS_FILE_RE = re.compile(r"@\s*file:///", re.I)
 _PIP_PATHLIKE = ("-", ".", "/", "~", "git+", "hg+", "svn+", "bzr+", "http:", "https:", "file:")
 
