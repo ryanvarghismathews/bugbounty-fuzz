@@ -437,7 +437,12 @@
     "facebookresearch/EgoToM",
     "facebookresearch/EgoVLPv2",
     "facebookresearch/EgocentricUserAdaptation",
-    "facebookresearch/EvalFactsheets"
+    "facebookresearch/EvalFactsheets",
+    "facebookresearch/EvalGIM",
+    "facebookresearch/Evariste",
+    "facebookresearch/ExploreToM",
+    "facebookresearch/FAMBench",
+    "facebookresearch/FLSim"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -874,7 +879,12 @@
     "facebookresearch/EgoToM",
     "facebookresearch/EgoVLPv2",
     "facebookresearch/EgocentricUserAdaptation",
-    "facebookresearch/EvalFactsheets"
+    "facebookresearch/EvalFactsheets",
+    "facebookresearch/EvalGIM",
+    "facebookresearch/Evariste",
+    "facebookresearch/ExploreToM",
+    "facebookresearch/FAMBench",
+    "facebookresearch/FLSim"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -900,7 +910,10 @@
     "a9eb2c251f685deaec78170b50974db2a5d319c8",
     "aa835027984811ef59b5797586fd97ec3bf24c64",
     "df96a3c6db7eb57a2303da85e236d091d97fbba9",
-    "fc4a48e273a1b765f5abc37bc4a573d85943b985"
+    "fc4a48e273a1b765f5abc37bc4a573d85943b985",
+    "a19cb0361ea979a727c5ebe040110fd21d09ce08",
+    "4979d18d12b12f9924059cc005c4293729dc2465",
+    "dad346e03e098e2f701df7843e7c26f5a4ad7815"
   ],
   "heads": {
     "facebook/facebook.github.io": "9edb7118e7a371fe1a753de4cdbf4ccd28e26242",
@@ -999,8 +1012,13 @@
     "facebookresearch/EgocentricUserAdaptation": "50d6837bd1301359eec7f8a26631ace304226098",
     "facebookresearch/EmoRES-TTS": "45e2e1024364fac0e9dfcc8a24f2ac4f0ad7c5c7",
     "facebookresearch/EvalFactsheets": "f8675844a5501d49e07a82c046c5260c8218094d",
+    "facebookresearch/EvalGIM": "d1c86f2089381d7e470ce43308174a6eff08f198",
+    "facebookresearch/Evariste": "ef43511f2d234bcb28e380388b8fe0d06a4d93a7",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
+    "facebookresearch/ExploreToM": "6a9372870ddc1c7b9b9ce1f3ee1641dbbdb56760",
     "facebookresearch/EyefulTower": "06a01a4915afc872b893c20a025a0e14598c8478",
+    "facebookresearch/FAMBench": "24702680c827e97b269d20e3b7becf62f0b66cc4",
+    "facebookresearch/FLSim": "7311f2db471f89f14a0c8c9ea1c9584171677f5a",
     "facebookresearch/FaceMap": "a37460af47fa4908965be5e0fd9541a9eba263ca",
     "facebookresearch/Flow-World-Models": "c15062509c509284848a344f07364562673f0e0b",
     "facebookresearch/FlowDec": "26ec106281f061a720e0399b0edfd3c3c020d7ab",
@@ -1358,8 +1376,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 4,
-    "time": "2026-12-14T19:28:09+00:00",
+    "semgrep_runs": 5,
+    "time": "2026-12-14T19:34:34+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1716,7 +1734,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T19:28:09.056795+00:00",
+  "last_run": "2026-12-14T19:34:34.009064+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2961,6 +2979,9 @@
     "npm:@typescript-eslint/eslint-plugin": true,
     "npm:@typescript-eslint/parser": true,
     "npm:@vitejs/plugin-react": true,
+    "npm:@vue/cli-plugin-babel": true,
+    "npm:@vue/cli-plugin-eslint": true,
+    "npm:@vue/cli-service": true,
     "npm:@xyflow/react": true,
     "npm:alert": true,
     "npm:alpha-sort": true,
@@ -2986,6 +3007,7 @@
     "npm:bun-types": true,
     "npm:camelcase": true,
     "npm:case-sensitive-paths-webpack-plugin": true,
+    "npm:chart.js": true,
     "npm:class-variance-authority": true,
     "npm:classnames": true,
     "npm:clone": true,
@@ -2993,6 +3015,7 @@
     "npm:com.unity.nuget.newtonsoft-json": true,
     "npm:cookie-parser": true,
     "npm:copy-webpack-plugin": true,
+    "npm:core-js": true,
     "npm:cors": true,
     "npm:crypto-hash": true,
     "npm:css-loader": true,
@@ -3038,6 +3061,7 @@
     "npm:eslint-plugin-reactotron": true,
     "npm:eslint-plugin-simple-import-sort": true,
     "npm:eslint-plugin-unused-imports": true,
+    "npm:eslint-plugin-vue": true,
     "npm:esmify": true,
     "npm:expo": true,
     "npm:expo-asset": true,
@@ -3299,6 +3323,12 @@
     "npm:vite-plugin-relay": true,
     "npm:vite-plugin-stylex-dev": true,
     "npm:vitest": true,
+    "npm:vue": true,
+    "npm:vue-chartjs": true,
+    "npm:vue-code-highlight": true,
+    "npm:vue-highlight": true,
+    "npm:vue-simple-suggest": true,
+    "npm:vue-template-compiler": true,
     "npm:wavesurfer-react": true,
     "npm:wavesurfer.js": true,
     "npm:web-vitals": true,
@@ -3977,6 +4007,7 @@
     "pypi:moto": true,
     "pypi:moviepy": true,
     "pypi:mpi4py": true,
+    "pypi:mpld3": true,
     "pypi:mpmath": true,
     "pypi:ms-swift": true,
     "pypi:msal": true,
@@ -4107,6 +4138,7 @@
     "pypi:onnxruntime": true,
     "pypi:onnxruntime-gpu": true,
     "pypi:onnxscript": true,
+    "pypi:opacus": true,
     "pypi:open-clip-torch": true,
     "pypi:open3d": true,
     "pypi:openai": true,
@@ -4160,6 +4192,7 @@
     "pypi:pandocfilters": true,
     "pypi:parameterized": true,
     "pypi:paramiko": true,
+    "pypi:paretoset": true,
     "pypi:parse": true,
     "pypi:parso": true,
     "pypi:partial-json-parser": true,
@@ -4201,6 +4234,7 @@
     "pypi:playwright": true,
     "pypi:plotly": true,
     "pypi:pluggy": true,
+    "pypi:ply": true,
     "pypi:plyfile": true,
     "pypi:point-cloud-utils": true,
     "pypi:polars": true,
@@ -4316,6 +4350,7 @@
     "pypi:pymomentum-cpu": true,
     "pypi:pymomentum-gpu": true,
     "pypi:pymongo": true,
+    "pypi:pympler": true,
     "pypi:pymunk": true,
     "pypi:pynndescent": true,
     "pypi:pynput": true,
@@ -4730,6 +4765,7 @@
     "pypi:tree-sitter-python": true,
     "pypi:tree-sitter-ruby": true,
     "pypi:tree-sitter-rust": true,
+    "pypi:treetable": true,
     "pypi:triangle": true,
     "pypi:trimesh": true,
     "pypi:triton": true,
@@ -4806,6 +4842,7 @@
     "pypi:wadllib": true,
     "pypi:wandb": true,
     "pypi:wandb-utils": true,
+    "pypi:warcio": true,
     "pypi:warp-lang": true,
     "pypi:wasabi": true,
     "pypi:wasmtime": true,
@@ -4855,6 +4892,7 @@
     "pypi:yarl": true,
     "pypi:ydata-profiling": true,
     "pypi:yellowbrick": true,
+    "pypi:youtokentome": true,
     "pypi:yt-dlp": true,
     "pypi:z3-solver": true,
     "pypi:zarr": true,
@@ -9784,6 +9822,20 @@
         "gh-action-pypi-publish",
         "release/v1",
         97
+      ]
+    ],
+    "facebookresearch/FLSim/.github/workflows/python-publish.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        16
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        18
       ]
     ],
     "facebookresearch/Free-Range-Gaussians/.github/workflows/ci.yml": [
