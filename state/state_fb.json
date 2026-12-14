@@ -246,7 +246,11 @@
     "facebookresearch/ad_ranking_simulation",
     "facebookresearch/bel-female-talker",
     "facebookresearch/best-n-selection-video-reasoning",
-    "facebookresearch/capi"
+    "facebookresearch/capi",
+    "facebookresearch/clusterscope",
+    "facebookresearch/early_stage_retrieval",
+    "facebookresearch/egobabyvlm",
+    "facebookresearch/gslm2"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -495,7 +499,11 @@
     "facebookresearch/ad_ranking_simulation",
     "facebookresearch/bel-female-talker",
     "facebookresearch/best-n-selection-video-reasoning",
-    "facebookresearch/capi"
+    "facebookresearch/capi",
+    "facebookresearch/clusterscope",
+    "facebookresearch/early_stage_retrieval",
+    "facebookresearch/egobabyvlm",
+    "facebookresearch/gslm2"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -618,6 +626,7 @@
     "facebookresearch/brain2qwerty": "5f9889621d0df391c5aab37c996683d308e6e926",
     "facebookresearch/capi": "98b4fa17ee8eec8810c17022df9a27a44845368b",
     "facebookresearch/cdeets": "a3a7bed9d3c296ecb3444b650d57ae4c2836df2d",
+    "facebookresearch/clusterscope": "f587f6bd06f0366649d78eead66e3d140fbdb948",
     "facebookresearch/co-tracker": "82e02e8029753ad4ef13cf06be7f4fc5facdda4d",
     "facebookresearch/co3d": "eb51d7583c56ff23dc918d9deafee50f4d8178c3",
     "facebookresearch/coconut": "27273cb8cca4bb763c041a63b036d0c3b7cbbb48",
@@ -633,9 +642,11 @@
     "facebookresearch/dinov3": "6876159a11b4df116f30f667f8c9888617df0751",
     "facebookresearch/dlrm": "9bc1bc3602aea22afad3206910cec50f2dbe7364",
     "facebookresearch/drzero": "98c4a6dd2495e85d8b4d947ab4c030e540c922c5",
+    "facebookresearch/early_stage_retrieval": "c67bf0b8c659f72b3655b729bf4a3bbd95e15d3d",
     "facebookresearch/eb_jepa": "966e61e9285b3a876f49b9774e9720d9a99a7925",
     "facebookresearch/efm3d": "62e8534eccd5a9030b70103b8a0d9e4f4117426c",
     "facebookresearch/egagent": "a3081e7228522a8dd221dcf5f38ee7da7613d6fd",
+    "facebookresearch/egobabyvlm": "0071ef4047afdf0a533f50bec63c9f9a79deda19",
     "facebookresearch/exca": "8b3c8235a441871d708f4ef5b62e725acd1a0e88",
     "facebookresearch/fairchem": "6381b38e6406c9581e1abafdd3fbc9f6f100956f",
     "facebookresearch/fairo": "0a01a7fa7a7c65b2f9a3aebf5e79040940daf9d2",
@@ -650,6 +661,7 @@
     "facebookresearch/gcm": "c8c45884bc7b7d4ad120bd6ce42a1c3f07e6b261",
     "facebookresearch/generic-neuromotor-interface": "4fdef8fa6b9f95528ff600c4c55943ae481fa2a4",
     "facebookresearch/grog3d": "0522624e62ed656937bc6124c1ad338ef4ed14f0",
+    "facebookresearch/gslm2": "e3020fe804075c6e17a22aa78c566f6ac7891c77",
     "facebookresearch/habitat-lab": "0fb6f43ffe806a8088a171b036336c093bcf604e",
     "facebookresearch/hand_tracking_toolkit": "a22c3a1e4561b3c15ad097fe97611f96025081a0",
     "facebookresearch/hiera": "b12b842542ee5c757fcfec8c41f6b56fcbe89b65",
@@ -780,7 +792,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T02:53:02+00:00",
+    "time": "2026-12-14T03:06:06+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1131,7 +1143,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-14T02:53:02.728470+00:00",
+  "last_run": "2026-12-14T03:06:06.047318+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2852,6 +2864,7 @@
     "pypi:diffusers": true,
     "pypi:dill": true,
     "pypi:dirhash": true,
+    "pypi:discophon": true,
     "pypi:diskcache": true,
     "pypi:diso": true,
     "pypi:distilabel": true,
@@ -3316,6 +3329,7 @@
     "pypi:openai": true,
     "pypi:openai-clip": true,
     "pypi:openai-harmony": true,
+    "pypi:openai-whisper": true,
     "pypi:openapi-spec-validator": true,
     "pypi:opencv-contrib-python": true,
     "pypi:opencv-contrib-python-headless": true,
@@ -3656,6 +3670,7 @@
     "pypi:spaces": true,
     "pypi:spacy": true,
     "pypi:spconv-cu121": true,
+    "pypi:speech-map": true,
     "pypi:speechbrain": true,
     "pypi:sphinx": true,
     "pypi:sphinx-autoapi": true,
@@ -3802,6 +3817,7 @@
     "pypi:twine": true,
     "pypi:typeguard": true,
     "pypi:typer": true,
+    "pypi:types-click": true,
     "pypi:types-editdistance": true,
     "pypi:types-pillow": true,
     "pypi:types-psutil": true,
@@ -3817,6 +3833,7 @@
     "pypi:typing-extensions": true,
     "pypi:typing-inspect": true,
     "pypi:typing-inspection": true,
+    "pypi:typos": true,
     "pypi:tyro": true,
     "pypi:tzdata": true,
     "pypi:ufmt": true,
@@ -3835,6 +3852,7 @@
     "pypi:uroman": true,
     "pypi:usd-core": true,
     "pypi:usort": true,
+    "pypi:utmos-pytorch": true,
     "pypi:uv": true,
     "pypi:uvicorn": true,
     "pypi:uvloop": true,
