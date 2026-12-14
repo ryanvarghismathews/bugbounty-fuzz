@@ -397,7 +397,9 @@
     "facebookresearch/BioSkin",
     "facebookresearch/Brittlebench",
     "facebookresearch/project_superdex",
-    "facebookresearch/atlas-lean"
+    "facebookresearch/atlas-lean",
+    "facebookresearch/spdl",
+    "facebookresearch/ArtRL"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1182,7 +1184,7 @@
     "facebookresearch/sixthview_benchmark": "0de761309cfb16044cee09cd6ed141b1122a5514",
     "facebookresearch/sonata": "18c09ff8d713494f78a8213792262b910977a65d",
     "facebookresearch/sparse-delta-memory": "deffa360e72092307f87d290fa806e9fa4f5be35",
-    "facebookresearch/spdl": "66e19cd62da2d42e9b95cd7b0789e61f7b696e34",
+    "facebookresearch/spdl": "d0ba12129e9d8f8abaad0271b2c6dc84e2f49947",
     "facebookresearch/sphere-encoder": "29d9095c6dbc6bb4b48797770ee8fac026fc1174",
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
     "facebookresearch/spidr": "0add969980a0001b416e6427aa41762d29f4657c",
@@ -1243,13 +1245,13 @@
       "groq3",
       "cloudflare"
     ],
-    "errors": 1,
+    "errors": 0,
     "pool": "code-scan-fb",
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
-    "semgrep_pack_failures": 1,
+    "semgrep_pack_failures": 0,
     "semgrep_runs": 1,
-    "time": "2026-12-14T12:51:38+00:00",
+    "time": "2026-12-14T13:12:35+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1605,7 +1607,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T12:21:51Z",
-  "last_run": "2026-12-14T12:51:38.846514+00:00",
+  "last_run": "2026-12-14T13:12:35.002085+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
