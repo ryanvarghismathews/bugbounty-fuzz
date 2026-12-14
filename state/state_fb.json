@@ -413,7 +413,9 @@
     "facebookresearch/CompilerGym",
     "facebookresearch/Concept-Agnostic-Attention-Module-Discovery-in-Transformers",
     "facebookresearch/Contextualized-Vendi-Score-Guidance",
-    "facebookresearch/ConvNeXt-V2"
+    "facebookresearch/ConvNeXt-V2",
+    "facebookresearch/CrypTen",
+    "facebookresearch/D3GA"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -829,7 +831,9 @@
     "facebookresearch/CompilerGym",
     "facebookresearch/Concept-Agnostic-Attention-Module-Discovery-in-Transformers",
     "facebookresearch/Contextualized-Vendi-Score-Guidance",
-    "facebookresearch/ConvNeXt-V2"
+    "facebookresearch/ConvNeXt-V2",
+    "facebookresearch/CrypTen",
+    "facebookresearch/D3GA"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -916,7 +920,9 @@
     "facebookresearch/ContactPose": "89cec790f2c7bdb3c81f4d9e98b337387ce6dda8",
     "facebookresearch/Contextualized-Vendi-Score-Guidance": "ec193e19ffded7c9c7f8f16a345ed725d5792d7d",
     "facebookresearch/ConvNeXt-V2": "2553895753323c6fe0b2bf390683f5ea358a42b9",
+    "facebookresearch/CrypTen": "775868a02d6dac50774ce376a55b01fbd8bd85b6",
     "facebookresearch/CutLER": "cca0a270cf68399efc8fd50df426b6d806e39416",
+    "facebookresearch/D3GA": "07261d4cd603d42464d5856e866b24fec631ba40",
     "facebookresearch/DCI": "8326c972847f88b45a01d3f553930558bf60a136",
     "facebookresearch/DCPerf": "351ec7c2b2168dbdeeb5052a04e19f0a46acbbbf",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
@@ -1293,7 +1299,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 2,
-    "time": "2026-12-14T15:00:04+00:00",
+    "time": "2026-12-14T15:14:58+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1649,7 +1655,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T12:21:51Z",
-  "last_run": "2026-12-14T15:00:04.615730+00:00",
+  "last_run": "2026-12-14T15:14:58.318455+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3080,6 +3086,7 @@
     "npm:ogx-client": true,
     "npm:onnxruntime-web": true,
     "npm:optimize-css-assets-webpack-plugin": true,
+    "npm:package.json": true,
     "npm:papaparse": true,
     "npm:patch-package": true,
     "npm:pnp-webpack-plugin": true,
@@ -3274,6 +3281,7 @@
     "pypi:apache-tvm-ffi": true,
     "pypi:apex": true,
     "pypi:appdirs": true,
+    "pypi:appnope": true,
     "pypi:apted": true,
     "pypi:argbind": true,
     "pypi:argconf": true,
@@ -3393,6 +3401,7 @@
     "pypi:colorcet": true,
     "pypi:colored": true,
     "pypi:colorlog": true,
+    "pypi:colour": true,
     "pypi:comm": true,
     "pypi:compiler-gym": true,
     "pypi:complexpytorch": true,
@@ -3409,6 +3418,7 @@
     "pypi:cragmm-search-pipeline": true,
     "pypi:crcmod": true,
     "pypi:cryptacular": true,
+    "pypi:crypten": true,
     "pypi:cryptography": true,
     "pypi:cuda-bindings": true,
     "pypi:cuda-core": true,
@@ -3860,6 +3870,7 @@
     "pypi:mecab-python3": true,
     "pypi:mediapy": true,
     "pypi:megatron-core": true,
+    "pypi:meshio": true,
     "pypi:metaworld": true,
     "pypi:mhr": true,
     "pypi:milvus-lite": true,
@@ -4558,6 +4569,7 @@
     "pypi:termcolor": true,
     "pypi:terminado": true,
     "pypi:terminaltables": true,
+    "pypi:testpath": true,
     "pypi:testslide": true,
     "pypi:textdescriptives": true,
     "pypi:textdistance": true,
