@@ -306,7 +306,9 @@
     "facebookincubator/metaroce",
     "facebookincubator/socket-lb",
     "facebookresearch/DeeperCluster",
-    "facebookresearch/DejaVu"
+    "facebookresearch/DejaVu",
+    "facebookresearch/DejaVuOSS",
+    "facebookresearch/DeltaCNN"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -615,7 +617,9 @@
     "facebookresearch/DeepRL-continuing-tasks",
     "facebookresearch/DeepSDF",
     "facebookresearch/DeeperCluster",
-    "facebookresearch/DejaVu"
+    "facebookresearch/DejaVu",
+    "facebookresearch/DejaVuOSS",
+    "facebookresearch/DeltaCNN"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -973,6 +977,8 @@
     "facebookresearch/DeepSDF": "48c19b8d49ed5293da4edd7da8c3941444bc5cd7",
     "facebookresearch/DeeperCluster": "d38ada109f8334f6ae4c84a218d79848a936ed6f",
     "facebookresearch/DejaVu": "187b5f4be496c58ff0b6d766502509a5a17d1a43",
+    "facebookresearch/DejaVuOSS": "00496526700fc917248c6cda97beef8a6f16375e",
+    "facebookresearch/DeltaCNN": "9c80029d21fc150c9b94dc2de7d6627d6821f109",
     "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
     "facebookresearch/FDC1004_CapacitiveSensing": "f2d5d38487315501d96cf158f0941e7cc6c67ed7",
@@ -1054,7 +1060,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 2,
-    "time": "2026-12-14T18:46:57+00:00",
+    "time": "2026-12-14T19:08:22+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1213,7 +1219,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-14T17:51:38Z",
-  "last_run": "2026-12-14T18:46:57.655716+00:00",
+  "last_run": "2026-12-14T19:08:22.633924+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -4673,9 +4679,9 @@
   },
   "rule_stats": {},
   "scan_attempts": {
-    "facebookresearch/AcousticRooms": 1,
-    "facebookresearch/DCPerf-datasets": 1,
-    "facebookresearch/DeepFocus": 1
+    "facebookresearch/AcousticRooms": 2,
+    "facebookresearch/DCPerf-datasets": 2,
+    "facebookresearch/DeepFocus": 2
   },
   "suppressed": {},
   "token_ledger": {
