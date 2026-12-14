@@ -238,7 +238,11 @@
     "facebookresearch/MJEPA",
     "facebookresearch/Memo-Pro-Agent",
     "facebookresearch/MemoryMosaics",
-    "facebookresearch/PALM"
+    "facebookresearch/PALM",
+    "facebookresearch/RA-DIT",
+    "facebookresearch/TLCQM",
+    "facebookresearch/TruthRL",
+    "facebookresearch/WaiT"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -479,7 +483,11 @@
     "facebookresearch/MJEPA",
     "facebookresearch/Memo-Pro-Agent",
     "facebookresearch/MemoryMosaics",
-    "facebookresearch/PALM"
+    "facebookresearch/PALM",
+    "facebookresearch/RA-DIT",
+    "facebookresearch/TLCQM",
+    "facebookresearch/TruthRL",
+    "facebookresearch/WaiT"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -560,6 +568,7 @@
     "facebookresearch/PrivacyGuard": "dd4920a744405fe0baf6a3d90e83812020c20891",
     "facebookresearch/ProgramBench": "895f65916bc5ba34a915d36da321fde0301125ad",
     "facebookresearch/ProvenChance": "7f0001330e3fcab0d43d1a93d4c73498872e486c",
+    "facebookresearch/RA-DIT": "754c76e159c3bc3c2134de355f113ee96c931a9a",
     "facebookresearch/RAM": "0ac052dc32109e66cec423af099accee49248f05",
     "facebookresearch/ReAgent": "fc0facf0cc92b532648ba06cd8a815295861699c",
     "facebookresearch/Replica-Dataset": "75fd55679ee189325d3593e838a762dd9163ee57",
@@ -567,9 +576,12 @@
     "facebookresearch/ShapeR": "d4402f55dc698104c69aaa7b5dc5e2c8e03bacd6",
     "facebookresearch/SlowFast": "287ec0076846560f44a9327e931a5a2360240533",
     "facebookresearch/SustainableConcrete": "3f5a4559c7596912f83cd849f76b8a6353badd6d",
+    "facebookresearch/TLCQM": "428dfc04785a5888cebe5801a3607031b47835c0",
     "facebookresearch/TUA-Bench": "ab71bf8c88f09e98323b47b3980189bf88bc2eba",
+    "facebookresearch/TruthRL": "86d7be167cd37478e3973437f63afe88e79f4b88",
     "facebookresearch/UnStep": "69ac6ddb90f6e9e6f3a83d2b1f570492ad122a75",
     "facebookresearch/VLM3": "97eb744fe7e23704ec16404593351fe93cbf0378",
+    "facebookresearch/WaiT": "f7fb2851e2c9289583d6eae64e699a24091c6a94",
     "facebookresearch/actionmesh": "9a08c8cd80b43900eb096e7c903fa4ea3982c4ec",
     "facebookresearch/ads_model_kernel_library": "cdd7f669d582069651a7a1ce8522470efa08ee81",
     "facebookresearch/aepsych": "46ef2cd99e7ff162a35e54ac5bd8053b540988c8",
@@ -756,7 +768,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T02:34:37+00:00",
+    "time": "2026-12-14T02:45:17+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1107,7 +1119,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-14T02:34:37.264841+00:00",
+  "last_run": "2026-12-14T02:45:17.030784+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2791,6 +2803,7 @@
     "pypi:cufile-python": true,
     "pypi:cuml-cu11": true,
     "pypi:cupy-cuda13x": true,
+    "pypi:cvxopt": true,
     "pypi:cycler": true,
     "pypi:cython": true,
     "pypi:dacite": true,
@@ -2857,6 +2870,7 @@
     "pypi:email-validator": true,
     "pypi:emoji": true,
     "pypi:encodec": true,
+    "pypi:engression": true,
     "pypi:etils": true,
     "pypi:eva-decord": true,
     "pypi:evaluate": true,
@@ -3134,6 +3148,7 @@
     "pypi:mathruler": true,
     "pypi:matminer": true,
     "pypi:matplotlib": true,
+    "pypi:matplotlib-inline": true,
     "pypi:maturin": true,
     "pypi:mccabe": true,
     "pypi:mcp": true,
@@ -3747,6 +3762,7 @@
     "pypi:tqdm": true,
     "pypi:tqdm-multiprocess": true,
     "pypi:trackio": true,
+    "pypi:traitlets": true,
     "pypi:traker": true,
     "pypi:transformer-engine": true,
     "pypi:transformer-lens": true,
