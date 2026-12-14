@@ -606,7 +606,12 @@
     "facebookresearch/chai",
     "facebookresearch/chameleon",
     "facebookresearch/clip-rocket",
-    "facebookresearch/cocktail_party_attack"
+    "facebookresearch/cocktail_party_attack",
+    "facebookresearch/community-alignment-dataset",
+    "facebookresearch/composable-llm",
+    "facebookresearch/compositional-risk-minimization",
+    "facebookresearch/compskin",
+    "facebookresearch/concurrentqa"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1210,7 +1215,12 @@
     "facebookresearch/chai",
     "facebookresearch/chameleon",
     "facebookresearch/clip-rocket",
-    "facebookresearch/cocktail_party_attack"
+    "facebookresearch/cocktail_party_attack",
+    "facebookresearch/community-alignment-dataset",
+    "facebookresearch/composable-llm",
+    "facebookresearch/compositional-risk-minimization",
+    "facebookresearch/compskin",
+    "facebookresearch/concurrentqa"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1619,8 +1629,13 @@
     "facebookresearch/coconut": "27273cb8cca4bb763c041a63b036d0c3b7cbbb48",
     "facebookresearch/code-proof": "9cbd5975b9fc52908368241c27036e5a1c44b74c",
     "facebookresearch/collaborative-reasoner": "bd18e0f5b149f250830f459d7fa7a42a2b8e2c22",
+    "facebookresearch/community-alignment-dataset": "86bd8c6f9b1e6729402b719308713736030da245",
+    "facebookresearch/composable-llm": "89d6fd6e9e52f9996dcd7a52b089c9017a252245",
+    "facebookresearch/compositional-risk-minimization": "fc22f8ba2621d025d8fe532c42c1fbabac512c9f",
     "facebookresearch/compression_bench": "ed0eedad49d4bcbad4c82687f61338695e9a803e",
+    "facebookresearch/compskin": "22e6f5fa19e533d84916bb1abd9dc88c4ac3054e",
     "facebookresearch/compute-optimal-tokenization": "9dbb4dfa0bc9a24f3eaa1d09bbeb565c788ed8e4",
+    "facebookresearch/concurrentqa": "568d5a78f58e556bfb62eb9d20fd12c85d4bcb3d",
     "facebookresearch/content-seal": "b93b1a44dea8b32a88e22672d96072a2e0c72bae",
     "facebookresearch/context-language-models": "46608f8d40b64eae1589c3f1f460f9a8f44f9029",
     "facebookresearch/cowtracker": "1454f20045d3b514e5b8417907152677f3dba621",
@@ -1868,7 +1883,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T23:07:18+00:00",
+    "time": "2026-12-14T23:15:15+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2230,7 +2245,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T23:07:18.081533+00:00",
+  "last_run": "2026-12-14T23:15:15.170457+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -3950,6 +3965,7 @@
     "npm:zustand": true,
     "pypi:absl-py": true,
     "pypi:accelerate": true,
+    "pypi:accelerated-scan": true,
     "pypi:addict": true,
     "pypi:adjusttext": true,
     "pypi:agent-detector": true,
@@ -4999,6 +5015,7 @@
     "pypi:py3nvml": true,
     "pypi:py7zr": true,
     "pypi:pyahocorasick": true,
+    "pypi:pyaml": true,
     "pypi:pyarrow": true,
     "pypi:pyarrow-hotfix": true,
     "pypi:pyarrow-stubs": true,
@@ -5474,6 +5491,7 @@
     "pypi:torch-sim-atomistic": true,
     "pypi:torch-sparse": true,
     "pypi:torch-spline-conv": true,
+    "pypi:torch-tb-profiler": true,
     "pypi:torchao": true,
     "pypi:torchaudio": true,
     "pypi:torchcde": true,
