@@ -389,7 +389,9 @@
     "facebookresearch/AnalyticTextXR",
     "facebookresearch/AnimalAvatar",
     "facebookresearch/AnimatedDrawings",
-    "facebookresearch/Aria_data_tools"
+    "facebookresearch/Aria_data_tools",
+    "facebookresearch/AssoMem",
+    "facebookresearch/AudioMAE"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -781,7 +783,9 @@
     "facebookresearch/AnalyticTextXR",
     "facebookresearch/AnimalAvatar",
     "facebookresearch/AnimatedDrawings",
-    "facebookresearch/Aria_data_tools"
+    "facebookresearch/Aria_data_tools",
+    "facebookresearch/AssoMem",
+    "facebookresearch/AudioMAE"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -837,7 +841,9 @@
     "facebookresearch/AnimatedDrawings": "b859684857519c7424da51a0b0862fbd1fd258f4",
     "facebookresearch/Aria_data_tools": "4d89df8dc552565341c05b89fa9dff8dd04e5912",
     "facebookresearch/ArtRL": "0d03495f87b1facfdc82f7b01ef7b69ee3df88a2",
+    "facebookresearch/AssoMem": "e3d38f2d9dd4b26917e22d9773b535de0652573f",
     "facebookresearch/AudioDec": "e451e62580a66fe74426db51d92a6d0d468b70b3",
+    "facebookresearch/AudioMAE": "bd60e29651285f80d32a6405082835ad26e6f19f",
     "facebookresearch/AugLy": "51a6e6f7913d6ee759b9aa326a326f9e730516bf",
     "facebookresearch/BenchMARL": "65d649d80e0bdcbdbe2c5d6a3f02dbfed8f0bec1",
     "facebookresearch/CIMemories": "e39806e92ec66db120c0f3b73c9cb105e7ff5314",
@@ -1221,7 +1227,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 2,
-    "time": "2026-12-14T10:57:25+00:00",
+    "time": "2026-12-14T11:11:52+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1576,7 +1582,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T07:48:39Z",
-  "last_run": "2026-12-14T10:57:25.063855+00:00",
+  "last_run": "2026-12-14T11:11:52.930417+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
