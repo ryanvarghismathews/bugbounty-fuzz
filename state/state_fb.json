@@ -385,7 +385,9 @@
     "facebookresearch/AdaTT",
     "facebookresearch/AdaptiveWeightSampling",
     "facebookresearch/AdvancedIF",
-    "facebookresearch/AlignedMultiObjectiveOptimization"
+    "facebookresearch/AlignedMultiObjectiveOptimization",
+    "facebookresearch/AnalyticTextXR",
+    "facebookresearch/AnimalAvatar"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -773,7 +775,9 @@
     "facebookresearch/AdaTT",
     "facebookresearch/AdaptiveWeightSampling",
     "facebookresearch/AdvancedIF",
-    "facebookresearch/AlignedMultiObjectiveOptimization"
+    "facebookresearch/AlignedMultiObjectiveOptimization",
+    "facebookresearch/AnalyticTextXR",
+    "facebookresearch/AnimalAvatar"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -824,6 +828,8 @@
     "facebookresearch/AdvancedIF": "f9d30137c4139d4d9af260ae28108b5afae828c0",
     "facebookresearch/AlignedMultiObjectiveOptimization": "b2859ac79e747219391bb2df448403ef3a3f462e",
     "facebookresearch/AmbiGUI": "36625125c690573257b807c2a1028812a9a8d13d",
+    "facebookresearch/AnalyticTextXR": "9bea87cf58c0b23775533035fc1df0f44eeb57d4",
+    "facebookresearch/AnimalAvatar": "a28e90567f263280473628f03c93aefa8a0c70b4",
     "facebookresearch/ArtRL": "0d03495f87b1facfdc82f7b01ef7b69ee3df88a2",
     "facebookresearch/AudioDec": "e451e62580a66fe74426db51d92a6d0d468b70b3",
     "facebookresearch/AugLy": "51a6e6f7913d6ee759b9aa326a326f9e730516bf",
@@ -1209,7 +1215,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 2,
-    "time": "2026-12-14T10:28:31+00:00",
+    "time": "2026-12-14T10:43:25+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1564,7 +1570,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T07:48:39Z",
-  "last_run": "2026-12-14T10:28:31.852345+00:00",
+  "last_run": "2026-12-14T10:43:25.744464+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
