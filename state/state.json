@@ -33,7 +33,6 @@
     "facebookincubator/LTVision",
     "facebookincubator/SocketRocket",
     "meta-llama/PurpleLlama",
-    "facebookincubator/MetaPython",
     "facebookincubator/oomd",
     "meta-llama/llama",
     "meta-llama/llama-cookbook",
@@ -295,24 +294,25 @@
     "facebookincubator/katran",
     "facebookincubator/sks",
     "facebookincubator/axiom",
-    "facebookincubator/metaroce",
     "facebookincubator/socket-lb",
     "facebookresearch/DeeperCluster",
     "facebookresearch/DejaVu",
     "facebookresearch/DejaVuOSS",
     "facebookresearch/DeltaCNN",
-    "facebookincubator/muse-gadget-sdk",
     "facebookincubator/below",
     "facebookincubator/Glean",
     "facebookincubator/cinderx",
     "facebookincubator/superconsole",
     "facebookincubator/reindeer",
-    "facebookincubator/antlir",
     "facebookincubator/hsthrift",
     "meta-llama/codellama",
     "meta-llama/llama-stack-ops",
     "meta-llama/llama-verifications",
-    "meta-llama/llama3"
+    "meta-llama/llama3",
+    "facebookincubator/muse-gadget-sdk",
+    "facebookincubator/MetaPython",
+    "facebookincubator/antlir",
+    "facebookincubator/metaroce"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -765,7 +765,7 @@
     "facebookincubator/MCGrad": "a889a8fb7ae07b8e9f30fbdec5c482b7e3983288",
     "facebookincubator/MY_ENUM": "ad16b33d8b81a22493d337c567c1e657304a3ca7",
     "facebookincubator/Meta-open-sound": "514c926efecdb3c7812bf00eedf8e5c8d61dd681",
-    "facebookincubator/MetaPython": "ae89a4449949850a99fc5492e8f364c454b3dea6",
+    "facebookincubator/MetaPython": "ec1541cb4cd94fa8d7f2601fa247187bc5cfcb86",
     "facebookincubator/OnlineSchemaChange": "3a4bd1101f8b6b3bbc0b8128d53276ec52648f30",
     "facebookincubator/Portal-Kernel": "596daf1cf7b9ddde9140e1076fa4b780578b064d",
     "facebookincubator/SafeC": "298ef2079112d206edcc5f6b58689fea273fa4aa",
@@ -774,7 +774,7 @@
     "facebookincubator/Unity_Mixed_Reality_Accessibility": "7af8c87a3cc445fe5a90054e4db3b3d37b765bde",
     "facebookincubator/Web-Tag-for-GoogleTagManager": "f81bddd712fef2fcbdf41967c9fe3c9c9c1842a8",
     "facebookincubator/Zurp": "296505b0727ad96b09a7b4b0454a57a1ae15d88d",
-    "facebookincubator/antlir": "1c5beb3630d63fe79850173b186d2e50c90620a9",
+    "facebookincubator/antlir": "95a69c7ec551761c8a0d5a3460e0f0a5cbfa9e21",
     "facebookincubator/automerge": "c466a8b425d68d04863a847a601960e4ca830cb0",
     "facebookincubator/axiom": "1fc0260bb5f9c70e00569f14a59dff8f97a12529",
     "facebookincubator/below": "91aba8f07bc3688c8265f51692241f352aec35e5",
@@ -818,8 +818,8 @@
     "facebookincubator/later": "4625d78cef666460dfaa524e01fb2943863d145f",
     "facebookincubator/meta-code-verify": "da90e677a6b5f299323d8f8fa5b56f38509d099f",
     "facebookincubator/meta-fbvuln": "f5aa5c12e2cc3133bb53f7a308f7de581ec3b815",
-    "facebookincubator/metaroce": "e4e0983948c68bbe3e38c690bbf0a8da3af9bb71",
-    "facebookincubator/muse-gadget-sdk": "ef2a01acd79c244018b2b17497b47b2a56fce3fa",
+    "facebookincubator/metaroce": "d1ee5a97c718bc060f26a9d8f1a11639fd084474",
+    "facebookincubator/muse-gadget-sdk": "9efe75e83cc8a5137f83eed021b0269851e1201a",
     "facebookincubator/nimble": "acead744054eb006da753390ba80d3b6a29212ce",
     "facebookincubator/npe-toolkit": "766ffcb9c46760b342271661c3d0d05c18b69996",
     "facebookincubator/nvdtools": "d14ce526f176b589e8c26156618347faf7ffd7d4",
@@ -1071,8 +1071,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 0,
-    "time": "2026-12-14T19:40:13+00:00",
+    "semgrep_runs": 4,
+    "time": "2026-12-14T19:51:30+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1092,7 +1092,8 @@
     "facebookincubator/jupyterhub_fb_authenticator",
     "facebookincubator/language-capirca",
     "facebookincubator/muse-gadget-sdk",
-    "meta-llama/llama-api-python"
+    "meta-llama/llama-api-python",
+    "meta-llama/llama-api-typescript"
   ],
   "issued": {
     "03db1bc73f957f01": "reports/2026-12-13/F54_PurpleLlama_secret.gitleaks-curl-auth-user_03db1b",
@@ -1231,22 +1232,35 @@
     "f8c8bc41641a2d52": "reports/2026-12-13/F46_PurpleLlama_secret.gitleaks-gcp-api-key_f8c8bc",
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
-  "last_push_seen": "2026-12-14T19:06:35Z",
-  "last_run": "2026-12-14T19:40:13.745939+00:00",
+  "last_push_seen": "2026-12-14T19:42:12Z",
+  "last_run": "2026-12-14T19:51:30.760355+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-14",
       "repos": 1,
+      "sources": {
+        "org": 1,
+        "search": 1,
+        "user": 1
+      },
       "status": 200
     },
     "facebookincubator": {
       "date": "2026-12-14",
       "repos": 112,
+      "sources": {
+        "org": 112
+      },
       "status": 200
     },
     "meta-llama": {
       "date": "2026-12-14",
       "repos": 12,
+      "sources": {
+        "org": 12,
+        "search": 12,
+        "user": 12
+      },
       "status": 200
     }
   },
@@ -4552,14 +4566,14 @@
     "facebookincubator/InjKit": "2026-12-10T10:40:37Z",
     "facebookincubator/MCGrad": "2026-12-08T22:35:35Z",
     "facebookincubator/Meta-open-sound": "2026-11-12T21:22:45Z",
-    "facebookincubator/MetaPython": "2026-12-13T09:56:12Z",
+    "facebookincubator/MetaPython": "2026-12-14T19:26:43Z",
     "facebookincubator/Portal-Kernel": "2026-06-25T16:00:49Z",
     "facebookincubator/SocketRocket": "2026-11-25T00:19:27Z",
     "facebookincubator/TTPForge": "2026-09-30T13:53:10Z",
     "facebookincubator/Unity_Mixed_Reality_Accessibility": "2026-08-02T15:31:31Z",
     "facebookincubator/Web-Tag-for-GoogleTagManager": "2026-09-19T00:03:16Z",
     "facebookincubator/Zurp": "2026-12-10T23:36:52Z",
-    "facebookincubator/antlir": "2026-12-14T19:02:01Z",
+    "facebookincubator/antlir": "2026-12-14T19:36:43Z",
     "facebookincubator/axiom": "2026-12-14T14:50:46Z",
     "facebookincubator/below": "2026-12-14T18:26:25Z",
     "facebookincubator/bpfjailer": "2026-11-19T21:41:17Z",
@@ -4582,8 +4596,8 @@
     "facebookincubator/katran": "2026-12-14T17:44:25Z",
     "facebookincubator/later": "2026-12-02T18:43:28Z",
     "facebookincubator/meta-code-verify": "2026-12-07T20:29:47Z",
-    "facebookincubator/metaroce": "2026-12-14T17:45:01Z",
-    "facebookincubator/muse-gadget-sdk": "2026-12-14T18:56:34Z",
+    "facebookincubator/metaroce": "2026-12-14T19:23:28Z",
+    "facebookincubator/muse-gadget-sdk": "2026-12-14T19:42:12Z",
     "facebookincubator/nimble": "2026-09-21T18:48:04Z",
     "facebookincubator/observite": "2026-12-09T13:07:21Z",
     "facebookincubator/oculus-linux-kernel": "2026-12-09T12:07:24Z",
@@ -4764,7 +4778,7 @@
     "facebookincubator/MetaPython/.github/workflows/reusable-docs.yml": "842e26b84f55a421c3cecd343004b16ed93757c0",
     "facebookincubator/MetaPython/.github/workflows/reusable-emscripten.yml": "0a1a43bec629f6aa3f5e0ebdd3966d727dd8de22",
     "facebookincubator/MetaPython/.github/workflows/reusable-install.yml": "fa09a9a4f34c58d59afd64564a17e2f9d442cc34",
-    "facebookincubator/MetaPython/.github/workflows/reusable-macos.yml": "6b6f007c4f59af98a8b4e510e1946bcc8067c2fb",
+    "facebookincubator/MetaPython/.github/workflows/reusable-macos.yml": "454cb74cd8fa6721e550afc2d2d081ffa8c336fb",
     "facebookincubator/MetaPython/.github/workflows/reusable-san.yml": "5ede2710861f5435eab9e6a4ad859524ebd33682",
     "facebookincubator/MetaPython/.github/workflows/reusable-ubuntu-ssltests.yml": "c945d9714f4d16ab01ced55f6886e8899fe31295",
     "facebookincubator/MetaPython/.github/workflows/reusable-ubuntu.yml": "5fcdc1b4198a73a9f84a696550d6b6b948f691da",
