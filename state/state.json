@@ -297,7 +297,10 @@
     "facebookresearch/DRTK",
     "facebookresearch/DST-EGQA",
     "facebookresearch/DVDialogues",
-    "facebookresearch/DVSR"
+    "facebookresearch/DVSR",
+    "facebookresearch/Data_Acquisition_for_ML_Benchmark",
+    "facebookresearch/DePALM",
+    "facebookresearch/DeepConvexity"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -597,7 +600,10 @@
     "facebookresearch/DRTK",
     "facebookresearch/DST-EGQA",
     "facebookresearch/DVDialogues",
-    "facebookresearch/DVSR"
+    "facebookresearch/DVSR",
+    "facebookresearch/Data_Acquisition_for_ML_Benchmark",
+    "facebookresearch/DePALM",
+    "facebookresearch/DeepConvexity"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -946,6 +952,9 @@
     "facebookresearch/DVDialogues": "4c704396f07b759dd089e344de81d029562d936e",
     "facebookresearch/DVSR": "bc9cd22153e1183310342b0a2a14e11f93b1be62",
     "facebookresearch/DataEfficientNLG": "b76baee6246a68cd197f9bbe806a82eede3c4fbf",
+    "facebookresearch/Data_Acquisition_for_ML_Benchmark": "5b60f90a41b6dad7f58d519b4637cd1e7bf845c6",
+    "facebookresearch/DePALM": "d532fe154ee355ca02ec372443f1bf01aae1baf3",
+    "facebookresearch/DeepConvexity": "84daf4b90004a322b810f36eaf7510e5c0916916",
     "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
     "facebookresearch/FDC1004_CapacitiveSensing": "f2d5d38487315501d96cf158f0941e7cc6c67ed7",
@@ -1023,7 +1032,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 3,
-    "time": "2026-12-13T23:57:59+00:00",
+    "time": "2026-12-14T00:05:48+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-13",
@@ -1183,7 +1192,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-13T20:58:48Z",
-  "last_run": "2026-12-13T23:57:59.264774+00:00",
+  "last_run": "2026-12-14T00:05:48.705386+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
