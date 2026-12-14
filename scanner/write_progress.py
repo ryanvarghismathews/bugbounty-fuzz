@@ -19,9 +19,14 @@ def main() -> int:
         mine = {o.strip().lower() for o in os.environ.get("ORGS", "").split(",") if o.strip()}
         if mine:              # this pipeline's own orgs only
             elig &= mine
-        done = len(s.get("deepread_done", []))
         org = s.get("org_repos", {})
-        tot = sum(len(v) for k, v in org.items() if k.lower() in elig) or sum(len(v) for v in org.values())
+        mine_repos = {r for k, v in org.items() if k.lower() in elig for r in v}
+        if mine_repos:        # count only this pipeline's own repos, on both sides
+            done = len(set(s.get("deepread_done", [])) & mine_repos)
+            tot = len(mine_repos)
+        else:
+            done = len(s.get("deepread_done", []))
+            tot = sum(len(v) for v in org.values())
         pct = (100 * done / tot) if tot else 0
         now = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%MZ")
         line = f"scanned {done}/{tot} eligible repos ({pct:.0f}%) | resuming {len(s.get('dr_cursor', {}))} | updated {now}"

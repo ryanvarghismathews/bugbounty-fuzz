@@ -109,6 +109,7 @@ def org_watch(api: GitHub, cfg: dict, state: dict, targets: dict, meta: dict, fi
         repos = api.org_repos(org, limit=per_org)
         # how many repos each org listing gave (no finding data): shows a broken listing at a glance
         state.setdefault("org_list", {})[org] = {"repos": len(repos or []), "status": api.last_status,
+                                                 "sources": dict(getattr(api, "list_sources", {}) or {}),
                                                  "date": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")}
         if not repos:
             meta["errors"].append(f"could not list repos for org {org} ({api.disabled_reason or 'empty'})")

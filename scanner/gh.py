@@ -100,6 +100,8 @@ class GitHub:
     def get(self, url: str, **kw):
         return self._req("GET", url, **kw)[0]
 
+    SHORT_LISTING = 30   # fewer repos than this from an org listing is treated as possibly broken
+
     def paginate(self, url: str, limit: int = 1000, key: str | None = None):
         out = []
         sep = "&" if "?" in url else "?"
@@ -121,14 +123,34 @@ class GitHub:
         # sort=pushed => freshest repos first, so a cap keeps the most-recently-changed (where new
         # bugs live) and skips the long stale tail of huge orgs like facebookresearch.
         out = self.paginate(f"/orgs/{org}/repos?type=public&sort=pushed", limit=limit)
-        if not out and not self.disabled_reason:
-            # the org listing failed or came back empty: the search API lists the same repos
-            # (same fields), up to 1000, freshest first
-            q = urllib.parse.quote(f"org:{org} fork:true")
-            out = self.paginate(f"/search/repositories?q={q}&sort=updated", limit=min(limit, 1000), key="items")
+        status = self.last_status
+        self.list_sources = {"org": len(out)}
+        if len(out) < self.SHORT_LISTING and not self.disabled_reason:
+            # the org listing failed or came back suspiciously short (seen: 1 repo for a big org).
+            # Two other listings give the same repo fields; keep every repo any of them shows.
+            seen = {r.get("full_name") for r in out if isinstance(r, dict)}
+            more = self.paginate(f"/users/{urllib.parse.quote(org)}/repos?type=owner&sort=pushed", limit=limit)
+            self.list_sources["user"] = len(more)
+            if not self.disabled_reason and len(out) + len(more) < self.SHORT_LISTING * 2:
+                q = urllib.parse.quote(f"org:{org} fork:true")
+                found = self.paginate(f"/search/repositories?q={q}&sort=updated",
+                                      limit=min(limit, 1000), key="items")
+                self.list_sources["search"] = len(found)
+                more = more + found
+            added = 0
+            for r in more:
+                if isinstance(r, dict) and r.get("full_name") and r["full_name"] not in seen \
+                        and r["full_name"].split("/")[0].lower() == org.lower():
+                    seen.add(r["full_name"])
+                    out.append(r)
+                    added += 1
+            if added:
+                log(f"org {org}: org listing gave {self.list_sources['org']} repos; "
+                    f"{added} more found through the other listings")
             if out:
-                log(f"org {org}: listed {len(out)} repos through search (org listing failed)")
-        return out
+                status = 200
+        self.last_status = status
+        return out[:limit]
 
     def user_exists(self, login: str) -> bool | None:
         """True/False, or None if unknown (API trouble)."""

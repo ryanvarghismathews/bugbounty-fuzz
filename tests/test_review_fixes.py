@@ -618,30 +618,67 @@ class JobGuard(unittest.TestCase):
 
 
 class OrgSplit(unittest.TestCase):
-    def test_org_listing_falls_back_to_search(self):
+    @staticmethod
+    def _page(data):
+        r = _resp(data)
+        r.headers = {}
+        return r
+
+    def test_org_listing_failed_uses_other_listings(self):
         g = GitHub(token="t")
-        page = _resp({"items": [{"full_name": "facebook/react"}]})
-        page.headers = {}
-        with mock.patch("urllib.request.urlopen", side_effect=[_http_err(500), _http_err(500), _http_err(500), page]), \
-                mock.patch("time.sleep"):
+        with mock.patch("urllib.request.urlopen",
+                        side_effect=[_http_err(500)] * 3 + [_http_err(500)] * 3 +
+                        [self._page({"items": [{"full_name": "facebook/react"}]})]), mock.patch("time.sleep"):
             out = g.org_repos("facebook", limit=50)
         self.assertEqual([r["full_name"] for r in out], ["facebook/react"])
+        self.assertEqual(g.last_status, 200)
+        self.assertEqual(g.list_sources, {"org": 0, "user": 0, "search": 1})
 
-    def test_org_listing_ok_no_search(self):
+    def test_short_listing_merged_without_duplicates(self):
         g = GitHub(token="t")
-        page = _resp([{"full_name": "facebook/react"}])
-        page.headers = {}
-        with mock.patch("urllib.request.urlopen", side_effect=[page]) as m:
-            self.assertEqual(len(g.org_repos("facebook")), 1)
+        org = [{"full_name": "facebook/facebook.github.io"}]
+        user = [{"full_name": "facebook/react"}, {"full_name": "facebook/facebook.github.io"}]
+        search = {"items": [{"full_name": "facebook/react"}, {"full_name": "facebook/folly"},
+                            {"full_name": "someoneelse/react"}]}
+        with mock.patch("urllib.request.urlopen",
+                        side_effect=[self._page(org), self._page(user), self._page(search)]):
+            out = g.org_repos("facebook")
+        self.assertEqual([r["full_name"] for r in out],
+                         ["facebook/facebook.github.io", "facebook/react", "facebook/folly"])
+        self.assertEqual(g.list_sources["org"], 1)
+
+    def test_full_listing_no_extra_calls(self):
+        g = GitHub(token="t")
+        many = [{"full_name": f"facebook/r{i}"} for i in range(40)]
+        with mock.patch("urllib.request.urlopen", side_effect=[self._page(many)]) as m:
+            self.assertEqual(len(g.org_repos("facebook")), 40)
         self.assertEqual(m.call_count, 1)
+
+    def test_user_listing_enough_skips_search(self):
+        g = GitHub(token="t")
+        user = [{"full_name": f"facebook/r{i}"} for i in range(70)]
+        with mock.patch("urllib.request.urlopen", side_effect=[self._page([]), self._page(user)]) as m:
+            self.assertEqual(len(g.org_repos("facebook")), 70)
+        self.assertEqual(m.call_count, 2)
+
+    def test_limit_kept(self):
+        g = GitHub(token="t")
+        user = [{"full_name": f"facebook/r{i}"} for i in range(20)]
+        search = {"items": [{"full_name": f"facebook/s{i}"} for i in range(20)]}
+        with mock.patch("urllib.request.urlopen",
+                        side_effect=[self._page([]), self._page(user), self._page(search)]):
+            self.assertEqual(len(g.org_repos("facebook", limit=25)), 25)
 
     def test_progress_counts_own_orgs(self):
         from scanner import write_progress
         d = Path(tempfile.mkdtemp())
         (d / "state").mkdir()
+        fr = [f"facebookresearch/a{i}" for i in range(1000)]
+        ml = [f"meta-llama/b{i}" for i in range(10)]
+        fi = [f"facebookincubator/c{i}" for i in range(90)]
         (d / "state" / "s.json").write_text(json.dumps({
-            "org_repos": {"facebookresearch": ["a"] * 1000, "meta-llama": ["b"] * 10, "facebookincubator": ["c"] * 90},
-            "deepread_done": ["x"] * 50}))
+            "org_repos": {"facebookresearch": fr, "meta-llama": ml, "facebookincubator": fi},
+            "deepread_done": fr[:200] + ml[:5] + fi[:45]}))
         (d / "config.toml").write_text('[scope]\neligible_orgs = ["facebookresearch", "meta-llama", "facebookincubator"]\n')
         cwd = os.getcwd()
         try:
@@ -652,7 +689,11 @@ class OrgSplit(unittest.TestCase):
             self.assertIn("50/100 ", (d / "p.txt").read_text())
             with mock.patch.dict("os.environ", {"STATE_FILE": "s.json", "PROGRESS_FILE": "p.txt", "ORGS": ""}):
                 write_progress.main()
-            self.assertIn("50/1100 ", (d / "p.txt").read_text())
+            self.assertIn("250/1100 ", (d / "p.txt").read_text())
+            (d / "state" / "s.json").write_text("{not json")
+            with mock.patch.dict("os.environ", {"STATE_FILE": "s.json", "PROGRESS_FILE": "p.txt"}):
+                write_progress.main()
+            self.assertIn("progress: n/a", (d / "p.txt").read_text())
         finally:
             os.chdir(cwd)
 
