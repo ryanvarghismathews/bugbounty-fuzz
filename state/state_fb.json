@@ -544,7 +544,12 @@
     "facebookresearch/SoundingBodies",
     "facebookresearch/SplitAO3D",
     "facebookresearch/SustainableAI",
-    "facebookresearch/SyncMatch"
+    "facebookresearch/SyncMatch",
+    "facebookresearch/SceneAcousticEstimation",
+    "facebookresearch/TMPI",
+    "facebookresearch/TRAPS-Benchmark",
+    "facebookresearch/Tabula-Rasa",
+    "facebookresearch/TaskGraph"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1088,7 +1093,11 @@
     "facebookresearch/SoundingBodies",
     "facebookresearch/SplitAO3D",
     "facebookresearch/SustainableAI",
-    "facebookresearch/SyncMatch"
+    "facebookresearch/SyncMatch",
+    "facebookresearch/TMPI",
+    "facebookresearch/TRAPS-Benchmark",
+    "facebookresearch/Tabula-Rasa",
+    "facebookresearch/TaskGraph"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1388,7 +1397,11 @@
     "facebookresearch/SustainableConcrete": "3f5a4559c7596912f83cd849f76b8a6353badd6d",
     "facebookresearch/SyncMatch": "0969415fbf41efcf2009f380551fa6119e83b525",
     "facebookresearch/TLCQM": "428dfc04785a5888cebe5801a3607031b47835c0",
+    "facebookresearch/TMPI": "2847eb42c165073badabda446654a06464ab7602",
+    "facebookresearch/TRAPS-Benchmark": "a6760db1f0a94581c4e894bff1f05963f61cb805",
     "facebookresearch/TUA-Bench": "ab71bf8c88f09e98323b47b3980189bf88bc2eba",
+    "facebookresearch/Tabula-Rasa": "b466d7afe73e763c7f9e25fda555a32b014269a4",
+    "facebookresearch/TaskGraph": "5a2e01b5befe9a59ba5360efb64487a52ca79a17",
     "facebookresearch/TruthRL": "86d7be167cd37478e3973437f63afe88e79f4b88",
     "facebookresearch/UnSAMFlow": "0363aed7b258ad7e659d82cbdb1766709f7b9429",
     "facebookresearch/UnStep": "69ac6ddb90f6e9e6f3a83d2b1f570492ad122a75",
@@ -1683,7 +1696,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T21:29:48+00:00",
+    "time": "2026-12-14T21:32:58+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2044,7 +2057,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T21:29:48.336723+00:00",
+  "last_run": "2026-12-14T21:32:58.483524+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -6304,12 +6317,11 @@
     "facebookresearch/zero": 0
   },
   "rule_stats": {},
-  "scan_attempts": {
-    "facebookresearch/SceneAcousticEstimation": 3
-  },
+  "scan_attempts": {},
   "scan_set_aside": {
     "facebookresearch/AcousticRooms": "2026-12-14",
     "facebookresearch/DCPerf-datasets": "2026-12-14",
+    "facebookresearch/SceneAcousticEstimation": "2026-12-14",
     "facebookresearch/VC-1K": "2026-12-14"
   },
   "suppressed": {},
