@@ -250,7 +250,11 @@
     "facebookresearch/clusterscope",
     "facebookresearch/early_stage_retrieval",
     "facebookresearch/egobabyvlm",
-    "facebookresearch/gslm2"
+    "facebookresearch/gslm2",
+    "facebookresearch/hear_voice_bias_benchmark",
+    "facebookresearch/jepa-wms",
+    "facebookresearch/luxremix-dataset",
+    "facebookresearch/midtraining-distillation"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -503,7 +507,11 @@
     "facebookresearch/clusterscope",
     "facebookresearch/early_stage_retrieval",
     "facebookresearch/egobabyvlm",
-    "facebookresearch/gslm2"
+    "facebookresearch/gslm2",
+    "facebookresearch/hear_voice_bias_benchmark",
+    "facebookresearch/jepa-wms",
+    "facebookresearch/luxremix-dataset",
+    "facebookresearch/midtraining-distillation"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -664,11 +672,13 @@
     "facebookresearch/gslm2": "e3020fe804075c6e17a22aa78c566f6ac7891c77",
     "facebookresearch/habitat-lab": "0fb6f43ffe806a8088a171b036336c093bcf604e",
     "facebookresearch/hand_tracking_toolkit": "a22c3a1e4561b3c15ad097fe97611f96025081a0",
+    "facebookresearch/hear_voice_bias_benchmark": "c0ce48b351f6c32d6bf8ec46db6c9a1edaf91426",
     "facebookresearch/hiera": "b12b842542ee5c757fcfec8c41f6b56fcbe89b65",
     "facebookresearch/home-robot": "ede6a67a2d0c0c8e12ad3b9726f330cea6cf90f5",
     "facebookresearch/hot3d": "b3a2082239cc26866851ad99f714581297147f35",
     "facebookresearch/iopath": "97e3ced91e730d8d40b09eb2ebf7c0c2b6462742",
     "facebookresearch/jepa": "51c59d518fc63c08464af6de585f78ac0c7ed4d5",
+    "facebookresearch/jepa-wms": "13cf1d9c7e476f53c17714d2e0f1dc239a883ce0",
     "facebookresearch/large_concept_model": "fd7db8022113ae2d2ff1219d9a4cb4def897e3ff",
     "facebookresearch/laxe": "c6276c6ea2b02e00e796e13151d9734f2c09ac15",
     "facebookresearch/lean_kernel_verify": "f830b8dfbc463cb211010afc5e9350d2d1f00659",
@@ -676,6 +686,7 @@
     "facebookresearch/logact": "2341dfb415d898695d446497eb10425439c624a9",
     "facebookresearch/logbook": "22c982fabd30256c5e9419e10ad0dd6e34ba6209",
     "facebookresearch/loopmap": "c9000a8307def5920f118fdb3dc70438f164d3f6",
+    "facebookresearch/luxremix-dataset": "0f02c9c0510e9564761a30fbf87d86a300de8ffa",
     "facebookresearch/madgrad": "0d858b919a703ebee0a5feb674b7f710d02db09e",
     "facebookresearch/map-anything": "b9e220cd778b8559e8a868a553bc6890e684ae94",
     "facebookresearch/mcp-tool-authorization": "a5e87b8dd298661d53a2495b6d21b6f10a0e6120",
@@ -684,6 +695,7 @@
     "facebookresearch/metamotivo": "ff8dcc55cf58f766d365ab0be23a021a7e34d53d",
     "facebookresearch/metamulti": "803bbde344fd23f5080a29bd15ad299e1fd4989b",
     "facebookresearch/metapaired": "0da07a9be057eba5b9aba9c75499c6e32665d52f",
+    "facebookresearch/midtraining-distillation": "a72e2421d0e1d354a41caa83de4a96aab988856b",
     "facebookresearch/mmf": "72f898ec35af86567423c7a019dd1dc5175d1a5a",
     "facebookresearch/mobile-vision": "293eed6d30ef0b17e8fa5f369de89d06407efdf3",
     "facebookresearch/moco": "8976944da9c6b94cbd9158d7ebe50912aef807ef",
@@ -792,7 +804,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T03:06:06+00:00",
+    "time": "2026-12-14T03:15:36+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1143,7 +1155,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-14T03:06:06.047318+00:00",
+  "last_run": "2026-12-14T03:15:36.384380+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2831,6 +2843,7 @@
     "pypi:cvxopt": true,
     "pypi:cycler": true,
     "pypi:cython": true,
+    "pypi:d4rl": true,
     "pypi:dacite": true,
     "pypi:dall-e": true,
     "pypi:dash": true,
@@ -3185,6 +3198,7 @@
     "pypi:mecab-python3": true,
     "pypi:mediapy": true,
     "pypi:megatron-core": true,
+    "pypi:metaworld": true,
     "pypi:mhr": true,
     "pypi:milvus-lite": true,
     "pypi:mini-swe-agent": true,
@@ -3249,6 +3263,7 @@
     "pypi:neuralfetch": true,
     "pypi:neuralset": true,
     "pypi:neuraltrain": true,
+    "pypi:nevergrad": true,
     "pypi:nibabel": true,
     "pypi:nilearn": true,
     "pypi:ninja": true,
@@ -3461,6 +3476,7 @@
     "pypi:pyexr": true,
     "pypi:pyext": true,
     "pypi:pyfakefs": true,
+    "pypi:pygame": true,
     "pypi:pygifsicle": true,
     "pypi:pygit2": true,
     "pypi:pygithub": true,
@@ -3777,6 +3793,7 @@
     "pypi:torchmetrics": true,
     "pypi:torchmonarch": true,
     "pypi:torchrec-nightly": true,
+    "pypi:torchrl": true,
     "pypi:torchserve": true,
     "pypi:torchsnapshot-nightly": true,
     "pypi:torchstore": true,
@@ -13019,6 +13036,34 @@
         "setup-pixi",
         "v0.8.1",
         26
+      ]
+    ],
+    "facebookresearch/jepa-wms/.github/workflows/base_tests.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        12
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        14
+      ]
+    ],
+    "facebookresearch/jepa-wms/.github/workflows/linters.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        32
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        34
       ]
     ],
     "facebookresearch/large_concept_model/.github/workflows/lint_and_test.yaml": [
