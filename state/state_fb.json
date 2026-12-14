@@ -194,7 +194,11 @@
     "facebookresearch/EdgeTAM",
     "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation",
     "facebookresearch/SONAR",
-    "facebookresearch/fairo"
+    "facebookresearch/fairo",
+    "facebookresearch/hiera",
+    "facebookresearch/shumai",
+    "facebookresearch/stable_signature",
+    "facebookresearch/tracing-sycophancy-in-large-language-models"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -391,7 +395,11 @@
     "facebookresearch/EdgeTAM",
     "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation",
     "facebookresearch/SONAR",
-    "facebookresearch/fairo"
+    "facebookresearch/fairo",
+    "facebookresearch/hiera",
+    "facebookresearch/shumai",
+    "facebookresearch/stable_signature",
+    "facebookresearch/tracing-sycophancy-in-large-language-models"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -510,6 +518,7 @@
     "facebookresearch/grog3d": "0522624e62ed656937bc6124c1ad338ef4ed14f0",
     "facebookresearch/habitat-lab": "0fb6f43ffe806a8088a171b036336c093bcf604e",
     "facebookresearch/hand_tracking_toolkit": "a22c3a1e4561b3c15ad097fe97611f96025081a0",
+    "facebookresearch/hiera": "b12b842542ee5c757fcfec8c41f6b56fcbe89b65",
     "facebookresearch/home-robot": "ede6a67a2d0c0c8e12ad3b9726f330cea6cf90f5",
     "facebookresearch/hot3d": "b3a2082239cc26866851ad99f714581297147f35",
     "facebookresearch/iopath": "97e3ced91e730d8d40b09eb2ebf7c0c2b6462742",
@@ -575,6 +584,7 @@
     "facebookresearch/secpriv-skill": "cbda04eb140ee8c2071898b6b53b27efc64f180a",
     "facebookresearch/segment-anything": "dca509fe793f601edb92606367a655c15ac00fdf",
     "facebookresearch/sgl-muse-mega": "e2ec30299d2cffd50263f8054378ac3059a8a721",
+    "facebookresearch/shumai": "1c14c76de0810934f45a42b448ad2e657d527163",
     "facebookresearch/silk": "b0deeb1569114d654f776d80944ddb7b1a647542",
     "facebookresearch/sira": "57f9cbbe5d0a00c91a60f14f3532c8268edd6332",
     "facebookresearch/sixthview_benchmark": "0de761309cfb16044cee09cd6ed141b1122a5514",
@@ -583,6 +593,7 @@
     "facebookresearch/sphere-encoder": "29d9095c6dbc6bb4b48797770ee8fac026fc1174",
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
     "facebookresearch/spidr": "0add969980a0001b416e6427aa41762d29f4657c",
+    "facebookresearch/stable_signature": "c91217c06e953a4eaf270ef9de4a3939bcea3366",
     "facebookresearch/stereo-splat": "70c71053fc10a19a23e97dd8416c1e7cfee39ca7",
     "facebookresearch/stereo_crossinjection": "2a3c0eb9a0add8d881c49dbdbb75d2d0e8f6d36e",
     "facebookresearch/surrogate": "399f949cc1543b313aaaf071226abaeadd5beba8",
@@ -591,6 +602,7 @@
     "facebookresearch/telephony-watermark-replay": "dcd89dd8940da787d85a2b60a30e058123a45272",
     "facebookresearch/textseal": "761782e644ff5177a6bc245dbc46263b98b6e740",
     "facebookresearch/theseus": "c8583de41824613fb135ee9bad0e930ded6be404",
+    "facebookresearch/tracing-sycophancy-in-large-language-models": "29c3746abbdef5300ea4fbdf853ab658b32a948b",
     "facebookresearch/tribev2": "af58661791a351a448a489042a28f6c37e1c14b7",
     "facebookresearch/uco3d": "b17b2afcd286d83cc1a31c2546c374bfb2e984f6",
     "facebookresearch/universal-brain": "8bb91c7dfe6336eb3839436aee4568d4b9bad0ed",
@@ -624,7 +636,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T00:33:42+00:00",
+    "time": "2026-12-14T00:43:47+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -975,7 +987,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-14T00:33:42.016956+00:00",
+  "last_run": "2026-12-14T00:43:47.159003+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2162,6 +2174,11 @@
     "npm:@react-navigation/native": true,
     "npm:@react-navigation/native-stack": true,
     "npm:@shopify/flash-list": true,
+    "npm:@shumai/darwin_arm64_shumai_flashlight": true,
+    "npm:@shumai/darwin_x64_shumai_flashlight": true,
+    "npm:@shumai/linux_arm64_shumai_flashlight_cpu": true,
+    "npm:@shumai/linux_x64_shumai_flashlight": true,
+    "npm:@shumai/linux_x64_shumai_flashlight_cpu": true,
     "npm:@storybook/addon-actions": true,
     "npm:@storybook/addon-essentials": true,
     "npm:@storybook/addon-links": true,
@@ -2220,6 +2237,7 @@
     "npm:boostrap": true,
     "npm:bootstrap": true,
     "npm:browserify": true,
+    "npm:bun-types": true,
     "npm:camelcase": true,
     "npm:case-sensitive-paths-webpack-plugin": true,
     "npm:class-variance-authority": true,
@@ -2269,6 +2287,7 @@
     "npm:eslint-plugin-react-native": true,
     "npm:eslint-plugin-react-refresh": true,
     "npm:eslint-plugin-reactotron": true,
+    "npm:eslint-plugin-simple-import-sort": true,
     "npm:eslint-plugin-unused-imports": true,
     "npm:esmify": true,
     "npm:expo": true,
@@ -2498,6 +2517,8 @@
     "npm:tslib": true,
     "npm:tsx": true,
     "npm:tw-animate-css": true,
+    "npm:typedoc": true,
+    "npm:typedoc-plugin-katex": true,
     "npm:typescript": true,
     "npm:typescript-eslint": true,
     "npm:underscore": true,
@@ -2556,6 +2577,7 @@
     "pypi:attrs": true,
     "pypi:audiobox-aesthetics": true,
     "pypi:audioread": true,
+    "pypi:augly": true,
     "pypi:auto-gptq": true,
     "pypi:autodoc-pydantic": true,
     "pypi:autoevals": true,
@@ -3314,6 +3336,7 @@
     "pypi:python-pycg": true,
     "pypi:python-rapidjson": true,
     "pypi:python-socketio": true,
+    "pypi:pytorch-fid": true,
     "pypi:pytorch-lightning": true,
     "pypi:pytorch-msssim": true,
     "pypi:pytorchvideo": true,
@@ -12579,6 +12602,26 @@
         20
       ]
     ],
+    "facebookresearch/hiera/.github/workflows/python-publish.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        23
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        25
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "27b31702a0e7fc50959f5ad993c78deac1bdfc29",
+        35
+      ]
+    ],
     "facebookresearch/hot3d/.github/workflows/build-and-test-pixi.yml": [
       [
         "actions",
@@ -15535,6 +15578,80 @@
         "setup-python",
         "v5",
         17
+      ]
+    ],
+    "facebookresearch/shumai/.github/workflows/build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        69
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v3",
+        86
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        143
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v3",
+        160
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        181
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v3",
+        237
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        251
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v3",
+        255
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v3",
+        259
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v3",
+        263
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v3",
+        267
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v3",
+        271
       ]
     ],
     "facebookresearch/sixthview_benchmark/.github/workflows/ci.yml": [
