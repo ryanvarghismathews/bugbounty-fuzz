@@ -432,7 +432,12 @@
     "facebookresearch/VC-1K",
     "facebookresearch/AcousticRooms",
     "facebookresearch/EgoAVU",
-    "facebookresearch/EgoBody3M"
+    "facebookresearch/EgoBody3M",
+    "facebookresearch/DCPerf-datasets",
+    "facebookresearch/EgoToM",
+    "facebookresearch/EgoVLPv2",
+    "facebookresearch/EgocentricUserAdaptation",
+    "facebookresearch/EvalFactsheets"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -865,7 +870,11 @@
     "facebookresearch/DuoMo",
     "facebookresearch/EGG",
     "facebookresearch/EgoAVU",
-    "facebookresearch/EgoBody3M"
+    "facebookresearch/EgoBody3M",
+    "facebookresearch/EgoToM",
+    "facebookresearch/EgoVLPv2",
+    "facebookresearch/EgocentricUserAdaptation",
+    "facebookresearch/EvalFactsheets"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -985,7 +994,11 @@
     "facebookresearch/EgoAVU": "15bd5bb8daf734f7450dd1ccb59454057fe30a0a",
     "facebookresearch/EgoBlur": "28133e56a98e11fcce591dcd1d502a45b09d8fab",
     "facebookresearch/EgoBody3M": "14d2cc9f6e816fea2d4d033557a9a10059126b8c",
+    "facebookresearch/EgoToM": "ed6abe7d986c3d0b92fbf725adb19fac8233e75d",
+    "facebookresearch/EgoVLPv2": "550c0596b8aa7426083398502111430454571c84",
+    "facebookresearch/EgocentricUserAdaptation": "50d6837bd1301359eec7f8a26631ace304226098",
     "facebookresearch/EmoRES-TTS": "45e2e1024364fac0e9dfcc8a24f2ac4f0ad7c5c7",
+    "facebookresearch/EvalFactsheets": "f8675844a5501d49e07a82c046c5260c8218094d",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
     "facebookresearch/EyefulTower": "06a01a4915afc872b893c20a025a0e14598c8478",
     "facebookresearch/FaceMap": "a37460af47fa4908965be5e0fd9541a9eba263ca",
@@ -1345,8 +1358,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 2,
-    "time": "2026-12-14T19:23:38+00:00",
+    "semgrep_runs": 4,
+    "time": "2026-12-14T19:28:09+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1703,7 +1716,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T19:23:38.631392+00:00",
+  "last_run": "2026-12-14T19:28:09.056795+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3543,6 +3556,7 @@
     "pypi:docstr-coverage": true,
     "pypi:docstring-parser": true,
     "pypi:docutils": true,
+    "pypi:dominate": true,
     "pypi:dora-search": true,
     "pypi:dotenv": true,
     "pypi:download": true,
@@ -5710,11 +5724,10 @@
     "facebookresearch/zero": 0
   },
   "rule_stats": {},
-  "scan_attempts": {
-    "facebookresearch/DCPerf-datasets": 3
-  },
+  "scan_attempts": {},
   "scan_set_aside": {
     "facebookresearch/AcousticRooms": "2026-12-14",
+    "facebookresearch/DCPerf-datasets": "2026-12-14",
     "facebookresearch/VC-1K": "2026-12-14"
   },
   "suppressed": {},
