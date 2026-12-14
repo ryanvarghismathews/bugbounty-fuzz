@@ -487,7 +487,12 @@
     "facebookresearch/MMCSG",
     "facebookresearch/MODel_opt",
     "facebookresearch/MRSQ",
-    "facebookresearch/Mask2Former"
+    "facebookresearch/Mask2Former",
+    "facebookresearch/McMetric",
+    "facebookresearch/MemoryQA",
+    "facebookresearch/Mephisto",
+    "facebookresearch/MetaEmbed",
+    "facebookresearch/Meta_SecAlign"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -974,7 +979,12 @@
     "facebookresearch/MMCSG",
     "facebookresearch/MODel_opt",
     "facebookresearch/MRSQ",
-    "facebookresearch/Mask2Former"
+    "facebookresearch/Mask2Former",
+    "facebookresearch/McMetric",
+    "facebookresearch/MemoryQA",
+    "facebookresearch/Mephisto",
+    "facebookresearch/MetaEmbed",
+    "facebookresearch/Meta_SecAlign"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1179,10 +1189,15 @@
     "facebookresearch/MRQ": "073adcd6b30f84694c241e00bd684db50242a215",
     "facebookresearch/MRSQ": "b12abaf309833f28619dfd87f4251074abed3ae3",
     "facebookresearch/Mask2Former": "9b0651c6c1d5b3af2e6da0589b719c514ec0d69a",
+    "facebookresearch/McMetric": "5f8a052623f65f3ff76f1c0869230024caaba2e7",
     "facebookresearch/MemLife": "4d987734f65832eb950fb8e7c346d7e69cc2ce16",
     "facebookresearch/Memo-Pro-Agent": "8563e58d3106c8e0b3108bff64c04d00e1c8f095",
     "facebookresearch/MemoryMosaics": "c2ca0e88c5c89fc18a0a9465d6f7a1c3c8ea8faf",
+    "facebookresearch/MemoryQA": "8676e3131346be9a69a1f62bea72e752eea225f5",
+    "facebookresearch/Mephisto": "887eac222bb6e0f40c507c7495b9178965376883",
     "facebookresearch/MetaCLIP": "f47f7841f6a91cc5676729a3d125519393d87d1e",
+    "facebookresearch/MetaEmbed": "5abd6b408157dd1bdfd253f3acc949a7e9a8d8de",
+    "facebookresearch/Meta_SecAlign": "2031502bdf5a046b437ec835c6b05ff468aa0699",
     "facebookresearch/Mini-Frontier-Lab": "25de3af9be9063bb77c331ea509b99431908ed85",
     "facebookresearch/Mixture-of-Transformers": "2ba51c05c9ebfdf0febb44c447a89ab24b9a36fb",
     "facebookresearch/MobileLLM": "6cb80c4064183622a64105c875cdd8a35fc8c56b",
@@ -1512,7 +1527,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T20:18:26+00:00",
+    "time": "2026-12-14T20:25:30+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1872,7 +1887,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T20:18:26.971131+00:00",
+  "last_run": "2026-12-14T20:25:30.308942+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2741,6 +2756,10 @@
       true,
       "2026-12-13"
     ],
+    "cypress-io": [
+      true,
+      "2026-12-14"
+    ],
     "davidanson": [
       true,
       "2026-12-13"
@@ -2998,10 +3017,12 @@
     "npm:@babel/plugin-transform-template-literals": true,
     "npm:@babel/preset-env": true,
     "npm:@babel/preset-react": true,
+    "npm:@babel/preset-stage-0": true,
     "npm:@babel/preset-typescript": true,
     "npm:@babel/runtime": true,
     "npm:@babel/traverse": true,
     "npm:@blueprintjs/core": true,
+    "npm:@blueprintjs/icons": true,
     "npm:@carbon/icons-react": true,
     "npm:@cmfcmf/docusaurus-search-local": true,
     "npm:@commitlint/cli": true,
@@ -3108,6 +3129,7 @@
     "npm:@types/i18n-js": true,
     "npm:@types/invariant": true,
     "npm:@types/jest": true,
+    "npm:@types/jquery": true,
     "npm:@types/lodash": true,
     "npm:@types/node": true,
     "npm:@types/papaparse": true,
@@ -3116,9 +3138,12 @@
     "npm:@types/react-native": true,
     "npm:@types/react-relay": true,
     "npm:@types/react-resizable": true,
+    "npm:@types/react-router-dom": true,
     "npm:@types/relay-runtime": true,
     "npm:@types/underscore": true,
     "npm:@types/uuid": true,
+    "npm:@types/video.js": true,
+    "npm:@types/webpack-env": true,
     "npm:@typescript-eslint/eslint-plugin": true,
     "npm:@typescript-eslint/parser": true,
     "npm:@vitejs/plugin-react": true,
@@ -3130,6 +3155,7 @@
     "npm:alpha-sort": true,
     "npm:antd": true,
     "npm:apisauce": true,
+    "npm:async-lock": true,
     "npm:autoprefixer": true,
     "npm:axios": true,
     "npm:babel-eslint": true,
@@ -3137,19 +3163,24 @@
     "npm:babel-loader": true,
     "npm:babel-plugin-inline-import": true,
     "npm:babel-plugin-named-asset-import": true,
+    "npm:babel-plugin-preval": true,
     "npm:babel-plugin-relay": true,
     "npm:babel-plugin-strip-invariant": true,
     "npm:babel-preset-react-app": true,
     "npm:base-64": true,
     "npm:better-sqlite3": true,
     "npm:blockly": true,
+    "npm:body-parser": true,
     "npm:boostrap": true,
     "npm:bootstrap": true,
     "npm:bootstrap-icons": true,
+    "npm:bootstrap-select": true,
+    "npm:bowser": true,
     "npm:browserify": true,
     "npm:bun-types": true,
     "npm:camelcase": true,
     "npm:case-sensitive-paths-webpack-plugin": true,
+    "npm:chalk": true,
     "npm:chart.js": true,
     "npm:class-variance-authority": true,
     "npm:classnames": true,
@@ -3160,9 +3191,12 @@
     "npm:copy-webpack-plugin": true,
     "npm:core-js": true,
     "npm:cors": true,
+    "npm:cross-spawn": true,
     "npm:crypto-hash": true,
     "npm:css-loader": true,
     "npm:cypress": true,
+    "npm:cypress-file-upload": true,
+    "npm:d3": true,
     "npm:d3-scale-chromatic": true,
     "npm:daisyui": true,
     "npm:date-fns": true,
@@ -3260,6 +3294,7 @@
     "npm:i18next": true,
     "npm:iconv-lite": true,
     "npm:identity-obj-proxy": true,
+    "npm:ignore-loader": true,
     "npm:image-webpack-loader": true,
     "npm:immer": true,
     "npm:immutability-helper": true,
@@ -3282,9 +3317,17 @@
     "npm:js-yaml": true,
     "npm:jsdom": true,
     "npm:katex": true,
+    "npm:keyframes": true,
     "npm:konva": true,
+    "npm:lerna": true,
     "npm:lint-staged": true,
     "npm:localforage": true,
+    "npm:lodash": true,
+    "npm:lodash.get": true,
+    "npm:lodash.mapvalues": true,
+    "npm:lodash.merge": true,
+    "npm:lodash.set": true,
+    "npm:lodash.unset": true,
     "npm:lucide-react": true,
     "npm:material-ui": true,
     "npm:material-ui-core": true,
@@ -3302,6 +3345,7 @@
     "npm:morgan": true,
     "npm:motion": true,
     "npm:mp4box": true,
+    "npm:multer": true,
     "npm:nanoid": true,
     "npm:nested-property": true,
     "npm:next": true,
@@ -3318,6 +3362,7 @@
     "npm:papaparse": true,
     "npm:patch-package": true,
     "npm:pnp-webpack-plugin": true,
+    "npm:popper.js": true,
     "npm:postcss": true,
     "npm:postcss-flexbugs-fixes": true,
     "npm:postcss-loader": true,
@@ -3331,8 +3376,10 @@
     "npm:prism-react-renderer": true,
     "npm:prismjs": true,
     "npm:process": true,
+    "npm:prop-types": true,
     "npm:pts": true,
     "npm:publint": true,
+    "npm:raw-loader": true,
     "npm:rc-slider": true,
     "npm:react": true,
     "npm:react-alert": true,
@@ -3351,11 +3398,14 @@
     "npm:react-dom": true,
     "npm:react-dropzone": true,
     "npm:react-error-boundary": true,
+    "npm:react-error-overlay": true,
     "npm:react-grid-system": true,
     "npm:react-hash-string": true,
     "npm:react-highlight": true,
     "npm:react-i18next": true,
     "npm:react-icons": true,
+    "npm:react-json-inspector": true,
+    "npm:react-json-pretty": true,
     "npm:react-konva": true,
     "npm:react-loadable": true,
     "npm:react-markdown": true,
@@ -3384,6 +3434,7 @@
     "npm:react-native-zip-archive": true,
     "npm:react-photo-album": true,
     "npm:react-player": true,
+    "npm:react-popper-tooltip": true,
     "npm:react-promise-tracker": true,
     "npm:react-pts-canvas": true,
     "npm:react-query": true,
@@ -3395,6 +3446,7 @@
     "npm:react-router-dom": true,
     "npm:react-scripts": true,
     "npm:react-select-search": true,
+    "npm:react-shadow": true,
     "npm:react-simple-code-editor": true,
     "npm:react-spinners": true,
     "npm:react-swipeable-views": true,
@@ -3461,6 +3513,7 @@
     "npm:use-immer": true,
     "npm:use-resize-observer": true,
     "npm:uuid": true,
+    "npm:video.js": true,
     "npm:vis-timeline": true,
     "npm:vite": true,
     "npm:vite-plugin-babel": true,
@@ -3483,6 +3536,7 @@
     "npm:webpack-manifest-plugin": true,
     "npm:webpack-merge": true,
     "npm:workbox-webpack-plugin": true,
+    "npm:ws": true,
     "npm:yarn": true,
     "npm:yarn-audit-fix": true,
     "pypi:absl-py": true,
@@ -3579,6 +3633,7 @@
     "pypi:blis": true,
     "pypi:blobfile": true,
     "pypi:blosc": true,
+    "pypi:bm25-retriever": true,
     "pypi:bosdyn-api": true,
     "pypi:bosdyn-choreography-client": true,
     "pypi:bosdyn-choreography-protos": true,
@@ -3638,6 +3693,7 @@
     "pypi:codebleu": true,
     "pypi:codespell": true,
     "pypi:codetiming": true,
+    "pypi:cohere": true,
     "pypi:colorama": true,
     "pypi:colorcet": true,
     "pypi:colored": true,
@@ -3650,6 +3706,7 @@
     "pypi:conda-pack": true,
     "pypi:confection": true,
     "pypi:config": true,
+    "pypi:configue": true,
     "pypi:contextlib2": true,
     "pypi:contourpy": true,
     "pypi:coolname": true,
@@ -3672,6 +3729,7 @@
     "pypi:cufile-python": true,
     "pypi:cuml-cu11": true,
     "pypi:cuml-cu12": true,
+    "pypi:cupy-cuda12x": true,
     "pypi:cupy-cuda13x": true,
     "pypi:cvxopt": true,
     "pypi:cycler": true,
@@ -3687,6 +3745,7 @@
     "pypi:databricks-sdk": true,
     "pypi:dataclasses": true,
     "pypi:dataclasses-json": true,
+    "pypi:dataproperty": true,
     "pypi:dataset": true,
     "pypi:datasets": true,
     "pypi:datasketch": true,
@@ -3802,6 +3861,7 @@
     "pypi:fastjsonschema": true,
     "pypi:fastmcp": true,
     "pypi:fastparquet": true,
+    "pypi:fastrlock": true,
     "pypi:fastsafetensors": true,
     "pypi:fasttext": true,
     "pypi:fasttext-numpy2-wheel": true,
@@ -3845,6 +3905,7 @@
     "pypi:fonttools": true,
     "pypi:fpsample": true,
     "pypi:fqdn": true,
+    "pypi:frozendict": true,
     "pypi:frozenlist": true,
     "pypi:fschat": true,
     "pypi:fsspec": true,
@@ -3863,6 +3924,7 @@
     "pypi:geomloss": true,
     "pypi:geopy": true,
     "pypi:gevent-websocket": true,
+    "pypi:gguf": true,
     "pypi:ghp-import": true,
     "pypi:ghstack": true,
     "pypi:gitdb": true,
@@ -3874,9 +3936,12 @@
     "pypi:google-api-python-client": true,
     "pypi:google-auth": true,
     "pypi:google-auth-oauthlib": true,
+    "pypi:google-cloud-aiplatform": true,
+    "pypi:google-cloud-bigquery": true,
     "pypi:google-cloud-bigtable": true,
     "pypi:google-cloud-core": true,
     "pypi:google-cloud-monitoring": true,
+    "pypi:google-cloud-resource-manager": true,
     "pypi:google-cloud-storage": true,
     "pypi:google-cloud-translate": true,
     "pypi:google-crc32c": true,
@@ -3966,6 +4031,7 @@
     "pypi:imantics": true,
     "pypi:imath": true,
     "pypi:imgui-bundle": true,
+    "pypi:immutabledict": true,
     "pypi:importlib-metadata": true,
     "pypi:importlib-resources": true,
     "pypi:imutils": true,
@@ -4012,6 +4078,7 @@
     "pypi:jsonlines": true,
     "pypi:jsonpickle": true,
     "pypi:jsonpointer": true,
+    "pypi:jsonref": true,
     "pypi:jsonschema": true,
     "pypi:jsonschema-specifications": true,
     "pypi:juliacall": true,
@@ -4034,6 +4101,7 @@
     "pypi:jupytext": true,
     "pypi:justext": true,
     "pypi:kaggle": true,
+    "pypi:kagglehub": true,
     "pypi:kaleido": true,
     "pypi:kaolin": true,
     "pypi:kenlm": true,
@@ -4064,6 +4132,7 @@
     "pypi:laser-encoders": true,
     "pypi:laserembeddings": true,
     "pypi:later": true,
+    "pypi:latex2mathml": true,
     "pypi:latex2sympy2": true,
     "pypi:latex2sympy2-extended": true,
     "pypi:launchpadlib": true,
@@ -4123,6 +4192,7 @@
     "pypi:matplotlib": true,
     "pypi:matplotlib-inline": true,
     "pypi:maturin": true,
+    "pypi:mbstrdecoder": true,
     "pypi:mccabe": true,
     "pypi:mcgrad": true,
     "pypi:mcp": true,
@@ -4187,6 +4257,7 @@
     "pypi:msgspec": true,
     "pypi:mslk": true,
     "pypi:mss": true,
+    "pypi:mteb": true,
     "pypi:mujoco": true,
     "pypi:mujoco-warp": true,
     "pypi:multi-storage-client": true,
@@ -4328,6 +4399,7 @@
     "pypi:openai-clip": true,
     "pypi:openai-harmony": true,
     "pypi:openai-whisper": true,
+    "pypi:openapi-pydantic": true,
     "pypi:openapi-spec-validator": true,
     "pypi:openbabel": true,
     "pypi:opencv-contrib-python": true,
@@ -4361,6 +4433,7 @@
     "pypi:optuna": true,
     "pypi:orb-models": true,
     "pypi:orbax-checkpoint": true,
+    "pypi:orderly-set": true,
     "pypi:orjson": true,
     "pypi:osfclient": true,
     "pypi:oss-harmony": true,
@@ -4385,6 +4458,7 @@
     "pypi:pathos": true,
     "pypi:pathspec": true,
     "pypi:pathtools": true,
+    "pypi:pathvalidate": true,
     "pypi:patsy": true,
     "pypi:pbkdf2": true,
     "pypi:pccm": true,
@@ -4625,6 +4699,7 @@
     "pypi:pytorch-msssim": true,
     "pypi:pytorch-pretrained-bert": true,
     "pypi:pytorch-pretrained-vit": true,
+    "pypi:pytorch-ranger": true,
     "pypi:pytorchvideo": true,
     "pypi:pytransform3d": true,
     "pypi:pytrec-eval-terrier": true,
@@ -4755,6 +4830,7 @@
     "pypi:shellcheck-py": true,
     "pypi:shellingham": true,
     "pypi:shortuuid": true,
+    "pypi:shtab": true,
     "pypi:silero-vad": true,
     "pypi:simple-parsing": true,
     "pypi:simple-websocket": true,
@@ -4779,6 +4855,7 @@
     "pypi:soundfile": true,
     "pypi:soupsieve": true,
     "pypi:sox": true,
+    "pypi:soxr": true,
     "pypi:spaces": true,
     "pypi:spacy": true,
     "pypi:spacy-legacy": true,
@@ -4841,12 +4918,14 @@
     "pypi:synapseclient": true,
     "pypi:synthid-text": true,
     "pypi:syrupy": true,
+    "pypi:tabledata": true,
     "pypi:tables": true,
     "pypi:tabulate": true,
     "pypi:tantivy": true,
     "pypi:tb-nightly": true,
     "pypi:tbb-devel": true,
     "pypi:tblib": true,
+    "pypi:tcolorpy": true,
     "pypi:templateflow": true,
     "pypi:tenacity": true,
     "pypi:tensorboard": true,
@@ -4978,6 +5057,7 @@
     "pypi:twine": true,
     "pypi:typed-ast": true,
     "pypi:typeguard": true,
+    "pypi:typepy": true,
     "pypi:typer": true,
     "pypi:types-click": true,
     "pypi:types-docker": true,
@@ -5036,6 +5116,7 @@
     "pypi:velruse": true,
     "pypi:venusian": true,
     "pypi:verl": true,
+    "pypi:vertexai": true,
     "pypi:vidgear": true,
     "pypi:virtualenv": true,
     "pypi:visdom": true,
@@ -10399,6 +10480,320 @@
         "setup-python",
         "a26af69be951a213d495a4c3e4e4022e16d87065",
         32
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/annotated-pkgs.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        26
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        27
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/cypress-end-to-end-tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        32
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        38
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "v3",
+        42
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        191
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        194
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        199
+      ],
+      [
+        "cypress-io",
+        "github-action",
+        "v6.7.1",
+        226
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        244
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        247
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        252
+      ],
+      [
+        "cypress-io",
+        "github-action",
+        "v6.7.1",
+        279
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        297
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        300
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        305
+      ],
+      [
+        "cypress-io",
+        "github-action",
+        "v6.7.1",
+        332
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        403
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        406
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        411
+      ],
+      [
+        "cypress-io",
+        "github-action",
+        "v6.7.1",
+        440
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        457
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        460
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        465
+      ],
+      [
+        "cypress-io",
+        "github-action",
+        "v6.7.1",
+        494
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        512
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        515
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        520
+      ],
+      [
+        "cypress-io",
+        "github-action",
+        "v6.7.1",
+        559
+      ],
+      [
+        "cypress-io",
+        "github-action",
+        "v6.7.1",
+        626
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/deploy-docs.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        18
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        19
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        25
+      ],
+      [
+        "peaceiris",
+        "actions-gh-pages",
+        "v4",
+        54
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/docker-testing-matrix-manual-install.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        30
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/docker-testing-matrix.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        31
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/npm-check.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        11
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        12
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/pre-commit.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        12
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        13
+      ],
+      [
+        "pre-commit",
+        "action",
+        "v3.0.1",
+        16
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/python-test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        16
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        18
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v4",
+        30
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/test-deploy-docs.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        20
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        21
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        25
+      ]
+    ],
+    "facebookresearch/Mephisto/.github/workflows/version-sync.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        12
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        13
       ]
     ],
     "facebookresearch/Mini-Frontier-Lab/.github/workflows/ci.yml": [
