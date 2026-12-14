@@ -120,6 +120,8 @@ jobs:
             fi
             date -u +%FT%TZ > "$HB"
             python scanner/write_progress.py || echo "progress: n/a" > "$PF"
+            # restart the other scan pipeline if its run died (e.g. GitHub lost its machine); token only for this call
+            GITHUB_TOKEN="${{ github.token }}" timeout 90 python scanner/scan_kick.py code-scan-facebook.yml 10 || true
             rm -rf reports   # never let plaintext findings be committed
             git add drops "$SF" "$HB" "$PF" 2>/dev/null || true
             # "real progress" = drops or this pipeline's state changed; heartbeat/progress always

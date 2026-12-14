@@ -28,6 +28,7 @@ case "$1" in
   scanner/shoot.py) trap '' TERM; sleep 30 ;;
   scanner/encrypt_out.py) mkdir -p drops; echo e > drops/d-$(date +%s%N).age ;;
   scanner/write_progress.py) date +%s%N > "$PROGRESS_FILE" ;;
+  scanner/scan_kick.py) echo "$2" >> "$KICK_LOG" ;;
   *) exit 1 ;;
 esac
 """
@@ -46,7 +47,8 @@ def _loop_script(path, end_s):
                  ("timeout --kill-after=30 600", "timeout --kill-after=1 3"),
                  ("timeout 600", "timeout 3"), ("timeout 120", "timeout 5"),
                  ("+ 18900", f"+ {end_s}"), ("+ 2700", "+ 4"),
-                 ("sleep 300", "sleep 0"), ("sleep 5", "sleep 0")):
+                 ("sleep 300", "sleep 0"), ("sleep 5", "sleep 0"),
+                 ("${{ github.token }}", "faketoken")):   # Actions fills this in before bash runs
         s = s.replace(a, b)
     return "set -e\n" + s     # GitHub runs steps with bash -e
 
@@ -88,7 +90,7 @@ class ScanLoop(unittest.TestCase):
         sh.write_text(_loop_script(wf, end_s))
         env = dict(self.g, PATH=f"{self.d / 'bin'}:{os.environ['PATH']}", GITHUB_ENV=os.devnull,
                    GITHUB_REF_NAME="main", STATE_FILE="state.json", PROGRESS_FILE="backlog_progress.txt",
-                   SCAN_MODE=mode)
+                   SCAN_MODE=mode, KICK_LOG=str(self.d / "kick.log"))
         t = time.time()
         p = subprocess.run(["bash", str(sh)], cwd=self.d / "work", env=env, capture_output=True, text=True,
                            timeout=120)
@@ -107,6 +109,7 @@ class ScanLoop(unittest.TestCase):
         p, _ = self._run("none", 8)
         self.assertEqual(p.returncode, 0, p.stderr[-500:])
         self.assertTrue(any(s.startswith("heartbeat ") for s in self._remote_log()))
+        self.assertIn("code-scan-facebook.yml", (self.d / "kick.log").read_text())   # checked the other pipeline
 
     def _remote_change(self, content):
         other = self.d / "other"
