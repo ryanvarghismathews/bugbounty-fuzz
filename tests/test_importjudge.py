@@ -41,6 +41,9 @@ class FakeGH:
     def get(self, *a, **k):
         return []
 
+    def repo_advisories(self, repo):
+        return []
+
     def file_text(self, repo, path, ref=None):
         return self.text
 

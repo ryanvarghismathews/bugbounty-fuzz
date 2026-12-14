@@ -23,6 +23,7 @@ on:
 permissions:
   contents: write
   actions: write     # lets a finished run start the next one (GitHub often skips scheduled runs)
+  issues: write      # one alert Issue if the private-repo token stops working (no finding data)
 
 concurrency:
   group: code-scan-facebook
@@ -85,7 +86,7 @@ jobs:
       - name: Continuous scan loop (back-to-back batches, no plaintext to console)
         id: loop
         if: steps.gate.outputs.go == 'true'
-        timeout-minutes: 322   # under the job's 330, so a hung command fails this step and the next run still starts
+        timeout-minutes: 315   # under the job's 330 minus setup (up to ~10 min), so a hung command fails this step and the next run still starts
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || secrets.BUGBOUNTY }}
           GROQ_API_KEY2: ${{ secrets.GROQ_API_KEY2 }}
@@ -108,7 +109,7 @@ jobs:
           git config user.name "code-scan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           echo "LOOP_START=$(date +%s)" >> "$GITHUB_ENV"
-          END=$(( $(date +%s) + 18900 ))   # ~5h15m of back-to-back batches, then the job ends and starts the next run
+          END=$(( $(date +%s) + 18300 ))   # ~5h05m of back-to-back batches (inside the step's 315 min), then the next run starts
           FIRST=1
           timeout 120 git pull --rebase -X theirs --autostash --quiet origin "${GITHUB_REF_NAME}" || { git rebase --abort >/dev/null 2>&1; true; }
           # start a batch only if it (2400s cap) plus the idle backoff (300s) ends before END, so the job
@@ -123,7 +124,8 @@ jobs:
             # each batch gets its own temp dir, emptied after it: a batch killed by the timeout
             # can't clean up, and leftovers used to pile up until the disk was full
             BT="${RUNNER_TEMP:-/tmp}/scanbatch"; rm -rf "$BT" .work; mkdir -p "$BT"
-            TMPDIR="$BT" timeout --kill-after=60 2400 python scan.py --backlog --no-issues --skip-variants $EXTRA --date "$D" > /tmp/run.log 2>&1 || true
+            # GITHUB_STEP_SUMMARY emptied: the job summary of this PUBLIC repo is readable by anyone
+            GITHUB_STEP_SUMMARY=/dev/null TMPDIR="$BT" timeout --kill-after=60 2400 python scan.py --backlog --no-issues --skip-variants $EXTRA --date "$D" > /tmp/run.log 2>&1 || true
             # only make an encrypted drop when this batch actually produced a reported finding
             if ls "reports/$D"/F*/ >/dev/null 2>&1; then
               # add the live github.com proof screenshot (lazy playwright install, rare path)
@@ -131,7 +133,12 @@ jobs:
                 python -c "import playwright" 2>/dev/null || { timeout 600 pip install --disable-pip-version-check --quiet playwright && timeout 600 python -m playwright install --with-deps chromium; }
                 timeout --kill-after=30 600 python scanner/shoot.py "reports/$D" >> /tmp/run.log 2>&1 || true
               fi
-              python scanner/encrypt_out.py "reports/$D" scan_pubkey.txt drops /tmp/run.log || echo "encrypt skipped"
+              if ! python scanner/encrypt_out.py "reports/$D" scan_pubkey.txt drops /tmp/run.log; then
+                # no drop = these findings would be lost (the state already marks them sent):
+                # put the state back so the next batch finds and sends them again
+                echo "encrypt failed; batch progress rolled back so its findings are found again"
+                git checkout -- "$SF" 2>/dev/null || true
+              fi
             fi
             rm -rf "$BT" .work
             df -h / | tail -1               # disk use only; no finding data
@@ -141,7 +148,8 @@ jobs:
             GITHUB_TOKEN="${{ github.token }}" timeout 90 python scanner/scan_kick.py code-scan.yml 10 || true
             # start the private import if GitHub skipped its schedule for 2h+; needs the optional IMPORT_KICK_TOKEN secret
             # (fine-grained, Actions read/write on the private repo only). Empty secret = skipped quietly.
-            GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}" IMPORT_REPO="ryanvarghismathews/bugbounty" timeout 90 python scanner/import_kick.py kick 2 || true
+            GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}" IMPORT_REPO="ryanvarghismathews/bugbounty" \
+              ALERT_REPO="${GITHUB_REPOSITORY}" ALERT_TOKEN="${{ github.token }}" timeout 90 python scanner/import_kick.py kick 2 || true
             # same token: start the private health check if GitHub skipped it for 12h+ (it skipped every
             # scheduled health run on Dec 13-14, so stall alerts never came)
             GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}" IMPORT_REPO="ryanvarghismathews/bugbounty" timeout 90 python scanner/import_kick.py kick 12 health.yml || true

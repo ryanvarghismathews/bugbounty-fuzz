@@ -52,8 +52,15 @@ def npm_exists(name: str) -> bool | None:
 
 def npm_scope_exists(scope: str) -> bool | None:
     # an npm org/user page exists if the scope is claimed
-    return _exists(f"https://www.npmjs.com/org/{urllib.parse.quote(scope.lstrip('@'))}") or \
-        _exists(f"https://www.npmjs.com/~{urllib.parse.quote(scope.lstrip('@'))}")
+    # True if either page exists; False only if BOTH answer "not found"; None (unknown) otherwise,
+    # so a timeout or rate limit is never read as "unclaimed"
+    org = _exists(f"https://www.npmjs.com/org/{urllib.parse.quote(scope.lstrip('@'))}")
+    if org is True:
+        return True
+    user = _exists(f"https://www.npmjs.com/~{urllib.parse.quote(scope.lstrip('@'))}")
+    if user is True:
+        return True
+    return False if (org is False and user is False) else None
 
 
 # a requirement line pip accepts: name, optional [extras], then a version, marker or "@ url"
@@ -145,11 +152,16 @@ def _npm_deps(clone: Path, rel: str) -> list[tuple[str, int]]:
     lines = read_lines(clone / rel)
     try:
         data = json.loads("\n".join(lines))
-    except json.JSONDecodeError:
+    except (json.JSONDecodeError, RecursionError):
+        return []
+    if not isinstance(data, dict):     # e.g. a test fixture whose top level is [] or null
         return []
     out = []
     for key in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
-        for name, ver in (data.get(key) or {}).items():
+        deps = data.get(key)
+        if not isinstance(deps, dict):
+            continue
+        for name, ver in deps.items():
             v = str(ver)
             if v.startswith(("file:", "link:", "workspace:", "git", "http", "github:", "npm:", "portal:")) or "/" in v:
                 continue
@@ -166,18 +178,20 @@ def _local_package_names(clone: Path, files: list[str]) -> set[str]:
         try:
             if n == "package.json":
                 d = json.loads((clone / rel).read_text(encoding="utf-8", errors="replace"))
-                if d.get("name"):
+                if isinstance(d, dict) and d.get("name"):
                     names.add(str(d["name"]).lower())
             elif n == "pyproject.toml":
                 d = tomllib.loads((clone / rel).read_text(encoding="utf-8", errors="replace"))
-                nm = (d.get("project") or {}).get("name") or ((d.get("tool") or {}).get("poetry") or {}).get("name")
-                if nm:
+                proj, tool = d.get("project"), d.get("tool")
+                nm = (proj.get("name") if isinstance(proj, dict) else None) or \
+                    (((tool.get("poetry") or {}) if isinstance(tool, dict) else {}).get("name"))
+                if isinstance(nm, str) and nm:
                     names.add(_norm_py(nm))
             elif n == "setup.py":
                 m = re.search(r"name\s*=\s*['\"]([^'\"]+)['\"]", (clone / rel).read_text(encoding="utf-8", errors="replace"))
                 if m:
                     names.add(_norm_py(m.group(1)))
-        except (OSError, json.JSONDecodeError, tomllib.TOMLDecodeError):
+        except (OSError, ValueError, RecursionError, AttributeError, tomllib.TOMLDecodeError):
             continue
     return names
 

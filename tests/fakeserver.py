@@ -23,6 +23,8 @@ class State:
         self.groq_tokens = 0
         self.dry_keys = set()       # bearer tokens that get Groq's daily-limit 429 (TPD)
         self.last_import = "2026-01-01T00:00:00Z"
+        self.fail_issue_create = False   # GitHub answers 502 to "open an Issue"
+        self.advisories_down = False     # GitHub's advisory database answers 500
 
 
 S = State()
@@ -63,6 +65,8 @@ class H(BaseHTTPRequestHandler):
             m = re.match(r"/repos/[^/]+/[^/]+/issues/(\d+)/comments", p)
             if m:
                 return self._send(200, S.comments.get(int(m.group(1)), []))
+            if S.advisories_down and ("security-advisories" in p or p.startswith("/advisories")):
+                return self._send(500, {"message": "down"})
             if "/actions/workflows/" in p:
                 return self._send(200, {"workflow_runs": [{"conclusion": "success",
                                                            "created_at": S.last_import}] * 3})
@@ -79,6 +83,8 @@ class H(BaseHTTPRequestHandler):
                 S.labels.add(b["name"])
                 return self._send(201, b)
             m = re.match(r"/repos/([^/]+/[^/]+)/issues$", p)
+            if m and S.fail_issue_create:
+                return self._send(502, {"message": "Bad Gateway"})
             if m:
                 n = len(S.issues) + 1
                 it = {"number": n, "title": b["title"], "body": b["body"], "state": "open",

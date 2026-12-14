@@ -404,11 +404,14 @@ class PublicWiring(unittest.TestCase):
             w = yaml.safe_load(f.read_text())
             steps = w["jobs"][next(iter(w["jobs"]))]["steps"]
             loop = next(x for x in steps if x.get("id") == "loop")
-            lines = [l.strip() for l in loop["run"].splitlines()
+            run = loop["run"].replace("\\\n", " ")     # join bash line continuations
+            lines = [" ".join(l.split()) for l in run.splitlines()
                      if "import_kick.py" in l and not l.strip().startswith("#")]
             self.assertEqual(len(lines), 2, f.name)
             self.assertTrue(lines[0].endswith("import_kick.py kick 2 || true"), f.name)
             self.assertTrue(lines[1].endswith("import_kick.py kick 12 health.yml || true"), f.name)
+            # the import kick reports a refused token on the public repo, with this run's own token
+            self.assertIn('ALERT_REPO="${GITHUB_REPOSITORY}" ALERT_TOKEN="${{ github.token }}"', lines[0])
             for ln in lines:
                 self.assertTrue(ln.startswith('GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}"'), f.name)
                 self.assertIn('IMPORT_REPO="ryanvarghismathews/bugbounty"', ln)

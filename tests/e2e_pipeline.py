@@ -83,8 +83,67 @@ def point_ai_at(cfg_path: Path, url: str) -> None:
     cfg_path.write_text(s)
 
 
+def trouble_checks(pub: Path, priv: Path, ienv: dict, env: dict, date: str, n_leads: int) -> None:
+    """GitHub misbehaves on the private side: nothing may be lost, duplicated or block later drops."""
+    S = fakeserver.S
+    lead_issues = lambda: [i for i in S.issues if any(l["name"] == "lead" for l in i["labels"])]  # noqa: E731
+    st_path = priv / "state" / "state.json"
+
+    # 1. a second scan batch in the same second as the first: both drops kept
+    (pub / "reports" / date).mkdir(parents=True, exist_ok=True)
+    r1, _ = run([sys.executable, "scanner/encrypt_out.py", f"reports/{date}", "scan_pubkey.txt", "drops"], pub, env, "enc")
+    r2, _ = run([sys.executable, "scanner/encrypt_out.py", f"reports/{date}", "scan_pubkey.txt", "drops"], pub, env, "enc")
+    check(r1.returncode == 0 and r2.returncode == 0 and len(list((pub / "drops").glob("*.age"))) == 3,
+          "drops made close together never overwrite each other")
+
+    # 2. a broken drop next to good ones: the good ones still import, the broken one is set aside
+    (pub / "drops" / "drop-20261214T000000Z-bad000.age").write_bytes(b"not an age file")
+    st = json.loads(st_path.read_text())
+    st["imported_fps"] = []                   # so the re-made drops' lead counts as new
+    for i in S.issues:
+        i["state"] = "closed"
+    S.issues.clear()
+    st_path.write_text(json.dumps(st))
+    S.fail_issue_create = True                # 3. ...and GitHub refuses to open Issues
+    for k in range(3):
+        r, _ = run([sys.executable, "scanner/import_drops.py", str(pub)], priv, ienv, f"import (github down {k})")
+        check(r.returncode == 0, f"import exits 0 while GitHub fails (run {k + 1})")
+    pst = json.loads(st_path.read_text())
+    check(len(lead_issues()) == 0, "no Issue while GitHub refuses")
+    check(any((v or {}).get("why") == "issue create failed" or "issue create failed" in json.dumps(v)
+              for v in (pst.get("unjudged") or {}).values()),
+          "lead kept in the queue when its Issue could not be opened")
+    check("drop-20261214T000000Z-bad000.age" in (pst.get("bad_drops") or []),
+          "broken drop set aside after 3 tries")
+    good = [p.name for p in (pub / "drops").glob("*.age") if "bad000" not in p.name]
+    check(all(g in pst.get("imported_drops", []) for g in good), "good drops imported despite the broken one")
+
+    # 4. GitHub works again: the queued lead becomes exactly one Issue
+    S.fail_issue_create = False
+    r, _ = run([sys.executable, "scanner/import_drops.py", str(pub)], priv, ienv, "import (github back)")
+    pst = json.loads(st_path.read_text())
+    check(r.returncode == 0 and len(lead_issues()) == 1, f"queued lead opened once GitHub is back ({len(lead_issues())})")
+    check(not (pst.get("unjudged") or {}), "queue empty again")
+    r, _ = run([sys.executable, "scanner/import_drops.py", str(pub)], priv, ienv, "import (again)")
+    check(len(lead_issues()) == 1, "no duplicate on the next run")
+
+    # 5. advisory database down: a new lead can't pass the "already public?" question -> maybe, no Issue
+    S.advisories_down = True
+    st = json.loads(st_path.read_text())
+    st["imported_fps"], st["imported_drops"] = [], []
+    st.pop("unjudged", None)
+    st_path.write_text(json.dumps(st))
+    S.issues.clear()
+    r, _ = run([sys.executable, "scanner/import_drops.py", str(pub)], priv, ienv, "import (advisories down)")
+    pst = json.loads(st_path.read_text())
+    check(r.returncode == 0 and len(lead_issues()) == 0, "advisories down: no Issue opened on a guess")
+    check(len(pst.get("maybe") or pst.get("maybes") or {}) >= 1 or bool(pst.get("unjudged")),
+          "advisories down: lead kept as maybe for the weekly re-check")
+    S.advisories_down = False
+
+
 def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key: bool,
-             all_dry: bool = False) -> None:
+             all_dry: bool = False, trouble: bool = False) -> None:
     print(f"\n== {name}")
     fakeserver.S.__init__()
     if dry_first_key:
@@ -118,12 +177,16 @@ def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key
     env = {k: v for k, v in os.environ.items() if not k.startswith(("GROQ", "CEREBRAS", "CLOUDFLARE", "CF_",
                                                                        "OPENROUTER", "GEMINI", "GITHUB", "GH_"))}
     env.update({"GROQ_API_KEY": "k1", "GROQ_API_KEY2": "k2", "TOKEN_POOL": "code-scan",
-                "GITHUB_API_URL": base, "PYTHONDONTWRITEBYTECODE": "1"})
+                "GITHUB_API_URL": base, "PYTHONDONTWRITEBYTECODE": "1",
+                "GITHUB_STEP_SUMMARY": str(w / "job_summary.md")})
     date = "2026-12-14"
     r, tail = run([sys.executable, "scan.py", "--offline", "--no-issues", "--skip-variants", "--skip-orgs",
                    "--skip-clones", "--local-target", f"{target}=meta-llama/fake-target", "--date", date],
                   pub, env, "scan")
     check(r.returncode == 0, "scan.py exits 0")
+    js = w / "job_summary.md"
+    check(not js.exists() or not js.read_text().strip(), "public scan writes nothing to the public job summary")
+    env.pop("GITHUB_STEP_SUMMARY", None)
     rep = pub / "reports" / date
     reported = sorted(p.name for p in rep.glob("F*")) if rep.exists() else []
     check(len(reported) >= 1, f"scan reported at least one finding ({len(reported)})")
@@ -196,6 +259,10 @@ def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key
     leads2 = [i for i in fakeserver.S.issues if any(l["name"] == "lead" for l in i["labels"])]
     check(r.returncode == 0 and len(leads2) == len(leads), "second import adds no duplicate Issues")
 
+    if trouble:
+        trouble_checks(pub, priv, ienv, env, date, len(leads))
+        srv.shutdown()
+        return
     fakeserver.S.last_import = "2026-01-01T00:00:00Z"        # import "stalled" long ago
     henv = dict(ienv, PUBLIC_REPO="me/public")
     r, tail = run([sys.executable, "scanner/health.py", str(pub)], priv, henv, "health")
@@ -224,6 +291,7 @@ def main() -> int:
     scenario("normal", pub_src, priv_src, work, dry_first_key=False)
     scenario("groq-key1-dry", pub_src, priv_src, work, dry_first_key=True)
     scenario("scan-out-of-tokens", pub_src, priv_src, work, dry_first_key=False, all_dry=True)
+    scenario("github-trouble", pub_src, priv_src, work, dry_first_key=False, trouble=True)
     print(f"\n{'ALL PASSED' if not FAILS else str(len(FAILS)) + ' FAILED: ' + '; '.join(FAILS)}")
     return 0 if not FAILS else 1
 

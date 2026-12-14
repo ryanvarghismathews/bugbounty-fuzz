@@ -51,7 +51,7 @@ def _loop_script(path, end_s):
     for a, b in (("timeout --kill-after=60 2400", "timeout --kill-after=1 3"),
                  ("timeout --kill-after=30 600", "timeout --kill-after=1 3"),
                  ("timeout 600", "timeout 3"), ("timeout 120", "timeout 5"),
-                 ("+ 18900", f"+ {end_s}"), ("+ 2700", "+ 4"),
+                 ("+ 18300", f"+ {end_s}"), ("+ 2700", "+ 4"),
                  ("sleep 300", "sleep 0"), ("sleep 5", "sleep 0"),
                  ("${{ github.token }}", "faketoken"),
                  ("${{ secrets.IMPORT_KICK_TOKEN }}", ""),   # unset secret
@@ -200,8 +200,13 @@ class Wiring(unittest.TestCase):
             job_limit = w["jobs"][next(iter(w["jobs"]))]["timeout-minutes"]
             loop = next(x for x in steps if x.get("id") == "loop")
             self.assertLess(loop["timeout-minutes"], job_limit, f.name)
-            # loop's own cap (315 min of batches) fits in the step limit
-            self.assertGreaterEqual(loop["timeout-minutes"] * 60, 18900 + 300, f.name)
+            # the loop's END (no batch starts that could run past it) plus ~10 min for the last
+            # batch's commit/push and kicks fits in the step limit, so a normal run never hits it
+            import re
+            end_s = int(re.search(r"END=\$\(\( \$\(date \+%s\) \+ (\d+) \)\)", loop["run"]).group(1))
+            self.assertLessEqual(end_s + 600, loop["timeout-minutes"] * 60, f.name)
+            # and the step limit leaves room for setup inside the job limit
+            self.assertGreaterEqual((job_limit - loop["timeout-minutes"]) * 60, 600, f.name)
             chain = next(x for x in steps if x.get("name", "").startswith("Start the next run"))
             cond = chain["if"]
             self.assertIn("!cancelled()", cond)

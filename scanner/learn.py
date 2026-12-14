@@ -17,6 +17,7 @@ Edit learned_rules.toml to turn a rule off (enabled = false).
 from __future__ import annotations
 
 import datetime as dt
+import os
 import re
 from pathlib import Path
 
@@ -188,6 +189,15 @@ def _load_any(p: Path) -> list[dict]:
 def merge_and_write(derived: list[dict], path: Path | None = None) -> list[dict]:
     """Keep the user's enabled=false edits; refresh counts; write TOML."""
     p = path or (ROOT / LEARNED_FILE)
+    if p.exists():
+        import tomllib
+        try:
+            with p.open("rb") as fh:
+                tomllib.load(fh)
+        except (OSError, tomllib.TOMLDecodeError) as e:
+            # never rewrite over a file we can't read: it may hold your enabled=false / manual rules
+            log(f"learned rules file unreadable ({e}); left as it is, not refreshed")
+            return _load_any(p)
     old = {r.get("id"): r for r in (_load_any(p) if p.exists() else [])}
     out = []
     for r in derived:
@@ -213,9 +223,12 @@ def merge_and_write(derived: list[dict], path: Path | None = None) -> list[dict]
                 elif isinstance(v, int):
                     lines.append(f"{k} = {v}")
                 else:
-                    lines.append(f'{k} = "{str(v).replace(chr(92), "/").replace(chr(34), chr(39))}"')
+                    txt = re.sub(r"[\x00-\x1f\x7f]", " ", str(v).replace(chr(92), "/").replace(chr(34), chr(39)))
+                    lines.append(f'{k} = "{txt}"')
         lines.append("")
-    p.write_text("\n".join(lines), encoding="utf-8")
+    tmp = p.with_name(p.name + ".tmp")
+    tmp.write_text("\n".join(lines), encoding="utf-8")
+    os.replace(tmp, p)
     return out
 
 

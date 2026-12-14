@@ -172,6 +172,12 @@ def import_problems(public_dir: Path, own_state: dict, cfg: dict, now: dt.dateti
     if old:
         out.append(f"import-drops: {len(old)} encrypted drop{'s' if len(old) > 1 else ''} waiting more than "
                    f"{stale_h:.0f}h to be imported ({len(waiting)} waiting in all)")
+    bad = [n for n in (own_state.get("bad_drops") or [])
+           if (t := _drop_time(n)) is not None and (now - t).total_seconds() < 7 * 86400]
+    if bad:
+        out.append(f"import-drops: {len(bad)} drop{'s' if len(bad) > 1 else ''} from the last 7 days could not be "
+                   "read and were set aside (check that AGE_PRIVATE_KEY matches scan_pubkey.txt; to retry, "
+                   "remove them from bad_drops in state/state.json)")
     return out
 
 
@@ -183,7 +189,9 @@ def last_import_run(gh, own_repo: str) -> str | None:
         d = gh.get(f"/repos/{own_repo}/actions/workflows/import-drops.yml/runs?per_page=1")
     except Exception:  # noqa: BLE001
         return None
-    runs = (d or {}).get("workflow_runs", []) if isinstance(d, dict) else []
+    if not isinstance(d, dict) or "workflow_runs" not in d:
+        return None  # the API call failed: unknown, not "never ran"
+    runs = d.get("workflow_runs") or []
     return (runs[0].get("created_at") or "") if runs else ""
 
 
@@ -225,9 +233,9 @@ def report(gh, own_repo: str, problems: list[str], now: dt.datetime) -> str:
             if (it.get("created_at") or "")[:10] == today or \
                     ((it.get("updated_at") or "")[:10] == today and it.get("comments", 0)):
                 return "already-reported-today"
-            gh._req("POST", f"/repos/{own_repo}/issues/{it['number']}/comments",
-                    body={"body": f"Still wrong on {today}:\n{body}"})
-            return f"commented #{it['number']}"
+            ok, _ = gh._req("POST", f"/repos/{own_repo}/issues/{it['number']}/comments",
+                         body={"body": f"Still wrong on {today}:\n{body}"})
+            return f"commented #{it['number']}" if ok is not None else "comment failed"
     res = gh.create_issue(own_repo, f"Scanner health: {len(problems)} problem{'s' if len(problems) > 1 else ''} ({today})",
                           f"{marker}\nThe daily self-check found:\n\n{body}\n\n"
                           f"cc @{own_repo.split('/')[0]}", ["monitor"])
@@ -251,8 +259,11 @@ def main() -> int:
     print(json.dumps({"problems": probs}, indent=2))
     if dry or gh is None:
         return 0
-    log(f"health: {report(gh, own_repo, probs, now)}")
-    return 0
+    res = report(gh, own_repo, probs, now)
+    log(f"health: {res}")
+    # If the alert itself could not be posted, fail the run so GitHub's own failure email
+    # still tells the owner something is wrong.
+    return 1 if res in ("create failed", "comment failed") else 0
 
 
 if __name__ == "__main__":

@@ -164,7 +164,7 @@ def python_checks(repo: str, clone: Path, files: list[str], commit: str) -> list
         lines = read_lines(fp)
         try:
             tree = ast.parse("\n".join(lines))
-        except (SyntaxError, ValueError):
+        except (SyntaxError, ValueError, RecursionError, MemoryError):
             continue
         server_file = bool(re.search(r"(server|provider|api|routes?|endpoint|handler|tool)", rel, re.I))
 

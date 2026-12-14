@@ -39,8 +39,13 @@ def _exists(url: str) -> bool | None:
 
 def _npm_names(data: dict) -> list[str]:
     names = []
+    if not isinstance(data, dict):
+        return names
     for k in ("dependencies", "devDependencies", "optionalDependencies", "peerDependencies"):
-        for name, spec in (data.get(k) or {}).items():
+        deps = data.get(k)
+        if not isinstance(deps, dict):
+            continue
+        for name, spec in deps.items():
             # skip relative/file/git specs (not registry-resolved)
             if isinstance(spec, str) and re.match(r"(file:|link:|git\+|github:|https?:|\.\.?/)", spec):
                 continue

@@ -29,13 +29,27 @@ def load_toml(name: str) -> dict:
 def load_json(path: Path, default):
     try:
         return json.loads(path.read_text(encoding="utf-8"))
-    except (FileNotFoundError, json.JSONDecodeError):
+    except FileNotFoundError:
+        return default
+    except (ValueError, OSError) as e:   # JSONDecodeError and UnicodeDecodeError are ValueErrors
+        log(f"WARNING: {path} unreadable ({e.__class__.__name__}); starting from an empty copy")
         return default
 
 
 def save_json(path: Path, data) -> None:
+    """Write via a temp file and an atomic rename, so a run killed mid-write (timeout, lost
+    runner) leaves the last good file instead of a cut-off one that loads as empty state."""
     path.parent.mkdir(parents=True, exist_ok=True)
-    path.write_text(json.dumps(data, indent=2, sort_keys=True), encoding="utf-8")
+    tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
+    try:
+        with open(tmp, "w", encoding="utf-8") as fh:
+            fh.write(json.dumps(data, indent=2, sort_keys=True))
+            fh.flush()
+            os.fsync(fh.fileno())
+        os.replace(tmp, path)
+    finally:
+        if tmp.exists():
+            tmp.unlink()
 
 
 def run(cmd: list[str], cwd: Path | None = None, timeout: int = 900) -> subprocess.CompletedProcess:
@@ -43,8 +57,10 @@ def run(cmd: list[str], cwd: Path | None = None, timeout: int = 900) -> subproce
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"
     # Never hand our tokens to tools that don't need them.
-    for k in ("GITHUB_TOKEN", "GH_TOKEN", "SCAN_PAT", "GROQ_API_KEY"):
-        env.pop(k, None)
+    for k in list(env):
+        if k in ("GITHUB_TOKEN", "GH_TOKEN", "SCAN_PAT", "CF_ACCOUNT_ID", "AGE_PRIVATE_KEY", "BUGBOUNTY") \
+                or k.startswith(("GROQ_API_KEY", "IMPORT_KICK")) or k.endswith(("_API_KEY", "_TOKEN", "_PAT")):
+            env.pop(k, None)
     try:
         return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True,
                               timeout=timeout, errors="replace")

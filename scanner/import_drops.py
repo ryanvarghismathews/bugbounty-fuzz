@@ -99,8 +99,8 @@ def main() -> int:
 
     def is_known(fd: dict) -> bool:
         for k in known:
-            if k.get("repo") == fd.get("repo") and (not k.get("path") or k["path"] in fd.get("path", "")) \
-                    and (not k.get("rule") or k["rule"].lower() in (fd.get("rule", "") + " " + fd.get("message", "")).lower()):
+            if k.get("repo") == fd.get("repo") and (not k.get("path") or k["path"] in str(fd.get("path") or "")) \
+                    and (not k.get("rule") or k["rule"].lower() in (str(fd.get("rule") or "") + " " + str(fd.get("message") or "")).lower()):
                 return True
         return False
     own = GitHub(token=os.environ.get("GITHUB_TOKEN"))
@@ -195,7 +195,7 @@ def main() -> int:
                 ij.add_maybe(state, f, rel, ans)
                 counts["maybe"] += 1
                 return "maybe"
-            ij.queue_unjudged(state, f.to_dict(), rel, why)
+            ij.queue_unjudged(state, f.to_dict(), rel, why, since=since)
             counts["waiting"] += 1
             return "waiting"
         if st == "rejected":
@@ -205,7 +205,13 @@ def main() -> int:
             return "watch"
         ans = ij.decide(f, cfg)
         if not use_checklist or ans["result"] == "pass":
-            return "issue" if open_issue(f, rel) else "error"
+            if open_issue(f, rel):
+                return "issue"
+            # GitHub refused or was unreachable: keep the lead and try again next hour (the Issue
+            # list read at the start of that run stops a duplicate if this one did get created)
+            ij.queue_unjudged(state, f.to_dict(), rel, "issue create failed", since=since)
+            counts["waiting"] += 1
+            return "error"
         if ans["result"] == "maybe":
             ij.add_maybe(state, f, rel, ans)
             counts["maybe"] += 1
@@ -226,58 +232,90 @@ def main() -> int:
             log(f"unjudged lead {fp[:8]} skipped: {e}")
             state.setdefault("unjudged", {})[fp] = rec
 
+    def _lead(fd: dict, fj: Path) -> int:
+        """One lead from a drop: held back, or copied to reports/imported/ and routed. Returns 1 if imported."""
+        if not isinstance(fd, dict):
+            return 0
+        fp = fd.get("fingerprint")
+        if not fp or fp in seen_fps or fp in imported_fps or is_known(fd):
+            return 0
+        why = learn.match(fd, rules)
+        if why:      # a rule learned from your own closes says this is junk
+            imported_fps.add(fp)
+            digest_mod.add_stats(state, {"learned": 1})
+            state.setdefault("learned_held", []).append(
+                {"fp": fp, "repo": fd.get("repo", ""), "path": fd.get("path", ""),
+                 "rule": fd.get("rule", ""), "why": why[:200]})
+            state["learned_held"] = state["learned_held"][-200:]
+            log(f"learned rule held back {fd.get('repo')} {fd.get('path')}: {why}")
+            return 0
+        if ij.is_noisy(fd, state, cfg):
+            imported_fps.add(fp)
+            digest_mod.add_stats(state, {"noisy": 1})
+            return 0
+        # always copy the report folder into reports/imported/ (the private-repo
+        # record of the finding); what happens next is up to the judge and checklist
+        src_folder = _folder_for(fj.parent, fp)
+        if not src_folder:
+            return 0
+        dest = ROOT / "reports" / "imported" / src_folder.name
+        shutil.rmtree(dest, ignore_errors=True)
+        shutil.copytree(src_folder, dest)
+        rel = str(dest.relative_to(ROOT)).replace("\\", "/")
+        imported_fps.add(fp)
+        try:
+            route(_finding_from(fd), rel)
+        except Exception as e:  # noqa: BLE001 - retried next hour, never lost
+            log(f"lead {fp[:8]} not routed ({e}); queued for the next run")
+            ij.queue_unjudged(state, fd, rel, f"error: {e}")
+        return 1
+
+    def _import_one(drop: Path, key_file: Path) -> int:
+        n = 0
+        with tempfile.TemporaryDirectory() as ext:
+            extdir = Path(ext)
+            if not decrypt(drop, key_file, extdir):
+                # never mark an unreadable drop as done on the first try: a wrong or rotated key
+                # would otherwise silently throw away every lead in it (retried, then set aside)
+                raise RuntimeError("could not decrypt or unpack")
+            # find findings.json under extracted reports/
+            for fj in extdir.rglob("findings*.json"):
+                data = load_json(fj, {})
+                if not isinstance(data, dict):
+                    log(f"{drop.name}: {fj.name} is not a findings object; skipped")
+                    continue
+                js = dict((data.get("meta") or {}).get("judge_stage") or {})
+                js.pop("deferred", None)     # the import judges those itself (counted there)
+                digest_mod.add_stats(state, js)
+                for fd in data.get("reported") or []:
+                    try:
+                        n += _lead(fd, fj)
+                    except Exception as e:  # noqa: BLE001 - a malformed lead must not stop its drop
+                        log(f"{drop.name}: a lead was skipped ({e.__class__.__name__}: {e})")
+                save_json(STATE_FILE, state)
+        return n
+
     with tempfile.TemporaryDirectory() as keyd:
         key_file = Path(keyd) / "key.txt"
         key_file.write_text(key_env if key_env.endswith("\n") else key_env + "\n", encoding="utf-8")
 
         imported = 0
         drops = sorted(p for p in drops_dir.glob("*.age") if p.name not in done)
+        fails = state.setdefault("drop_failures", {})
         for drop in drops:
-            with tempfile.TemporaryDirectory() as ext:
-                extdir = Path(ext)
-                if not decrypt(drop, key_file, extdir):
-                    continue
-                # find findings.json under extracted reports/
-                for fj in extdir.rglob("findings*.json"):
-                    data = load_json(fj, {})
-                    js = dict((data.get("meta") or {}).get("judge_stage") or {})
-                    js.pop("deferred", None)     # the import judges those itself (counted there)
-                    digest_mod.add_stats(state, js)
-                    for fd in data.get("reported", []):
-                        fp = fd.get("fingerprint")
-                        if not fp or fp in seen_fps or fp in imported_fps or is_known(fd):
-                            continue
-                        why = learn.match(fd, rules)
-                        if why:      # a rule learned from your own closes says this is junk
-                            imported_fps.add(fp)
-                            digest_mod.add_stats(state, {"learned": 1})
-                            state.setdefault("learned_held", []).append(
-                                {"fp": fp, "repo": fd.get("repo", ""), "path": fd.get("path", ""),
-                                 "rule": fd.get("rule", ""), "why": why[:200]})
-                            state["learned_held"] = state["learned_held"][-200:]
-                            log(f"learned rule held back {fd.get('repo')} {fd.get('path')}: {why}")
-                            continue
-                        if ij.is_noisy(fd, state, cfg):
-                            imported_fps.add(fp)
-                            digest_mod.add_stats(state, {"noisy": 1})
-                            continue
-                        # always copy the report folder into reports/imported/ (the private-repo
-                        # record of the finding); what happens next is up to the judge and checklist
-                        src_folder = _folder_for(fj.parent, fp)
-                        if not src_folder:
-                            continue
-                        dest = ROOT / "reports" / "imported" / src_folder.name
-                        shutil.rmtree(dest, ignore_errors=True)
-                        shutil.copytree(src_folder, dest)
-                        rel = str(dest.relative_to(ROOT)).replace("\\", "/")
-                        imported_fps.add(fp)
-                        imported += 1
-                        try:
-                            route(_finding_from(fd), rel)
-                        except Exception as e:  # noqa: BLE001 - retried next hour, never lost
-                            log(f"lead {fp[:8]} not routed ({e}); queued for the next run")
-                            ij.queue_unjudged(state, fd, rel, f"error: {e}")
+            n_before = imported
+            try:
+                imported += _import_one(drop, key_file)
+            except Exception as e:  # noqa: BLE001 - one bad drop must never block every later drop
+                imported = n_before
+                fails[drop.name] = int(fails.get(drop.name, 0)) + 1
+                log(f"drop {drop.name} failed ({e.__class__.__name__}: {e}); attempt {fails[drop.name]}")
                 save_json(STATE_FILE, state)
+                if fails[drop.name] < 3:
+                    continue          # maybe a passing problem (disk, network): try again next run
+                state.setdefault("bad_drops", []).append(drop.name)
+                log(f"drop {drop.name} set aside after 3 failed attempts")
+            fails.pop(drop.name, None)
             done.add(drop.name)
             state["imported_drops"] = sorted(done)
             state["imported_fps"] = sorted(imported_fps)
@@ -289,7 +327,8 @@ def main() -> int:
                 state, cfg, dr, gh_ok, ROOT, _finding_from,
                 still_there=(lambda f, folder: ij.still_there(own, f, ij.code_for(folder, f))) if gh_ok else None)
             for f, rel in res["promote"]:
-                open_issue(f, rel)
+                if not open_issue(f, rel):
+                    ij.queue_unjudged(state, f.to_dict(), rel, "issue create failed")
             log(f"maybe re-check: {len(res['promote'])} promoted, {len(res['dropped'])} dropped, "
                 f"{len(res['expired'])} expired, {res['kept']} still maybe")
         except Exception as e:  # noqa: BLE001
@@ -354,6 +393,7 @@ def _finding_from(fd: dict) -> Finding:
     f.score = int(fd.get("score", 0) or 0)
     f.rule_score = int(fd.get("rule_score", 0) or 0)
     f.score_notes = fd.get("score_notes", []) or []
+    f.occurrence = int(fd.get("occurrence", 1) or 1)   # else #2 of a pair takes #1's fingerprint
     return f
 
 

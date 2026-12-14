@@ -6,6 +6,7 @@ git URL, never written to disk, and never passed to scanning tools.
 from __future__ import annotations
 
 import base64
+import http.client
 import json
 import os
 import re
@@ -31,6 +32,7 @@ class GitHub:
     def _req(self, method: str, url: str, body: dict | None = None,
              accept: str = "application/vnd.github+json"):
         if self.offline or self.disabled_reason:
+            self.last_status = 0   # "unknown": never let a caller read an older call's 404 as this one's
             return None, {}
         if not url.startswith("http"):
             url = API + url
@@ -49,7 +51,12 @@ class GitHub:
                     self.last_status = r.status
                     raw = r.read()
                     hdrs = {k.lower(): v for k, v in r.headers.items()}
-                    return (json.loads(raw) if raw else {}), hdrs
+                    try:
+                        return (json.loads(raw) if raw else {}), hdrs
+                    except ValueError:   # cut-off or non-JSON body: treat as a failed call
+                        self.last_status = 0
+                        log(f"GitHub API {method} {url} -> unreadable reply")
+                        return None, hdrs
             except urllib.error.HTTPError as e:
                 hdrs = {k.lower(): v for k, v in (e.headers or {}).items()}
                 self.last_status = e.code
@@ -70,12 +77,18 @@ class GitHub:
                     return None, hdrs
                 if e.code in (404, 409, 410, 451):
                     return None, hdrs
-                if e.code >= 500 and attempt < 2:
+                # never repeat a write: GitHub often creates the Issue and still answers 502, and a
+                # retry would open a duplicate
+                if e.code >= 500 and attempt < 2 and method == "GET":
                     time.sleep(3)
                     continue
                 log(f"GitHub API {method} {url} -> HTTP {e.code}")
                 return None, hdrs
-            except (urllib.error.URLError, TimeoutError, OSError) as e:
+            except (urllib.error.URLError, TimeoutError, OSError, http.client.HTTPException) as e:
+                self.last_status = 0
+                if method != "GET":   # a write may have gone through: don't repeat it, don't stop the API
+                    log(f"GitHub API {method} {url} failed ({e.__class__.__name__}); not retried")
+                    return None, {}
                 if attempt < 2:
                     time.sleep(2)
                     continue
@@ -156,8 +169,11 @@ class GitHub:
         return self.get(f"/repos/{full}/commits/{sha}")
 
     def repo_advisories(self, full: str):
+        """List of advisories, or None when the lookup failed (so callers never read "none found")."""
         d = self.get(f"/repos/{full}/security-advisories?state=published&per_page=50")
-        return d if isinstance(d, list) else []
+        if isinstance(d, list):
+            return d
+        return [] if self.last_status == 404 else None
 
     # ---------- writes (own repo only) ----------
     def dispatch_workflow(self, full: str, workflow_file: str, ref: str, inputs: dict):

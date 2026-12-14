@@ -53,7 +53,7 @@ def hunt(gh: GitHub, orgs: list[str], cfg: dict) -> tuple[list[Finding], list[di
                 full = (it.get("repository") or {}).get("full_name")
                 if sha and full and sha not in seen:
                     seen.add(sha)
-                    commits.append((full, sha, (it.get("commit") or {}).get("message", "").splitlines()[0][:150]))
+                    commits.append((full, sha, ((it.get("commit") or {}).get("message") or "").partition("\n")[0][:150]))
             time.sleep(6)  # search API: low limit + secondary limits
     commits = commits[: int(cfg.get("max_fix_commits_per_run", 8))]
     org_q = " ".join(f"org:{o}" for o in orgs)

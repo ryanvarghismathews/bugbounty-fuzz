@@ -17,6 +17,24 @@ max_repos_per_org = 800
 # Full-git-history secret scan: repos to deep-clone + history-scan per job (first batch only).
 # Heavy (full clone), so keep small; rotates through all eligible repos over time.
 history_repos_per_run = 1
+# (moved here on Dec 14: these sat under [patternsweep] by mistake, so the code defaults ran;
+# the values below are the ones the scanner has been running with)
+# Max repos to fully clone and code-scan per run (keeps runs short).
+max_clones_per_run = 15
+# Deep-scan this many not-yet-scanned in-scope repos per --backlog run, to work
+# through existing code over time (0 disables).
+backlog_per_run = 5
+# Max repos whose workflow files are (re)downloaded per run. Repos not reached
+# are picked up on the next run. Raise this if you add a SCAN_PAT secret (5000 API calls/hour).
+max_workflow_repos_per_run = 150
+# Used instead when a SCAN_PAT secret is set (5000 API calls/hour).
+max_workflow_repos_with_pat = 600
+# Where clones go (deleted at the end of each run).
+work_dir = ".work"
+# A repo whose scan is cut off this many times in a row is set aside (never stalls the backlog).
+max_scan_attempts = 3
+# Start the full-history secret scan only this early in a batch (the batch is killed at 2400 s).
+history_latest_start_s = 1000
 
 [patternsweep]
 # Code-search sweeps for dangerous code shapes across eligible orgs (first batch only).
@@ -25,18 +43,6 @@ enabled = true
 max_hits_per_pattern = 8
 max_hits_per_run = 40
 sleep_seconds = 6.5
-# Max repos to fully clone and code-scan per run (keeps runs short).
-max_clones_per_run = 15
-# Deep-scan this many not-yet-scanned in-scope repos per --backlog run, to work
-# through existing code over time (0 disables).
-backlog_per_run = 1
-# Max repos whose workflow files are (re)downloaded per run. Repos not reached
-# are picked up on the next run. Raise this if you add a SCAN_PAT secret (5000 API calls/hour).
-max_workflow_repos_per_run = 25
-# Used instead when a SCAN_PAT secret is set (5000 API calls/hour).
-max_workflow_repos_with_pat = 600
-# Where clones go (deleted at the end of each run).
-work_dir = ".work"
 
 [orgs]
 # Every public repo in these orgs gets its GitHub Actions workflows checked
@@ -220,6 +226,7 @@ enabled = true
 window_days = 30
 min_false = 3
 keep_on = []                # rule names here are never switched off, e.g. ["ci.pwn-request"]
+retry_days = 60             # a switched-off rule gets a fresh trial after this many days (0 = never)
 
 [digest]
 # One summary Issue a day instead of a phone push per lead.

@@ -86,7 +86,17 @@ class TokenBudget:
         self.today = today or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
         led = self.state.get("token_ledger") or {}
         if led.get("date") != self.today:
-            led = {"date": self.today, "used": {}, "dry": [], "denied": 0}
+            # Groq's limit is a rolling 24h window: a key still waiting at midnight keeps waiting
+            # (else each pool burns one call per key on a certain 429 right after 00:00 UTC)
+            carry = {}
+            try:
+                still = set(active_dry(led, dt.datetime.now(dt.timezone.utc)))
+                carry = {k: v for k, v in (led.get("dry_until") or {}).items() if k in still}
+            except Exception:  # noqa: BLE001 - an odd old ledger just starts clean
+                carry = {}
+            led = {"date": self.today, "used": {}, "dry": sorted(carry), "denied": 0}
+            if carry:
+                led["dry_until"] = carry
         led.setdefault("used", {})
         led.setdefault("dry", [])
         self.state["token_ledger"] = led

@@ -7,6 +7,7 @@ run and continues next time. Providers are only used if their API-key env var is
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 import re
@@ -116,6 +117,13 @@ def shrink_to_fit(user: str, detail: str = "") -> str:
     return user[:head] + f"\n\n[... {n - keep} characters cut to fit the free AI limit ...]\n\n" + user[n - tail:]
 
 
+def _truthy(v) -> bool:
+    """A model may answer false as the string "false"; bool("false") would be True."""
+    if isinstance(v, bool):
+        return v
+    return str(v).strip().lower() in ("true", "yes", "1")
+
+
 class DeepReader:
     def __init__(self, cfg: dict):
         self.cfg = cfg
@@ -140,9 +148,9 @@ class DeepReader:
     def exhausted(self) -> bool:
         return not any(p.available() for p in self.active)
 
-    def _current(self, est: int = 0, priority: str = "high") -> Provider | None:
+    def _current(self, est: int = 0, priority: str = "high", skip=()) -> Provider | None:
         for p in self.active:
-            if not p.available():
+            if not p.available() or p.name in skip:
                 continue
             if self.budget is not None and est and not self.budget.can_spend(p.name, est, priority):
                 continue
@@ -150,13 +158,13 @@ class DeepReader:
         return None
 
     def _call(self, prov: Provider, user: str, _retried: bool = False, system: str | None = None,
-              _shrunk: bool = False) -> dict | None:
+              _shrunk: bool = False, _max_tokens: int = 1200, _net_retry: bool = False) -> dict | None:
         if self.spacing:
             gap = time.time() - self._last
             if gap < self.spacing:
                 time.sleep(self.spacing - gap)
         self._last = time.time()
-        body = {"model": prov.model, "temperature": 0.1, "max_tokens": 1200,
+        body = {"model": prov.model, "temperature": 0.1, "max_tokens": _max_tokens,
                 "messages": [{"role": "system", "content": system or SYSTEM}, {"role": "user", "content": user}]}
         req = urllib.request.Request(
             prov.endpoint, data=json.dumps(body).encode(),
@@ -195,6 +203,15 @@ class DeepReader:
                     self.budget.mark_dry(prov.name, parse_retry_seconds(hdr, detail))
                 log(f"deep-read: provider {prov.name} exhausted ({prov.reason}); failing over")
                 return None
+            # a dead account or a retired model answers 400/404 on every call: stop using this provider
+            # (other keys/providers still get the lead) instead of deferring every lead forever
+            if code in (400, 404) and any(w in detail for w in ("model", "decommission", "organization",
+                                                               "restricted", "account", "not found")) \
+                    and not any(w in detail for w in ("context", "too large", "length", "reduce")):
+                prov.exhausted = True
+                prov.reason = f"HTTP {code}"
+                log(f"deep-read: provider {prov.name} unusable (HTTP {code}); failing over")
+                return None
             if code in (401, 403) or code >= 500:
                 prov.exhausted = True
                 prov.reason = f"HTTP {code}"
@@ -210,7 +227,12 @@ class DeepReader:
                     return self._call(prov, smaller, _retried=_retried, system=system, _shrunk=True)
             log(f"deep-read: {prov.name} HTTP {code} on {prov.model}; skipping file")
             return None
-        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError) as e:
+        except (urllib.error.URLError, TimeoutError, OSError, json.JSONDecodeError,
+                http.client.HTTPException, ValueError) as e:
+            if not _net_retry:   # one network blip must not retire a provider for the whole run
+                time.sleep(5)
+                return self._call(prov, user, _retried=_retried, system=system, _shrunk=_shrunk,
+                                  _max_tokens=_max_tokens, _net_retry=True)
             prov.exhausted = True
             prov.reason = str(e)
             log(f"deep-read: provider {prov.name} unreachable ({e}); failing over")
@@ -229,8 +251,13 @@ class DeepReader:
             self.budget.record(prov.name, used)
         try:
             text = data["choices"][0]["message"]["content"] or ""
-        except (KeyError, IndexError, TypeError):
+            finish = data["choices"][0].get("finish_reason")
+        except (KeyError, IndexError, TypeError, AttributeError):
             return None
+        if not text.strip() and finish == "length" and _max_tokens < 2400:
+            # reasoning models can spend the whole allowance thinking; give the answer room once
+            return self._call(prov, user, _retried=_retried, system=system, _shrunk=_shrunk,
+                              _max_tokens=2400, _net_retry=_net_retry)
         m = re.search(r"\{.*\}", text, re.S)
         if not m:
             return None
@@ -253,8 +280,8 @@ class DeepReader:
         from .budget import estimate_tokens
         est = estimate_tokens(SYSTEM, user)
         while True:
-            prov = self._current(est, "low")   # detection never eats the judge's reserve
-            if prov is None or prov.name in tried:
+            prov = self._current(est, "low", skip=tried)   # detection never eats the judge's reserve
+            if prov is None:
                 return []          # no untried provider left -> skip this file (no infinite retry)
             tried.add(prov.name)
             res = self._call(prov, user)
@@ -308,8 +335,8 @@ class DeepReader:
         est = estimate_tokens(SYSTEM_JUDGE, user)
         tried: set[str] = set()
         while True:
-            prov = self._current(est, priority)
-            if prov is None or prov.name in tried:
+            prov = self._current(est, priority, skip=tried)
+            if prov is None:
                 return None
             tried.add(prov.name)
             res = self._call(prov, user, system=SYSTEM_JUDGE)
@@ -322,7 +349,7 @@ class DeepReader:
                 except (TypeError, ValueError):
                     conf = 0.0
                 return {"verdict": v, "confidence": max(0.0, min(1.0, conf)),
-                        "outsider_triggerable": bool(res.get("outsider_triggerable", False)),
+                        "outsider_triggerable": _truthy(res.get("outsider_triggerable", False)),
                         "reason": str(res.get("reason", ""))[:400],
                         "verify_step": str(res.get("verify_step", ""))[:300],
                         "model": f"{prov.name}:{prov.model}"}
@@ -342,8 +369,8 @@ class DeepReader:
         est = estimate_tokens(SYSTEM_WRITEUP, user)
         tried: set[str] = set()
         while True:
-            prov = self._current(est, priority)
-            if prov is None or prov.name in tried:
+            prov = self._current(est, priority, skip=tried)
+            if prov is None:
                 return None
             tried.add(prov.name)
             res = self._call(prov, user, system=SYSTEM_WRITEUP)

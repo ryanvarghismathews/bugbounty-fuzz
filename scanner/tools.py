@@ -44,7 +44,7 @@ def mask_secrets(text: str) -> str:
 
 
 # per-process health counters, saved into state["health"] by scan.py for the daily health check
-HEALTH: dict = {"semgrep_runs": 0, "semgrep_combined_failed": 0, "semgrep_local_failed": 0,
+HEALTH: dict = {"semgrep_runs": 0, "semgrep_combined_failed": 0, "semgrep_local_failed": 0, "semgrep_timeouts": 0,
                 "rule_files_failed": []}
 
 
@@ -118,6 +118,11 @@ def run_semgrep(repo: str, clone: Path, commit: str, files: list[str] | None) ->
                  "--max-target-bytes", "1500000", *targets], timeout=700)
         if not out.exists():
             log(f"semgrep ({tag}) failed on {repo}: {p.stderr.strip()[-300:]}")
+            if p.returncode == 124:
+                # too big for the time limit: running the same files again (local rules, then each
+                # rule file) only multiplies the wait and can push the batch past its kill
+                HEALTH["semgrep_timeouts"] += 1
+                return []
             return None
         return parse_sarif(out, repo, clone, "semgrep", commit)
 

@@ -124,11 +124,13 @@ def decide(f: Finding, cfg: dict) -> dict:
 
 
 # ------------------------------------------------------------------ unjudged queue
-def queue_unjudged(state: dict, fd: dict, folder_rel: str, why: str, now: dt.datetime | None = None) -> None:
+def queue_unjudged(state: dict, fd: dict, folder_rel: str, why: str, now: dt.datetime | None = None,
+                   since: str | None = None) -> None:
+    """since: when the lead first waited (kept across re-queues so the expiry to "maybe" can fire)."""
     q = state.setdefault("unjudged", {})
     fp = fd.get("fingerprint", "")
     if fp and fp not in q:
-        q[fp] = {"fd": fd, "folder": folder_rel, "since": _iso(now or _now()), "why": why[:200]}
+        q[fp] = {"fd": fd, "folder": folder_rel, "since": since or _iso(now or _now()), "why": why[:200]}
 
 
 # ------------------------------------------------------------------ maybe list
@@ -239,7 +241,9 @@ def update_noisy(issues: list, state: dict, cfg: dict, now: dt.datetime | None =
             if created and (now - created).total_seconds() < window:
                 kept.add(rule)          # a recent lead still open: not proven noise yet
             continue
-        if it.get("state_reason") == "completed" and not (labels & {"false-positive", "duplicate"}) \
+        if labels & {"duplicate"} or why in ("duplicate", "why:duplicate"):
+            continue                    # a second copy of a lead is not a false alarm about the rule
+        if it.get("state_reason") == "completed" and not (labels & {"false-positive"}) \
                 and not why:
             kept.add(rule)              # closed as done with no false-alarm sign: count as kept
             continue
@@ -248,9 +252,17 @@ def update_noisy(issues: list, state: dict, cfg: dict, now: dt.datetime | None =
             continue
         false_n[rule] = false_n.get(rule, 0) + 1
     off = state.setdefault("noisy_off", {})
+    retry = float(ncfg.get("retry_days", 60)) * 86400
     for r in list(off):                 # your keep_on list always wins
         if r in keep_on:
             del off[r]
+            continue
+        # a muted rule gets a fresh trial after retry_days: its old false alarms are outside the
+        # window by then, so it is muted again only if it keeps making new ones
+        since = _parse(str((off[r] or {}).get("since", ""))) if isinstance(off[r], dict) else None
+        if retry > 0 and since and (now - since).total_seconds() > retry:
+            del off[r]
+            log(f"noisy rule {r}: muted since {since:%Y-%m-%d}; switched back on for a fresh trial")
     newly = []
     for rule, n in sorted(false_n.items()):
         if n >= min_false and rule not in kept and rule not in keep_on and rule not in off:

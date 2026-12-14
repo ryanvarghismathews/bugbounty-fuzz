@@ -82,6 +82,48 @@ def needs_kick(runs: list[dict] | None, hours: float, now: dt.datetime) -> tuple
     return False, f"last import started {age:.1f}h ago; fine"
 
 
+TOKEN_MARK = "<!-- token-alert:IMPORT_KICK_TOKEN -->"
+
+
+def token_alert(ok: bool, status: int, alert: GitHub | None = None) -> str:
+    """From the public scan: when the private-repo token stops working (expired, revoked, lost its
+    Actions permission), nothing else can tell you, because the import and the health check it
+    starts both stop. So open ONE Issue on the public repo (ALERT_REPO, with ALERT_TOKEN = that
+    run's own token). It names only the secret, never a finding. Closed again when the token works.
+    Network trouble (status 0 / 5xx) never alerts. Returns what it did (for tests/logs)."""
+    arepo = os.environ.get("ALERT_REPO", "").strip()
+    atok = os.environ.get("ALERT_TOKEN", "").strip()
+    if not arepo or not (atok or alert):
+        return "no alert repo"
+    alert = alert or GitHub(token=atok)
+    bad = (not ok) and status in (401, 403, 404)
+    if not ok and not bad:
+        return "unknown"
+    try:
+        listed = alert.paginate(f"/repos/{arepo}/issues?state=open&labels=monitor", limit=100)
+        if getattr(alert, "last_status", 200) != 200:
+            return "unknown"   # couldn't read the Issue list: never guess (would open duplicates)
+        open_ones = [it for it in listed if TOKEN_MARK in (it.get("body") or "")]
+    except Exception:  # noqa: BLE001
+        return "unknown"
+    if bad and not open_ones:
+        body = ("The scan could not start the private import: the `IMPORT_KICK_TOKEN` secret in this "
+                f"repo was refused (HTTP {status}). It may have expired or lost its access.\n\n"
+                "To fix: make a new fine-grained token with access to only the private repo and "
+                "Actions read and write, then save it as the `IMPORT_KICK_TOKEN` secret here. This "
+                "Issue closes by itself once the token works again.\n\n" + TOKEN_MARK)
+        alert.ensure_label(arepo, "monitor", "d93f0b")
+        alert.create_issue(arepo, "Scanner alert: the private-repo start token stopped working", body, ["monitor"])
+        log("token alert opened")
+        return "opened"
+    if ok and open_ones:
+        for it in open_ones:
+            alert._req("PATCH", f"/repos/{arepo}/issues/{it.get('number')}", body={"state": "closed"})
+        log("token works again; alert closed")
+        return "closed"
+    return "none"
+
+
 def _out(key: str, val: str) -> None:
     p = os.environ.get("GITHUB_OUTPUT")
     if p:
@@ -124,6 +166,8 @@ def main(argv: list[str]) -> int:
     own_run = "" if cross else os.environ.get("GITHUB_RUN_ID", "")
     runs = other_runs(gh, repo, own_run, workflow) if repo else None
     _out("access", "ok" if runs is not None else "no")
+    if cross:
+        token_alert(runs is not None, gh.last_status)
     if mode == "gate":
         go, why = gate(runs, limit, now)
         log(f"import gate: {why}")

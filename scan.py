@@ -214,6 +214,7 @@ def clone_repo(full: str, dest: Path) -> bool:
     # --depth 1: download the tree+blobs at HEAD once, so file reads (semgrep + deep-read) are
     # local. blob:none made every file read a separate network fetch -> very slow for this workload.
     p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
+             "-c", "core.symlinks=false",   # a repo's symlink (e.g. to /proc/self/environ) stays a text file
              "clone", "--depth", "1", "--no-tags", "--single-branch", "--quiet",
              f"https://github.com/{full}.git", str(dest)], timeout=400)
     if p.returncode != 0:
@@ -226,6 +227,7 @@ def clone_repo_full(full: str, dest: Path, timeout: int = 600) -> bool:
     if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_FULLCLONE") or 8), full):
         return False
     p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
+             "-c", "core.symlinks=false",
              "clone", "--no-tags", "--single-branch", "--quiet",
              f"https://github.com/{full}.git", str(dest)], timeout=timeout)
     if p.returncode != 0:
@@ -255,12 +257,14 @@ def history_secret_scan(cfg: dict, state: dict, meta: dict, work: Path) -> list[
     out: list[Finding] = []
     for full in todo[:n]:
         dest = work / "histclones" / full.replace("/", "__")
+        # marked before the heavy work: a repo too big to finish in a batch is not retried forever
+        state["history_scanned"].append(full)
+        save_json(STATE_FILE, state)
         if clone_repo_full(full, dest):
             hits = tools.run_trufflehog_git(full, dest)
             out += hits
             meta.setdefault("history_scanned", []).append(f"{full} ({len(hits)} hist-secret hits)")
         shutil.rmtree(dest, ignore_errors=True)
-        state["history_scanned"].append(full)
     return out
 
 
@@ -374,8 +378,9 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
     out += tools.run_gitleaks(full, path, head, old)
     out += tools.run_trufflehog(full, path, head)
     out += tools.run_osv(full, path, head)
-    if not meta.get("_offline"):
-        out += depconfusion.check(full, path, head)   # network registry checks; no-op offline
+    # (depconfusion.check is not run: depconf.check above covers the same manifests with the
+    # test/workspace/path/git filters and line numbers it lacks; running both made duplicate,
+    # weaker leads that skipped the strict gate)
     out += tools.run_zizmor(full, path / ".github" / "workflows", path, head)
 
     # AI deep-read: whole files, not just rule hits. Baseline resumes via cursor across runs
@@ -437,6 +442,21 @@ def repojacking_pass(api: GitHub, state: dict, file_texts: dict, meta: dict) -> 
     return out
 
 
+def take_scan_attempt(state: dict, full: str, max_tries: int) -> bool:
+    """Count one scan try of a backlog repo before it starts. False when it already failed to finish
+    max_tries times: it is then set aside (marked done) so it can't stall the backlog."""
+    attempts = state.setdefault("scan_attempts", {})
+    if int(attempts.get(full, 0) or 0) >= max_tries:
+        log(f"{full}: scan did not finish in {max_tries} tries; set aside")
+        state.setdefault("scan_set_aside", {})[full] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+        if full not in state.setdefault("deepread_done", []):
+            state["deepread_done"].append(full)
+        attempts.pop(full, None)
+        return False
+    attempts[full] = int(attempts.get(full, 0) or 0) + 1
+    return True
+
+
 def still_present(api: GitHub, f: Finding, file_texts: dict) -> bool:
     """Re-fetch the file at the default branch: is the flagged line still there?"""
     if f.source == "variant":
@@ -444,6 +464,9 @@ def still_present(api: GitHub, f: Finding, file_texts: dict) -> bool:
     old = file_texts.get((f.repo, f.path)) or ""
     old_lines = old.splitlines()
     key = old_lines[f.line - 1].strip() if 0 < f.line <= len(old_lines) else ""
+    if getattr(api, "disabled_reason", ""):
+        return True                     # API off (rate limit/network): unknown -> keep
+    api.last_status = 0
     new = api.file_text(f.repo, f.path)
     if new is None:
         return api.last_status != 404   # unknown -> keep; 404 -> file gone
@@ -911,13 +934,18 @@ def finalize(findings: list, ctx, final: bool = False) -> list:
     log(f"done: {len(reported)} reported ({ctx.new_issues} new issues), {len(watch)} watch, "
         f"{len(suppressed)} suppressed, {ctx.active_total} total active, {ctx.calls} judge passes")
     log(f"summary: {summary_path}")
-    if os.environ.get("GITHUB_STEP_SUMMARY"):
+    # the public pipelines (--no-issues) must never put findings on the public run page: the job
+    # summary is visible to anyone, unlike the encrypted drop
+    if os.environ.get("GITHUB_STEP_SUMMARY") and not args.no_issues:
         with open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8") as fh:
             fh.write(summary_path.read_text(encoding="utf-8"))
     return reported
 
 
 # ---------------------------------------------------------------- main
+RUN_START = time.time()
+
+
 def main() -> int:
     args = parse_args()
     cfg = load_toml("config.toml")
@@ -1016,19 +1044,33 @@ def main() -> int:
             # and retrying the same heavy repos forever.
             batch_budget = int(os.environ.get("BATCH_SECONDS") or gen.get("batch_seconds", 1500))
             batch_start = time.time()
+            attempts = state.setdefault("scan_attempts", {})
+            max_tries = int(gen.get("max_scan_attempts", 3))
             for full in cand[:n_back]:
                 if time.time() - batch_start > batch_budget:
                     meta["errors"].append(f"batch time budget hit; deferred {len(cand[:n_back]) - cand[:n_back].index(full)} repos")
                     break
+                # a repo whose scan was cut off (batch killed, crash) max_tries times is set aside,
+                # so one oversized repo can't stall the whole backlog forever (Dec 14: stuck at 301)
+                if not take_scan_attempt(state, full, max_tries):
+                    save_json(STATE_FILE, state)
+                    continue
+                save_json(STATE_FILE, state)      # counted before the work, so a kill still counts
                 dest = work / "clones" / full.replace("/", "__")
-                if clone_repo(full, dest):
-                    found = scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
-                    if not args.offline:
-                        found += fixdiff.check(api, full, state)   # n-day lead from recent commits
-                    shutil.rmtree(dest, ignore_errors=True)
-                    # filter -> judge -> report -> drop-ready folder for THIS repo now, so a batch
-                    # killed later keeps every finished repo's leads (the workflow encrypts after a kill)
-                    finalize(found, ctx)
+                try:
+                    if clone_repo(full, dest):
+                        found = scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
+                        if not args.offline:
+                            found += fixdiff.check(api, full, state)   # n-day lead from recent commits
+                        shutil.rmtree(dest, ignore_errors=True)
+                        # filter -> judge -> report -> drop-ready folder for THIS repo now, so a batch
+                        # killed later keeps every finished repo's leads (the workflow encrypts after a kill)
+                        finalize(found, ctx)
+                        attempts.pop(full, None)
+                    save_json(STATE_FILE, state)
+                except Exception as e:  # noqa: BLE001 - one odd repo must not end the batch
+                    log(f"{full}: scan error {e.__class__.__name__}: {str(e)[:200]}")
+                    meta["errors"].append(f"{full}: {e.__class__.__name__}")
                     save_json(STATE_FILE, state)
                 shutil.rmtree(dest, ignore_errors=True)
         elif not args.skip_clones and not args.offline:
@@ -1036,15 +1078,24 @@ def main() -> int:
             queue = (list(targets) + [r for r in meta["new_repos"] if r not in targets])[: int(gen.get("max_clones_per_run", 15))]
             for full in queue:
                 dest = work / "clones" / full.replace("/", "__")
-                if clone_repo(full, dest):
-                    found = scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
-                    shutil.rmtree(dest, ignore_errors=True)
-                    finalize(found, ctx)
-                    save_json(STATE_FILE, state)
+                try:
+                    if clone_repo(full, dest):
+                        found = scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
+                        shutil.rmtree(dest, ignore_errors=True)
+                        finalize(found, ctx)
+                        save_json(STATE_FILE, state)
+                except Exception as e:  # noqa: BLE001
+                    log(f"{full}: scan error {e.__class__.__name__}: {str(e)[:200]}")
+                    meta["errors"].append(f"{full}: {e.__class__.__name__}")
                 shutil.rmtree(dest, ignore_errors=True)
 
-        # full-git-history secret scan: heavy (full clone), so first batch of a job only
-        if args.backlog and not args.offline and not args.skip_orgs:
+        # full-git-history secret scan: heavy (full clone), so first batch of a job only, and only
+        # with time left (a full clone + trufflehog can take 20 min; past the kill, nothing is saved)
+        hist_latest = int(gen.get("history_latest_start_s", 1000))   # batch is killed at 2400 s
+        if args.backlog and not args.offline and not args.skip_orgs \
+                and time.time() - RUN_START > hist_latest:
+            log("history secret scan skipped this batch: not enough time left")
+        elif args.backlog and not args.offline and not args.skip_orgs:
             log("history secret scan (git mode)")
             leftover += history_secret_scan(cfg, state, meta, work)
             save_json(STATE_FILE, state)   # checkpoint history rotation cursor before more heavy work

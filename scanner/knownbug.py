@@ -99,7 +99,7 @@ def check(repo: str, rule: str, bug_class: str, path: str, commit: str = "",
     cache = cache if cache is not None else {}
     fname = PurePosixPath(path or "").name
     cwes, kws = _class_sig(rule, bug_class)
-    res = {"checked": False, "known": False, "matches": [], "errors": []}
+    res = {"checked": False, "github_checked": False, "known": False, "matches": [], "errors": []}
     src_url = f"https://github.com/{repo}".lower()
     advs: list[tuple[str, str, str, set, str]] = []   # (id, url, text, cwes, source)
 
@@ -109,14 +109,20 @@ def check(repo: str, rule: str, bug_class: str, path: str, commit: str = "",
         if key not in cache:
             items = []
             try:
-                for a in gh.repo_advisories(repo) or []:
+                repo_advs = gh.repo_advisories(repo)
+                if repo_advs is None:   # rate limit / network / 5xx: unknown, never "none found"
+                    raise RuntimeError(f"repo advisories unavailable ({getattr(gh, 'disabled_reason', '') or getattr(gh, 'last_status', '?')})")
+                for a in repo_advs:
                     items.append((a.get("ghsa_id", ""), a.get("html_url", ""),
                                   f"{a.get('summary', '')} {a.get('description', '')}",
                                   {c.get("cwe_id") for c in (a.get("cwes") or []) if c.get("cwe_id")}, "github-repo"))
                 for pkg in package_names(repo, packages):
                     for eco in ("pip", "npm"):
                         q = f"/advisories?affects={urllib.parse.quote(pkg)}&ecosystem={eco}&per_page=50"
-                        for a in gh.get(q) or []:
+                        found = gh.get(q)
+                        if found is None and getattr(gh, "last_status", 0) != 404:
+                            raise RuntimeError(f"advisory search unavailable for {pkg}")
+                        for a in found or []:
                             loc = str(a.get("source_code_location") or "").lower().rstrip("/")
                             if loc != src_url:
                                 continue
@@ -129,11 +135,10 @@ def check(repo: str, rule: str, bug_class: str, path: str, commit: str = "",
             except Exception as e:  # noqa: BLE001
                 res["errors"].append(f"github: {e}")
                 cache[key] = None
-        if cache.get(key):
+        if cache.get(key) is not None:
             advs += cache[key]
             res["checked"] = True
-        elif cache.get(key) == []:
-            res["checked"] = True
+            res["github_checked"] = True
 
     # ---- OSV
     key = f"osv:{repo}:{commit}"

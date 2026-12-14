@@ -5,3 +5,4 @@ __pycache__/
 reports/
 known_findings.toml
 ledger_seed.toml
+*.tmp

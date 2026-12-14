@@ -11,6 +11,7 @@ Prints only a generic line — no finding detail — so public Actions logs stay
 from __future__ import annotations
 
 import datetime as dt
+import secrets
 import subprocess
 import sys
 import tarfile
@@ -55,7 +56,11 @@ def main() -> int:
             for ex in extras:
                 if ex.exists():
                     tar.add(ex, arcname=f"logs/{ex.name}")
-        out = drops_dir / f"drop-{ts}.age"
+        # Two scan loops can finish in the same second; a short random tail keeps names unique.
+        # The first 20 characters stay "drop-YYYYmmddTHHMMSS" (health.py reads the time there).
+        out = drops_dir / f"drop-{ts}-{secrets.token_hex(3)}.age"
+        while out.exists():
+            out = drops_dir / f"drop-{ts}-{secrets.token_hex(3)}.age"
         p = subprocess.run(["age", "-r", recipient, "-o", str(out), str(tar_path)],
                            capture_output=True, text=True)
         if p.returncode != 0 or not out.exists():

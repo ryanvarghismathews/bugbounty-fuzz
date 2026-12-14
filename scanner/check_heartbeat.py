@@ -50,7 +50,13 @@ def main() -> int:
     gh = GitHub(token=token) if (token and repo) else None
     open_markers = set()
     if gh:
-        for it in gh.labeled_issues(repo, "monitor"):
+        listed = gh.labeled_issues(repo, "monitor")
+        if getattr(gh, "last_status", 200) != 200:
+            log("could not read the alert Issues; not opening any this run (avoids duplicates)")
+            gh = None
+        for it in listed:
+            if it.get("state", "open") != "open":
+                continue      # a closed alert must not silence the next stall
             body = it.get("body") or ""
             for line in body.splitlines():
                 if line.startswith("<!-- heartbeat-alert:") and line.endswith("-->"):

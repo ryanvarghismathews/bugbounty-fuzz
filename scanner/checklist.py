@@ -28,6 +28,25 @@ def _get(f, name, default=None):
     return getattr(f, name, default)
 
 
+def _truth(v):
+    """True/False from a model reply that may say true, "true", "false", "no"...; None if unclear."""
+    if isinstance(v, bool):
+        return v
+    t = str(v).strip().lower()
+    if t in ("true", "yes", "1"):
+        return True
+    if t in ("false", "no", "0"):
+        return False
+    return None
+
+
+def _conf(j: dict) -> float:
+    try:
+        return float(j.get("confidence") or 0)
+    except (TypeError, ValueError):
+        return 0.0
+
+
 def _loc(f) -> str:
     return f"`{_get(f, 'path', '?')}` line {_get(f, 'line', '?')}"
 
@@ -60,7 +79,7 @@ def _q1(f, kind: str, c: dict, j: dict) -> tuple[str, str]:
             return YES, f"{loc}: the secret is in a public repo and a check confirmed it works."
     # fall back to the AI judge
     if j:
-        o = j.get("outsider_triggerable")
+        o = _truth(j.get("outsider_triggerable"))
         why = str(j.get("reason", ""))[:220]
         if o is True and j.get("verdict") == "yes":
             return YES, f"AI judge: an outsider can reach it. {why}"
@@ -83,9 +102,9 @@ def _q2(f, kind: str, c: dict, j: dict, reject_conf: float) -> tuple[str, str]:
     if j:
         v = j.get("verdict")
         why = str(j.get("reason", ""))[:220]
-        if v == "yes":
+        if v == "yes" and _conf(j) >= reject_conf:
             return YES, f"AI judge: exploitable. {why}"
-        if v == "no" and float(j.get("confidence") or 0) >= reject_conf:
+        if v == "no" and _conf(j) >= reject_conf:
             return NO, f"AI judge: not exploitable. {why}"
         if facts_yes:
             return YES, f"Code check: {why_f}."
@@ -106,7 +125,8 @@ def _q3(f) -> tuple[str, str]:
     dup = _get(f, "dup") or {}
     if dup.get("likely"):
         return NO, "Looks like an existing public report: " + ", ".join((dup.get("matches") or [])[:2])
-    if kb.get("checked"):
+    # the GitHub advisory lookup must have worked (older records have no github_checked field)
+    if kb.get("checked") and kb.get("github_checked", True):
         return YES, "In a listed Meta org, and no public advisory names this file."
     return UNSURE, "In a listed Meta org, but public advisories could not be checked yet."
 

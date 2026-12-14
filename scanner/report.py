@@ -256,6 +256,20 @@ def _slug(s: str) -> str:
     return re.sub(r"[^A-Za-z0-9._-]+", "-", s).strip("-")[:60]
 
 
+INTERNAL_EVIDENCE = {"fix_patch", "chain_parts", "checklist", "facts", "known_bug", "tier", "value",
+                     "judge", "deferred", "provider", "consensus", "out_of_scope_cap", "unlisted_org_cap",
+                     "sweep", "history"}
+
+
+def _plain(v):
+    """A value a Meta reviewer can read: scalars as they are, a list of scalars joined; else None."""
+    if isinstance(v, (str, int, float, bool)):
+        return v
+    if isinstance(v, (list, tuple)) and v and all(isinstance(x, (str, int, float)) for x in v):
+        return ", ".join(str(x) for x in v)
+    return None
+
+
 def write_folder(day_dir: Path, idx: int, f: Finding, file_text: str | None) -> Path:
     ctx = _ctx(f)
     fam = _family(f.rule)
@@ -266,8 +280,10 @@ def write_folder(day_dir: Path, idx: int, f: Finding, file_text: str | None) -> 
     title = ai.get("title") or f"{f.bug_class} in {f.repo} ({f.path.split('/')[-1]})"
     (folder / "title.txt").write_text(title.strip()[:150] + "\n", encoding="utf-8")
 
-    facts = "\n".join(f"- **{k}:** {v}" for k, v in f.evidence.items()
-                      if k not in ("fix_patch", "chain_parts") and v not in ("", [], None))
+    # only plain facts a Meta reviewer can read; the scanner's own judging data (checklist, facts,
+    # known_bug, tier, value) is internal and lives in VERIFY_FIRST.md, never in the pasted text
+    facts = "\n".join(f"- **{k}:** {_plain(v)}" for k, v in f.evidence.items()
+                      if k not in INTERNAL_EVIDENCE and v not in ("", [], None) and _plain(v) is not None)
     desc = f"""## Summary
 {f.message}
 
@@ -504,7 +520,7 @@ def issue_body(f: Finding, folder_rel: str, repo_url: str | None) -> str:
         from . import checklist as checklist_mod
         check = ("### Is it worth sending? (checked automatically)\n" + checklist_mod.as_markdown(ans)
                  + "\n\nReady to paste: `SUBMIT_TO_META.md` in the report folder.\n")
-    return f"""**Score {f.score}/100** | `{f.rule}` | {f.repo} | [report folder]({link})
+    body = f"""**Score {f.score}/100** | `{f.rule}` | {f.repo} | [report folder]({link})
 
 > Draft only. Verify on a copy you own before submitting. See VERIFY_FIRST.md in the folder.
 
@@ -535,7 +551,18 @@ Download them from the `attachments/` folder: {link}/attachments
 {rd('VERIFY_FIRST.md')}
 
 <!-- fp:{f.fingerprint} rule:{f.rule} -->
-"""[:64000]
+"""
+    return _fit_issue(body, f"<!-- fp:{f.fingerprint} rule:{f.rule} -->")
+
+
+def _fit_issue(body: str, marker: str, limit: int = 64000) -> str:
+    """GitHub's body limit is 65536; cut the middle, never the fp marker at the end (it is how
+    later runs find this Issue: cutting it off would let the next import open a duplicate)."""
+    if len(body) <= limit:
+        return body
+    note = "\n\n[... cut to fit GitHub's size limit; the full report is in the folder above ...]\n\n"
+    tail = "\n\n" + marker + "\n"
+    return body[: limit - len(note) - len(tail)] + note + tail
 
 
 def write_summary(day_dir: Path, reported: list[Finding], watch: list[Finding], suppressed: list[Finding],
