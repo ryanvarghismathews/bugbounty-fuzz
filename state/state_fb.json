@@ -399,7 +399,9 @@
     "facebookresearch/project_superdex",
     "facebookresearch/atlas-lean",
     "facebookresearch/spdl",
-    "facebookresearch/ArtRL"
+    "facebookresearch/ArtRL",
+    "facebookresearch/CASAL",
+    "facebookresearch/CATransformers"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -801,7 +803,9 @@
     "facebookresearch/BigOBench",
     "facebookresearch/BinauralSDM",
     "facebookresearch/BioSkin",
-    "facebookresearch/Brittlebench"
+    "facebookresearch/Brittlebench",
+    "facebookresearch/CASAL",
+    "facebookresearch/CATransformers"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -870,6 +874,8 @@
     "facebookresearch/BinauralSDM": "154834ab850753afc5fb878b017a9edbd3c19cf5",
     "facebookresearch/BioSkin": "6cca1a76ac3f53077579c4249983ec91d855801d",
     "facebookresearch/Brittlebench": "fc86103c275e3b6aab767003f7c46b98a815dcd7",
+    "facebookresearch/CASAL": "940b4b1b6a61cce9882c9fcc5562f7f297480329",
+    "facebookresearch/CATransformers": "e9ae12875b152f2937dcdad711328cb7308e73e2",
     "facebookresearch/CIMemories": "e39806e92ec66db120c0f3b73c9cb105e7ff5314",
     "facebookresearch/CRAG": "ad1518887dd4d9ebcd7de95388c7a62751e7705c",
     "facebookresearch/CodeGen": "e3e8855c4abbd7d19c8fec36b49d7e7fe7479dbf",
@@ -1250,8 +1256,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 1,
-    "time": "2026-12-14T13:12:35+00:00",
+    "semgrep_runs": 2,
+    "time": "2026-12-14T13:23:14+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1607,7 +1613,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T12:21:51Z",
-  "last_run": "2026-12-14T13:12:35.002085+00:00",
+  "last_run": "2026-12-14T13:23:14.115936+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -4637,6 +4643,7 @@
     "pypi:unittest-xml-reporting": true,
     "pypi:universal-pathlib": true,
     "pypi:unlzw": true,
+    "pypi:unsloth": true,
     "pypi:unstructured-client": true,
     "pypi:update": true,
     "pypi:urdf-parser-py": true,
