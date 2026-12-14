@@ -462,7 +462,12 @@
     "facebookresearch/HoneyBee_VLM",
     "facebookresearch/ICRM",
     "facebookresearch/IMGUR5K-Handwriting-Dataset",
-    "facebookresearch/InterHand2.6M"
+    "facebookresearch/InterHand2.6M",
+    "facebookresearch/InterWild",
+    "facebookresearch/InteractiveInferenceToolkit",
+    "facebookresearch/JMP",
+    "facebookresearch/Khronos.jl",
+    "facebookresearch/KoLMogorov"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -924,7 +929,12 @@
     "facebookresearch/HoneyBee_VLM",
     "facebookresearch/ICRM",
     "facebookresearch/IMGUR5K-Handwriting-Dataset",
-    "facebookresearch/InterHand2.6M"
+    "facebookresearch/InterHand2.6M",
+    "facebookresearch/InterWild",
+    "facebookresearch/InteractiveInferenceToolkit",
+    "facebookresearch/JMP",
+    "facebookresearch/Khronos.jl",
+    "facebookresearch/KoLMogorov"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1093,9 +1103,14 @@
     "facebookresearch/ImageBind": "53680b02d7e37b19b124fa37bae4b6c98c38f5be",
     "facebookresearch/IntPhys2": "7f3f589b81168049c6330d077976ac4e76ef7d46",
     "facebookresearch/InterHand2.6M": "5d0e456f2345ef524bf71374141fbf3e11dd93f8",
+    "facebookresearch/InterWild": "7c01e4ad4909652056a68af93b4c16ceabbce8fe",
+    "facebookresearch/InteractiveInferenceToolkit": "060e7c6baa60e4221f857e9edb9c15b3c4667943",
     "facebookresearch/InteractiveWorld": "40957c7243aa38ea8550d929dd3f10e99d8733d6",
     "facebookresearch/JEP-AV": "501631dcb373c1221bc8dbb48124bd361106eff7",
+    "facebookresearch/JMP": "937b14874381d9b80809582e323ef82f2d4e1291",
     "facebookresearch/Kats": "6eee3e74d61a10a117b6cac706bf68505a6c25fd",
+    "facebookresearch/Khronos.jl": "f8371f1f124dfa4a9c6cbe09bfa51da7ecf2d918",
+    "facebookresearch/KoLMogorov": "690236b2192e5bc8d591f0f475367c92434a60a1",
     "facebookresearch/LLM-QAT": "5ef1289730de080a4781f21ef27105b6c01b116a",
     "facebookresearch/Large-Sparse-Reconstruction-Model": "15fba9e3987c08bc9d0081bc8fc5aaef1460cfc7",
     "facebookresearch/LayerSkip": "494752e5fbb0a82989f6cb384841684b1c2ef5c3",
@@ -1437,7 +1452,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T19:49:07+00:00",
+    "time": "2026-12-14T19:54:39+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1794,7 +1809,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T19:49:07.434415+00:00",
+  "last_run": "2026-12-14T19:54:39.642084+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2747,6 +2762,10 @@
       true,
       "2026-12-14"
     ],
+    "julia-actions": [
+      true,
+      "2026-12-14"
+    ],
     "kim-em": [
       true,
       "2026-12-13"
@@ -3566,6 +3585,7 @@
     "pypi:contextlib2": true,
     "pypi:contourpy": true,
     "pypi:coolname": true,
+    "pypi:coqui-tts": true,
     "pypi:coremltools": true,
     "pypi:coverage": true,
     "pypi:cqt-nsgt-pytorch": true,
@@ -3615,6 +3635,7 @@
     "pypi:decorator": true,
     "pypi:decord": true,
     "pypi:deepdiff": true,
+    "pypi:deepgram-sdk": true,
     "pypi:deepmultilingualpunctuation": true,
     "pypi:deepspeed": true,
     "pypi:defusedxml": true,
@@ -3665,6 +3686,7 @@
     "pypi:einops-exts": true,
     "pypi:einx": true,
     "pypi:elasticsearch": true,
+    "pypi:elevenlabs": true,
     "pypi:ema-pytorch": true,
     "pypi:email-validator": true,
     "pypi:embreex": true,
@@ -3800,6 +3822,7 @@
     "pypi:gradio-client": true,
     "pypi:graphviz": true,
     "pypi:greenlet": true,
+    "pypi:groq": true,
     "pypi:grpc-google-iam-v1": true,
     "pypi:grpcio": true,
     "pypi:grpcio-observability": true,
@@ -3916,6 +3939,7 @@
     "pypi:jsonpointer": true,
     "pypi:jsonschema": true,
     "pypi:jsonschema-specifications": true,
+    "pypi:juliacall": true,
     "pypi:julius": true,
     "pypi:junitparser": true,
     "pypi:jupyter": true,
@@ -4354,6 +4378,7 @@
     "pypi:pyarrow-stubs": true,
     "pypi:pyasn1": true,
     "pypi:pyasn1-modules": true,
+    "pypi:pyaudio": true,
     "pypi:pybase64": true,
     "pypi:pybcj": true,
     "pypi:pybids": true,
@@ -4628,6 +4653,7 @@
     "pypi:shellcheck-py": true,
     "pypi:shellingham": true,
     "pypi:shortuuid": true,
+    "pypi:silero-vad": true,
     "pypi:simple-parsing": true,
     "pypi:simple-websocket": true,
     "pypi:simplejson": true,
@@ -10033,6 +10059,58 @@
         "setup-python",
         "v2",
         17
+      ]
+    ],
+    "facebookresearch/Khronos.jl/.github/workflows/Format.yml": [
+      [
+        "julia-actions",
+        "julia-format",
+        "v2",
+        8
+      ]
+    ],
+    "facebookresearch/Khronos.jl/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        31
+      ],
+      [
+        "julia-actions",
+        "setup-julia",
+        "v1",
+        32
+      ],
+      [
+        "actions",
+        "cache",
+        "v3",
+        36
+      ],
+      [
+        "julia-actions",
+        "julia-buildpkg",
+        "v1",
+        46
+      ],
+      [
+        "julia-actions",
+        "julia-runtest",
+        "v1",
+        47
+      ],
+      [
+        "julia-actions",
+        "julia-processcoverage",
+        "v1",
+        50
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v3",
+        51
       ]
     ],
     "facebookresearch/MHR/.github/workflows/check-release-assets.yml": [
