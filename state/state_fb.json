@@ -447,7 +447,12 @@
     "facebookresearch/Feedback-guided-Data-Synthesis",
     "facebookresearch/FnCTOD",
     "facebookresearch/GAMUT",
-    "facebookresearch/GCD"
+    "facebookresearch/GCD",
+    "facebookresearch/GISTBench",
+    "facebookresearch/GenAIMediaGenerationChallengeBenchmark",
+    "facebookresearch/GenEval2",
+    "facebookresearch/Geographic_Generalization",
+    "facebookresearch/GlassesRoomID"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -894,7 +899,12 @@
     "facebookresearch/Feedback-guided-Data-Synthesis",
     "facebookresearch/FnCTOD",
     "facebookresearch/GAMUT",
-    "facebookresearch/GCD"
+    "facebookresearch/GCD",
+    "facebookresearch/GISTBench",
+    "facebookresearch/GenAIMediaGenerationChallengeBenchmark",
+    "facebookresearch/GenEval2",
+    "facebookresearch/Geographic_Generalization",
+    "facebookresearch/GlassesRoomID"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1039,10 +1049,15 @@
     "facebookresearch/Free-Range-Gaussians": "022217ac2bb3ba95a674bed698e8171b4a9211d1",
     "facebookresearch/GAMUT": "098a16888ca5aef44331118c1559e45084fefe2b",
     "facebookresearch/GCD": "4ddd032bbc12b9fbe8a52955d32ade36d8c29d70",
+    "facebookresearch/GISTBench": "f3c1526de977d9197f63705b348d04093ec85b52",
     "facebookresearch/GazeWAM": "29f7b1455e6598997f88da54c4662e08c18f4dd3",
+    "facebookresearch/GenAIMediaGenerationChallengeBenchmark": "c26737d0e69f8b2e0c131c1073029c1f04dd4386",
+    "facebookresearch/GenEval2": "a6e82d2289e8d418f27f0adee77908b07060eea3",
     "facebookresearch/GenIA": "502e0ecafd04f269ced216e83cae35db74ad739b",
     "facebookresearch/Generic-Grouping": "5408993afb11d196a47093ecf99202e4d659bb01",
     "facebookresearch/GeoRT": "fb2075e2a3272be372016580c0b6ebd6120228f0",
+    "facebookresearch/Geographic_Generalization": "b114ace3a05352de6a701870b258a0592bcabb98",
+    "facebookresearch/GlassesRoomID": "b0e7e4c1a937eb5f719e54df0761ac8a7ab763c1",
     "facebookresearch/HighResCanopyHeight": "84971392fb3a017e53d19e28ee0409d0de5d5d61",
     "facebookresearch/HolisticTraceAnalysis": "6bdc67c9cabf4ed73b380d50d7c1b04d5991b71a",
     "facebookresearch/HyperAgents": "59a68f672dfb92c74aeb7e61535d776fb36e172d",
@@ -1392,7 +1407,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T19:36:27+00:00",
+    "time": "2026-12-14T19:39:34+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1749,7 +1764,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T19:36:27.103693+00:00",
+  "last_run": "2026-12-14T19:39:34.242122+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
