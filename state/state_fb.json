@@ -202,7 +202,11 @@
     "facebookresearch/Ad-Library-API-Script-Repository",
     "facebookresearch/ShapeR",
     "facebookresearch/VLM3",
-    "facebookresearch/cwm"
+    "facebookresearch/cwm",
+    "facebookresearch/eb_jepa",
+    "facebookresearch/scenescript",
+    "facebookresearch/spiritlm",
+    "facebookresearch/CodeGen"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -407,7 +411,11 @@
     "facebookresearch/Ad-Library-API-Script-Repository",
     "facebookresearch/ShapeR",
     "facebookresearch/VLM3",
-    "facebookresearch/cwm"
+    "facebookresearch/cwm",
+    "facebookresearch/eb_jepa",
+    "facebookresearch/scenescript",
+    "facebookresearch/spiritlm",
+    "facebookresearch/CodeGen"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -439,6 +447,7 @@
     "facebookresearch/Ad-Library-API-Script-Repository": "7c90db6f9a2f8342fba8e2e908b57220354b8d09",
     "facebookresearch/ArtRL": "096dd71785ec5a0496c5fdbd460a2360b8dd7283",
     "facebookresearch/AugLy": "51a6e6f7913d6ee759b9aa326a326f9e730516bf",
+    "facebookresearch/CodeGen": "e3e8855c4abbd7d19c8fec36b49d7e7fe7479dbf",
     "facebookresearch/CutLER": "cca0a270cf68399efc8fd50df426b6d806e39416",
     "facebookresearch/DCPerf": "351ec7c2b2168dbdeeb5052a04e19f0a46acbbbf",
     "facebookresearch/DRTK": "f7572775d6a453222fc66ae8529f710081e8ea2b",
@@ -513,6 +522,7 @@
     "facebookresearch/dinov2": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
     "facebookresearch/dinov3": "6876159a11b4df116f30f667f8c9888617df0751",
     "facebookresearch/dlrm": "9bc1bc3602aea22afad3206910cec50f2dbe7364",
+    "facebookresearch/eb_jepa": "966e61e9285b3a876f49b9774e9720d9a99a7925",
     "facebookresearch/egagent": "a3081e7228522a8dd221dcf5f38ee7da7613d6fd",
     "facebookresearch/exca": "8b3c8235a441871d708f4ef5b62e725acd1a0e88",
     "facebookresearch/fairchem": "6381b38e6406c9581e1abafdd3fbc9f6f100956f",
@@ -590,6 +600,7 @@
     "facebookresearch/sapiens": "2cb07227a740cf09896309ea3a3b8fa44429865c",
     "facebookresearch/sapiens2": "7e5bae88456ac418ff0e58e74106c9fe192055d4",
     "facebookresearch/sara": "c535f0730ddc876e7b242d2450ba8ed987f56b2f",
+    "facebookresearch/scenescript": "28fd98d02347069c2732c3a907146c4de44d4e2a",
     "facebookresearch/schedule_free": "70785b53e778d0e872c0bbb75ff4ee54ee10c291",
     "facebookresearch/schlepp": "61adbb5b2d14f230bc680691d77e29f998cc04fa",
     "facebookresearch/seamless_communication": "bbef466fb2071367c67b9b4e0e48d51952b464f5",
@@ -605,6 +616,7 @@
     "facebookresearch/sphere-encoder": "29d9095c6dbc6bb4b48797770ee8fac026fc1174",
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
     "facebookresearch/spidr": "0add969980a0001b416e6427aa41762d29f4657c",
+    "facebookresearch/spiritlm": "52fb2f4d585811450f192732a1c81760208b9fd0",
     "facebookresearch/stable_signature": "c91217c06e953a4eaf270ef9de4a3939bcea3366",
     "facebookresearch/stereo-splat": "70c71053fc10a19a23e97dd8416c1e7cfee39ca7",
     "facebookresearch/stereo_crossinjection": "2a3c0eb9a0add8d881c49dbdbb75d2d0e8f6d36e",
@@ -648,7 +660,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T00:55:38+00:00",
+    "time": "2026-12-14T01:06:29+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -999,7 +1011,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-14T00:55:38.520625+00:00",
+  "last_run": "2026-12-14T01:06:29.211145+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2978,6 +2990,7 @@
     "pypi:lm-format-enforcer": true,
     "pypi:lmcache": true,
     "pypi:lmdb": true,
+    "pypi:local-attention": true,
     "pypi:lockfile": true,
     "pypi:locust": true,
     "pypi:loguru": true,
@@ -3295,6 +3308,7 @@
     "pypi:pymomentum-cpu": true,
     "pypi:pymomentum-gpu": true,
     "pypi:pymongo": true,
+    "pypi:pymunk": true,
     "pypi:pynput": true,
     "pypi:pynvml": true,
     "pypi:pynvvideocodec": true,
@@ -3562,6 +3576,7 @@
     "pypi:torchcomms": true,
     "pypi:torchdata": true,
     "pypi:torchdiffeq": true,
+    "pypi:torchfcpe": true,
     "pypi:torchinfo": true,
     "pypi:torchmetrics": true,
     "pypi:torchmonarch": true,
