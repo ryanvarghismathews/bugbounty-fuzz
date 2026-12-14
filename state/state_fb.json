@@ -626,7 +626,12 @@
     "facebookresearch/deit",
     "facebookresearch/demucs",
     "facebookresearch/detr",
-    "facebookresearch/dietgpu"
+    "facebookresearch/dietgpu",
+    "facebookresearch/differentiable-indirection",
+    "facebookresearch/diffh2o",
+    "facebookresearch/digit-plexus",
+    "facebookresearch/dino",
+    "facebookresearch/distseal"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1250,7 +1255,12 @@
     "facebookresearch/deit",
     "facebookresearch/demucs",
     "facebookresearch/detr",
-    "facebookresearch/dietgpu"
+    "facebookresearch/dietgpu",
+    "facebookresearch/differentiable-indirection",
+    "facebookresearch/diffh2o",
+    "facebookresearch/digit-plexus",
+    "facebookresearch/dino",
+    "facebookresearch/distseal"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1694,13 +1704,18 @@
     "facebookresearch/dexwm": "74ccc30a3f390d49445b63ec6f7469805d5bd954",
     "facebookresearch/dietgpu": "a4d70a14066d2c3e5fe1849b3723e4cd423eee7e",
     "facebookresearch/difFOCI": "7bf060235890c601c09ffa886922835be99fd4c8",
+    "facebookresearch/differentiable-indirection": "28bf5161bac782523e6094fb7d013a4274094747",
+    "facebookresearch/diffh2o": "afaa1bedd3a5061bb8e899fb3c39a381fbbc2a0c",
     "facebookresearch/digit-design": "de292229d43eed1deba58b856b2fe1ee04097631",
+    "facebookresearch/digit-plexus": "bd0e7e89551beae408088116eb45c0e7cdb81b68",
     "facebookresearch/digit360": "b78b6b9181a11bc3699da995c5085968b9d75cb7",
     "facebookresearch/digiworld": "2c1e0d5e63307c34ed3615106320a6fc107b3e0b",
     "facebookresearch/diht": "b32654f3a38e0cd093e2e5ba1f1946a50529f79d",
+    "facebookresearch/dino": "7c446df5b9f45747937fb0d72314eb9f7b66930a",
     "facebookresearch/dinov2": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
     "facebookresearch/dinov3": "6876159a11b4df116f30f667f8c9888617df0751",
     "facebookresearch/diplomacy_cicero": "e85afeddb34f5b7c1ea0827203b425a0f7e68ead",
+    "facebookresearch/distseal": "d0a71cd272bb29e3b49cdc965bbaf4d24f2684ac",
     "facebookresearch/dlrm": "9bc1bc3602aea22afad3206910cec50f2dbe7364",
     "facebookresearch/dpr-scale": "97dfd8725b0a0e3290f94c31bb32de94497eb5f6",
     "facebookresearch/drzero": "98c4a6dd2495e85d8b4d947ab4c030e540c922c5",
@@ -1928,7 +1943,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T23:32:46+00:00",
+    "time": "2026-12-14T23:39:35+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2290,7 +2305,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T23:32:46.187445+00:00",
+  "last_run": "2026-12-14T23:39:35.363997+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
