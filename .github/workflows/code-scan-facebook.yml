@@ -47,6 +47,17 @@ jobs:
         run: |
           if [ -f STOP ]; then echo "go=false" >> "$GITHUB_OUTPUT"; echo "STOP flag present; skipping"; else echo "go=true" >> "$GITHUB_OUTPUT"; fi
 
+      - name: Make room on the disk
+        # a run died on Dec 14 with "No space left on device"; drop preinstalled toolchains the
+        # scan never uses (~25 GB). Best effort: a failure here never stops the scan.
+        if: steps.gate.outputs.go == 'true'
+        continue-on-error: true
+        timeout-minutes: 8
+        run: |
+          df -h / | tail -1
+          sudo rm -rf /usr/share/dotnet /usr/local/lib/android /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL || true
+          df -h / | tail -1
+
       - uses: actions/setup-python@v5
         if: steps.gate.outputs.go == 'true'
         with:
@@ -109,7 +120,10 @@ jobs:
             # every later batch is backlog-only so it commits fast and truly runs back-to-back.
             if [ "$FIRST" = "1" ]; then EXTRA=""; FIRST=0; else EXTRA="--skip-orgs"; fi
             # all scan output -> log -> encrypted into the drop. Nothing finding-related hits the console.
-            timeout --kill-after=60 2400 python scan.py --backlog --no-issues --skip-variants $EXTRA --date "$D" > /tmp/run.log 2>&1 || true
+            # each batch gets its own temp dir, emptied after it: a batch killed by the timeout
+            # can't clean up, and leftovers used to pile up until the disk was full
+            BT="${RUNNER_TEMP:-/tmp}/scanbatch"; rm -rf "$BT" .work; mkdir -p "$BT"
+            TMPDIR="$BT" timeout --kill-after=60 2400 python scan.py --backlog --no-issues --skip-variants $EXTRA --date "$D" > /tmp/run.log 2>&1 || true
             # only make an encrypted drop when this batch actually produced a reported finding
             if ls "reports/$D"/F*/ >/dev/null 2>&1; then
               # add the live github.com proof screenshot (lazy playwright install, rare path)
@@ -119,6 +133,8 @@ jobs:
               fi
               python scanner/encrypt_out.py "reports/$D" scan_pubkey.txt drops /tmp/run.log || echo "encrypt skipped"
             fi
+            rm -rf "$BT" .work
+            df -h / | tail -1               # disk use only; no finding data
             date -u +%FT%TZ > "$HB"
             python scanner/write_progress.py || echo "progress: n/a" > "$PF"
             # restart the other scan pipeline if its run died (e.g. GitHub lost its machine); token only for this call

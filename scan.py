@@ -193,7 +193,24 @@ def org_watch(api: GitHub, cfg: dict, state: dict, targets: dict, meta: dict, fi
 
 
 # ---------------------------------------------------------------- clone scans
+def _disk_ok(dest: Path, need_gb: float, full: str) -> bool:
+    """False when the disk holding dest has less than need_gb free, so a clone can't fill it up."""
+    p = dest
+    while not p.exists() and p != p.parent:
+        p = p.parent
+    try:
+        free = shutil.disk_usage(p).free / 2**30
+    except OSError:
+        return True
+    if free < need_gb:
+        log(f"low disk ({free:.1f} GB free < {need_gb:g}); skipped clone of {full}")
+        return False
+    return True
+
+
 def clone_repo(full: str, dest: Path) -> bool:
+    if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_CLONE") or 3), full):
+        return False
     # --depth 1: download the tree+blobs at HEAD once, so file reads (semgrep + deep-read) are
     # local. blob:none made every file read a separate network fetch -> very slow for this workload.
     p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
@@ -206,6 +223,8 @@ def clone_repo(full: str, dest: Path) -> bool:
 
 def clone_repo_full(full: str, dest: Path, timeout: int = 600) -> bool:
     """Full-history clone of the default branch (no --depth), for git-history secret scanning."""
+    if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_FULLCLONE") or 8), full):
+        return False
     p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
              "clone", "--no-tags", "--single-branch", "--quiet",
              f"https://github.com/{full}.git", str(dest)], timeout=timeout)

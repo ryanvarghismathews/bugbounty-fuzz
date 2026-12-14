@@ -17,6 +17,8 @@ STUB = r"""#!/bin/bash
 case "$1" in
   scan.py)
     D=$(date -u +%F)
+    echo "$TMPDIR" >> "$TMPDIR_LOG"; mkdir -p .work/clones; echo j > .work/clones/x
+    [ -n "$TMPDIR" ] && echo junk > "$TMPDIR/left-$RANDOM"
     case "$SCAN_MODE" in
       hang) trap '' TERM; mkdir -p reports/$D/F01/attachments; echo x > reports/$D/F01/attachments/proof_link.txt
             echo "{\"n\": \"$RANDOM$RANDOM\"}" > state/state.json; sleep 30 ;;
@@ -95,7 +97,9 @@ class ScanLoop(unittest.TestCase):
         sh.write_text(_loop_script(wf, end_s))
         env = dict(self.g, PATH=f"{self.d / 'bin'}:{os.environ['PATH']}", GITHUB_ENV=os.devnull,
                    GITHUB_REF_NAME="main", STATE_FILE="state.json", PROGRESS_FILE="backlog_progress.txt",
-                   SCAN_MODE=mode, KICK_LOG=str(self.d / "kick.log"), IMPORT_MODE=import_mode)
+                   SCAN_MODE=mode, KICK_LOG=str(self.d / "kick.log"), IMPORT_MODE=import_mode,
+                   RUNNER_TEMP=str(self.d / "rt"), TMPDIR_LOG=str(self.d / "tmpdirs.log"))
+        (self.d / "rt").mkdir(exist_ok=True)
         t = time.time()
         p = subprocess.run(["bash", str(sh)], cwd=self.d / "work", env=env, capture_output=True, text=True,
                            timeout=120)
@@ -129,6 +133,17 @@ class ScanLoop(unittest.TestCase):
             self.assertEqual(p.returncode, 0, (mode, p.stderr[-500:]))
             self.assertLess(took, 40, mode)
             self.assertTrue(any(s.startswith("scan ") for s in self._remote_log()), mode)
+
+    def test_batch_temp_files_and_work_dir_are_cleared(self):
+        for mode in ("find", "hang"):        # hang = scan.py killed mid-batch, can't clean up itself
+            p, _ = self._run(mode, 8)
+            self.assertEqual(p.returncode, 0, (mode, p.stderr[-500:]))
+            dirs = set((self.d / "tmpdirs.log").read_text().split())
+            self.assertEqual(dirs, {str(self.d / "rt/scanbatch")}, mode)
+            self.assertFalse((self.d / "rt/scanbatch").exists(), mode)
+            self.assertFalse((self.d / "work/.work").exists(), mode)
+            self.assertNotIn(".work", self._git("--git-dir", str(self.d / "remote.git"), "log", "--all",
+                                                "--name-only", "--format=").stdout, mode)
 
     def _remote_change(self, content):
         other = self.d / "other"
