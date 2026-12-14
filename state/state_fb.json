@@ -517,7 +517,12 @@
     "facebookresearch/PyTEI",
     "facebookresearch/PyTorch-BigGraph",
     "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks",
-    "facebookresearch/RPG_KDD2025"
+    "facebookresearch/RPG_KDD2025",
+    "facebookresearch/Radlibrary",
+    "facebookresearch/Reality-Labs-Egocentric-ET",
+    "facebookresearch/ReasonIR",
+    "facebookresearch/RidgeSketch",
+    "facebookresearch/S-EMBER"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1034,7 +1039,12 @@
     "facebookresearch/PyTEI",
     "facebookresearch/PyTorch-BigGraph",
     "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks",
-    "facebookresearch/RPG_KDD2025"
+    "facebookresearch/RPG_KDD2025",
+    "facebookresearch/Radlibrary",
+    "facebookresearch/Reality-Labs-Egocentric-ET",
+    "facebookresearch/ReasonIR",
+    "facebookresearch/RidgeSketch",
+    "facebookresearch/S-EMBER"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1294,9 +1304,14 @@
     "facebookresearch/RAM": "b326286945415861e9cdb5c61ee60672f2b5b6c4",
     "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks": "d4893f7a9aacdfee0fa025f17b443ea09b00a318",
     "facebookresearch/RPG_KDD2025": "7dcf95ce9e08601810efdd1c850ed6dada5f97c2",
+    "facebookresearch/Radlibrary": "11536c48a3f95a60fe4ae5a5732f4246e8247924",
     "facebookresearch/ReAgent": "fc0facf0cc92b532648ba06cd8a815295861699c",
+    "facebookresearch/Reality-Labs-Egocentric-ET": "a4dcf6dd65aaf7e585b76bebc568579ac43d5a34",
+    "facebookresearch/ReasonIR": "0aac96269e455965949df16520fab72da68ffc22",
     "facebookresearch/Replica-Dataset": "75fd55679ee189325d3593e838a762dd9163ee57",
     "facebookresearch/ResponsibleNLP": "0ec714eb084217f44cd9ac466d9e988c795302f9",
+    "facebookresearch/RidgeSketch": "4a3695a8fc8a3276fa3e9eea4291ece5be1f7ad7",
+    "facebookresearch/S-EMBER": "18db1323a60c86f50d9cf91df2083237a9895c50",
     "facebookresearch/SONAR": "3a95f405d86e2d51ba23154c8a413df34949f1c3",
     "facebookresearch/SSLForPDEs": "6d3b32355041a11b7c373c6d4ba222c11cac4cb9",
     "facebookresearch/SecAlign": "3fc9c9c3244a21512f5a1f3859a9858090711f0e",
@@ -1602,7 +1617,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T20:48:05+00:00",
+    "time": "2026-12-14T20:53:48+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1963,7 +1978,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T20:48:05.436160+00:00",
+  "last_run": "2026-12-14T20:53:48.199748+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3028,6 +3043,10 @@
       true,
       "2026-12-14"
     ],
+    "r-lib": [
+      true,
+      "2026-12-14"
+    ],
     "raven-actions": [
       true,
       "2026-12-13"
@@ -3664,6 +3683,7 @@
     "pypi:aioitertools": true,
     "pypi:aiosignal": true,
     "pypi:aiosqlite": true,
+    "pypi:alabaster": true,
     "pypi:albumentations": true,
     "pypi:ale-py": true,
     "pypi:allennlp": true,
@@ -4151,6 +4171,7 @@
     "pypi:imagehash": true,
     "pypi:imageio": true,
     "pypi:imageio-ffmpeg": true,
+    "pypi:imagesize": true,
     "pypi:imantics": true,
     "pypi:imath": true,
     "pypi:imgui-bundle": true,
@@ -4594,6 +4615,7 @@
     "pypi:pddl": true,
     "pypi:pdf2image": true,
     "pypi:pdfminer-six": true,
+    "pypi:pdfplumber": true,
     "pypi:pdoc3": true,
     "pypi:pebble": true,
     "pypi:peft": true,
@@ -4836,6 +4858,7 @@
     "pypi:pytorch-ranger": true,
     "pypi:pytorchvideo": true,
     "pypi:pytransform3d": true,
+    "pypi:pytrec-eval": true,
     "pypi:pytrec-eval-terrier": true,
     "pypi:pytz": true,
     "pypi:pyunpack": true,
@@ -4984,6 +5007,7 @@
     "pypi:smpclient": true,
     "pypi:smplx": true,
     "pypi:sniffio": true,
+    "pypi:snowballstemmer": true,
     "pypi:sonar-space": true,
     "pypi:sophuspy": true,
     "pypi:sortedcontainers": true,
@@ -5012,9 +5036,15 @@
     "pypi:sphinx-rtd-dark-mode": true,
     "pypi:sphinx-rtd-theme": true,
     "pypi:sphinx-tabs": true,
+    "pypi:sphinxcontrib-applehelp": true,
+    "pypi:sphinxcontrib-devhelp": true,
+    "pypi:sphinxcontrib-htmlhelp": true,
+    "pypi:sphinxcontrib-jsmath": true,
     "pypi:sphinxcontrib-mermaid": true,
     "pypi:sphinxcontrib-openapi": true,
+    "pypi:sphinxcontrib-qthelp": true,
     "pypi:sphinxcontrib-redoc": true,
+    "pypi:sphinxcontrib-serializinghtml": true,
     "pypi:sphinxcontrib-video": true,
     "pypi:splines": true,
     "pypi:spmd-types": true,
@@ -5091,6 +5121,8 @@
     "pypi:textdistance": true,
     "pypi:textstat": true,
     "pypi:texttable": true,
+    "pypi:textual": true,
+    "pypi:textual-dev": true,
     "pypi:tf-keras": true,
     "pypi:tf-models-official": true,
     "pypi:thai-segmenter": true,
@@ -11549,6 +11581,84 @@
         "setup-python",
         "v4",
         20
+      ]
+    ],
+    "facebookresearch/Radlibrary/.github/workflows/R-CMD-check.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        36
+      ],
+      [
+        "r-lib",
+        "actions",
+        "v2",
+        37
+      ],
+      [
+        "r-lib",
+        "actions",
+        "v2",
+        39
+      ],
+      [
+        "r-lib",
+        "actions",
+        "v2",
+        45
+      ],
+      [
+        "r-lib",
+        "actions",
+        "v2",
+        50
+      ]
+    ],
+    "facebookresearch/Radlibrary/.github/workflows/pkgdown.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        23
+      ],
+      [
+        "r-lib",
+        "actions",
+        "v2",
+        24
+      ],
+      [
+        "r-lib",
+        "actions",
+        "v2",
+        26
+      ],
+      [
+        "r-lib",
+        "actions",
+        "v2",
+        30
+      ],
+      [
+        "JamesIves",
+        "github-pages-deploy-action",
+        "v4.4.1",
+        42
+      ]
+    ],
+    "facebookresearch/RidgeSketch/.github/workflows/python-app.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        17
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        19
       ]
     ],
     "facebookresearch/S-EMBER/.github/workflows/claude.yml": [
