@@ -305,7 +305,12 @@
     "facebookincubator/below",
     "facebookincubator/Glean",
     "facebookincubator/cinderx",
-    "facebookincubator/superconsole"
+    "facebookincubator/superconsole",
+    "facebookincubator/reindeer",
+    "facebookincubator/antlir",
+    "facebookincubator/hsthrift",
+    "meta-llama/codellama",
+    "meta-llama/llama-stack-ops"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -616,7 +621,9 @@
     "facebookresearch/DeeperCluster",
     "facebookresearch/DejaVu",
     "facebookresearch/DejaVuOSS",
-    "facebookresearch/DeltaCNN"
+    "facebookresearch/DeltaCNN",
+    "meta-llama/codellama",
+    "meta-llama/llama-stack-ops"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -794,7 +801,7 @@
     "facebookincubator/go-qfext": "5c99afde6350d448fafadd37bbfdcf7cfb9e73d7",
     "facebookincubator/go2chef": "cc3c5d1ce471dd8edbeab0ed5023f53be3bca468",
     "facebookincubator/haberdashery": "13b6e1d445cb70ef7c448b98ea14954a8ca40b63",
-    "facebookincubator/hsthrift": "8f84eeb72e6beab15a47883872466000532937aa",
+    "facebookincubator/hsthrift": "50daf1787d4f7caa571f36c9a74ac4f60ee184aa",
     "facebookincubator/hwbits_lib": "4da71c788c02de09e34af0d1dd2e3cef88b9e012",
     "facebookincubator/iks": "0c03656f8c293349b9b683ca6c2859ff4ff9c9c0",
     "facebookincubator/infima": "ebd117fc0ad82a4fd3fdab1dd79c26747522ae50",
@@ -821,7 +828,7 @@
     "facebookincubator/pces": "a27fe1047141487679d0ea0c0d660c895cf6cb69",
     "facebookincubator/ptr": "433eee095a1d13aee6ddb72a991546be4609f79a",
     "facebookincubator/qemu-wearables": "5bcef396b9e1fed3da3f7c296dd3853ea1e0dc8a",
-    "facebookincubator/reindeer": "d50337f9ac11b63e3a1e330aa0a3a3ebbc661533",
+    "facebookincubator/reindeer": "5fae1140f4557ec548ee8638528e58d1bcae9104",
     "facebookincubator/retrie": "00c76face28565df04862faf81eccb88f3241c4a",
     "facebookincubator/roxygen": "47e38e4f8406907a87d7d706f6a56d57a14b042d",
     "facebookincubator/rush": "abe3fd7fc3d9bb3462765d5e41b80cff52e6c949",
@@ -1028,12 +1035,14 @@
     "facebookresearch/webssl": "2474c6d496fa8e5534e7becd770e0cc6cd407f7c",
     "facebookresearch/xcit": "82f5291f412604970c39a912586e008ec009cdca",
     "meta-llama/PurpleLlama": "ecde23d7cf4b21946bdcaed73bb3a8c46c6798b9",
+    "meta-llama/codellama": "e81b597e44dbecc2a0dedb9949fdf84adfc22395",
     "meta-llama/llama": "689c7f261b9c5514636ecc3c5fefefcbb3e6eed7",
     "meta-llama/llama-api-python": "f8a97e1ada0e5543a682b1ac4ab6f209b5eb4fe4",
     "meta-llama/llama-api-typescript": "7e74206ac2bd4a489a1b17a08ec7b98e3093faff",
     "meta-llama/llama-cookbook": "2f22a9eb030f92d0e99227e57e9a1123af1f9532",
     "meta-llama/llama-models": "0e0b8c519242d5833d8c11bffc1232b77ad7f301",
     "meta-llama/llama-stack": "4c20a572242fcad0756024243e114503964661fd",
+    "meta-llama/llama-stack-ops": "269bf53679860e09d6e0d3f21b2c94c518b9230e",
     "meta-llama/prompt-ops": "f6ce9977392c10aae51b9832c8558cf0001e68f2",
     "meta-llama/synthetic-data-kit": "27a5541b2cc3537954c381eafc5398ab0838a397"
   },
@@ -1056,8 +1065,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 5,
-    "time": "2026-12-14T19:18:22+00:00",
+    "semgrep_runs": 4,
+    "time": "2026-12-14T19:19:10+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1217,7 +1226,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-14T19:06:35Z",
-  "last_run": "2026-12-14T19:18:22.665249+00:00",
+  "last_run": "2026-12-14T19:19:10.910383+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-14",
