@@ -234,7 +234,11 @@
     "facebookresearch/E2E-SWE",
     "facebookresearch/EmoRES-TTS",
     "facebookresearch/FaceMap",
-    "facebookresearch/Flow-World-Models"
+    "facebookresearch/Flow-World-Models",
+    "facebookresearch/MJEPA",
+    "facebookresearch/Memo-Pro-Agent",
+    "facebookresearch/MemoryMosaics",
+    "facebookresearch/PALM"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -471,7 +475,11 @@
     "facebookresearch/E2E-SWE",
     "facebookresearch/EmoRES-TTS",
     "facebookresearch/FaceMap",
-    "facebookresearch/Flow-World-Models"
+    "facebookresearch/Flow-World-Models",
+    "facebookresearch/MJEPA",
+    "facebookresearch/Memo-Pro-Agent",
+    "facebookresearch/MemoryMosaics",
+    "facebookresearch/PALM"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -536,7 +544,10 @@
     "facebookresearch/Kats": "6eee3e74d61a10a117b6cac706bf68505a6c25fd",
     "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation": "19859a7596b05a0f66c8bded864ccad1d03d4e03",
     "facebookresearch/MHR": "eaa6b64da221e15cded4d0141bd85870beb5969d",
+    "facebookresearch/MJEPA": "82f3472219f2f58672999ed654314b34ad590c07",
     "facebookresearch/MemLife": "4d987734f65832eb950fb8e7c346d7e69cc2ce16",
+    "facebookresearch/Memo-Pro-Agent": "8563e58d3106c8e0b3108bff64c04d00e1c8f095",
+    "facebookresearch/MemoryMosaics": "c2ca0e88c5c89fc18a0a9465d6f7a1c3c8ea8faf",
     "facebookresearch/MetaCLIP": "f47f7841f6a91cc5676729a3d125519393d87d1e",
     "facebookresearch/Mini-Frontier-Lab": "25de3af9be9063bb77c331ea509b99431908ed85",
     "facebookresearch/MobileLLM": "6cb80c4064183622a64105c875cdd8a35fc8c56b",
@@ -544,6 +555,7 @@
     "facebookresearch/Online-3DGS-Monocular": "54395996de215928f6c2d2a907f30988ff14c934",
     "facebookresearch/OpenApps": "e50dca96162f61d1afc581ccaadb4e1e563d5977",
     "facebookresearch/OrienterNet": "0280b6e248046dc7d714801d7d0651a162fd5a63",
+    "facebookresearch/PALM": "a745799995e1cf016782c68a93788583bc01eb3a",
     "facebookresearch/Pearl": "4234b1bca3e30d8b1e032878412535765e10c423",
     "facebookresearch/PrivacyGuard": "dd4920a744405fe0baf6a3d90e83812020c20891",
     "facebookresearch/ProgramBench": "895f65916bc5ba34a915d36da321fde0301125ad",
@@ -744,7 +756,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T02:21:53+00:00",
+    "time": "2026-12-14T02:34:37+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1095,7 +1107,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-14T02:21:53.673222+00:00",
+  "last_run": "2026-12-14T02:34:37.264841+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2747,6 +2759,7 @@
     "pypi:chex": true,
     "pypi:chromadb": true,
     "pypi:chromadb-client": true,
+    "pypi:chumpy": true,
     "pypi:ckip-transformers": true,
     "pypi:clean-fid": true,
     "pypi:click": true,
@@ -3277,6 +3290,7 @@
     "pypi:openai-harmony": true,
     "pypi:openapi-spec-validator": true,
     "pypi:opencv-contrib-python": true,
+    "pypi:opencv-contrib-python-headless": true,
     "pypi:opencv-python": true,
     "pypi:opencv-python-headless": true,
     "pypi:openexr": true,
@@ -3402,6 +3416,7 @@
     "pypi:pydub": true,
     "pypi:pyee": true,
     "pypi:pyelftools": true,
+    "pypi:pyexr": true,
     "pypi:pyext": true,
     "pypi:pyfakefs": true,
     "pypi:pygifsicle": true,
@@ -3482,6 +3497,7 @@
     "pypi:python-engineio": true,
     "pypi:python-fasthtml": true,
     "pypi:python-frontmatter": true,
+    "pypi:python-igraph": true,
     "pypi:python-json-logger": true,
     "pypi:python-magic": true,
     "pypi:python-memcached": true,
@@ -3712,6 +3728,7 @@
     "pypi:torchdiffeq": true,
     "pypi:torcheval": true,
     "pypi:torchfcpe": true,
+    "pypi:torchgeometry": true,
     "pypi:torchinfo": true,
     "pypi:torchmetrics": true,
     "pypi:torchmonarch": true,
