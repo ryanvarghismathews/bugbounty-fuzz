@@ -549,7 +549,12 @@
     "facebookresearch/TMPI",
     "facebookresearch/TRAPS-Benchmark",
     "facebookresearch/Tabula-Rasa",
-    "facebookresearch/TaskGraph"
+    "facebookresearch/TaskGraph",
+    "facebookresearch/TimeSformer",
+    "facebookresearch/ToMe",
+    "facebookresearch/ToolVerifier",
+    "facebookresearch/UHM",
+    "facebookresearch/UmeTrack"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1097,7 +1102,12 @@
     "facebookresearch/TMPI",
     "facebookresearch/TRAPS-Benchmark",
     "facebookresearch/Tabula-Rasa",
-    "facebookresearch/TaskGraph"
+    "facebookresearch/TaskGraph",
+    "facebookresearch/TimeSformer",
+    "facebookresearch/ToMe",
+    "facebookresearch/ToolVerifier",
+    "facebookresearch/UHM",
+    "facebookresearch/UmeTrack"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1402,7 +1412,12 @@
     "facebookresearch/TUA-Bench": "ab71bf8c88f09e98323b47b3980189bf88bc2eba",
     "facebookresearch/Tabula-Rasa": "b466d7afe73e763c7f9e25fda555a32b014269a4",
     "facebookresearch/TaskGraph": "5a2e01b5befe9a59ba5360efb64487a52ca79a17",
+    "facebookresearch/TimeSformer": "a5ef29a7b7264baff199a30b3306ac27de901133",
+    "facebookresearch/ToMe": "af95e4b1befa172dadccd8c81e223b10090f9579",
+    "facebookresearch/ToolVerifier": "a000c57c33d0d0e0b3734b36517ed1fb8e171e1a",
     "facebookresearch/TruthRL": "86d7be167cd37478e3973437f63afe88e79f4b88",
+    "facebookresearch/UHM": "64a886fdf5c688a028c5b85080d4ef183d4cb643",
+    "facebookresearch/UmeTrack": "e263ec0844abf73457468a050a75853444d33d69",
     "facebookresearch/UnSAMFlow": "0363aed7b258ad7e659d82cbdb1766709f7b9429",
     "facebookresearch/UnStep": "69ac6ddb90f6e9e6f3a83d2b1f570492ad122a75",
     "facebookresearch/UnifiedUncertaintyCalibration": "67189131ba897e9482df88bddeffbef4bc8db807",
@@ -1695,8 +1710,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 4,
-    "time": "2026-12-14T21:32:58+00:00",
+    "semgrep_runs": 5,
+    "time": "2026-12-14T21:37:43+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2057,7 +2072,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T21:32:58.483524+00:00",
+  "last_run": "2026-12-14T21:37:43.285392+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
