@@ -576,7 +576,12 @@
     "facebookresearch/ZeroSumEval",
     "facebookresearch/abel",
     "facebookresearch/abtest_opportunity_cost",
-    "facebookresearch/acs"
+    "facebookresearch/acs",
+    "facebookresearch/WearVox",
+    "facebookresearch/adaptive_exploration_latent_state_bandits",
+    "facebookresearch/adepts",
+    "facebookresearch/adjoint_samplers",
+    "facebookresearch/adjoint_sampling"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1151,7 +1156,11 @@
     "facebookresearch/ZeroSumEval",
     "facebookresearch/abel",
     "facebookresearch/abtest_opportunity_cost",
-    "facebookresearch/acs"
+    "facebookresearch/acs",
+    "facebookresearch/adaptive_exploration_latent_state_bandits",
+    "facebookresearch/adepts",
+    "facebookresearch/adjoint_samplers",
+    "facebookresearch/adjoint_sampling"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1491,6 +1500,10 @@
     "facebookresearch/acs": "3d2a4c4af1ce6396b123f00edb05a2f13ca1613c",
     "facebookresearch/actionmesh": "9a08c8cd80b43900eb096e7c903fa4ea3982c4ec",
     "facebookresearch/ad_ranking_simulation": "d30c7b88e4add5b01add8c1c1baf7bb1b7a8e187",
+    "facebookresearch/adaptive_exploration_latent_state_bandits": "11d8bddbae5cda97cff8d89d8f318d3f099fe52c",
+    "facebookresearch/adepts": "f9a72888a2fb37e2970141d13e1e93674b65b22a",
+    "facebookresearch/adjoint_samplers": "a972860156d30657fa56d4fbce3b778e5064eb37",
+    "facebookresearch/adjoint_sampling": "2ac8f3effb2d55e18850615cd2b086e85cf7dd07",
     "facebookresearch/ads_model_kernel_library": "cdd7f669d582069651a7a1ce8522470efa08ee81",
     "facebookresearch/aepsych": "46ef2cd99e7ff162a35e54ac5bd8053b540988c8",
     "facebookresearch/agent-write-then-execute": "b8baade66f3311ee93cd7719eb29404cf15b37e2",
@@ -1780,7 +1793,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T22:45:27+00:00",
+    "time": "2026-12-14T22:47:52+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2142,7 +2155,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T22:45:27.809178+00:00",
+  "last_run": "2026-12-14T22:47:52.480586+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -6435,14 +6448,13 @@
     "facebookresearch/zero": 0
   },
   "rule_stats": {},
-  "scan_attempts": {
-    "facebookresearch/WearVox": 3
-  },
+  "scan_attempts": {},
   "scan_set_aside": {
     "facebookresearch/AcousticRooms": "2026-12-14",
     "facebookresearch/DCPerf-datasets": "2026-12-14",
     "facebookresearch/SceneAcousticEstimation": "2026-12-14",
-    "facebookresearch/VC-1K": "2026-12-14"
+    "facebookresearch/VC-1K": "2026-12-14",
+    "facebookresearch/WearVox": "2026-12-14"
   },
   "suppressed": {},
   "token_ledger": {
