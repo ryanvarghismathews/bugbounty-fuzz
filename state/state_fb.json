@@ -568,7 +568,11 @@
     "facebookresearch/VisualLens",
     "facebookresearch/VoxelCodeBench",
     "facebookresearch/WAGIBench",
-    "facebookresearch/WearableQA"
+    "facebookresearch/WearableQA",
+    "facebookresearch/Whac-A-Mole",
+    "facebookresearch/WinQ",
+    "facebookresearch/WorldPrediction",
+    "facebookresearch/XRM"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1135,7 +1139,11 @@
     "facebookresearch/VisualLens",
     "facebookresearch/VoxelCodeBench",
     "facebookresearch/WAGIBench",
-    "facebookresearch/WearableQA"
+    "facebookresearch/WearableQA",
+    "facebookresearch/Whac-A-Mole",
+    "facebookresearch/WinQ",
+    "facebookresearch/WorldPrediction",
+    "facebookresearch/XRM"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1465,6 +1473,10 @@
     "facebookresearch/WaiT": "f7fb2851e2c9289583d6eae64e699a24091c6a94",
     "facebookresearch/WavFlow": "38b890d5f216beb780187eaf56d0727eb8348099",
     "facebookresearch/WearableQA": "39fb7ab5f25127e290e6e7e09e38b4fb3d2d7df3",
+    "facebookresearch/Whac-A-Mole": "c91b097043246bc726fccd70f9860873e28d6122",
+    "facebookresearch/WinQ": "222385e66a5795459623c6d3d1d17bd60503f599",
+    "facebookresearch/WorldPrediction": "d0659efb69f45cb3da77629f7229dfbde04b395c",
+    "facebookresearch/XRM": "5e90815250aedea546b9e17ffd5d7e0a7c34c20f",
     "facebookresearch/actionmesh": "9a08c8cd80b43900eb096e7c903fa4ea3982c4ec",
     "facebookresearch/ad_ranking_simulation": "d30c7b88e4add5b01add8c1c1baf7bb1b7a8e187",
     "facebookresearch/ads_model_kernel_library": "cdd7f669d582069651a7a1ce8522470efa08ee81",
@@ -1756,7 +1768,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T22:24:59+00:00",
+    "time": "2026-12-14T22:35:36+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2118,7 +2130,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T22:24:59.561725+00:00",
+  "last_run": "2026-12-14T22:35:36.903357+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -6407,7 +6419,7 @@
   },
   "rule_stats": {},
   "scan_attempts": {
-    "facebookresearch/WearVox": 1
+    "facebookresearch/WearVox": 2
   },
   "scan_set_aside": {
     "facebookresearch/AcousticRooms": "2026-12-14",
