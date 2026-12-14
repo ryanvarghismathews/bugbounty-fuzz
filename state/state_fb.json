@@ -527,7 +527,12 @@
     "facebookresearch/SCRuB-code-open",
     "facebookresearch/SIEVE",
     "facebookresearch/SOC-matching",
-    "facebookresearch/SPG"
+    "facebookresearch/SPG",
+    "facebookresearch/SS2_HRTF",
+    "facebookresearch/SSDD",
+    "facebookresearch/STyMo",
+    "facebookresearch/SaliMory",
+    "facebookresearch/ScalableVeriScore"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1054,7 +1059,12 @@
     "facebookresearch/SCRuB-code-open",
     "facebookresearch/SIEVE",
     "facebookresearch/SOC-matching",
-    "facebookresearch/SPG"
+    "facebookresearch/SPG",
+    "facebookresearch/SS2_HRTF",
+    "facebookresearch/SSDD",
+    "facebookresearch/STyMo",
+    "facebookresearch/SaliMory",
+    "facebookresearch/ScalableVeriScore"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1328,7 +1338,12 @@
     "facebookresearch/SOC-matching": "35c3f96c54367fd657b0a8677d24b499ad8fc701",
     "facebookresearch/SONAR": "3a95f405d86e2d51ba23154c8a413df34949f1c3",
     "facebookresearch/SPG": "bc8f521c9f16ce8c69f397d7ca7f5ffc57f9f248",
+    "facebookresearch/SS2_HRTF": "21b122700e607d0d035fd4bb8e62c211db2d04c7",
+    "facebookresearch/SSDD": "c8542960d69107535aeb1b673676786a1544c5cf",
     "facebookresearch/SSLForPDEs": "6d3b32355041a11b7c373c6d4ba222c11cac4cb9",
+    "facebookresearch/STyMo": "1b9a1b064063369f275111addce424e8337f04b8",
+    "facebookresearch/SaliMory": "ab2b1d0b452698a415cfa630f13382227ee6d1e1",
+    "facebookresearch/ScalableVeriScore": "2967e008972eaeb58bbbf3fc1775cfe6133ce318",
     "facebookresearch/SecAlign": "3fc9c9c3244a21512f5a1f3859a9858090711f0e",
     "facebookresearch/SelfCite": "8d59a167b1625540bf69e4eeec944640bfbdc770",
     "facebookresearch/ShapeR": "d4402f55dc698104c69aaa7b5dc5e2c8e03bacd6",
@@ -1632,7 +1647,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T20:57:28+00:00",
+    "time": "2026-12-14T21:03:16+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1993,7 +2008,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T20:57:28.317651+00:00",
+  "last_run": "2026-12-14T21:03:16.129556+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3314,6 +3329,7 @@
     "npm:cross-spawn": true,
     "npm:crypto-hash": true,
     "npm:css-loader": true,
+    "npm:css-minimizer-webpack-plugin": true,
     "npm:cypress": true,
     "npm:cypress-file-upload": true,
     "npm:d3": true,
@@ -3395,6 +3411,7 @@
     "npm:friendly-errors-webpack-plugin": true,
     "npm:fs-extra": true,
     "npm:fuse.js": true,
+    "npm:gh-pages": true,
     "npm:gl-react": true,
     "npm:gl-react-expo": true,
     "npm:glob": true,
@@ -3604,6 +3621,7 @@
     "npm:rehype-katex": true,
     "npm:relay-compiler": true,
     "npm:relay-runtime": true,
+    "npm:remark-copy-linked-files": true,
     "npm:remark-gfm": true,
     "npm:remark-math": true,
     "npm:remeda": true,
@@ -3674,9 +3692,12 @@
     "npm:wavesurfer.js": true,
     "npm:web-vitals": true,
     "npm:webpack": true,
+    "npm:webpack-bundle-analyzer": true,
     "npm:webpack-cli": true,
+    "npm:webpack-dev-middleware": true,
     "npm:webpack-dev-server": true,
     "npm:webpack-dotenv-plugin": true,
+    "npm:webpack-hot-middleware": true,
     "npm:webpack-manifest-plugin": true,
     "npm:webpack-merge": true,
     "npm:workbox-webpack-plugin": true,
@@ -3764,6 +3785,7 @@
     "pypi:beeprint": true,
     "pypi:beir": true,
     "pypi:bert-score": true,
+    "pypi:better-exceptions": true,
     "pypi:better-profanity": true,
     "pypi:bibtexparser": true,
     "pypi:bidict": true,
@@ -3955,6 +3977,7 @@
     "pypi:dotmap": true,
     "pypi:download": true,
     "pypi:draccus": true,
+    "pypi:dreamsim": true,
     "pypi:dscribe": true,
     "pypi:dtw-python": true,
     "pypi:duckduckgo-search": true,
@@ -5186,6 +5209,7 @@
     "pypi:torchdiffeq": true,
     "pypi:torchdyn": true,
     "pypi:torcheval": true,
+    "pypi:torcheval-nightly": true,
     "pypi:torchfcpe": true,
     "pypi:torchfix": true,
     "pypi:torchgeometry": true,
@@ -11812,6 +11836,20 @@
         "free-disk-space",
         "main",
         105
+      ]
+    ],
+    "facebookresearch/SS2_HRTF/.github/workflows/webpack-build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        16
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        19
       ]
     ],
     "facebookresearch/Sharp_Linear-Minimax_Constants_for_Causal_Smoothing/.github/workflows/ci.yml": [
