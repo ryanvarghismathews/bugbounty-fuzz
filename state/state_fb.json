@@ -428,7 +428,11 @@
     "facebookresearch/DigiData",
     "facebookresearch/DomainBed",
     "facebookresearch/DuoMo",
-    "facebookresearch/EGG"
+    "facebookresearch/EGG",
+    "facebookresearch/VC-1K",
+    "facebookresearch/AcousticRooms",
+    "facebookresearch/EgoAVU",
+    "facebookresearch/EgoBody3M"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -859,7 +863,9 @@
     "facebookresearch/DigiData",
     "facebookresearch/DomainBed",
     "facebookresearch/DuoMo",
-    "facebookresearch/EGG"
+    "facebookresearch/EGG",
+    "facebookresearch/EgoAVU",
+    "facebookresearch/EgoBody3M"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -976,7 +982,9 @@
     "facebookresearch/EUPE": "f6cdf04d82b97009941a27e9bed3ca17ac7e0366",
     "facebookresearch/EdgeTAM": "7711e012a30a2402c4eaab637bdb00a521302c91",
     "facebookresearch/Ego4d": "4bd10ed40b4f8d8ad26344afc2c8526f7d1dedeb",
+    "facebookresearch/EgoAVU": "15bd5bb8daf734f7450dd1ccb59454057fe30a0a",
     "facebookresearch/EgoBlur": "28133e56a98e11fcce591dcd1d502a45b09d8fab",
+    "facebookresearch/EgoBody3M": "14d2cc9f6e816fea2d4d033557a9a10059126b8c",
     "facebookresearch/EmoRES-TTS": "45e2e1024364fac0e9dfcc8a24f2ac4f0ad7c5c7",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
     "facebookresearch/EyefulTower": "06a01a4915afc872b893c20a025a0e14598c8478",
@@ -1338,7 +1346,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 2,
-    "time": "2026-12-14T19:16:28+00:00",
+    "time": "2026-12-14T19:23:38+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1695,7 +1703,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T19:16:28.579652+00:00",
+  "last_run": "2026-12-14T19:23:38.631392+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -5703,9 +5711,11 @@
   },
   "rule_stats": {},
   "scan_attempts": {
-    "facebookresearch/AcousticRooms": 3,
-    "facebookresearch/DCPerf-datasets": 2,
-    "facebookresearch/VC-1K": 3
+    "facebookresearch/DCPerf-datasets": 3
+  },
+  "scan_set_aside": {
+    "facebookresearch/AcousticRooms": "2026-12-14",
+    "facebookresearch/VC-1K": "2026-12-14"
   },
   "suppressed": {},
   "token_ledger": {
