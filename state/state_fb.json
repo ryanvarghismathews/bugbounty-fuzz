@@ -536,7 +536,11 @@
     "facebookresearch/ScaleExplorer",
     "facebookresearch/SceNeRFlow",
     "facebookresearch/SemiBench",
-    "facebookresearch/SentEval"
+    "facebookresearch/SentEval",
+    "facebookresearch/Sharp_Linear-Minimax_Constants_for_Causal_Smoothing",
+    "facebookresearch/SimulEval",
+    "facebookresearch/SliceFine",
+    "facebookresearch/SmoothedMakarovBounds"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1072,7 +1076,11 @@
     "facebookresearch/ScaleExplorer",
     "facebookresearch/SceNeRFlow",
     "facebookresearch/SemiBench",
-    "facebookresearch/SentEval"
+    "facebookresearch/SentEval",
+    "facebookresearch/Sharp_Linear-Minimax_Constants_for_Causal_Smoothing",
+    "facebookresearch/SimulEval",
+    "facebookresearch/SliceFine",
+    "facebookresearch/SmoothedMakarovBounds"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1359,7 +1367,11 @@
     "facebookresearch/SemiBench": "ce5cf5bf312918f17cf9b3e946f78a0fe4e84aae",
     "facebookresearch/SentEval": "5d6dc117d1ac30357ddaeb7347fb5684e9b87015",
     "facebookresearch/ShapeR": "d4402f55dc698104c69aaa7b5dc5e2c8e03bacd6",
+    "facebookresearch/Sharp_Linear-Minimax_Constants_for_Causal_Smoothing": "609a728af52e43f75350f67cf7dad7a1b6e17660",
+    "facebookresearch/SimulEval": "536de8253b82d805c9845440169a5010ff507357",
+    "facebookresearch/SliceFine": "4fb68b08ae9c76896b87da1b93a0e2c0464c938d",
     "facebookresearch/SlowFast": "287ec0076846560f44a9327e931a5a2360240533",
+    "facebookresearch/SmoothedMakarovBounds": "0f89deb3f1bb9d65d318d809fb23c13f86565d98",
     "facebookresearch/SpinQuant": "8f47aa3f00e8662caf1a484153920a07e5281c3a",
     "facebookresearch/SteepGS": "63eee45b0d4a2ac381a1aa3415198adb85f986c3",
     "facebookresearch/SustainableConcrete": "3f5a4559c7596912f83cd849f76b8a6353badd6d",
@@ -1659,7 +1671,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T21:13:06+00:00",
+    "time": "2026-12-14T21:20:43+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2020,7 +2032,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T21:13:06.811394+00:00",
+  "last_run": "2026-12-14T21:20:43.012857+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -6279,7 +6291,7 @@
   },
   "rule_stats": {},
   "scan_attempts": {
-    "facebookresearch/SceneAcousticEstimation": 1
+    "facebookresearch/SceneAcousticEstimation": 2
   },
   "scan_set_aside": {
     "facebookresearch/AcousticRooms": "2026-12-14",
@@ -11878,6 +11890,66 @@
         "setup-python",
         "v5",
         21
+      ]
+    ],
+    "facebookresearch/SimulEval/.github/workflows/main.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        20
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        22
+      ]
+    ],
+    "facebookresearch/SimulEval/.github/workflows/pypi-publish.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        19
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        22
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "release/v1",
+        33
+      ]
+    ],
+    "facebookresearch/SliceFine/.github/workflows/static.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        25
+      ],
+      [
+        "actions",
+        "configure-pages",
+        "v5",
+        28
+      ],
+      [
+        "actions",
+        "upload-pages-artifact",
+        "v3",
+        31
+      ],
+      [
+        "actions",
+        "deploy-pages",
+        "v4",
+        37
       ]
     ],
     "facebookresearch/SustainableConcrete/.github/workflows/e2e.yml": [
