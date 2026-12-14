@@ -306,7 +306,11 @@
     "facebookresearch/Mixture-of-Transformers",
     "facebookresearch/PhysicsLM4",
     "facebookresearch/algonauts-2025",
-    "facebookresearch/all-atom-diffusion-transformer"
+    "facebookresearch/all-atom-diffusion-transformer",
+    "facebookresearch/belebele",
+    "facebookresearch/luckmatters",
+    "facebookresearch/mae_st",
+    "facebookresearch/memory"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -615,7 +619,11 @@
     "facebookresearch/Mixture-of-Transformers",
     "facebookresearch/PhysicsLM4",
     "facebookresearch/algonauts-2025",
-    "facebookresearch/all-atom-diffusion-transformer"
+    "facebookresearch/all-atom-diffusion-transformer",
+    "facebookresearch/belebele",
+    "facebookresearch/luckmatters",
+    "facebookresearch/mae_st",
+    "facebookresearch/memory"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -756,6 +764,7 @@
     "facebookresearch/autoformbench": "af1aa38fd44e019e566bce0b5a168609a886d8e6",
     "facebookresearch/balance": "f4abcfbe2acc772b8b9c4acc16d785a113874898",
     "facebookresearch/bel-female-talker": "7ef10158a43c4585f6bca289e269542d51b13dd6",
+    "facebookresearch/belebele": "918890beb2290a8d3ef2d7a90369925959e1bacf",
     "facebookresearch/benchmarking-with-surrogates-paper": "67f85adbf182b527bcbb6ea455be8cd7a80d4cd9",
     "facebookresearch/best-n-selection-video-reasoning": "a9d23246691f8835a645a13f66db1f1ad266b3d0",
     "facebookresearch/bites": "1246cae470407d3af7672fcee62b7ecbb4104b17",
@@ -830,10 +839,13 @@
     "facebookresearch/logact": "2341dfb415d898695d446497eb10425439c624a9",
     "facebookresearch/logbook": "22c982fabd30256c5e9419e10ad0dd6e34ba6209",
     "facebookresearch/loopmap": "c9000a8307def5920f118fdb3dc70438f164d3f6",
+    "facebookresearch/luckmatters": "625b5f7de69dc321f24376f5c6fe3446af3a364b",
     "facebookresearch/luxremix-dataset": "0f02c9c0510e9564761a30fbf87d86a300de8ffa",
     "facebookresearch/madgrad": "0d858b919a703ebee0a5feb674b7f710d02db09e",
+    "facebookresearch/mae_st": "1e6b68ab4a1e5f483c6ac736b145e02f6c572402",
     "facebookresearch/map-anything": "b9e220cd778b8559e8a868a553bc6890e684ae94",
     "facebookresearch/mcp-tool-authorization": "a5e87b8dd298661d53a2495b6d21b6f10a0e6120",
+    "facebookresearch/memory": "7f85280cee4a4696f5e0444d5657dc09282408ff",
     "facebookresearch/meshflow": "55f56f60e1bbf98d1c1991670ac998094d5f59ae",
     "facebookresearch/meshrcnn": "82ff1fe8260151832b057af964f9ac51bf8e979a",
     "facebookresearch/meta-agents-research-environments": "e51adc1c22a5fd3a1f047292fe13b4024f28dfbe",
@@ -969,7 +981,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T06:07:28+00:00",
+    "time": "2026-12-14T06:18:17+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1322,7 +1334,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T03:15:31Z",
-  "last_run": "2026-12-14T06:07:28.360608+00:00",
+  "last_run": "2026-12-14T06:18:17.044535+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
