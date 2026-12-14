@@ -68,6 +68,7 @@ class Kick(unittest.TestCase):
 
 
 class FakeGH:
+    gets = []
     runs = []
     dispatches = []
     dispatch_code = 204
@@ -86,7 +87,8 @@ class _H(BaseHTTPRequestHandler):
         self.wfile.write(raw)
 
     def do_GET(self):
-        if "/actions/workflows/import-drops.yml/runs" in self.path:
+        FakeGH.gets.append(self.path)
+        if "/actions/workflows/import-drops.yml/runs" in self.path or "/actions/workflows/health.yml/runs" in self.path:
             if FakeGH.runs_code != 200:
                 return self._send(FakeGH.runs_code, {"message": "nope"})
             return self._send(200, {"workflow_runs": FakeGH.runs})
@@ -95,7 +97,7 @@ class _H(BaseHTTPRequestHandler):
     def do_POST(self):
         n = int(self.headers.get("Content-Length") or 0)
         body = json.loads(self.rfile.read(n) or b"{}")
-        if self.path.endswith("/actions/workflows/import-drops.yml/dispatches"):
+        if self.path.endswith(("/actions/workflows/import-drops.yml/dispatches", "/actions/workflows/health.yml/dispatches")):
             FakeGH.dispatches.append((self.path, body, self.headers.get("Authorization")))
             return self._send(FakeGH.dispatch_code, None if FakeGH.dispatch_code == 204 else {"message": "x"})
         self._send(404, {})
@@ -114,7 +116,7 @@ class Script(unittest.TestCase):
         cls.srv.shutdown()
 
     def setUp(self):
-        FakeGH.runs, FakeGH.dispatches = [], []
+        FakeGH.runs, FakeGH.dispatches, FakeGH.gets = [], [], []
         FakeGH.dispatch_code, FakeGH.runs_code = 204, 200
 
     def go(self, *args, run_id="999", **extra):
@@ -183,6 +185,57 @@ class Script(unittest.TestCase):
         p, out = self.go("kick", "4")
         self.assertEqual(p.returncode, 0)
         self.assertEqual(FakeGH.dispatches, [])
+
+    # --- health check started the same way (GitHub skipped all its scheduled runs on Dec 13-14) ---
+    def test_health_kick_dispatches_when_stale(self):
+        FakeGH.runs = [self._now_run(13 * 60)]
+        p, out = self.go("kick", "12", "health.yml")
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("kicked=true", out)
+        self.assertEqual([d[0] for d in FakeGH.dispatches], ["/repos/o/priv/actions/workflows/health.yml/dispatches"])
+        self.assertTrue(all("/health.yml/runs" in g for g in FakeGH.gets))
+        self.assertIn("health kick:", p.stdout + p.stderr)
+
+    def test_health_kick_fresh_or_running_does_nothing(self):
+        for runs in ([self._now_run(5 * 60)], [self._now_run(20 * 60, "in_progress")]):
+            FakeGH.runs, FakeGH.dispatches = runs, []
+            p, out = self.go("kick", "12", "health.yml")
+            self.assertIn("kicked=false", out)
+            self.assertEqual(FakeGH.dispatches, [])
+
+    def test_health_kick_never_ran(self):
+        p, out = self.go("kick", "12", "health.yml")
+        self.assertIn("kicked=true", out)
+        self.assertIn("no health has ever run", p.stdout + p.stderr)
+
+    def test_health_kick_cross_repo_from_public(self):
+        FakeGH.runs = [self._now_run(24 * 60)]
+        p, out = self.go("kick", "12", "health.yml", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv")
+        self.assertIn("kicked=true", out)
+        path, body, auth = FakeGH.dispatches[0]
+        self.assertEqual(path, "/repos/o/priv/actions/workflows/health.yml/dispatches")
+        self.assertEqual(body["ref"], "main")
+
+    def test_health_kick_without_token_is_quiet(self):
+        p, out = self.go("kick", "12", "health.yml", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv", GITHUB_TOKEN="")
+        self.assertEqual(p.returncode, 0)
+        self.assertEqual(FakeGH.gets, [])
+        self.assertEqual(FakeGH.dispatches, [])
+
+    def test_only_listed_workflows_can_be_started(self):
+        for wf in ("code-scan.yml", "../import-drops.yml", "poc-pwn.yml", "health.yml/../x"):
+            FakeGH.runs = [self._now_run(99 * 60)]
+            p, out = self.go("kick", "1", wf)
+            self.assertEqual(p.returncode, 0, wf)
+            self.assertIn("kicked=false", out)
+        self.assertEqual(FakeGH.dispatches, [])
+        self.assertEqual(FakeGH.gets, [])
+
+    def test_gate_ignores_extra_arg(self):
+        FakeGH.runs = [self._now_run(20)]
+        p, out = self.go("gate", "45", "health.yml")
+        self.assertIn("run=false", out)
+        self.assertTrue(all("/import-drops.yml/runs" in g for g in FakeGH.gets))
 
     def test_bad_args_never_fail(self):
         for args in ((), ("gate",), ("gate", "x"), ("nope", "4")):
@@ -351,14 +404,16 @@ class PublicWiring(unittest.TestCase):
             w = yaml.safe_load(f.read_text())
             steps = w["jobs"][next(iter(w["jobs"]))]["steps"]
             loop = next(x for x in steps if x.get("id") == "loop")
-            lines = [l.strip() for l in loop["run"].splitlines() if "import_kick.py" in l]
-            self.assertEqual(len(lines), 1, f.name)
-            ln = lines[0]
-            self.assertTrue(ln.startswith('GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}"'), f.name)
-            self.assertIn('IMPORT_REPO="ryanvarghismathews/bugbounty"', ln)
-            self.assertIn("kick 2", ln)
-            self.assertTrue(ln.endswith("|| true"), f.name)
-            self.assertIn("timeout 90", ln)
+            lines = [l.strip() for l in loop["run"].splitlines()
+                     if "import_kick.py" in l and not l.strip().startswith("#")]
+            self.assertEqual(len(lines), 2, f.name)
+            self.assertTrue(lines[0].endswith("import_kick.py kick 2 || true"), f.name)
+            self.assertTrue(lines[1].endswith("import_kick.py kick 12 health.yml || true"), f.name)
+            for ln in lines:
+                self.assertTrue(ln.startswith('GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}"'), f.name)
+                self.assertIn('IMPORT_REPO="ryanvarghismathews/bugbounty"', ln)
+                self.assertTrue(ln.endswith("|| true"), f.name)
+                self.assertIn("timeout 90", ln)
             # the secret never sits in the step or job env, where scan.py would see it
             self.assertNotIn("IMPORT_KICK_TOKEN", str(loop.get("env", {})))
             self.assertNotIn("IMPORT_KICK_TOKEN", str(w["jobs"][next(iter(w["jobs"]))].get("env", {})))
@@ -378,12 +433,25 @@ class Workflows(unittest.TestCase):
         self.assertIn("20 * * * *", crons)
         self.assertIn("50 */2 * * *", crons)
         self.assertIn("50 */2 * * *", f.read_text().split("Backup slot")[1].split("Check key")[0])
-        self.assertEqual(w["permissions"].get("actions"), "read")
+        self.assertEqual(w["permissions"].get("actions"), "write")   # gate reads, health kick writes
         co = w["jobs"]["import"]["steps"][0]
         self.assertEqual(co.get("with", {}).get("ref"), "${{ github.ref_name }}")
         # at most 36 slots a day: keeps worst-case minutes well under the free 2000/month
         per_day = sum(24 if c.split()[1] == "*" else 12 for c in crons)
         self.assertLessEqual(per_day, 36)
+
+    def test_import_starts_health(self):
+        f = ROOT / ".github/workflows/import-drops.yml"
+        if not f.exists() or "import_kick" not in f.read_text():
+            self.skipTest("not the private repo")
+        import yaml
+        steps = yaml.safe_load(f.read_text())["jobs"]["import"]["steps"]
+        st = next(s for s in steps if "kick 12 health.yml" in s.get("run", ""))
+        self.assertIn("|| true", st["run"])
+        self.assertEqual(st["env"]["GITHUB_TOKEN"], "${{ github.token }}")
+        self.assertIn("stop.outputs.run", st["if"])
+        names = [s.get("name", "") for s in steps]
+        self.assertLess(names.index(st["name"]), names.index("Commit imported reports + state"))
 
     def test_health_kicks_import(self):
         f = ROOT / ".github/workflows/health.yml"

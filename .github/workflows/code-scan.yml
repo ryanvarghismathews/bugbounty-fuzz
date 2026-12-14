@@ -141,6 +141,9 @@ jobs:
             # start the private import if GitHub skipped its schedule for 2h+; needs the optional IMPORT_KICK_TOKEN secret
             # (fine-grained, Actions read/write on the private repo only). Empty secret = skipped quietly.
             GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}" IMPORT_REPO="ryanvarghismathews/bugbounty" timeout 90 python scanner/import_kick.py kick 2 || true
+            # same token: start the private health check if GitHub skipped it for 12h+ (it skipped every
+            # scheduled health run on Dec 13-14, so stall alerts never came)
+            GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}" IMPORT_REPO="ryanvarghismathews/bugbounty" timeout 90 python scanner/import_kick.py kick 12 health.yml || true
             rm -rf reports   # never let plaintext findings be committed
             git add drops "$SF" "$HB" "$PF" 2>/dev/null || true
             # "real progress" = drops or this pipeline's state changed; heartbeat/progress always

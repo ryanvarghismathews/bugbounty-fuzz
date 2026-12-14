@@ -39,7 +39,11 @@ def _exists(url: str) -> bool | None:
 
 
 def pypi_exists(name: str) -> bool | None:
-    return _exists(f"https://pypi.org/pypi/{urllib.parse.quote(name)}/json")
+    """Is the name taken on PyPI? Uses the simple index, not /pypi/<name>/json: the JSON API
+    answers 404 for a project that is registered but has no files (held, or quarantined by
+    PyPI), and nobody else can register such a name. Dec 14: detectron2 and
+    flashinfer-jit-cache were reported as unclaimed this way."""
+    return _exists(f"https://pypi.org/simple/{urllib.parse.quote(_norm_py(name))}/")
 
 
 def npm_exists(name: str) -> bool | None:
@@ -52,12 +56,50 @@ def npm_scope_exists(scope: str) -> bool | None:
         _exists(f"https://www.npmjs.com/~{urllib.parse.quote(scope.lstrip('@'))}")
 
 
+# a requirement line pip accepts: name, optional [extras], then a version, marker or "@ url"
+_PIP_REQ_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?\s*(\[[^\]]*\])?\s*(\(?\s*[<>=!~].*|;.*|@.*)?$")
+_PIP_PATHLIKE = ("-", ".", "/", "~", "git+", "hg+", "svn+", "bzr+", "http:", "https:", "file:")
+
+
+def requirements_problem(lines: list[str]) -> tuple[int, str] | None:
+    """(line, text) of the first line pip can't read, or None. pip reads the WHOLE requirements
+    file before it installs anything, so one bad line (e.g. "pip install foo" pasted in) means
+    `pip install -r` stops and fetches nothing: no package from that file gets installed.
+    Only clear cases count; anything unusual (URLs, paths, ${VARS}, options) is treated as fine."""
+    i, n = 0, len(lines)
+    while i < n:
+        start = i + 1
+        ln = lines[i]
+        while ln.rstrip().endswith("\\") and i + 1 < n:   # line continuation
+            i += 1
+            ln = ln.rstrip()[:-1] + " " + lines[i]
+        i += 1
+        s = re.split(r"(?:^|\s)#", ln, maxsplit=1)[0].strip()
+        if not s or s.lower().startswith(_PIP_PATHLIKE) or "://" in s or "$" in s or "\\" in s:
+            continue
+        s = re.split(r"\s+--?[A-Za-z]", s, maxsplit=1)[0].strip()   # per-line options (--hash=...)
+        if s and not _PIP_REQ_RE.match(s):
+            return start, s
+    return None
+
+
+def _uv_sourced(data: dict) -> set[str]:
+    """Names that [tool.uv.sources] pins to a git repo, URL, path, workspace or named index:
+    uv never looks them up on public PyPI, so they are not a confusion target."""
+    src = ((data.get("tool") or {}).get("uv") or {}).get("sources") or {}
+    return {_norm_py(k) for k in src} if isinstance(src, dict) else set()
+
+
 def _python_deps(clone: Path, rel: str) -> tuple[list[tuple[str, int]], bool]:
     """returns ([(name, line)], uses_extra_index)"""
     lines = read_lines(clone / rel)
     deps, extra = [], False
     name = Path(rel).name
     if name.startswith("requirements") and name.endswith((".txt", ".in")):
+        bad = requirements_problem(lines)
+        if bad:
+            log(f"{rel}: pip can't read line {bad[0]} ({bad[1][:60]!r}), so nothing in it installs; skipped")
+            return [], False
         for i, ln in enumerate(lines, 1):
             s = ln.split("#", 1)[0].strip()
             if not s:
@@ -80,12 +122,15 @@ def _python_deps(clone: Path, rel: str) -> tuple[list[tuple[str, int]], bool]:
             raw += list(grp)
         for grp in (data.get("dependency-groups") or {}).values():
             raw += [x for x in grp if isinstance(x, str)]
+        pinned = _uv_sourced(data)
         text = "\n".join(lines)
         extra = "extra-index-url" in text or "[[tool.uv.index]]" in text or "[[tool.poetry.source]]" in text
         for r in raw:
             if "@" in r or "://" in r:
                 continue
             m = REQ_LINE_RE.match(r.strip())
+            if m and _norm_py(m.group(1)) in pinned:
+                continue          # [tool.uv.sources] installs it from git/url/path/index, not PyPI
             if m:
                 line = next((i for i, l in enumerate(lines, 1) if m.group(1) in l), 1)
                 deps.append((m.group(1), line))

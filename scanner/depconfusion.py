@@ -98,6 +98,9 @@ def check(repo: str, clone: Path, commit: str) -> list[Finding]:
         except OSError:
             continue
         rel = str(rq.relative_to(clone))
+        from .depconf import requirements_problem   # late import: depconf imports this module
+        if requirements_problem(lines):
+            continue            # pip stops on a line it can't read, so nothing in this file installs
         for ln in lines:
             if checked >= MAX_DEPS:
                 break
@@ -111,7 +114,8 @@ def check(repo: str, clone: Path, commit: str) -> list[Finding]:
             if name.lower() in PY_STOPLIST or re.sub(r"[-_.]+", "-", name).lower() in local:
                 continue   # stdlib / non-package name: "unclaimed" is meaningless, not a finding
             checked += 1
-            if _exists(f"https://pypi.org/pypi/{name}/json") is False:
+            # simple index, not /json: /json is 404 for a registered name with no files
+            if _exists(f"https://pypi.org/simple/{re.sub(r'[-_.]+', '-', name).lower()}/") is False:
                 out.append(Finding(
                     repo=repo, rule="depconfusion.pypi", bug_class="Dependency confusion (PyPI)",
                     severity="high", path=rel, line=1,

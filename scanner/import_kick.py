@@ -10,9 +10,11 @@ workflow that does get to run can call this:
       another import started less than <minutes> ago or is still running, so a backup slot costs
       almost nothing when the main slot already ran. Unknown state means run=true.
 
-  python3 scanner/import_kick.py kick <hours>
+  python3 scanner/import_kick.py kick <hours> [health.yml]
       For other workflows (health). Starts import-drops when the newest import is older than
-      <hours> (or there has never been one) and none is queued or running.
+      <hours> (or there has never been one) and none is queued or running. With health.yml as the
+      third argument it starts the health check the same way instead: GitHub skipped every one of
+      health's scheduled runs on Dec 13-14, so the scan loops and each import start it too.
 
 Uses only GITHUB_TOKEN (needs actions: read for gate, actions: write for kick). Never fails the
 job: problems are logged and the step exits 0.
@@ -32,6 +34,7 @@ from scanner.common import log  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
 WORKFLOW = "import-drops.yml"
+ALLOWED = {"import-drops.yml": "import", "health.yml": "health"}   # the only workflows it may start
 BUSY = {"queued", "in_progress", "waiting", "pending", "requested"}
 
 
@@ -42,9 +45,9 @@ def _ts(s: str) -> dt.datetime | None:
         return None
 
 
-def other_runs(gh: GitHub, repo: str, own_run_id: str = "") -> list[dict] | None:
-    """Recent import-drops runs other than this one; None when the API can't be read."""
-    d = gh.get(f"/repos/{repo}/actions/workflows/{WORKFLOW}/runs?per_page=10")
+def other_runs(gh: GitHub, repo: str, own_run_id: str = "", workflow: str = WORKFLOW) -> list[dict] | None:
+    """Recent runs of `workflow` other than this one; None when the API can't be read."""
+    d = gh.get(f"/repos/{repo}/actions/workflows/{workflow}/runs?per_page=10")
     if not isinstance(d, dict) or "workflow_runs" not in d:
         return None
     return [r for r in d["workflow_runs"] if str(r.get("id", "")) != str(own_run_id)]
@@ -88,7 +91,7 @@ def _out(key: str, val: str) -> None:
 
 def main(argv: list[str]) -> int:
     if len(argv) < 3 or argv[1] not in ("gate", "kick"):
-        log("usage: import_kick.py gate <minutes> | kick <hours>")
+        log("usage: import_kick.py gate <minutes> | kick <hours> [health.yml]")
         _out("run", "true")
         return 0
     mode = argv[1]
@@ -98,22 +101,28 @@ def main(argv: list[str]) -> int:
         log(f"bad number {argv[2]!r}")
         _out("run", "true")
         return 0
+    workflow = argv[3] if len(argv) > 3 and mode == "kick" else WORKFLOW
+    if workflow not in ALLOWED:
+        log(f"kick: {workflow!r} is not a workflow this script may start; skipping")
+        _out("kicked", "false")
+        return 0
+    what = ALLOWED[workflow]
     own = os.environ.get("GITHUB_REPOSITORY", "")
     repo = os.environ.get("IMPORT_REPO", "").strip() or own
     cross = repo != own
     if cross and (repo.count("/") != 1 or " " in repo):
-        log(f"import kick: bad IMPORT_REPO {repo!r}; skipping")
+        log(f"{what} kick: bad IMPORT_REPO {repo!r}; skipping")
         _out("run", "true")
         _out("kicked", "false")
         return 0
     if cross and not (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")):
-        log("import kick: no token for the private repo; skipping")
+        log(f"{what} kick: no token for the private repo; skipping")
         _out("kicked", "false")
         return 0
     gh = GitHub()
     now = dt.datetime.now(dt.timezone.utc)
     own_run = "" if cross else os.environ.get("GITHUB_RUN_ID", "")
-    runs = other_runs(gh, repo, own_run) if repo else None
+    runs = other_runs(gh, repo, own_run, workflow) if repo else None
     _out("access", "ok" if runs is not None else "no")
     if mode == "gate":
         go, why = gate(runs, limit, now)
@@ -121,13 +130,15 @@ def main(argv: list[str]) -> int:
         _out("run", "true" if go else "false")
         return 0
     go, why = needs_kick(runs, limit, now)
-    log(f"import kick: {why}")
+    if what != "import":
+        why = why.replace("import", what)
+    log(f"{what} kick: {why}")
     if go:
         ref = os.environ.get("IMPORT_REF", "").strip() or (
             "main" if cross else (os.environ.get("GITHUB_REF_NAME") or "main"))
-        gh.dispatch_workflow(repo, WORKFLOW, ref, {})
+        gh.dispatch_workflow(repo, workflow, ref, {})
         ok = gh.last_status == 204
-        log(f"import kick: start request -> HTTP {gh.last_status}" + ("" if ok else " (the hourly schedule stays the fallback)"))
+        log(f"{what} kick: start request -> HTTP {gh.last_status}" + ("" if ok else " (its schedule stays the fallback)"))
         _out("kicked", "true" if ok else "false")
     else:
         _out("kicked", "false")
