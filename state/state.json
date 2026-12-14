@@ -300,7 +300,9 @@
     "facebookincubator/Glean",
     "facebookincubator/hsthrift",
     "facebookincubator/metaroce",
-    "facebookincubator/socket-lb"
+    "facebookincubator/socket-lb",
+    "facebookresearch/DeepFovea",
+    "facebookresearch/DeepHandMesh"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -603,7 +605,9 @@
     "facebookresearch/DVSR",
     "facebookresearch/Data_Acquisition_for_ML_Benchmark",
     "facebookresearch/DePALM",
-    "facebookresearch/DeepConvexity"
+    "facebookresearch/DeepConvexity",
+    "facebookresearch/DeepFovea",
+    "facebookresearch/DeepHandMesh"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -955,6 +959,8 @@
     "facebookresearch/Data_Acquisition_for_ML_Benchmark": "5b60f90a41b6dad7f58d519b4637cd1e7bf845c6",
     "facebookresearch/DePALM": "d532fe154ee355ca02ec372443f1bf01aae1baf3",
     "facebookresearch/DeepConvexity": "84daf4b90004a322b810f36eaf7510e5c0916916",
+    "facebookresearch/DeepFovea": "bf36c2daf8f0cb351f2fdabbff17bc21caeff7ff",
+    "facebookresearch/DeepHandMesh": "582b9f951dc255a41e9c826ee10b0361d13e5779",
     "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs": "4f4fd16dc10f4b765615c6ccc0465259a7cb648b",
     "facebookresearch/FDC1004_CapacitiveSensing": "f2d5d38487315501d96cf158f0941e7cc6c67ed7",
@@ -1035,8 +1041,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 5,
-    "time": "2026-12-14T11:33:20+00:00",
+    "semgrep_runs": 2,
+    "time": "2026-12-14T14:15:39+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1053,7 +1059,8 @@
     "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager",
     "facebookincubator/catalogue-of-api-solutions",
     "facebookincubator/cinderx",
-    "facebookincubator/jupyterhub_fb_authenticator"
+    "facebookincubator/jupyterhub_fb_authenticator",
+    "facebookincubator/language-capirca"
   ],
   "issued": {
     "03db1bc73f957f01": "reports/2026-12-13/F54_PurpleLlama_secret.gitleaks-curl-auth-user_03db1b",
@@ -1193,7 +1200,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-14T10:46:23Z",
-  "last_run": "2026-12-14T11:33:20.168483+00:00",
+  "last_run": "2026-12-14T14:15:39.854325+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
