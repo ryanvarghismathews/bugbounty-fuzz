@@ -636,7 +636,12 @@
     "facebookresearch/dmae_st",
     "facebookresearch/doc-storygen-v2",
     "facebookresearch/dp_rdm",
-    "facebookresearch/dpcap"
+    "facebookresearch/dpcap",
+    "facebookresearch/dualformer",
+    "facebookresearch/dynadiff",
+    "facebookresearch/dyplan",
+    "facebookresearch/e3b",
+    "facebookresearch/easy3d"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1270,7 +1275,12 @@
     "facebookresearch/dmae_st",
     "facebookresearch/doc-storygen-v2",
     "facebookresearch/dp_rdm",
-    "facebookresearch/dpcap"
+    "facebookresearch/dpcap",
+    "facebookresearch/dualformer",
+    "facebookresearch/dynadiff",
+    "facebookresearch/dyplan",
+    "facebookresearch/e3b",
+    "facebookresearch/easy3d"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1734,11 +1744,16 @@
     "facebookresearch/dpcap": "31c8a87c794d4e86e6417bd6f3e08cf91e401971",
     "facebookresearch/dpr-scale": "97dfd8725b0a0e3290f94c31bb32de94497eb5f6",
     "facebookresearch/drzero": "98c4a6dd2495e85d8b4d947ab4c030e540c922c5",
+    "facebookresearch/dualformer": "7d5cb35d1e29d5a94293119f519df1389508209a",
+    "facebookresearch/dynadiff": "b8d1f84a054826c2cea28a44beb2aac5a1839b8c",
     "facebookresearch/dynamic-shells": "acabe0dfc0fa964b46b2edbb635f3012a7e2d416",
     "facebookresearch/dynamic_stereo": "c5077aa19f73cf3e51e363bf8a3796c85eb2eaa0",
+    "facebookresearch/dyplan": "9eb2c9196454053b3fdba505010daa2053e4bea2",
+    "facebookresearch/e3b": "edd2ccedb712ba0f27c44176a5252a1408bfb2de",
     "facebookresearch/eai-vc": "76fe35e87b1937168f1ec4b236e863451883eaf3",
     "facebookresearch/early_stage_retrieval": "c67bf0b8c659f72b3655b729bf4a3bbd95e15d3d",
     "facebookresearch/ears_dataset": "613935413a2eac115d191fffc5c74b34ca7cc884",
+    "facebookresearch/easy3d": "b3f5bd70defaa9a601edb0975802775b056c784a",
     "facebookresearch/eb_jepa": "966e61e9285b3a876f49b9774e9720d9a99a7925",
     "facebookresearch/efm3d": "62e8534eccd5a9030b70103b8a0d9e4f4117426c",
     "facebookresearch/egagent": "a3081e7228522a8dd221dcf5f38ee7da7613d6fd",
@@ -1958,7 +1973,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T23:45:09+00:00",
+    "time": "2026-12-14T23:49:06+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2320,7 +2335,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T23:45:09.648093+00:00",
+  "last_run": "2026-12-14T23:49:06.303783+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -4077,7 +4092,9 @@
     "pypi:appium-python-client": true,
     "pypi:appnope": true,
     "pypi:apted": true,
+    "pypi:arch": true,
     "pypi:argbind": true,
+    "pypi:argcomplete": true,
     "pypi:argconf": true,
     "pypi:argon2-cffi": true,
     "pypi:argon2-cffi-bindings": true,
@@ -4265,6 +4282,7 @@
     "pypi:dash-bootstrap-components": true,
     "pypi:dask": true,
     "pypi:dask-jobqueue": true,
+    "pypi:data-science-types": true,
     "pypi:databricks-sdk": true,
     "pypi:dataclasses": true,
     "pypi:dataclasses-json": true,
@@ -4312,6 +4330,7 @@
     "pypi:dists-pytorch": true,
     "pypi:django": true,
     "pypi:dm-control": true,
+    "pypi:dm-env": true,
     "pypi:dm-tree": true,
     "pypi:dnspython": true,
     "pypi:docformatter": true,
@@ -4407,6 +4426,7 @@
     "pypi:flagembedding": true,
     "pypi:flake8": true,
     "pypi:flake8-annotations": true,
+    "pypi:flake8-black": true,
     "pypi:flake8-bugbear": true,
     "pypi:flake8-copyright": true,
     "pypi:flake8-docstrings": true,
@@ -4463,6 +4483,7 @@
     "pypi:gitdb": true,
     "pypi:gitdb2": true,
     "pypi:gitpython": true,
+    "pypi:glcontext": true,
     "pypi:glfw": true,
     "pypi:glicko2": true,
     "pypi:glog": true,
@@ -4508,6 +4529,8 @@
     "pypi:gurobipy": true,
     "pypi:gym": true,
     "pypi:gym-minigrid": true,
+    "pypi:gym-super-mario-bros": true,
+    "pypi:gym3": true,
     "pypi:gymnasium": true,
     "pypi:gymnax": true,
     "pypi:h11": true,
@@ -4617,6 +4640,7 @@
     "pypi:json5": true,
     "pypi:jsonargparse": true,
     "pypi:jsonlines": true,
+    "pypi:jsonpatch": true,
     "pypi:jsonpickle": true,
     "pypi:jsonpointer": true,
     "pypi:jsonref": true,
@@ -4655,6 +4679,7 @@
     "pypi:krovetz": true,
     "pypi:kstar-planner": true,
     "pypi:kubernetes": true,
+    "pypi:labmaze": true,
     "pypi:laion-clap": true,
     "pypi:lameenc": true,
     "pypi:langchain": true,
@@ -4837,6 +4862,7 @@
     "pypi:nerfacc": true,
     "pypi:nerfstudio": true,
     "pypi:nerfview": true,
+    "pypi:nes-py": true,
     "pypi:nest-asyncio": true,
     "pypi:networkx": true,
     "pypi:neuralbench": true,
@@ -4853,6 +4879,7 @@
     "pypi:nixl": true,
     "pypi:nixl-cu12": true,
     "pypi:nixl-cu13": true,
+    "pypi:nle": true,
     "pypi:nlpaug": true,
     "pypi:nltk": true,
     "pypi:nodeenv": true,
@@ -4937,6 +4964,7 @@
     "pypi:obstore": true,
     "pypi:ogb": true,
     "pypi:ogx-client": true,
+    "pypi:olefile": true,
     "pypi:omegaconf": true,
     "pypi:onnx": true,
     "pypi:onnx-graphsurgeon": true,
@@ -5073,6 +5101,7 @@
     "pypi:preshed": true,
     "pypi:prettytable": true,
     "pypi:prime-pydantic-config": true,
+    "pypi:procgen": true,
     "pypi:progressbar33": true,
     "pypi:projectaria-atek": true,
     "pypi:projectaria-client-sdk": true,
@@ -5084,6 +5113,7 @@
     "pypi:promptsource": true,
     "pypi:pronouncing": true,
     "pypi:propcache": true,
+    "pypi:property-cached": true,
     "pypi:proto-plus": true,
     "pypi:protobuf": true,
     "pypi:psdr-jit": true,
@@ -5193,6 +5223,7 @@
     "pypi:pyphen": true,
     "pypi:pyppmd": true,
     "pypi:pyqt5": true,
+    "pypi:pyqt5-sip": true,
     "pypi:pyquaternion": true,
     "pypi:pyramid": true,
     "pypi:pyramid-mailer": true,
@@ -5421,6 +5452,7 @@
     "pypi:smact": true,
     "pypi:smart-open": true,
     "pypi:smmap": true,
+    "pypi:smmap2": true,
     "pypi:smp": true,
     "pypi:smpclient": true,
     "pypi:smplx": true,
@@ -5596,6 +5628,7 @@
     "pypi:torcheval": true,
     "pypi:torcheval-nightly": true,
     "pypi:torchfcpe": true,
+    "pypi:torchfile": true,
     "pypi:torchfix": true,
     "pypi:torchgeometry": true,
     "pypi:torchinfo": true,
@@ -5778,6 +5811,7 @@
     "pypi:yapf": true,
     "pypi:yarg": true,
     "pypi:yarl": true,
+    "pypi:yaspin": true,
     "pypi:ydata-profiling": true,
     "pypi:yellowbrick": true,
     "pypi:youtokentome": true,
@@ -14487,6 +14521,34 @@
         "setup-python",
         "v5",
         20
+      ]
+    ],
+    "facebookresearch/dualformer/.github/workflows/flake8.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        19
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        21
+      ]
+    ],
+    "facebookresearch/dualformer/.github/workflows/pytest.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        19
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        21
       ]
     ],
     "facebookresearch/eb_jepa/.github/workflows/base_tests.yaml": [
