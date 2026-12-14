@@ -591,7 +591,12 @@
     "facebookresearch/allrap",
     "facebookresearch/amortized-optimization-tutorial",
     "facebookresearch/any4",
-    "facebookresearch/ar-reading-dataset"
+    "facebookresearch/ar-reading-dataset",
+    "facebookresearch/arithmetic",
+    "facebookresearch/audio2photoreal",
+    "facebookresearch/autoform-bot",
+    "facebookresearch/av_flow",
+    "facebookresearch/ax-paper"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1180,7 +1185,12 @@
     "facebookresearch/allrap",
     "facebookresearch/amortized-optimization-tutorial",
     "facebookresearch/any4",
-    "facebookresearch/ar-reading-dataset"
+    "facebookresearch/ar-reading-dataset",
+    "facebookresearch/arithmetic",
+    "facebookresearch/audio2photoreal",
+    "facebookresearch/autoform-bot",
+    "facebookresearch/av_flow",
+    "facebookresearch/ax-paper"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1545,14 +1555,19 @@
     "facebookresearch/any4": "02a6011279bf691844e245917b18244040b4ead2",
     "facebookresearch/approval-decisions-replay": "3448b39cc155aa5bcd27ed3e29ea3f866d0ad06b",
     "facebookresearch/ar-reading-dataset": "b599f8be9ea195354c2434ed48d4a76ea91338f5",
+    "facebookresearch/arithmetic": "16949371db85d157376cc0ac6975447817870325",
     "facebookresearch/assemblyhands-toolkit": "8d4b7f1bce3f99874514199aae7504f78ebf3517",
     "facebookresearch/atlas": "3b226998271ba1589ce0f6e001426461c769c5e8",
     "facebookresearch/atlas-lean": "1fb2ffe286cb915817ea46409f932ba0bf5258e1",
+    "facebookresearch/audio2photoreal": "eaadca73a29a2217a1a1645145635626fcb4f7b9",
     "facebookresearch/audiobox-aesthetics": "2618e9d451b456e9328b39495b5e6234678aa550",
     "facebookresearch/audiocraft": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
     "facebookresearch/audioseal": "2776985b67a47866b5f40d0c47c831cae9f9eadb",
+    "facebookresearch/autoform-bot": "380e8b76b8fe25d221ec5f99cba626705c1cc175",
     "facebookresearch/autoformbench": "af1aa38fd44e019e566bce0b5a168609a886d8e6",
+    "facebookresearch/av_flow": "f563bff0ab82a7ca8f726e9fe87e7de3507230ea",
     "facebookresearch/ava-256": "a9d2fbe85c2139d1c072212287b484309f3460e7",
+    "facebookresearch/ax-paper": "30b51b4bd7b93fab0202f4eff3b4a6148181bc08",
     "facebookresearch/balance": "f4abcfbe2acc772b8b9c4acc16d785a113874898",
     "facebookresearch/baspacho": "bd833260082023d5581b4996360a43a4de058d49",
     "facebookresearch/bel-female-talker": "7ef10158a43c4585f6bca289e269542d51b13dd6",
@@ -1823,7 +1838,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T22:55:48+00:00",
+    "time": "2026-12-14T22:59:31+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2185,7 +2200,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T22:55:48.155447+00:00",
+  "last_run": "2026-12-14T22:59:31.721594+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -3948,10 +3963,12 @@
     "pypi:asyncpg": true,
     "pypi:atomate2": true,
     "pypi:attr": true,
+    "pypi:attrdict": true,
     "pypi:attrs": true,
     "pypi:audiobox-aesthetics": true,
     "pypi:audioread": true,
     "pypi:augly": true,
+    "pypi:auraloss": true,
     "pypi:auto-gptq": true,
     "pypi:autodoc-pydantic": true,
     "pypi:autoevals": true,
@@ -3979,6 +3996,7 @@
     "pypi:better-profanity": true,
     "pypi:bibtexparser": true,
     "pypi:bidict": true,
+    "pypi:bigvgan": true,
     "pypi:bitarray": true,
     "pypi:bitsandbytes": true,
     "pypi:black": true,
@@ -5096,6 +5114,7 @@
     "pypi:pytorch-pretrained-bert": true,
     "pypi:pytorch-pretrained-vit": true,
     "pypi:pytorch-ranger": true,
+    "pypi:pytorch3d": true,
     "pypi:pytorchvideo": true,
     "pypi:pytransform3d": true,
     "pypi:pytrec-eval": true,
@@ -13291,6 +13310,122 @@
         "setup-python",
         "v5",
         108
+      ]
+    ],
+    "facebookresearch/autoform-bot/.github/workflows/tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        31
+      ],
+      [
+        "actions",
+        "setup-node",
+        "249970729cb0ef3589644e2896645e5dc5ba9c38",
+        32
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+        40
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        76
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+        77
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        112
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        124
+      ],
+      [
+        "actions",
+        "setup-node",
+        "249970729cb0ef3589644e2896645e5dc5ba9c38",
+        125
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+        132
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        164
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+        165
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        260
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+        261
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        303
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+        304
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        364
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+        365
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        409
+      ],
+      [
+        "astral-sh",
+        "setup-uv",
+        "c771a70e6277c0a99b617c7a806ffedaca235ff9",
+        410
       ]
     ],
     "facebookresearch/autoformbench/.github/workflows/ci.yml": [
