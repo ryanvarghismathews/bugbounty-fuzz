@@ -119,7 +119,6 @@
     "facebookresearch/silk",
     "facebookresearch/sira",
     "facebookresearch/ACT",
-    "facebookresearch/ArtRL",
     "facebookresearch/CutLER",
     "facebookresearch/DigitalTwinCatalogue",
     "facebookresearch/ForeSpark",
@@ -164,10 +163,6 @@
     "facebookresearch/projectaria-plugins",
     "facebookresearch/projectaria_gen2_pilot_dataset",
     "facebookresearch/projectaria_hloc_example",
-    "facebookresearch/fairchem",
-    "facebookresearch/project_superdex",
-    "facebookresearch/atlas-lean",
-    "facebookresearch/spdl",
     "facebookresearch/cumbiostats",
     "facebookresearch/digiworld",
     "facebookresearch/metapaired",
@@ -254,7 +249,12 @@
     "facebookresearch/hear_voice_bias_benchmark",
     "facebookresearch/jepa-wms",
     "facebookresearch/luxremix-dataset",
-    "facebookresearch/midtraining-distillation"
+    "facebookresearch/midtraining-distillation",
+    "facebookresearch/fairchem",
+    "facebookresearch/project_superdex",
+    "facebookresearch/atlas-lean",
+    "facebookresearch/spdl",
+    "facebookresearch/ArtRL"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -544,7 +544,7 @@
     "facebookresearch/ATEK": "f683b35ecb50f0681729d20a64ff385227a35de9",
     "facebookresearch/Ad-Library-API-Script-Repository": "7c90db6f9a2f8342fba8e2e908b57220354b8d09",
     "facebookresearch/AmbiGUI": "36625125c690573257b807c2a1028812a9a8d13d",
-    "facebookresearch/ArtRL": "096dd71785ec5a0496c5fdbd460a2360b8dd7283",
+    "facebookresearch/ArtRL": "725a024ab69c10c58715ea3c8e28539c22f85dce",
     "facebookresearch/AugLy": "51a6e6f7913d6ee759b9aa326a326f9e730516bf",
     "facebookresearch/BenchMARL": "65d649d80e0bdcbdbe2c5d6a3f02dbfed8f0bec1",
     "facebookresearch/CodeGen": "e3e8855c4abbd7d19c8fec36b49d7e7fe7479dbf",
@@ -617,7 +617,7 @@
     "facebookresearch/ambient-authority-replay": "0ba9a2e0e7f68653dd4d72940241baf6b7a2a533",
     "facebookresearch/approval-decisions-replay": "3448b39cc155aa5bcd27ed3e29ea3f866d0ad06b",
     "facebookresearch/atlas": "3b226998271ba1589ce0f6e001426461c769c5e8",
-    "facebookresearch/atlas-lean": "cb24adefbe549e7fc0e5815332bdeb2774c340a2",
+    "facebookresearch/atlas-lean": "2921d1ae59af668cab4b330ef1a033ca0f8ff16f",
     "facebookresearch/audiobox-aesthetics": "2618e9d451b456e9328b39495b5e6234678aa550",
     "facebookresearch/audiocraft": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
     "facebookresearch/audioseal": "2776985b67a47866b5f40d0c47c831cae9f9eadb",
@@ -753,7 +753,7 @@
     "facebookresearch/sixthview_benchmark": "0de761309cfb16044cee09cd6ed141b1122a5514",
     "facebookresearch/sonata": "18c09ff8d713494f78a8213792262b910977a65d",
     "facebookresearch/sparse-delta-memory": "deffa360e72092307f87d290fa806e9fa4f5be35",
-    "facebookresearch/spdl": "80ecc9fc077a9ef858f974a4652e0a34da9682ff",
+    "facebookresearch/spdl": "8550b52995752e4d22e1036799fbfe49ad42d69d",
     "facebookresearch/sphere-encoder": "29d9095c6dbc6bb4b48797770ee8fac026fc1174",
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
     "facebookresearch/spidr": "0add969980a0001b416e6427aa41762d29f4657c",
@@ -791,20 +791,24 @@
   "health": {
     "ai_configured": [
       "groq",
+      "groq2",
+      "groq3",
       "cloudflare"
     ],
     "ai_exhausted": {},
     "ai_up": [
       "groq",
+      "groq2",
+      "groq3",
       "cloudflare"
     ],
     "errors": 0,
     "pool": "code-scan-fb",
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
-    "semgrep_pack_failures": 0,
-    "semgrep_runs": 4,
-    "time": "2026-12-14T03:15:36+00:00",
+    "semgrep_pack_failures": 1,
+    "semgrep_runs": 3,
+    "time": "2026-12-14T03:43:12+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -812,7 +816,7 @@
       "dry": [],
       "pool": "code-scan-fb",
       "used": {
-        "groq": 4966
+        "groq": 7089
       }
     },
     "tools_missing": []
@@ -822,7 +826,8 @@
     "facebookresearch/CIMemories",
     "facebookresearch/DCI",
     "facebookresearch/DIMCIM",
-    "facebookresearch/DepthLM_Official"
+    "facebookresearch/DepthLM_Official",
+    "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs"
   ],
   "issued": {
     "00e20f7abc2ac904": "reports/2026-12-13/F50_mmf_py.unsafe-deserialization_00e20f",
@@ -1154,8 +1159,8 @@
     "ff3be41b1be36cbe": "reports/2026-12-13/F22_map-anything_py.unsafe-deserialization_ff3be4",
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
-  "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-14T03:15:36.384380+00:00",
+  "last_push_seen": "2026-12-14T03:15:31Z",
+  "last_run": "2026-12-14T03:43:12.196961+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -1590,6 +1595,7 @@
       "facebookresearch/drzero",
       "facebookresearch/dualformer",
       "facebookresearch/dynadiff",
+      "facebookresearch/dynamic-shells",
       "facebookresearch/dynamic_stereo",
       "facebookresearch/dyplan",
       "facebookresearch/e3b",
@@ -1667,7 +1673,6 @@
       "facebookresearch/heterogeneous_botl",
       "facebookresearch/hgap",
       "facebookresearch/hiera",
-      "facebookresearch/hiplot",
       "facebookresearch/hnm-dataset",
       "facebookresearch/holo_diffusion",
       "facebookresearch/holotorch",
@@ -3932,7 +3937,7 @@
     "facebookresearch/ACT": "2026-12-07T13:15:50Z",
     "facebookresearch/ATEK": "2026-11-08T13:15:53Z",
     "facebookresearch/AmbiGUI": "2026-10-23T16:40:06Z",
-    "facebookresearch/ArtRL": "2026-12-13T08:36:16Z",
+    "facebookresearch/ArtRL": "2026-12-14T03:07:42Z",
     "facebookresearch/AugLy": "2026-12-09T01:38:37Z",
     "facebookresearch/AutoPartGen": "2026-06-28T17:19:20Z",
     "facebookresearch/CASAL": "2026-07-02T14:01:44Z",
@@ -4026,7 +4031,7 @@
     "facebookresearch/any4": "2026-07-02T06:54:45Z",
     "facebookresearch/approval-decisions-replay": "2026-12-05T00:43:28Z",
     "facebookresearch/atlas": "2026-12-08T17:21:53Z",
-    "facebookresearch/atlas-lean": "2026-12-13T22:43:21Z",
+    "facebookresearch/atlas-lean": "2026-12-14T03:15:31Z",
     "facebookresearch/audioseal": "2026-12-11T15:48:26Z",
     "facebookresearch/autoformbench": "2026-11-15T05:30:27Z",
     "facebookresearch/balance": "2026-12-06T03:52:13Z",
@@ -4055,6 +4060,7 @@
     "facebookresearch/dinov2": "2026-11-05T05:17:45Z",
     "facebookresearch/dinov3": "2026-11-02T07:32:28Z",
     "facebookresearch/dpr-scale": "2026-07-02T01:27:35Z",
+    "facebookresearch/dynamic-shells": "2026-11-05T02:24:55Z",
     "facebookresearch/dynamic_stereo": "2026-07-24T01:42:16Z",
     "facebookresearch/early_stage_retrieval": "2026-10-14T00:16:01Z",
     "facebookresearch/eb_jepa": "2026-07-17T22:33:32Z",
@@ -4063,7 +4069,7 @@
     "facebookresearch/egobabyvlm": "2026-11-06T19:44:42Z",
     "facebookresearch/exca": "2026-12-07T12:24:53Z",
     "facebookresearch/factual_reasoning": "2026-09-01T23:01:59Z",
-    "facebookresearch/fairchem": "2026-12-13T21:34:04Z",
+    "facebookresearch/fairchem": "2026-12-14T00:59:56Z",
     "facebookresearch/fairseq2": "2026-11-19T15:00:23Z",
     "facebookresearch/faiss": "2026-12-12T16:31:37Z",
     "facebookresearch/fastgen": "2026-07-17T22:09:53Z",
@@ -4124,7 +4130,7 @@
     "facebookresearch/pippo": "2026-07-02T11:17:08Z",
     "facebookresearch/pixio": "2026-08-21T18:53:31Z",
     "facebookresearch/prism": "2026-12-02T18:08:27Z",
-    "facebookresearch/project_superdex": "2026-12-13T22:41:08Z",
+    "facebookresearch/project_superdex": "2026-12-14T03:13:10Z",
     "facebookresearch/projectaria-plugins": "2026-12-10T22:51:22Z",
     "facebookresearch/projectaria_eyetracking": "2026-11-06T15:46:03Z",
     "facebookresearch/projectaria_gen2_pilot_dataset": "2026-12-02T03:18:38Z",
@@ -4160,7 +4166,7 @@
     "facebookresearch/sixthview_benchmark": "2026-12-11T05:16:08Z",
     "facebookresearch/sol": "2026-08-09T17:45:14Z",
     "facebookresearch/sparse-delta-memory": "2026-12-02T22:11:56Z",
-    "facebookresearch/spdl": "2026-12-13T21:43:38Z",
+    "facebookresearch/spdl": "2026-12-14T01:45:45Z",
     "facebookresearch/sphere-encoder": "2026-12-04T16:15:35Z",
     "facebookresearch/spider": "2026-11-21T02:31:34Z",
     "facebookresearch/spidr": "2026-12-06T21:08:45Z",
@@ -4494,6 +4500,7 @@
     "facebookresearch/dpr-scale": 2,
     "facebookresearch/drzero": 7,
     "facebookresearch/dynadiff": 0,
+    "facebookresearch/dynamic-shells": 6,
     "facebookresearch/dynamic_stereo": 2,
     "facebookresearch/dyplan": 0,
     "facebookresearch/eai-vc": 5,
@@ -4784,7 +4791,7 @@
     "denied": 0,
     "dry": [],
     "used": {
-      "groq": 4966
+      "groq": 7089
     }
   },
   "wf_backfilled": [],
@@ -5077,7 +5084,7 @@
     "facebookresearch/sixthview_benchmark/.github/workflows/pages.yml": "2157fe719900ce85bed43095b24fb048e19acb48",
     "facebookresearch/sparse-delta-memory/.github/workflows/release.yml": "c77e2e0fec647fed629934aabd553b9851958d20",
     "facebookresearch/spdl/.github/workflows/_build_linux.yml": "883d30e6d7ade066af8abcee14fa26af83c56535",
-    "facebookresearch/spdl/.github/workflows/_build_linux_cuda.yml": "29267dc0b33cbb429cf8acd061c763895b8f5dec",
+    "facebookresearch/spdl/.github/workflows/_build_linux_cuda.yml": "a3e32ca6e9800d70b96a9c5da80210ccee1aee13",
     "facebookresearch/spdl/.github/workflows/_build_macos.yml": "2dc60ca59a523ab31c60fa5a8a2111d5ee4d5fd3",
     "facebookresearch/spdl/.github/workflows/_build_windows.yml": "be230dabc98663453573b07eebe2c3bc2b82ac75",
     "facebookresearch/spdl/.github/workflows/cpp-tests.yml": "4d180febaf542fb84469ca4183449d878bb7d60a",
@@ -16343,43 +16350,43 @@
         "actions",
         "checkout",
         "v4",
-        258
+        257
       ],
       [
         "actions",
         "download-artifact",
         "v4",
-        261
+        260
       ],
       [
         "conda-incubator",
         "setup-miniconda",
         "v3",
-        266
+        265
       ],
       [
         "actions",
         "checkout",
         "v4",
-        325
+        324
       ],
       [
         "actions",
         "download-artifact",
         "v4",
-        328
+        327
       ],
       [
         "conda-incubator",
         "setup-miniconda",
         "v3",
-        333
+        332
       ],
       [
         "actions",
         "upload-artifact",
         "v4",
-        381
+        380
       ]
     ],
     "facebookresearch/spdl/.github/workflows/_build_macos.yml": [
