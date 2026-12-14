@@ -43,7 +43,6 @@
     "meta-llama/llama-cookbook",
     "facebookincubator/fastmod",
     "facebookincubator/submitit",
-    "facebookincubator/Glean",
     "meta-llama/synthetic-data-kit",
     "facebookincubator/infima",
     "facebookincubator/dynolog",
@@ -54,7 +53,6 @@
     "facebookincubator/antlir",
     "facebookincubator/axiom",
     "facebookincubator/bpfjailer",
-    "facebookincubator/dataclassgenerate",
     "facebookincubator/meta-code-verify",
     "facebookincubator/oculus-linux-kernel",
     "facebookincubator/tacquito",
@@ -272,7 +270,6 @@
     "facebookincubator/katran",
     "facebookincubator/superconsole",
     "facebookincubator/reindeer",
-    "facebookincubator/hsthrift",
     "facebookincubator/metaroce",
     "facebookincubator/roxygen",
     "facebookincubator/socket-lb",
@@ -300,7 +297,10 @@
     "facebookresearch/DVSR",
     "facebookresearch/Data_Acquisition_for_ML_Benchmark",
     "facebookresearch/DePALM",
-    "facebookresearch/DeepConvexity"
+    "facebookresearch/DeepConvexity",
+    "facebookincubator/Glean",
+    "facebookincubator/dataclassgenerate",
+    "facebookincubator/hsthrift"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -735,7 +735,7 @@
     "facebookincubator/FioSynth": "8f4f677ff2dc48552e6211dee2465e884d42fefe",
     "facebookincubator/ForgeArmory": "bc1d58880d504d8ce953d5f30f2bc1b1b28c54fb",
     "facebookincubator/GeoLift-Legacy": "5ec1b6ca380b7b2632a5b1208d31a9d0a0c449c4",
-    "facebookincubator/Glean": "0bf16a4c4c1f10ee75ee9ab8d12ec9123183b460",
+    "facebookincubator/Glean": "b07dca0ef1f6d91d2dc0ba824241c79d617a3ee6",
     "facebookincubator/InjKit": "d76e2cef5aa76835f0fb1132009305939f116e1d",
     "facebookincubator/LTVision": "73d4d6155dc2fee9a79583656fccdaf5462ef784",
     "facebookincubator/MCGrad": "a889a8fb7ae07b8e9f30fbdec5c482b7e3983288",
@@ -760,7 +760,7 @@
     "facebookincubator/cinderx": "8bda308c19ca94a52be9e14c4f72711617370dd3",
     "facebookincubator/cutlass-fork": "a9d9b80493e20086732f51f90f10f99ae50ae5ed",
     "facebookincubator/cuttlefish-wearables": "1dd3aa239e02cce10d79d80d68823181a64ce078",
-    "facebookincubator/dataclassgenerate": "e3e0eea6a5c027b26341c1aa00dcbfaa83c04de5",
+    "facebookincubator/dataclassgenerate": "ff5ecad5562d18af63d6fe16a783aa539be4aa6f",
     "facebookincubator/dcrpm": "fff766cc951f0d9448e3aa34a4202a736158e169",
     "facebookincubator/devmemtpm": "c3e290aff26f0ae32af1a446d375990a1528e161",
     "facebookincubator/dnf-plugin-cow": "507a84ea65898c7d65e76abdc55412cf9a9fc4cb",
@@ -781,7 +781,7 @@
     "facebookincubator/go-qfext": "5c99afde6350d448fafadd37bbfdcf7cfb9e73d7",
     "facebookincubator/go2chef": "cc3c5d1ce471dd8edbeab0ed5023f53be3bca468",
     "facebookincubator/haberdashery": "13b6e1d445cb70ef7c448b98ea14954a8ca40b63",
-    "facebookincubator/hsthrift": "1f0d24972e59abfaff629f67f829370a6a4c9a04",
+    "facebookincubator/hsthrift": "f6f7272d2fc33e90aae7cc894c8a526b37100be3",
     "facebookincubator/hwbits_lib": "4da71c788c02de09e34af0d1dd2e3cef88b9e012",
     "facebookincubator/iks": "0c03656f8c293349b9b683ca6c2859ff4ff9c9c0",
     "facebookincubator/infima": "ebd117fc0ad82a4fd3fdab1dd79c26747522ae50",
@@ -1019,11 +1019,15 @@
   "health": {
     "ai_configured": [
       "groq",
+      "groq2",
+      "groq3",
       "cloudflare"
     ],
     "ai_exhausted": {},
     "ai_up": [
       "groq",
+      "groq2",
+      "groq3",
       "cloudflare"
     ],
     "errors": 0,
@@ -1032,19 +1036,14 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 3,
-    "time": "2026-12-14T00:05:48+00:00",
+    "time": "2026-12-14T06:57:16+00:00",
     "tokens": {
       "cap_per_key": 70000,
-      "date": "2026-12-13",
+      "date": "2026-12-14",
       "denied": 0,
-      "dry": [
-        "groq",
-        "cloudflare"
-      ],
+      "dry": [],
       "pool": "code-scan",
-      "used": {
-        "groq": 4394
-      }
+      "used": {}
     },
     "tools_missing": []
   },
@@ -1052,7 +1051,8 @@
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template",
     "facebookincubator/ConversionsAPI-Client-for-GoogleTagManager",
     "facebookincubator/ConversionsAPI-Tag-for-GoogleTagManager",
-    "facebookincubator/catalogue-of-api-solutions"
+    "facebookincubator/catalogue-of-api-solutions",
+    "facebookincubator/cinderx"
   ],
   "issued": {
     "03db1bc73f957f01": "reports/2026-12-13/F54_PurpleLlama_secret.gitleaks-curl-auth-user_03db1b",
@@ -1191,8 +1191,8 @@
     "f8c8bc41641a2d52": "reports/2026-12-13/F46_PurpleLlama_secret.gitleaks-gcp-api-key_f8c8bc",
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
-  "last_push_seen": "2026-12-13T20:58:48Z",
-  "last_run": "2026-12-14T00:05:48.705386+00:00",
+  "last_push_seen": "2026-12-14T03:41:01Z",
+  "last_run": "2026-12-14T06:57:16.169638+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -4485,7 +4485,7 @@
     "facebookincubator/FioSynth": "2026-12-08T07:43:43Z",
     "facebookincubator/ForgeArmory": "2026-10-28T14:23:51Z",
     "facebookincubator/GeoLift-Legacy": "2026-12-02T17:14:15Z",
-    "facebookincubator/Glean": "2026-12-13T09:18:06Z",
+    "facebookincubator/Glean": "2026-12-14T03:41:01Z",
     "facebookincubator/InjKit": "2026-12-10T10:40:37Z",
     "facebookincubator/MCGrad": "2026-12-08T22:35:35Z",
     "facebookincubator/Meta-open-sound": "2026-11-12T21:22:45Z",
@@ -4504,7 +4504,7 @@
     "facebookincubator/catalogue-of-api-solutions": "2026-12-08T17:11:52Z",
     "facebookincubator/cinderx": "2026-12-12T20:13:12Z",
     "facebookincubator/cuttlefish-wearables": "2026-11-06T19:49:48Z",
-    "facebookincubator/dataclassgenerate": "2026-12-08T16:31:19Z",
+    "facebookincubator/dataclassgenerate": "2026-12-14T03:26:42Z",
     "facebookincubator/dynolog": "2026-12-10T07:52:30Z",
     "facebookincubator/fastmod": "2026-12-11T18:49:25Z",
     "facebookincubator/fbjni": "2026-12-11T14:54:58Z",
@@ -4513,7 +4513,7 @@
     "facebookincubator/fizz": "2026-12-13T17:38:23Z",
     "facebookincubator/ft_utils": "2026-11-17T00:32:01Z",
     "facebookincubator/haberdashery": "2026-10-21T19:55:28Z",
-    "facebookincubator/hsthrift": "2026-12-13T17:35:22Z",
+    "facebookincubator/hsthrift": "2026-12-14T03:37:01Z",
     "facebookincubator/iks": "2026-12-11T06:52:56Z",
     "facebookincubator/infima": "2026-12-03T11:58:48Z",
     "facebookincubator/katran": "2026-12-13T17:35:13Z",
