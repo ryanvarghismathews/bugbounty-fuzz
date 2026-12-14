@@ -467,7 +467,12 @@
     "facebookresearch/InteractiveInferenceToolkit",
     "facebookresearch/JMP",
     "facebookresearch/Khronos.jl",
-    "facebookresearch/KoLMogorov"
+    "facebookresearch/KoLMogorov",
+    "facebookresearch/LAMA",
+    "facebookresearch/LAMP",
+    "facebookresearch/LASER",
+    "facebookresearch/LAWT",
+    "facebookresearch/LINKExtension"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -934,7 +939,12 @@
     "facebookresearch/InteractiveInferenceToolkit",
     "facebookresearch/JMP",
     "facebookresearch/Khronos.jl",
-    "facebookresearch/KoLMogorov"
+    "facebookresearch/KoLMogorov",
+    "facebookresearch/LAMA",
+    "facebookresearch/LAMP",
+    "facebookresearch/LASER",
+    "facebookresearch/LAWT",
+    "facebookresearch/LINKExtension"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1111,6 +1121,11 @@
     "facebookresearch/Kats": "6eee3e74d61a10a117b6cac706bf68505a6c25fd",
     "facebookresearch/Khronos.jl": "f8371f1f124dfa4a9c6cbe09bfa51da7ecf2d918",
     "facebookresearch/KoLMogorov": "690236b2192e5bc8d591f0f475367c92434a60a1",
+    "facebookresearch/LAMA": "5cba81b6e55d4c596ce62b0166b1acd429a47f28",
+    "facebookresearch/LAMP": "db3e4bf9992874a85946b92e9c8933bba396bc44",
+    "facebookresearch/LASER": "d7e2544234c1d2a7076280944bdc2637f98ef3c2",
+    "facebookresearch/LAWT": "50bba0451c605b7112f914e827961300ad10b170",
+    "facebookresearch/LINKExtension": "6309a165b306a331b91f4d1dc581a7a7d3952f38",
     "facebookresearch/LLM-QAT": "5ef1289730de080a4781f21ef27105b6c01b116a",
     "facebookresearch/Large-Sparse-Reconstruction-Model": "15fba9e3987c08bc9d0081bc8fc5aaef1460cfc7",
     "facebookresearch/LayerSkip": "494752e5fbb0a82989f6cb384841684b1c2ef5c3",
@@ -1452,7 +1467,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T19:54:39+00:00",
+    "time": "2026-12-14T19:58:49+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1809,7 +1824,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T19:54:39.642084+00:00",
+  "last_run": "2026-12-14T19:58:49.010363+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3437,6 +3452,7 @@
     "pypi:aiosqlite": true,
     "pypi:albumentations": true,
     "pypi:ale-py": true,
+    "pypi:allennlp": true,
     "pypi:alpaca-eval": true,
     "pypi:altair": true,
     "pypi:anls": true,
@@ -4225,9 +4241,11 @@
     "pypi:ogx-client": true,
     "pypi:omegaconf": true,
     "pypi:onnx": true,
+    "pypi:onnx-graphsurgeon": true,
     "pypi:onnxruntime": true,
     "pypi:onnxruntime-gpu": true,
     "pypi:onnxscript": true,
+    "pypi:onnxsim": true,
     "pypi:opacus": true,
     "pypi:open-clip-torch": true,
     "pypi:open3d": true,
@@ -4329,6 +4347,7 @@
     "pypi:point-cloud-utils": true,
     "pypi:polars": true,
     "pypi:polars-lts-cpu": true,
+    "pypi:polygraphy": true,
     "pypi:polyscope": true,
     "pypi:portalocker": true,
     "pypi:portpicker": true,
@@ -4583,6 +4602,7 @@
     "pypi:rewardbench": true,
     "pypi:rfc3339-validator": true,
     "pypi:rfc3986-validator": true,
+    "pypi:rfdetr": true,
     "pypi:rich": true,
     "pypi:rich-toolkit": true,
     "pypi:ridgeplot": true,
@@ -4901,6 +4921,7 @@
     "pypi:ultralytics": true,
     "pypi:umap-learn": true,
     "pypi:unbabel-comet": true,
+    "pypi:unicategories": true,
     "pypi:uniception": true,
     "pypi:unidecode": true,
     "pypi:unidiff": true,
@@ -10111,6 +10132,14 @@
         "codecov-action",
         "v3",
         51
+      ]
+    ],
+    "facebookresearch/LASER/.github/workflows/lint_and_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        16
       ]
     ],
     "facebookresearch/MHR/.github/workflows/check-release-assets.yml": [
