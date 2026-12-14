@@ -381,7 +381,9 @@
     "facebookresearch/volumetric_primitives",
     "facebookresearch/A2B",
     "facebookresearch/AGRoL",
-    "facebookresearch/AINA"
+    "facebookresearch/AINA",
+    "facebookresearch/AdaTT",
+    "facebookresearch/AdaptiveWeightSampling"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -765,7 +767,9 @@
     "facebookresearch/volumetric_primitives",
     "facebookresearch/A2B",
     "facebookresearch/AGRoL",
-    "facebookresearch/AINA"
+    "facebookresearch/AINA",
+    "facebookresearch/AdaTT",
+    "facebookresearch/AdaptiveWeightSampling"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -811,6 +815,8 @@
     "facebookresearch/AbstentionBench": "e29184174c69bc95139b8c33dcca09aacab9442a",
     "facebookresearch/Action100M": "496f3b0090580273d40f75a8777e43a64e43c6f1",
     "facebookresearch/Ad-Library-API-Script-Repository": "7c90db6f9a2f8342fba8e2e908b57220354b8d09",
+    "facebookresearch/AdaTT": "0efdd821179029bbd599043e353841c1afd3fcfa",
+    "facebookresearch/AdaptiveWeightSampling": "9195e39ff5287c8d8db740422b02fe4e7bf9f549",
     "facebookresearch/AmbiGUI": "36625125c690573257b807c2a1028812a9a8d13d",
     "facebookresearch/ArtRL": "0d03495f87b1facfdc82f7b01ef7b69ee3df88a2",
     "facebookresearch/AudioDec": "e451e62580a66fe74426db51d92a6d0d468b70b3",
@@ -1196,8 +1202,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 3,
-    "time": "2026-12-14T09:54:35+00:00",
+    "semgrep_runs": 2,
+    "time": "2026-12-14T10:14:53+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1552,7 +1558,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T07:48:39Z",
-  "last_run": "2026-12-14T09:54:35.518420+00:00",
+  "last_run": "2026-12-14T10:14:53.935514+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
