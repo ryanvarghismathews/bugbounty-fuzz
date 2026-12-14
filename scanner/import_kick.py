@@ -16,6 +16,10 @@ workflow that does get to run can call this:
 
 Uses only GITHUB_TOKEN (needs actions: read for gate, actions: write for kick). Never fails the
 job: problems are logged and the step exits 0.
+
+From the public scan repo, set IMPORT_REPO=owner/private-repo and GITHUB_TOKEN to a fine-grained
+token that has only Actions: read and write on that one repo. The import then starts on the
+private repo's main branch (or IMPORT_REF). With no token the kick is skipped quietly.
 """
 from __future__ import annotations
 
@@ -94,10 +98,22 @@ def main(argv: list[str]) -> int:
         log(f"bad number {argv[2]!r}")
         _out("run", "true")
         return 0
-    repo = os.environ.get("GITHUB_REPOSITORY", "")
+    own = os.environ.get("GITHUB_REPOSITORY", "")
+    repo = os.environ.get("IMPORT_REPO", "").strip() or own
+    cross = repo != own
+    if cross and (repo.count("/") != 1 or " " in repo):
+        log(f"import kick: bad IMPORT_REPO {repo!r}; skipping")
+        _out("run", "true")
+        _out("kicked", "false")
+        return 0
+    if cross and not (os.environ.get("GITHUB_TOKEN") or os.environ.get("GH_TOKEN")):
+        log("import kick: no token for the private repo; skipping")
+        _out("kicked", "false")
+        return 0
     gh = GitHub()
     now = dt.datetime.now(dt.timezone.utc)
-    runs = other_runs(gh, repo, os.environ.get("GITHUB_RUN_ID", "")) if repo else None
+    own_run = "" if cross else os.environ.get("GITHUB_RUN_ID", "")
+    runs = other_runs(gh, repo, own_run) if repo else None
     if mode == "gate":
         go, why = gate(runs, limit, now)
         log(f"import gate: {why}")
@@ -106,7 +122,8 @@ def main(argv: list[str]) -> int:
     go, why = needs_kick(runs, limit, now)
     log(f"import kick: {why}")
     if go:
-        ref = os.environ.get("GITHUB_REF_NAME") or "main"
+        ref = os.environ.get("IMPORT_REF", "").strip() or (
+            "main" if cross else (os.environ.get("GITHUB_REF_NAME") or "main"))
         gh.dispatch_workflow(repo, WORKFLOW, ref, {})
         ok = gh.last_status == 204
         log(f"import kick: start request -> HTTP {gh.last_status}" + ("" if ok else " (the hourly schedule stays the fallback)"))

@@ -122,6 +122,9 @@ jobs:
             python scanner/write_progress.py || echo "progress: n/a" > "$PF"
             # restart the other scan pipeline if its run died (e.g. GitHub lost its machine); token only for this call
             GITHUB_TOKEN="${{ github.token }}" timeout 90 python scanner/scan_kick.py code-scan-facebook.yml 10 || true
+            # start the private import if GitHub skipped its schedule for 2h+; needs the optional IMPORT_KICK_TOKEN secret
+            # (fine-grained, Actions read/write on the private repo only). Empty secret = skipped quietly.
+            GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}" IMPORT_REPO="ryanvarghismathews/bugbounty" timeout 90 python scanner/import_kick.py kick 2 || true
             rm -rf reports   # never let plaintext findings be committed
             git add drops "$SF" "$HB" "$PF" 2>/dev/null || true
             # "real progress" = drops or this pipeline's state changed; heartbeat/progress always

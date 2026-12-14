@@ -29,6 +29,9 @@ case "$1" in
   scanner/encrypt_out.py) mkdir -p drops; echo e > drops/d-$(date +%s%N).age ;;
   scanner/write_progress.py) date +%s%N > "$PROGRESS_FILE" ;;
   scanner/scan_kick.py) echo "$2" >> "$KICK_LOG" ;;
+  scanner/import_kick.py) echo "$2 $3 repo=$IMPORT_REPO tok=[$GITHUB_TOKEN]" >> "$KICK_LOG"
+                          if [ "$IMPORT_MODE" = hang ]; then trap '' TERM; sleep 30; fi
+                          if [ "$IMPORT_MODE" = fail ]; then exit 3; fi ;;
   *) exit 1 ;;
 esac
 """
@@ -48,7 +51,9 @@ def _loop_script(path, end_s):
                  ("timeout 600", "timeout 3"), ("timeout 120", "timeout 5"),
                  ("+ 18900", f"+ {end_s}"), ("+ 2700", "+ 4"),
                  ("sleep 300", "sleep 0"), ("sleep 5", "sleep 0"),
-                 ("${{ github.token }}", "faketoken")):   # Actions fills this in before bash runs
+                 ("${{ github.token }}", "faketoken"),
+                 ("${{ secrets.IMPORT_KICK_TOKEN }}", ""),   # unset secret
+                 ("timeout 90 python scanner/import_kick.py", "timeout --kill-after=1 2 python scanner/import_kick.py")):   # Actions fills this in before bash runs
         s = s.replace(a, b)
     return "set -e\n" + s     # GitHub runs steps with bash -e
 
@@ -85,12 +90,12 @@ class ScanLoop(unittest.TestCase):
     def _git(self, *a):
         return subprocess.run(["git", *a], env=self.g, capture_output=True, text=True, timeout=60)
 
-    def _run(self, mode, end_s, wf=WFS[0]):
+    def _run(self, mode, end_s, wf=WFS[0], import_mode=""):
         sh = self.d / "loop.sh"
         sh.write_text(_loop_script(wf, end_s))
         env = dict(self.g, PATH=f"{self.d / 'bin'}:{os.environ['PATH']}", GITHUB_ENV=os.devnull,
                    GITHUB_REF_NAME="main", STATE_FILE="state.json", PROGRESS_FILE="backlog_progress.txt",
-                   SCAN_MODE=mode, KICK_LOG=str(self.d / "kick.log"))
+                   SCAN_MODE=mode, KICK_LOG=str(self.d / "kick.log"), IMPORT_MODE=import_mode)
         t = time.time()
         p = subprocess.run(["bash", str(sh)], cwd=self.d / "work", env=env, capture_output=True, text=True,
                            timeout=120)
@@ -110,6 +115,20 @@ class ScanLoop(unittest.TestCase):
         self.assertEqual(p.returncode, 0, p.stderr[-500:])
         self.assertTrue(any(s.startswith("heartbeat ") for s in self._remote_log()))
         self.assertIn("code-scan-facebook.yml", (self.d / "kick.log").read_text())   # checked the other pipeline
+
+    def test_each_batch_checks_private_import_with_only_its_token(self):
+        p, _ = self._run("none", 8)
+        self.assertEqual(p.returncode, 0, p.stderr[-500:])
+        log = (self.d / "kick.log").read_text()
+        self.assertIn("kick 2 repo=ryanvarghismathews/bugbounty tok=[]", log)
+        self.assertNotIn("tok=[faketoken]", log)      # never handed the scanner's own token
+
+    def test_hung_or_failing_import_kick_never_stops_the_loop(self):
+        for mode in ("hang", "fail"):
+            p, took = self._run("find", 8, import_mode=mode)
+            self.assertEqual(p.returncode, 0, (mode, p.stderr[-500:]))
+            self.assertLess(took, 40, mode)
+            self.assertTrue(any(s.startswith("scan ") for s in self._remote_log()), mode)
 
     def _remote_change(self, content):
         other = self.d / "other"

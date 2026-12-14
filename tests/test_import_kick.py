@@ -117,7 +117,7 @@ class Script(unittest.TestCase):
         FakeGH.runs, FakeGH.dispatches = [], []
         FakeGH.dispatch_code, FakeGH.runs_code = 204, 200
 
-    def go(self, *args, run_id="999"):
+    def go(self, *args, run_id="999", **extra):
         with tempfile.TemporaryDirectory() as d:
             out = Path(d) / "out"
             out.write_text("")
@@ -125,6 +125,9 @@ class Script(unittest.TestCase):
                        GITHUB_TOKEN="tok", GITHUB_REPOSITORY="o/priv", GITHUB_RUN_ID=run_id,
                        GITHUB_REF_NAME="main", GITHUB_OUTPUT=str(out))
             env.pop("GH_TOKEN", None)
+            env.pop("IMPORT_REPO", None)
+            env.pop("IMPORT_REF", None)
+            env.update(extra)
             p = subprocess.run([sys.executable, "scanner/import_kick.py", *args], cwd=ROOT, env=env,
                                capture_output=True, text=True, timeout=60)
             return p, out.read_text()
@@ -185,6 +188,102 @@ class Script(unittest.TestCase):
         for args in ((), ("gate",), ("gate", "x"), ("nope", "4")):
             p, out = self.go(*args)
             self.assertEqual(p.returncode, 0, args)
+
+
+    # --- started from the public scan repo with the optional IMPORT_KICK_TOKEN ---
+    def test_cross_repo_kick_targets_private_main(self):
+        FakeGH.runs = [self._now_run(3 * 60)]
+        p, out = self.go("kick", "2", GITHUB_REPOSITORY="o/pub", GITHUB_REF_NAME="feature",
+                         IMPORT_REPO="o/priv", GITHUB_TOKEN="pat")
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("kicked=true", out)
+        path, body, auth = FakeGH.dispatches[0]
+        self.assertEqual(path, "/repos/o/priv/actions/workflows/import-drops.yml/dispatches")
+        self.assertEqual(body["ref"], "main")          # the private repo's branch, not the scanner's
+        self.assertEqual(auth, "Bearer pat")
+
+    def test_cross_repo_ref_override(self):
+        FakeGH.runs = [self._now_run(3 * 60)]
+        self.go("kick", "2", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv", IMPORT_REF="dev")
+        self.assertEqual(FakeGH.dispatches[0][1]["ref"], "dev")
+
+    def test_cross_repo_fresh_import_no_kick(self):
+        FakeGH.runs = [self._now_run(50)]
+        p, out = self.go("kick", "2", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv")
+        self.assertIn("kicked=false", out)
+        self.assertEqual(FakeGH.dispatches, [])
+
+    def test_cross_repo_busy_import_no_kick(self):
+        FakeGH.runs = [self._now_run(300, "queued")]
+        p, out = self.go("kick", "2", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv")
+        self.assertEqual(FakeGH.dispatches, [])
+
+    def test_cross_repo_counts_a_run_with_our_run_id(self):
+        # a private run that happens to share our public run id must still count
+        FakeGH.runs = [self._now_run(10, rid=999)]
+        p, out = self.go("kick", "2", run_id="999", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv")
+        self.assertIn("kicked=false", out)
+
+    def test_no_secret_skips_quietly(self):
+        # an unset secret reaches the step as an empty string
+        FakeGH.runs = [self._now_run(9 * 60)]
+        p, out = self.go("kick", "2", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv", GITHUB_TOKEN="")
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("kicked=false", out)
+        self.assertIn("no token", p.stdout + p.stderr)
+        self.assertEqual(FakeGH.dispatches, [])
+
+    def test_bad_import_repo_skips(self):
+        FakeGH.runs = [self._now_run(9 * 60)]
+        for bad in ("priv", "a/b/c", "o /priv"):
+            p, out = self.go("kick", "2", GITHUB_REPOSITORY="o/pub", IMPORT_REPO=bad)
+            self.assertEqual(p.returncode, 0, bad)
+            self.assertIn("kicked=false", out, bad)
+        self.assertEqual(FakeGH.dispatches, [])
+
+    def test_token_without_access_stays_green(self):
+        FakeGH.runs_code = 404           # fine-grained token not granted on the private repo
+        p, out = self.go("kick", "2", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv")
+        self.assertEqual(p.returncode, 0)
+        self.assertEqual(FakeGH.dispatches, [])
+
+    def test_wrong_scope_dispatch_stays_green(self):
+        FakeGH.runs = [self._now_run(9 * 60)]
+        FakeGH.dispatch_code = 403       # token can read but not start runs
+        p, out = self.go("kick", "2", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv")
+        self.assertEqual(p.returncode, 0)
+        self.assertIn("kicked=false", out)
+
+    def test_same_repo_unchanged_with_import_repo_equal(self):
+        FakeGH.runs = [self._now_run(9 * 60)]
+        p, out = self.go("kick", "4", IMPORT_REPO="o/priv", GITHUB_REF_NAME="main")
+        self.assertEqual(FakeGH.dispatches[0][0], "/repos/o/priv/actions/workflows/import-drops.yml/dispatches")
+
+
+class PublicWiring(unittest.TestCase):
+    """Each scan loop starts the private import with the optional secret, scoped to that one call."""
+
+    def test_scan_loops_kick_private_import(self):
+        wfs = [ROOT / ".github/workflows/code-scan.yml", ROOT / ".github/workflows/code-scan-facebook.yml"]
+        if not all(f.exists() for f in wfs):
+            self.skipTest("not the public repo")
+        import yaml
+        for f in wfs:
+            w = yaml.safe_load(f.read_text())
+            steps = w["jobs"][next(iter(w["jobs"]))]["steps"]
+            loop = next(x for x in steps if x.get("id") == "loop")
+            lines = [l.strip() for l in loop["run"].splitlines() if "import_kick.py" in l]
+            self.assertEqual(len(lines), 1, f.name)
+            ln = lines[0]
+            self.assertTrue(ln.startswith('GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}"'), f.name)
+            self.assertIn('IMPORT_REPO="ryanvarghismathews/bugbounty"', ln)
+            self.assertIn("kick 2", ln)
+            self.assertTrue(ln.endswith("|| true"), f.name)
+            self.assertIn("timeout 90", ln)
+            # the secret never sits in the step or job env, where scan.py would see it
+            self.assertNotIn("IMPORT_KICK_TOKEN", str(loop.get("env", {})))
+            self.assertNotIn("IMPORT_KICK_TOKEN", str(w["jobs"][next(iter(w["jobs"]))].get("env", {})))
+            self.assertNotIn("IMPORT_KICK_TOKEN", str(w.get("env", {})))
 
 
 class Workflows(unittest.TestCase):
