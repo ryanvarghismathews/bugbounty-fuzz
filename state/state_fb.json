@@ -387,7 +387,9 @@
     "facebookresearch/AdvancedIF",
     "facebookresearch/AlignedMultiObjectiveOptimization",
     "facebookresearch/AnalyticTextXR",
-    "facebookresearch/AnimalAvatar"
+    "facebookresearch/AnimalAvatar",
+    "facebookresearch/AnimatedDrawings",
+    "facebookresearch/Aria_data_tools"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -777,7 +779,9 @@
     "facebookresearch/AdvancedIF",
     "facebookresearch/AlignedMultiObjectiveOptimization",
     "facebookresearch/AnalyticTextXR",
-    "facebookresearch/AnimalAvatar"
+    "facebookresearch/AnimalAvatar",
+    "facebookresearch/AnimatedDrawings",
+    "facebookresearch/Aria_data_tools"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -830,6 +834,8 @@
     "facebookresearch/AmbiGUI": "36625125c690573257b807c2a1028812a9a8d13d",
     "facebookresearch/AnalyticTextXR": "9bea87cf58c0b23775533035fc1df0f44eeb57d4",
     "facebookresearch/AnimalAvatar": "a28e90567f263280473628f03c93aefa8a0c70b4",
+    "facebookresearch/AnimatedDrawings": "b859684857519c7424da51a0b0862fbd1fd258f4",
+    "facebookresearch/Aria_data_tools": "4d89df8dc552565341c05b89fa9dff8dd04e5912",
     "facebookresearch/ArtRL": "0d03495f87b1facfdc82f7b01ef7b69ee3df88a2",
     "facebookresearch/AudioDec": "e451e62580a66fe74426db51d92a6d0d468b70b3",
     "facebookresearch/AugLy": "51a6e6f7913d6ee759b9aa326a326f9e730516bf",
@@ -1215,7 +1221,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 2,
-    "time": "2026-12-14T10:43:25+00:00",
+    "time": "2026-12-14T10:57:25+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1570,7 +1576,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T07:48:39Z",
-  "last_run": "2026-12-14T10:43:25.744464+00:00",
+  "last_run": "2026-12-14T10:57:25.063855+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3155,6 +3161,7 @@
     "npm:webpack-merge": true,
     "npm:workbox-webpack-plugin": true,
     "npm:yarn": true,
+    "npm:yarn-audit-fix": true,
     "pypi:absl-py": true,
     "pypi:accelerate": true,
     "pypi:addict": true,
@@ -8479,6 +8486,82 @@
         "setup-python",
         "v5",
         22
+      ]
+    ],
+    "facebookresearch/AnimatedDrawings/.github/workflows/python-package.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        15
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        18
+      ]
+    ],
+    "facebookresearch/Aria_data_tools/.github/workflows/build-and-test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        19
+      ]
+    ],
+    "facebookresearch/Aria_data_tools/.github/workflows/build-and-test_projects.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        19
+      ]
+    ],
+    "facebookresearch/Aria_data_tools/.github/workflows/build-wheel-and-deploy.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        30
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v2",
+        44
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v3",
+        56
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "v1.4.2",
+        67
+      ]
+    ],
+    "facebookresearch/Aria_data_tools/.github/workflows/publish-website.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        18
+      ],
+      [
+        "JamesIves",
+        "github-pages-deploy-action",
+        "releases/v3",
+        32
       ]
     ],
     "facebookresearch/ArtRL/.github/workflows/lint.yaml": [
