@@ -343,10 +343,6 @@
     "facebookresearch/Qinco",
     "facebookresearch/SecAlign",
     "facebookresearch/fairchem",
-    "facebookresearch/project_superdex",
-    "facebookresearch/atlas-lean",
-    "facebookresearch/spdl",
-    "facebookresearch/ArtRL",
     "facebookresearch/hace",
     "facebookresearch/SteepGS",
     "facebookresearch/UnSAMFlow",
@@ -399,7 +395,9 @@
     "facebookresearch/BigOBench",
     "facebookresearch/BinauralSDM",
     "facebookresearch/BioSkin",
-    "facebookresearch/Brittlebench"
+    "facebookresearch/Brittlebench",
+    "facebookresearch/project_superdex",
+    "facebookresearch/atlas-lean"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -981,7 +979,7 @@
     "facebookresearch/approval-decisions-replay": "3448b39cc155aa5bcd27ed3e29ea3f866d0ad06b",
     "facebookresearch/assemblyhands-toolkit": "8d4b7f1bce3f99874514199aae7504f78ebf3517",
     "facebookresearch/atlas": "3b226998271ba1589ce0f6e001426461c769c5e8",
-    "facebookresearch/atlas-lean": "2921d1ae59af668cab4b330ef1a033ca0f8ff16f",
+    "facebookresearch/atlas-lean": "b71c2dc14f21fe62afc70d4f96a0ad96b900229a",
     "facebookresearch/audiobox-aesthetics": "2618e9d451b456e9328b39495b5e6234678aa550",
     "facebookresearch/audiocraft": "896ec7c47f5e5d1e5aa1e4b260c4405328bf009d",
     "facebookresearch/audioseal": "2776985b67a47866b5f40d0c47c831cae9f9eadb",
@@ -1245,13 +1243,13 @@
       "groq3",
       "cloudflare"
     ],
-    "errors": 0,
+    "errors": 1,
     "pool": "code-scan-fb",
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
-    "semgrep_pack_failures": 0,
-    "semgrep_runs": 2,
-    "time": "2026-12-14T12:21:44+00:00",
+    "semgrep_pack_failures": 1,
+    "semgrep_runs": 1,
+    "time": "2026-12-14T12:51:38+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1271,7 +1269,8 @@
     "facebookresearch/DIMCIM",
     "facebookresearch/DepthLM_Official",
     "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs",
-    "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation"
+    "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation",
+    "facebookresearch/PSSL"
   ],
   "issued": {
     "00e20f7abc2ac904": "reports/2026-12-13/F50_mmf_py.unsafe-deserialization_00e20f",
@@ -1605,8 +1604,8 @@
     "ff3be41b1be36cbe": "reports/2026-12-13/F22_map-anything_py.unsafe-deserialization_ff3be4",
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
-  "last_push_seen": "2026-12-14T07:48:39Z",
-  "last_run": "2026-12-14T12:21:44.812149+00:00",
+  "last_push_seen": "2026-12-14T12:21:51Z",
+  "last_run": "2026-12-14T12:51:38.846514+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -4734,7 +4733,7 @@
     "facebookresearch/ACT": "2026-12-07T13:15:50Z",
     "facebookresearch/ATEK": "2026-11-08T13:15:53Z",
     "facebookresearch/AmbiGUI": "2026-10-23T16:40:06Z",
-    "facebookresearch/ArtRL": "2026-12-14T06:09:10Z",
+    "facebookresearch/ArtRL": "2026-12-14T11:55:18Z",
     "facebookresearch/AugLy": "2026-12-09T01:38:37Z",
     "facebookresearch/AutoPartGen": "2026-06-28T17:19:20Z",
     "facebookresearch/CASAL": "2026-07-02T14:01:44Z",
@@ -4828,7 +4827,7 @@
     "facebookresearch/any4": "2026-07-02T06:54:45Z",
     "facebookresearch/approval-decisions-replay": "2026-12-05T00:43:28Z",
     "facebookresearch/atlas": "2026-12-08T17:21:53Z",
-    "facebookresearch/atlas-lean": "2026-12-14T07:48:39Z",
+    "facebookresearch/atlas-lean": "2026-12-14T12:21:51Z",
     "facebookresearch/audioseal": "2026-12-11T15:48:26Z",
     "facebookresearch/autoformbench": "2026-11-15T05:30:27Z",
     "facebookresearch/balance": "2026-12-06T03:52:13Z",
@@ -4928,7 +4927,7 @@
     "facebookresearch/pippo": "2026-07-02T11:17:08Z",
     "facebookresearch/pixio": "2026-08-21T18:53:31Z",
     "facebookresearch/prism": "2026-12-02T18:08:27Z",
-    "facebookresearch/project_superdex": "2026-12-14T07:35:36Z",
+    "facebookresearch/project_superdex": "2026-12-14T12:19:22Z",
     "facebookresearch/projectaria-plugins": "2026-12-10T22:51:22Z",
     "facebookresearch/projectaria_eyetracking": "2026-11-06T15:46:03Z",
     "facebookresearch/projectaria_gen2_pilot_dataset": "2026-12-02T03:18:38Z",
@@ -4964,7 +4963,7 @@
     "facebookresearch/sixthview_benchmark": "2026-12-11T05:16:08Z",
     "facebookresearch/sol": "2026-08-09T17:45:14Z",
     "facebookresearch/sparse-delta-memory": "2026-12-02T22:11:56Z",
-    "facebookresearch/spdl": "2026-12-14T04:12:13Z",
+    "facebookresearch/spdl": "2026-12-14T11:53:00Z",
     "facebookresearch/sphere-encoder": "2026-12-04T16:15:35Z",
     "facebookresearch/spider": "2026-11-21T02:31:34Z",
     "facebookresearch/spidr": "2026-12-06T21:08:45Z",
@@ -5683,6 +5682,7 @@
     "facebookresearch/atlas-lean/.github/workflows/graph-sync.yml": "78d9ecefade8c8dc18fd73f2525c8b22f7098b78",
     "facebookresearch/atlas-lean/.github/workflows/public-references.yml": "a2c6c1f184a193bb11a3ba65fde19a88c0728cad",
     "facebookresearch/atlas-lean/.github/workflows/source-diagnostics.yml": "c019f6556c24a0c7745dd6ab83b16450a65b9067",
+    "facebookresearch/atlas-lean/.github/workflows/website.yml": "9627e3e83056672c7d10758bc72553c5518071b6",
     "facebookresearch/atlas/.github/workflows/black.yml": "31a10d35da23d705af6ba60b94095c19908c0cb2",
     "facebookresearch/audioseal/.github/workflows/lint_and_test.yaml": "19a5369b44d5a3827b5d6d7e3256437e00aab531",
     "facebookresearch/autoformbench/.github/workflows/ci.yml": "02ddc8b72763aeee3a671e5f1aa27abf18c4d3c5",
@@ -10934,6 +10934,32 @@
         "checkout",
         "3d3c42e5aac5ba805825da76410c181273ba90b1",
         22
+      ]
+    ],
+    "facebookresearch/atlas-lean/.github/workflows/website.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        123
+      ],
+      [
+        "actions",
+        "upload-pages-artifact",
+        "fc324d3547104276b827a68afc52ff2a11cc49c9",
+        245
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "cf430e030ddbb5b0abf93d22962f4752f3646cd9",
+        251
+      ],
+      [
+        "actions",
+        "deploy-pages",
+        "cd2ce8fcbc39b97be8ca5fce6e763baed58fa128",
+        277
       ]
     ],
     "facebookresearch/atlas/.github/workflows/black.yml": [
