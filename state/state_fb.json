@@ -621,7 +621,12 @@
     "facebookresearch/data2vec_vision",
     "facebookresearch/data_decomposition",
     "facebookresearch/dcd",
-    "facebookresearch/deactivation_emotional_state"
+    "facebookresearch/deactivation_emotional_state",
+    "facebookresearch/deepmeg-recurrent-encoder",
+    "facebookresearch/deit",
+    "facebookresearch/demucs",
+    "facebookresearch/detr",
+    "facebookresearch/dietgpu"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1240,7 +1245,12 @@
     "facebookresearch/data2vec_vision",
     "facebookresearch/data_decomposition",
     "facebookresearch/dcd",
-    "facebookresearch/deactivation_emotional_state"
+    "facebookresearch/deactivation_emotional_state",
+    "facebookresearch/deepmeg-recurrent-encoder",
+    "facebookresearch/deit",
+    "facebookresearch/demucs",
+    "facebookresearch/detr",
+    "facebookresearch/dietgpu"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1675,9 +1685,14 @@
     "facebookresearch/deactivation_emotional_state": "fb615808af2baca16810f5f74ba538440e36d468",
     "facebookresearch/decrypto": "d79f6c266e50be6ff077cf91be030c1e3828a330",
     "facebookresearch/deepconf": "675529d172ef6d240aa1f21cb60940d427cc1ea6",
+    "facebookresearch/deepmeg-recurrent-encoder": "8390e3423d0a69e0ac38482c90314adccb234a5f",
+    "facebookresearch/deit": "7e160fe43f0252d17191b71cbb5826254114ea5b",
+    "facebookresearch/demucs": "e976d93ecc3865e5757426930257e200846a520a",
     "facebookresearch/denoised_mdp": "bc68709750e5a3ea375077f0da6d569bc2217665",
     "facebookresearch/detectron2": "120de07ce38535a4ad7de8b0d88112a6d4f693c5",
+    "facebookresearch/detr": "29901c51d7fe8712168b8d0d64351170bc0f83e0",
     "facebookresearch/dexwm": "74ccc30a3f390d49445b63ec6f7469805d5bd954",
+    "facebookresearch/dietgpu": "a4d70a14066d2c3e5fe1849b3723e4cd423eee7e",
     "facebookresearch/difFOCI": "7bf060235890c601c09ffa886922835be99fd4c8",
     "facebookresearch/digit-design": "de292229d43eed1deba58b856b2fe1ee04097631",
     "facebookresearch/digit360": "b78b6b9181a11bc3699da995c5085968b9d75cb7",
@@ -1913,7 +1928,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T23:28:48+00:00",
+    "time": "2026-12-14T23:32:46+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2275,7 +2290,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T23:28:48.649422+00:00",
+  "last_run": "2026-12-14T23:32:46.187445+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -4253,6 +4268,7 @@
     "pypi:detect-installer": true,
     "pypi:detectron2": true,
     "pypi:diff-diff": true,
+    "pypi:diffq": true,
     "pypi:diffusers": true,
     "pypi:dill": true,
     "pypi:dirhash": true,
@@ -4610,6 +4626,7 @@
     "pypi:kstar-planner": true,
     "pypi:kubernetes": true,
     "pypi:laion-clap": true,
+    "pypi:lameenc": true,
     "pypi:langchain": true,
     "pypi:langchain-community": true,
     "pypi:langchain-core": true,
@@ -4768,6 +4785,7 @@
     "pypi:munch": true,
     "pypi:munkres": true,
     "pypi:murmurhash": true,
+    "pypi:museval": true,
     "pypi:mypy": true,
     "pypi:mypy-extensions": true,
     "pypi:mypy-protobuf": true,
@@ -4930,6 +4948,7 @@
     "pypi:opentelemetry-semantic-conventions": true,
     "pypi:opentelemetry-semantic-conventions-ai": true,
     "pypi:opentelemetry-util-http": true,
+    "pypi:openunmix": true,
     "pypi:opt-einsum": true,
     "pypi:optax": true,
     "pypi:optimum": true,
@@ -14121,6 +14140,46 @@
         "setup-python",
         "v5",
         22
+      ]
+    ],
+    "facebookresearch/demucs/.github/workflows/linter.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        14
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        15
+      ],
+      [
+        "actions",
+        "cache",
+        "v2",
+        18
+      ]
+    ],
+    "facebookresearch/demucs/.github/workflows/tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        14
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        15
+      ],
+      [
+        "actions",
+        "cache",
+        "v2",
+        18
       ]
     ],
     "facebookresearch/detectron2/.github/workflows/check-template.yml": [
