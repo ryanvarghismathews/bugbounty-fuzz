@@ -354,7 +354,11 @@
     "facebookresearch/WavFlow",
     "facebookresearch/aira-dojo",
     "facebookresearch/assemblyhands-toolkit",
-    "facebookresearch/baspacho"
+    "facebookresearch/baspacho",
+    "facebookresearch/clutrr",
+    "facebookresearch/collaborative-reasoner",
+    "facebookresearch/dexwm",
+    "facebookresearch/diht"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -711,7 +715,11 @@
     "facebookresearch/WavFlow",
     "facebookresearch/aira-dojo",
     "facebookresearch/assemblyhands-toolkit",
-    "facebookresearch/baspacho"
+    "facebookresearch/baspacho",
+    "facebookresearch/clutrr",
+    "facebookresearch/collaborative-reasoner",
+    "facebookresearch/dexwm",
+    "facebookresearch/diht"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -888,9 +896,11 @@
     "facebookresearch/capi": "98b4fa17ee8eec8810c17022df9a27a44845368b",
     "facebookresearch/cdeets": "a3a7bed9d3c296ecb3444b650d57ae4c2836df2d",
     "facebookresearch/clusterscope": "f587f6bd06f0366649d78eead66e3d140fbdb948",
+    "facebookresearch/clutrr": "d045fae289d3746503677ceed7631c999202501e",
     "facebookresearch/co-tracker": "82e02e8029753ad4ef13cf06be7f4fc5facdda4d",
     "facebookresearch/co3d": "eb51d7583c56ff23dc918d9deafee50f4d8178c3",
     "facebookresearch/coconut": "27273cb8cca4bb763c041a63b036d0c3b7cbbb48",
+    "facebookresearch/collaborative-reasoner": "bd18e0f5b149f250830f459d7fa7a42a2b8e2c22",
     "facebookresearch/compression_bench": "ed0eedad49d4bcbad4c82687f61338695e9a803e",
     "facebookresearch/compute-optimal-tokenization": "9dbb4dfa0bc9a24f3eaa1d09bbeb565c788ed8e4",
     "facebookresearch/content-seal": "b93b1a44dea8b32a88e22672d96072a2e0c72bae",
@@ -904,10 +914,12 @@
     "facebookresearch/deepconf": "675529d172ef6d240aa1f21cb60940d427cc1ea6",
     "facebookresearch/denoised_mdp": "bc68709750e5a3ea375077f0da6d569bc2217665",
     "facebookresearch/detectron2": "120de07ce38535a4ad7de8b0d88112a6d4f693c5",
+    "facebookresearch/dexwm": "74ccc30a3f390d49445b63ec6f7469805d5bd954",
     "facebookresearch/difFOCI": "7bf060235890c601c09ffa886922835be99fd4c8",
     "facebookresearch/digit-design": "de292229d43eed1deba58b856b2fe1ee04097631",
     "facebookresearch/digit360": "b78b6b9181a11bc3699da995c5085968b9d75cb7",
     "facebookresearch/digiworld": "2c1e0d5e63307c34ed3615106320a6fc107b3e0b",
+    "facebookresearch/diht": "b32654f3a38e0cd093e2e5ba1f1946a50529f79d",
     "facebookresearch/dinov2": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
     "facebookresearch/dinov3": "6876159a11b4df116f30f667f8c9888617df0751",
     "facebookresearch/diplomacy_cicero": "e85afeddb34f5b7c1ea0827203b425a0f7e68ead",
@@ -1113,7 +1125,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T08:10:45+00:00",
+    "time": "2026-12-14T08:21:57+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1468,7 +1480,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T07:48:39Z",
-  "last_run": "2026-12-14T08:10:45.898046+00:00",
+  "last_run": "2026-12-14T08:21:57.138668+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3148,6 +3160,7 @@
     "pypi:braceexpand": true,
     "pypi:braindecode": true,
     "pypi:breathe": true,
+    "pypi:brotli": true,
     "pypi:brotlipy": true,
     "pypi:browsergym": true,
     "pypi:browsergym-core": true,
@@ -3353,6 +3366,7 @@
     "pypi:flagembedding": true,
     "pypi:flake8": true,
     "pypi:flake8-annotations": true,
+    "pypi:flake8-bugbear": true,
     "pypi:flake8-copyright": true,
     "pypi:flake8-docstrings": true,
     "pypi:flake8-mypy": true,
@@ -3452,6 +3466,7 @@
     "pypi:hf": true,
     "pypi:hf-transfer": true,
     "pypi:hf-xet": true,
+    "pypi:hidapi": true,
     "pypi:holidays": true,
     "pypi:hpack": true,
     "pypi:html5lib": true,
@@ -3494,6 +3509,7 @@
     "pypi:importlib-resources": true,
     "pypi:imutils": true,
     "pypi:indic-nlp-library": true,
+    "pypi:inflate64": true,
     "pypi:inflect": true,
     "pypi:iniconfig": true,
     "pypi:inputimeout": true,
@@ -3531,6 +3547,7 @@
     "pypi:json-repair": true,
     "pypi:json-strong-typing": true,
     "pypi:json5": true,
+    "pypi:jsonargparse": true,
     "pypi:jsonlines": true,
     "pypi:jsonpickle": true,
     "pypi:jsonpointer": true,
@@ -3700,6 +3717,7 @@
     "pypi:multidict": true,
     "pypi:multimethod": true,
     "pypi:multiprocess": true,
+    "pypi:multivolumefile": true,
     "pypi:munch": true,
     "pypi:munkres": true,
     "pypi:murmurhash": true,
@@ -3707,6 +3725,7 @@
     "pypi:mypy-extensions": true,
     "pypi:mypy-protobuf": true,
     "pypi:myst-parser": true,
+    "pypi:names": true,
     "pypi:natsort": true,
     "pypi:natten": true,
     "pypi:nbclient": true,
@@ -3958,6 +3977,7 @@
     "pypi:pyasn1": true,
     "pypi:pyasn1-modules": true,
     "pypi:pybase64": true,
+    "pypi:pybcj": true,
     "pypi:pybids": true,
     "pypi:pybind11": true,
     "pypi:pybullet": true,
@@ -3995,6 +4015,7 @@
     "pypi:pygobject": true,
     "pypi:pygraphviz": true,
     "pypi:pygtrie": true,
+    "pypi:pyinflect": true,
     "pypi:pyinstrument": true,
     "pypi:pyiqa": true,
     "pypi:pyjson5": true,
@@ -4029,6 +4050,7 @@
     "pypi:pypdf": true,
     "pypi:pyperclip": true,
     "pypi:pyphen": true,
+    "pypi:pyppmd": true,
     "pypi:pyquaternion": true,
     "pypi:pyramid": true,
     "pypi:pyramid-mailer": true,
@@ -4153,6 +4175,7 @@
     "pypi:ridgeplot": true,
     "pypi:rignore": true,
     "pypi:rliable": true,
+    "pypi:robosuite-models": true,
     "pypi:robotmq": true,
     "pypi:roma": true,
     "pypi:rootutils": true,
@@ -4328,6 +4351,7 @@
     "pypi:textdescriptives": true,
     "pypi:textdistance": true,
     "pypi:textstat": true,
+    "pypi:texttable": true,
     "pypi:tf-keras": true,
     "pypi:thai-segmenter": true,
     "pypi:thinc": true,
@@ -4378,6 +4402,7 @@
     "pypi:torchmetrics": true,
     "pypi:torchmonarch": true,
     "pypi:torchode": true,
+    "pypi:torchprofile": true,
     "pypi:torchrec-nightly": true,
     "pypi:torchrl": true,
     "pypi:torchsde": true,
@@ -11526,6 +11551,32 @@
         "setup-node",
         "v4",
         167
+      ]
+    ],
+    "facebookresearch/diht/.github/workflows/build_and_test.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        7
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        8
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        24
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v3",
+        25
       ]
     ],
     "facebookresearch/dinov2/.github/workflows/lint.yaml": [
