@@ -507,7 +507,12 @@
     "facebookresearch/PAHF",
     "facebookresearch/PUG",
     "facebookresearch/Paraspax",
-    "facebookresearch/ParlAI"
+    "facebookresearch/ParlAI",
+    "facebookresearch/PerSRec",
+    "facebookresearch/Pitfalls-of-Memorization",
+    "facebookresearch/PlatoNeRF",
+    "facebookresearch/PointInfinity",
+    "facebookresearch/PoseDiffusion"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1014,7 +1019,12 @@
     "facebookresearch/PAHF",
     "facebookresearch/PUG",
     "facebookresearch/Paraspax",
-    "facebookresearch/ParlAI"
+    "facebookresearch/ParlAI",
+    "facebookresearch/PerSRec",
+    "facebookresearch/Pitfalls-of-Memorization",
+    "facebookresearch/PlatoNeRF",
+    "facebookresearch/PointInfinity",
+    "facebookresearch/PoseDiffusion"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1256,7 +1266,12 @@
     "facebookresearch/ParetoQ": "7b36b8de958aada6508e620c8dc544e6ed6c39b4",
     "facebookresearch/ParlAI": "a29567f7ce76992fd1f03c51ba9e3b155a37ea51",
     "facebookresearch/Pearl": "4234b1bca3e30d8b1e032878412535765e10c423",
+    "facebookresearch/PerSRec": "7525e6bb19119e0f520dde418bcb15243918e85b",
     "facebookresearch/PhysicsLM4": "75806965208c55e9f7f2e2363d3793d2da75d2e4",
+    "facebookresearch/Pitfalls-of-Memorization": "7563beef1f2672b665b6bc96bf43639165e73987",
+    "facebookresearch/PlatoNeRF": "7ae6635ef04b8dcb6deadaeef834d7b3999624b4",
+    "facebookresearch/PointInfinity": "47aa8385895e96392ee853679da9bb3b178106d5",
+    "facebookresearch/PoseDiffusion": "b138198e2891a0f1a1c3435614b9490adb7fd4d6",
     "facebookresearch/PrivacyGuard": "dd4920a744405fe0baf6a3d90e83812020c20891",
     "facebookresearch/Private-ID": "c011848291f0799de4adbd28a32af4b1fcb442fe",
     "facebookresearch/ProgramBench": "895f65916bc5ba34a915d36da321fde0301125ad",
@@ -1572,7 +1587,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T20:42:38+00:00",
+    "time": "2026-12-14T20:46:10+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1933,7 +1948,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T20:42:38.392819+00:00",
+  "last_run": "2026-12-14T20:46:10.401212+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3790,6 +3805,7 @@
     "pypi:conda-pack": true,
     "pypi:confection": true,
     "pypi:config": true,
+    "pypi:configargparse": true,
     "pypi:configue": true,
     "pypi:contextlib2": true,
     "pypi:contourpy": true,
