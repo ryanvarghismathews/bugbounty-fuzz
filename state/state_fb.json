@@ -631,7 +631,12 @@
     "facebookresearch/diffh2o",
     "facebookresearch/digit-plexus",
     "facebookresearch/dino",
-    "facebookresearch/distseal"
+    "facebookresearch/distseal",
+    "facebookresearch/dllm_post_training",
+    "facebookresearch/dmae_st",
+    "facebookresearch/doc-storygen-v2",
+    "facebookresearch/dp_rdm",
+    "facebookresearch/dpcap"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1260,7 +1265,12 @@
     "facebookresearch/diffh2o",
     "facebookresearch/digit-plexus",
     "facebookresearch/dino",
-    "facebookresearch/distseal"
+    "facebookresearch/distseal",
+    "facebookresearch/dllm_post_training",
+    "facebookresearch/dmae_st",
+    "facebookresearch/doc-storygen-v2",
+    "facebookresearch/dp_rdm",
+    "facebookresearch/dpcap"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1716,7 +1726,12 @@
     "facebookresearch/dinov3": "6876159a11b4df116f30f667f8c9888617df0751",
     "facebookresearch/diplomacy_cicero": "e85afeddb34f5b7c1ea0827203b425a0f7e68ead",
     "facebookresearch/distseal": "d0a71cd272bb29e3b49cdc965bbaf4d24f2684ac",
+    "facebookresearch/dllm_post_training": "02efa4be7a88ef59c2a6aff87e8265b60fc4d97e",
     "facebookresearch/dlrm": "9bc1bc3602aea22afad3206910cec50f2dbe7364",
+    "facebookresearch/dmae_st": "b840c902d00aadc7f4b298d6e1dcdc7d3757f7b1",
+    "facebookresearch/doc-storygen-v2": "d092b42686bfc29ef2d610d5563e822ebf9d1451",
+    "facebookresearch/dp_rdm": "e31bc0c9c5ec966b8aeb7cacdeab8763591e6b6c",
+    "facebookresearch/dpcap": "31c8a87c794d4e86e6417bd6f3e08cf91e401971",
     "facebookresearch/dpr-scale": "97dfd8725b0a0e3290f94c31bb32de94497eb5f6",
     "facebookresearch/drzero": "98c4a6dd2495e85d8b4d947ab4c030e540c922c5",
     "facebookresearch/dynamic-shells": "acabe0dfc0fa964b46b2edbb635f3012a7e2d416",
@@ -1943,7 +1958,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T23:39:35+00:00",
+    "time": "2026-12-14T23:45:09+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2305,7 +2320,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T23:39:35.363997+00:00",
+  "last_run": "2026-12-14T23:45:09.648093+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -5325,6 +5340,7 @@
     "pypi:robosuite-models": true,
     "pypi:robotmq": true,
     "pypi:roma": true,
+    "pypi:roman": true,
     "pypi:rootutils": true,
     "pypi:rospkg": true,
     "pypi:rouge": true,
