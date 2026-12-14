@@ -586,7 +586,12 @@
     "facebookresearch/advprompter",
     "facebookresearch/agent2sim",
     "facebookresearch/ai-agent-privacy",
-    "facebookresearch/ai4code-cryptanalysis"
+    "facebookresearch/ai4code-cryptanalysis",
+    "facebookresearch/algebraic-combinatorics",
+    "facebookresearch/allrap",
+    "facebookresearch/amortized-optimization-tutorial",
+    "facebookresearch/any4",
+    "facebookresearch/ar-reading-dataset"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1170,7 +1175,12 @@
     "facebookresearch/advprompter",
     "facebookresearch/agent2sim",
     "facebookresearch/ai-agent-privacy",
-    "facebookresearch/ai4code-cryptanalysis"
+    "facebookresearch/ai4code-cryptanalysis",
+    "facebookresearch/algebraic-combinatorics",
+    "facebookresearch/allrap",
+    "facebookresearch/amortized-optimization-tutorial",
+    "facebookresearch/any4",
+    "facebookresearch/ar-reading-dataset"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1526,10 +1536,15 @@
     "facebookresearch/ai4code-cryptanalysis": "e42f940e162bc47b8d4eaa51e65258d7e447755a",
     "facebookresearch/aira-dojo": "c795d8649d30b77fa9b8c011b978bba7127507ad",
     "facebookresearch/airs-bench": "18e4f1d501069cf7d7e2740d81c2ca748c56a6a1",
+    "facebookresearch/algebraic-combinatorics": "b6022318e986a0c20764569208ba8ebbe1c04dbf",
     "facebookresearch/algonauts-2025": "8de2dbeae79a5a5ec5a2a78d51d692464de1dead",
     "facebookresearch/all-atom-diffusion-transformer": "b9ce505f170597a7c8ca50d13ce8e15df21cf8c9",
+    "facebookresearch/allrap": "e70e69ccd745c96f2ad0fa3342c57cef8df2d435",
     "facebookresearch/ambient-authority-replay": "0ba9a2e0e7f68653dd4d72940241baf6b7a2a533",
+    "facebookresearch/amortized-optimization-tutorial": "d276ccda73cd261295eb78da4449052bd03849db",
+    "facebookresearch/any4": "02a6011279bf691844e245917b18244040b4ead2",
     "facebookresearch/approval-decisions-replay": "3448b39cc155aa5bcd27ed3e29ea3f866d0ad06b",
+    "facebookresearch/ar-reading-dataset": "b599f8be9ea195354c2434ed48d4a76ea91338f5",
     "facebookresearch/assemblyhands-toolkit": "8d4b7f1bce3f99874514199aae7504f78ebf3517",
     "facebookresearch/atlas": "3b226998271ba1589ce0f6e001426461c769c5e8",
     "facebookresearch/atlas-lean": "1fb2ffe286cb915817ea46409f932ba0bf5258e1",
@@ -1808,7 +1823,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T22:51:39+00:00",
+    "time": "2026-12-14T22:55:48+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2170,7 +2185,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T22:51:39.574281+00:00",
+  "last_run": "2026-12-14T22:55:48.155447+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -12631,6 +12646,32 @@
         "gh-action-pypi-publish",
         "7245906fb61fa33a13554f9d5fb856fe61758086",
         112
+      ]
+    ],
+    "facebookresearch/algebraic-combinatorics/.github/workflows/static.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        33
+      ],
+      [
+        "actions",
+        "configure-pages",
+        "v5",
+        35
+      ],
+      [
+        "actions",
+        "upload-pages-artifact",
+        "v3",
+        37
+      ],
+      [
+        "actions",
+        "deploy-pages",
+        "v5",
+        43
       ]
     ],
     "facebookresearch/ambient-authority-replay/.github/workflows/reader.yml": [
