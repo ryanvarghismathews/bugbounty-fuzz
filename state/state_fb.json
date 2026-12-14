@@ -214,7 +214,11 @@
     "facebookresearch/DepthLM_Official",
     "facebookresearch/InteractiveWorld",
     "facebookresearch/audiobox-aesthetics",
-    "facebookresearch/content-seal"
+    "facebookresearch/content-seal",
+    "facebookresearch/nwm",
+    "facebookresearch/swe-rl",
+    "facebookresearch/EUPE",
+    "facebookresearch/Ego4d"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -431,7 +435,11 @@
     "facebookresearch/DepthLM_Official",
     "facebookresearch/InteractiveWorld",
     "facebookresearch/audiobox-aesthetics",
-    "facebookresearch/content-seal"
+    "facebookresearch/content-seal",
+    "facebookresearch/nwm",
+    "facebookresearch/swe-rl",
+    "facebookresearch/EUPE",
+    "facebookresearch/Ego4d"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -471,7 +479,9 @@
     "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
     "facebookresearch/Detic": "436cda2a2347df60a7c66daca0e8c59f93dc5e79",
     "facebookresearch/DigitalTwinCatalogue": "e22ddecf34cbfd17bb62574476ccec922ca0d05c",
+    "facebookresearch/EUPE": "f6cdf04d82b97009941a27e9bed3ca17ac7e0366",
     "facebookresearch/EdgeTAM": "7711e012a30a2402c4eaab637bdb00a521302c91",
+    "facebookresearch/Ego4d": "4bd10ed40b4f8d8ad26344afc2c8526f7d1dedeb",
     "facebookresearch/EgoBlur": "28133e56a98e11fcce591dcd1d502a45b09d8fab",
     "facebookresearch/ForeSpark": "66077334d562e1f919c1eb7fea7371de5836e173",
     "facebookresearch/Free-Range-Gaussians": "022217ac2bb3ba95a674bed698e8171b4a9211d1",
@@ -593,6 +603,7 @@
     "facebookresearch/neuroai": "830d162108cb1220c4efaedae7d8bab268b3dff9",
     "facebookresearch/nevergrad": "25945f4b5b2bf9e5e9c966104eb06673a59d4798",
     "facebookresearch/nougat": "5a92920d342fb6acf05fc9b594ccb4053dbe8e7a",
+    "facebookresearch/nwm": "3f6cd8e70d6f2d1e2b9684acff510710135f0f41",
     "facebookresearch/nymeria_dataset": "882a325c6d4690482eb2576b772f06d55f398f7a",
     "facebookresearch/ocean": "19b01e4ea4dac0fe44b6e67bf53ca7856fb7d4a8",
     "facebookresearch/omnifacerig": "ca464d03150bc655856b7201c62d867ce0e678f5",
@@ -646,6 +657,7 @@
     "facebookresearch/stereo_crossinjection": "2a3c0eb9a0add8d881c49dbdbb75d2d0e8f6d36e",
     "facebookresearch/surrogate": "399f949cc1543b313aaaf071226abaeadd5beba8",
     "facebookresearch/surround": "d5a630e579996300308054a7c548b77cf55488e6",
+    "facebookresearch/swe-rl": "5aa10d67f1db07ecd3a20483d63fe2d5029ac9c9",
     "facebookresearch/swe-sweep": "3cd65a2d8dd9275da8ec24963aa807ebff9243f2",
     "facebookresearch/telephony-watermark-replay": "dcd89dd8940da787d85a2b60a30e058123a45272",
     "facebookresearch/textseal": "761782e644ff5177a6bc245dbc46263b98b6e740",
@@ -684,7 +696,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T01:26:14+00:00",
+    "time": "2026-12-14T01:37:49+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1035,7 +1047,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-13T22:43:21Z",
-  "last_run": "2026-12-14T01:26:14.519576+00:00",
+  "last_run": "2026-12-14T01:37:49.251053+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -2146,6 +2158,7 @@
     "npm:@babel/preset-typescript": true,
     "npm:@babel/runtime": true,
     "npm:@babel/traverse": true,
+    "npm:@blueprintjs/core": true,
     "npm:@carbon/icons-react": true,
     "npm:@cmfcmf/docusaurus-search-local": true,
     "npm:@commitlint/cli": true,
@@ -2419,6 +2432,7 @@
     "npm:material-ui": true,
     "npm:material-ui-core": true,
     "npm:material-ui-search-bar": true,
+    "npm:mephisto-review-hook": true,
     "npm:micromatch": true,
     "npm:mini-css-extract-plugin": true,
     "npm:minimum-edit-distance": true,
@@ -2503,6 +2517,7 @@
     "npm:react-native-webview": true,
     "npm:react-native-zip-archive": true,
     "npm:react-photo-album": true,
+    "npm:react-player": true,
     "npm:react-pts-canvas": true,
     "npm:react-query": true,
     "npm:react-refresh": true,
@@ -2670,6 +2685,7 @@
     "pypi:cattrs": true,
     "pypi:cbor2": true,
     "pypi:ccimport": true,
+    "pypi:celluloid": true,
     "pypi:certifi": true,
     "pypi:cffi": true,
     "pypi:chardet": true,
@@ -3059,6 +3075,7 @@
     "pypi:mmcv-full": true,
     "pypi:mmengine": true,
     "pypi:mmsegmentation": true,
+    "pypi:mmtrack": true,
     "pypi:mne": true,
     "pypi:mne-bids": true,
     "pypi:modal": true,
@@ -3262,6 +3279,7 @@
     "pypi:prek": true,
     "pypi:prettytable": true,
     "pypi:prime-pydantic-config": true,
+    "pypi:progressbar33": true,
     "pypi:projectaria-client-sdk": true,
     "pypi:projectaria-tools": true,
     "pypi:prometheus-client": true,
@@ -3334,6 +3352,7 @@
     "pypi:pymongo": true,
     "pypi:pymunk": true,
     "pypi:pynput": true,
+    "pypi:pyntcloud": true,
     "pypi:pynvml": true,
     "pypi:pynvvideocodec": true,
     "pypi:pyopengl": true,
@@ -3504,6 +3523,7 @@
     "pypi:spaces": true,
     "pypi:spacy": true,
     "pypi:spconv-cu121": true,
+    "pypi:speechbrain": true,
     "pypi:sphinx": true,
     "pypi:sphinx-autoapi": true,
     "pypi:sphinx-autobuild": true,
