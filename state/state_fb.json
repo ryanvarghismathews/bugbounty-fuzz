@@ -322,7 +322,11 @@
     "facebookresearch/ResponsibleNLP",
     "facebookresearch/ava-256",
     "facebookresearch/cowtracker",
-    "facebookresearch/dacvae"
+    "facebookresearch/dacvae",
+    "facebookresearch/digit360",
+    "facebookresearch/dpr-scale",
+    "facebookresearch/dynamic_stereo",
+    "facebookresearch/ears_dataset"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -647,7 +651,11 @@
     "facebookresearch/ResponsibleNLP",
     "facebookresearch/ava-256",
     "facebookresearch/cowtracker",
-    "facebookresearch/dacvae"
+    "facebookresearch/dacvae",
+    "facebookresearch/digit360",
+    "facebookresearch/dpr-scale",
+    "facebookresearch/dynamic_stereo",
+    "facebookresearch/ears_dataset"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -825,15 +833,19 @@
     "facebookresearch/detectron2": "120de07ce38535a4ad7de8b0d88112a6d4f693c5",
     "facebookresearch/difFOCI": "7bf060235890c601c09ffa886922835be99fd4c8",
     "facebookresearch/digit-design": "de292229d43eed1deba58b856b2fe1ee04097631",
+    "facebookresearch/digit360": "b78b6b9181a11bc3699da995c5085968b9d75cb7",
     "facebookresearch/digiworld": "2c1e0d5e63307c34ed3615106320a6fc107b3e0b",
     "facebookresearch/dinov2": "7764ea0f912e53c92e82eb78a2a1631e92725fc8",
     "facebookresearch/dinov3": "6876159a11b4df116f30f667f8c9888617df0751",
     "facebookresearch/diplomacy_cicero": "e85afeddb34f5b7c1ea0827203b425a0f7e68ead",
     "facebookresearch/dlrm": "9bc1bc3602aea22afad3206910cec50f2dbe7364",
+    "facebookresearch/dpr-scale": "97dfd8725b0a0e3290f94c31bb32de94497eb5f6",
     "facebookresearch/drzero": "98c4a6dd2495e85d8b4d947ab4c030e540c922c5",
     "facebookresearch/dynamic-shells": "acabe0dfc0fa964b46b2edbb635f3012a7e2d416",
+    "facebookresearch/dynamic_stereo": "c5077aa19f73cf3e51e363bf8a3796c85eb2eaa0",
     "facebookresearch/eai-vc": "76fe35e87b1937168f1ec4b236e863451883eaf3",
     "facebookresearch/early_stage_retrieval": "c67bf0b8c659f72b3655b729bf4a3bbd95e15d3d",
+    "facebookresearch/ears_dataset": "613935413a2eac115d191fffc5c74b34ca7cc884",
     "facebookresearch/eb_jepa": "966e61e9285b3a876f49b9774e9720d9a99a7925",
     "facebookresearch/efm3d": "62e8534eccd5a9030b70103b8a0d9e4f4117426c",
     "facebookresearch/egagent": "a3081e7228522a8dd221dcf5f38ee7da7613d6fd",
@@ -1017,7 +1029,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T06:48:18+00:00",
+    "time": "2026-12-14T06:59:15+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1025,7 +1037,7 @@
       "dry": [],
       "pool": "code-scan-fb",
       "used": {
-        "groq": 15415
+        "groq": 18222
       }
     },
     "tools_missing": []
@@ -1273,6 +1285,7 @@
     "b541a613b42d86c8": "reports/2026-12-13/F32_velox_secret.gitleaks-generic-api-key_b541a6",
     "b8a7bffb13283c73": "reports/2026-12-13/F15_proxygen_secret.private-key_b8a7bf",
     "b8fd787198fbc17a": "reports/2026-12-13/F57_fizz_secret.private-key_b8fd78",
+    "b9f3d0fce2a14b7d": "reports/2026-12-14/F01_digit360_dep.confusion_b9f3d0",
     "ba42c642124484c1": "reports/2026-12-13/F34_wangle_secret.private-key_ba42c6",
     "ba4bfd04e3917c1b": "reports/2026-12-13/F07_llama-api-python_ci.token-in-git-url_ba4bfd",
     "babd97d07b7fe2ee": "reports/2026-12-13/F06_proxygen_secret.private-key_babd97",
@@ -1370,7 +1383,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T03:15:31Z",
-  "last_run": "2026-12-14T06:48:18.746872+00:00",
+  "last_run": "2026-12-14T06:59:15.371671+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3084,6 +3097,7 @@
     "pypi:clu": true,
     "pypi:clusterscope": true,
     "pypi:cmake": true,
+    "pypi:cobs": true,
     "pypi:codebleu": true,
     "pypi:codespell": true,
     "pypi:codetiming": true,
@@ -3590,6 +3604,7 @@
     "pypi:multidict": true,
     "pypi:multimethod": true,
     "pypi:multiprocess": true,
+    "pypi:munch": true,
     "pypi:munkres": true,
     "pypi:murmurhash": true,
     "pypi:mypy": true,
@@ -5283,7 +5298,7 @@
     "denied": 0,
     "dry": [],
     "used": {
-      "groq": 15415
+      "groq": 18222
     }
   },
   "wf_backfilled": [],
