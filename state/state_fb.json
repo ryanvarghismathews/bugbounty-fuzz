@@ -611,7 +611,12 @@
     "facebookresearch/composable-llm",
     "facebookresearch/compositional-risk-minimization",
     "facebookresearch/compskin",
-    "facebookresearch/concurrentqa"
+    "facebookresearch/concurrentqa",
+    "facebookresearch/cruel_and_cool",
+    "facebookresearch/cruxeval",
+    "facebookresearch/crystal-text-llm",
+    "facebookresearch/d2go",
+    "facebookresearch/dance"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1220,7 +1225,12 @@
     "facebookresearch/composable-llm",
     "facebookresearch/compositional-risk-minimization",
     "facebookresearch/compskin",
-    "facebookresearch/concurrentqa"
+    "facebookresearch/concurrentqa",
+    "facebookresearch/cruel_and_cool",
+    "facebookresearch/cruxeval",
+    "facebookresearch/crystal-text-llm",
+    "facebookresearch/d2go",
+    "facebookresearch/dance"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1639,10 +1649,15 @@
     "facebookresearch/content-seal": "b93b1a44dea8b32a88e22672d96072a2e0c72bae",
     "facebookresearch/context-language-models": "46608f8d40b64eae1589c3f1f460f9a8f44f9029",
     "facebookresearch/cowtracker": "1454f20045d3b514e5b8417907152677f3dba621",
+    "facebookresearch/cruel_and_cool": "4caede539a1f6cfd024cdc9d4941fa90a9a5cad1",
+    "facebookresearch/cruxeval": "190faf16d175b5847b0af05d937872b1fb395942",
+    "facebookresearch/crystal-text-llm": "7458b2896e76a389589da1c3ffe2a18a028260fb",
     "facebookresearch/cumbiostats": "7cabfe1af7d9665934ce8ada903724a3f5ad8211",
     "facebookresearch/cwm": "7930e0298bf32aae28cc0e35e18a54c772603364",
+    "facebookresearch/d2go": "f4ac15674818ec3c78288eb9f700b0213005cc8b",
     "facebookresearch/dacvae": "414c20785fc3a28373073ea8ef7a1316eeeaca6e",
     "facebookresearch/dadaptation": "c984980213a989ff7cac1e3d68c19a2257bcd571",
+    "facebookresearch/dance": "52be2b9a119ce21ac2560548506bc8e0c02716e3",
     "facebookresearch/decrypto": "d79f6c266e50be6ff077cf91be030c1e3828a330",
     "facebookresearch/deepconf": "675529d172ef6d240aa1f21cb60940d427cc1ea6",
     "facebookresearch/denoised_mdp": "bc68709750e5a3ea375077f0da6d569bc2217665",
@@ -1883,7 +1898,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T23:15:15+00:00",
+    "time": "2026-12-14T23:19:52+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2245,7 +2260,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T23:15:15.170457+00:00",
+  "last_run": "2026-12-14T23:19:52.960984+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -4937,6 +4952,7 @@
     "pypi:pebble": true,
     "pypi:peft": true,
     "pypi:pep8-naming": true,
+    "pypi:perceiver-pytorch": true,
     "pypi:pesq": true,
     "pypi:pexpect": true,
     "pypi:pgvector": true,
@@ -14044,6 +14060,40 @@
         "checkout",
         "v4",
         14
+      ]
+    ],
+    "facebookresearch/d2go/.github/workflows/workflows.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        15
+      ],
+      [
+        "seanmiddleditch",
+        "gha-setup-ninja",
+        "master",
+        16
+      ],
+      [
+        "s-weigand",
+        "setup-conda",
+        "v1",
+        19
+      ]
+    ],
+    "facebookresearch/dance/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        19
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        22
       ]
     ],
     "facebookresearch/detectron2/.github/workflows/check-template.yml": [
