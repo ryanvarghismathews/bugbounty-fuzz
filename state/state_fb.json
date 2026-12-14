@@ -477,7 +477,12 @@
     "facebookresearch/LUNAR",
     "facebookresearch/LWE-benchmarking",
     "facebookresearch/LeanUniverse",
-    "facebookresearch/Length-and-Compositional-Generalization"
+    "facebookresearch/Length-and-Compositional-Generalization",
+    "facebookresearch/Llip",
+    "facebookresearch/LoRe",
+    "facebookresearch/Lyapunov",
+    "facebookresearch/MD-CRL",
+    "facebookresearch/MILS"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -954,7 +959,12 @@
     "facebookresearch/LUNAR",
     "facebookresearch/LWE-benchmarking",
     "facebookresearch/LeanUniverse",
-    "facebookresearch/Length-and-Compositional-Generalization"
+    "facebookresearch/Length-and-Compositional-Generalization",
+    "facebookresearch/Llip",
+    "facebookresearch/LoRe",
+    "facebookresearch/Lyapunov",
+    "facebookresearch/MD-CRL",
+    "facebookresearch/MILS"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1145,7 +1155,12 @@
     "facebookresearch/LeanUniverse": "1c9f6ca76738c82eb42175b1d9b5bbe6d478ae92",
     "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation": "19859a7596b05a0f66c8bded864ccad1d03d4e03",
     "facebookresearch/Length-and-Compositional-Generalization": "5a77eb14d7b378bce0d0c6c69716fea8a038de05",
+    "facebookresearch/Llip": "d5649c3be7204222a388b384279223825571fb60",
+    "facebookresearch/LoRe": "6f93990486a234a13e7e18788bc2a6f661958edb",
+    "facebookresearch/Lyapunov": "ce72b4ccbbe3fc00ee869c88b64a293381965a0b",
+    "facebookresearch/MD-CRL": "fbb0822cc49939d2a405a7992eac94dffd950cb4",
     "facebookresearch/MHR": "eaa6b64da221e15cded4d0141bd85870beb5969d",
+    "facebookresearch/MILS": "2843135178cadf45ebbf6914418a4b9065f91d8d",
     "facebookresearch/MJEPA": "82f3472219f2f58672999ed654314b34ad590c07",
     "facebookresearch/MMRB2": "7ff0552cf298441af5ebbabea634b682ef04afee",
     "facebookresearch/MRQ": "073adcd6b30f84694c241e00bd684db50242a215",
@@ -1482,7 +1497,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T20:02:34+00:00",
+    "time": "2026-12-14T20:10:56+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1490,7 +1505,7 @@
       "dry": [],
       "pool": "code-scan-fb",
       "used": {
-        "groq": 21400
+        "groq": 23895
       }
     },
     "tools_missing": []
@@ -1768,6 +1783,7 @@
     "cfaaf6fc158e1164": "reports/2026-12-13/F11_llama-api-typescript_ci.token-in-git-url_cfaaf6",
     "d1cb9d561bd914e9": "reports/2026-12-13/F02_map-anything_py.unsafe-deserialization_d1cb9d",
     "d1cf9d4f90f97696": "reports/2026-12-13/F64_mmf_py.unsafe-deserialization_d1cf9d",
+    "d1fd43cb392d9e06": "reports/2026-12-14/F01_MD-CRL_dep.confusion_d1fd43",
     "d21220f009bdba19": "reports/2026-12-13/F05_fairchem_py.unsafe-deserialization_d21220",
     "d2808606a8a7b1c9": "reports/2026-12-13/F11_map-anything_py.unsafe-deserialization_d28086",
     "d35aba145bc3645f": "reports/2026-12-13/F35_wangle_secret.private-key_d35aba",
@@ -1839,7 +1855,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T20:02:34.169766+00:00",
+  "last_run": "2026-12-14T20:10:56.411447+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -5928,7 +5944,7 @@
     "denied": 0,
     "dry": [],
     "used": {
-      "groq": 21400
+      "groq": 23895
     }
   },
   "wf_backfilled": [],
