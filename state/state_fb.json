@@ -403,7 +403,9 @@
     "facebookresearch/CASAL",
     "facebookresearch/CATransformers",
     "facebookresearch/CLOD-3DGS",
-    "facebookresearch/CRAG-MM"
+    "facebookresearch/CRAG-MM",
+    "facebookresearch/CRV",
+    "facebookresearch/CSPI-MT"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -809,7 +811,9 @@
     "facebookresearch/CASAL",
     "facebookresearch/CATransformers",
     "facebookresearch/CLOD-3DGS",
-    "facebookresearch/CRAG-MM"
+    "facebookresearch/CRAG-MM",
+    "facebookresearch/CRV",
+    "facebookresearch/CSPI-MT"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -884,6 +888,8 @@
     "facebookresearch/CLOD-3DGS": "243fbcef01ad9fcccfa183e6de63224aa92a3f49",
     "facebookresearch/CRAG": "ad1518887dd4d9ebcd7de95388c7a62751e7705c",
     "facebookresearch/CRAG-MM": "36b6b4bcd5405b440d9f0f6d74cef6f2fcace2be",
+    "facebookresearch/CRV": "805a0f7bb6132702f82f2213cce0c63ea7f9d5e9",
+    "facebookresearch/CSPI-MT": "b5af605a38a7866c52745c153e02cb4bf049ea01",
     "facebookresearch/CodeGen": "e3e8855c4abbd7d19c8fec36b49d7e7fe7479dbf",
     "facebookresearch/ContactPose": "89cec790f2c7bdb3c81f4d9e98b337387ce6dda8",
     "facebookresearch/CutLER": "cca0a270cf68399efc8fd50df426b6d806e39416",
@@ -1263,7 +1269,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 2,
-    "time": "2026-12-14T13:37:32+00:00",
+    "time": "2026-12-14T13:52:26+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1619,7 +1625,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T12:21:51Z",
-  "last_run": "2026-12-14T13:37:32.955797+00:00",
+  "last_run": "2026-12-14T13:52:26.341263+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
