@@ -603,5 +603,19 @@ class ImportQueue(unittest.TestCase):
         self.assertIn("a.rule", st["noisy_off"])
 
 
+class JobGuard(unittest.TestCase):
+    def test_guard_forms(self):
+        from scanner.facts import _is_guard
+        self.assertTrue(_is_guard("github.event.pull_request.head.repo.full_name == github.repository"))
+        self.assertTrue(_is_guard("contains(fromJSON('[1]'), github.event.comment.author_association)"))
+        self.assertTrue(_is_guard("github.event.pull_request.author_association == 'MEMBER' || "
+                                  "github.event.pull_request.author_association == 'OWNER'"))
+        self.assertTrue(_is_guard("${{ github.actor == 'alice' && github.event_name == 'pull_request_target' }}"))
+        self.assertFalse(_is_guard("github.actor == 'alice' || github.event_name == 'pull_request_target'"))
+        self.assertFalse(_is_guard("always()"))
+        self.assertFalse(_is_guard(""))
+        self.assertFalse(_is_guard("github.actor == 'dependabot[bot]'"))
+
+
 if __name__ == "__main__":
     unittest.main()

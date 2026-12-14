@@ -48,6 +48,17 @@ GUARD_RE = re.compile(
     r"contains\(\s*github\.event\.pull_request\.labels|github\.event\.label\.name|"
     r"head\.repo\.fork\s*==\s*false|github\.repository_owner\s*==|"
     r"github\.event\.pull_request\.head\.repo\.full_name\s*==\s*github\.repository", re.I)
+
+
+def _is_guard(cond: str) -> bool:
+    """A job `if:` that keeps outsiders out. With `||`, EVERY alternative must be a guard:
+    `author_association == 'MEMBER' || github.event_name == 'push'` still lets a fork PR through
+    in some setups, so it is left to the judge instead of being counted as a guard (a wrong "guarded"
+    answer silently drops a real lead)."""
+    parts = [p for p in cond.split("||") if p.strip()]
+    return bool(parts) and all(GUARD_RE.search(p) for p in parts)
+
+
 ENV_GATE_RE = re.compile(r"head_repository|head\.repo|external|fork|approv", re.I)
 # git commands that WRITE the URL into .git/config (persist the token)
 PERSIST_RE = re.compile(
@@ -172,7 +183,7 @@ def ci_facts(f: Finding, text: str, repo_workflows: dict | None = None) -> dict:
     # --- guards
     job_id, job = _job_for_line(text, doc, f.line)
     c["job"] = job_id
-    guard = bool(GUARD_RE.search(str(job.get("if", ""))))
+    guard = _is_guard(str(job.get("if", "")))
     env_field = job.get("environment")
     env_text = str(env_field.get("name", "") if isinstance(env_field, dict) else env_field or "")
     env_gate = bool(env_text and ENV_GATE_RE.search(env_text))
