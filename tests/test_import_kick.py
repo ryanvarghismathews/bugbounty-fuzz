@@ -190,6 +190,60 @@ class Script(unittest.TestCase):
             self.assertEqual(p.returncode, 0, args)
 
 
+    # --- the manual check workflow's shell, run for real against the fake GitHub ---
+    def _check(self, secret, hours="0"):
+        f = ROOT / ".github/workflows/import-kick-check.yml"
+        if not f.exists():
+            self.skipTest("not the public repo")
+        import yaml
+        step = yaml.safe_load(f.read_text())["jobs"]["check"]["steps"][-1]["run"]
+        step = step.replace("${{ secrets.IMPORT_KICK_TOKEN }}", secret)
+        with tempfile.TemporaryDirectory() as d:
+            env = dict(os.environ, GITHUB_API_URL=f"http://127.0.0.1:{self.srv.server_port}",
+                       GITHUB_REPOSITORY="o/pub", RUNNER_TEMP=d, HOURS=hours, GITHUB_REF_NAME="main")
+            for k in ("GH_TOKEN", "GITHUB_TOKEN", "IMPORT_REPO", "IMPORT_REF", "GITHUB_OUTPUT"):
+                env.pop(k, None)
+            return subprocess.run(["bash", "-e", "-c", step], cwd=ROOT, env=env, capture_output=True,
+                                  text=True, timeout=120)
+
+    def test_check_passes_and_starts_import(self):
+        FakeGH.runs = [self._now_run(5)]
+        p = self._check("pat")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertIn("token works", p.stdout)
+        self.assertEqual(FakeGH.dispatches[0][0], "/repos/ryanvarghismathews/bugbounty/actions/workflows/import-drops.yml/dispatches")
+        self.assertEqual(FakeGH.dispatches[0][2], "Bearer pat")
+        self.assertNotIn("pat", p.stdout.replace("path", ""))     # token never printed
+
+    def test_check_fails_without_secret(self):
+        p = self._check("")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("not set", p.stdout)
+        self.assertEqual(FakeGH.dispatches, [])
+
+    def test_check_fails_without_access(self):
+        FakeGH.runs_code = 404
+        p = self._check("pat")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("can't read", p.stdout)
+
+    def test_check_fails_when_start_refused(self):
+        FakeGH.dispatch_code = 403
+        p = self._check("pat")
+        self.assertNotEqual(p.returncode, 0)
+        self.assertIn("couldn't start", p.stdout)
+
+    def test_check_with_hours_only_reads(self):
+        FakeGH.runs = [self._now_run(5)]
+        p = self._check("pat", hours="2")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(FakeGH.dispatches, [])
+
+    def test_check_bad_hours_input_means_now(self):
+        p = self._check("pat", hours="1; rm -rf /")
+        self.assertEqual(p.returncode, 0, p.stdout + p.stderr)
+        self.assertEqual(len(FakeGH.dispatches), 1)
+
     # --- started from the public scan repo with the optional IMPORT_KICK_TOKEN ---
     def test_cross_repo_kick_targets_private_main(self):
         FakeGH.runs = [self._now_run(3 * 60)]
@@ -201,6 +255,7 @@ class Script(unittest.TestCase):
         self.assertEqual(path, "/repos/o/priv/actions/workflows/import-drops.yml/dispatches")
         self.assertEqual(body["ref"], "main")          # the private repo's branch, not the scanner's
         self.assertEqual(auth, "Bearer pat")
+        self.assertIn("access=ok", out)
 
     def test_cross_repo_ref_override(self):
         FakeGH.runs = [self._now_run(3 * 60)]
@@ -245,6 +300,7 @@ class Script(unittest.TestCase):
         FakeGH.runs_code = 404           # fine-grained token not granted on the private repo
         p, out = self.go("kick", "2", GITHUB_REPOSITORY="o/pub", IMPORT_REPO="o/priv")
         self.assertEqual(p.returncode, 0)
+        self.assertIn("access=no", out)
         self.assertEqual(FakeGH.dispatches, [])
 
     def test_wrong_scope_dispatch_stays_green(self):
@@ -258,6 +314,29 @@ class Script(unittest.TestCase):
         FakeGH.runs = [self._now_run(9 * 60)]
         p, out = self.go("kick", "4", IMPORT_REPO="o/priv", GITHUB_REF_NAME="main")
         self.assertEqual(FakeGH.dispatches[0][0], "/repos/o/priv/actions/workflows/import-drops.yml/dispatches")
+
+
+class CheckWorkflow(unittest.TestCase):
+    """The manual check runs the real script with the secret and fails loudly when it can't start the import."""
+
+    def test_check_workflow(self):
+        f = ROOT / ".github/workflows/import-kick-check.yml"
+        if not f.exists():
+            self.skipTest("not the public repo")
+        import yaml
+        w = yaml.safe_load(f.read_text())
+        self.assertIn("workflow_dispatch", w[True])
+        self.assertNotIn("schedule", w[True])
+        self.assertNotIn("push", w[True])
+        job = w["jobs"]["check"]
+        self.assertLessEqual(job["timeout-minutes"], 5)
+        self.assertEqual(w.get("permissions"), {"contents": "read"})
+        run = "\n".join(s.get("run", "") for s in job["steps"])
+        self.assertIn('GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}"', run)
+        self.assertIn("IMPORT_REPO=ryanvarghismathews/bugbounty", run.replace('"', ""))
+        self.assertIn("access=ok", run)
+        self.assertNotIn("echo $GITHUB_TOKEN", run)
+        self.assertNotIn("set -x", run)
 
 
 class PublicWiring(unittest.TestCase):

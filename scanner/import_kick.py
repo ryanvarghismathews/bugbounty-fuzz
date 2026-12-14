@@ -114,6 +114,7 @@ def main(argv: list[str]) -> int:
     now = dt.datetime.now(dt.timezone.utc)
     own_run = "" if cross else os.environ.get("GITHUB_RUN_ID", "")
     runs = other_runs(gh, repo, own_run) if repo else None
+    _out("access", "ok" if runs is not None else "no")
     if mode == "gate":
         go, why = gate(runs, limit, now)
         log(f"import gate: {why}")
