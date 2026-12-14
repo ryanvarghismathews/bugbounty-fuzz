@@ -342,7 +342,11 @@
     "facebookresearch/IntPhys2",
     "facebookresearch/Large-Sparse-Reconstruction-Model",
     "facebookresearch/MMRB2",
-    "facebookresearch/MRQ"
+    "facebookresearch/MRQ",
+    "facebookresearch/Multi-SpatialMLLM",
+    "facebookresearch/ParetoQ",
+    "facebookresearch/Qinco",
+    "facebookresearch/SecAlign"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -687,7 +691,11 @@
     "facebookresearch/IntPhys2",
     "facebookresearch/Large-Sparse-Reconstruction-Model",
     "facebookresearch/MMRB2",
-    "facebookresearch/MRQ"
+    "facebookresearch/MRQ",
+    "facebookresearch/Multi-SpatialMLLM",
+    "facebookresearch/ParetoQ",
+    "facebookresearch/Qinco",
+    "facebookresearch/SecAlign"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -789,18 +797,21 @@
     "facebookresearch/Mixture-of-Transformers": "2ba51c05c9ebfdf0febb44c447a89ab24b9a36fb",
     "facebookresearch/MobileLLM": "6cb80c4064183622a64105c875cdd8a35fc8c56b",
     "facebookresearch/MovieGenBench": "bab7753fce1108def167a1efb4c1ae1d69b8f03a",
+    "facebookresearch/Multi-SpatialMLLM": "d35aca6baca3c4641be992e58d445b3a825a78b0",
     "facebookresearch/Omnistream": "098a87d78b2d6ea24b89a759e5323a5d9915babe",
     "facebookresearch/Online-3DGS-Monocular": "54395996de215928f6c2d2a907f30988ff14c934",
     "facebookresearch/OpenApps": "e50dca96162f61d1afc581ccaadb4e1e563d5977",
     "facebookresearch/OrienterNet": "0280b6e248046dc7d714801d7d0651a162fd5a63",
     "facebookresearch/PALM": "a745799995e1cf016782c68a93788583bc01eb3a",
     "facebookresearch/PSSL": "abd58bccf8ab603ae6efc7e0a9293c85a9d89a90",
+    "facebookresearch/ParetoQ": "7b36b8de958aada6508e620c8dc544e6ed6c39b4",
     "facebookresearch/Pearl": "4234b1bca3e30d8b1e032878412535765e10c423",
     "facebookresearch/PhysicsLM4": "75806965208c55e9f7f2e2363d3793d2da75d2e4",
     "facebookresearch/PrivacyGuard": "dd4920a744405fe0baf6a3d90e83812020c20891",
     "facebookresearch/Private-ID": "c011848291f0799de4adbd28a32af4b1fcb442fe",
     "facebookresearch/ProgramBench": "895f65916bc5ba34a915d36da321fde0301125ad",
     "facebookresearch/ProvenChance": "7f0001330e3fcab0d43d1a93d4c73498872e486c",
+    "facebookresearch/Qinco": "5a324954d5c9b3700d4407d6cc24c3db6e52890e",
     "facebookresearch/RA-DIT": "754c76e159c3bc3c2134de355f113ee96c931a9a",
     "facebookresearch/RAM": "0ac052dc32109e66cec423af099accee49248f05",
     "facebookresearch/ReAgent": "fc0facf0cc92b532648ba06cd8a815295861699c",
@@ -808,6 +819,7 @@
     "facebookresearch/ResponsibleNLP": "0ec714eb084217f44cd9ac466d9e988c795302f9",
     "facebookresearch/SONAR": "3a95f405d86e2d51ba23154c8a413df34949f1c3",
     "facebookresearch/SSLForPDEs": "6d3b32355041a11b7c373c6d4ba222c11cac4cb9",
+    "facebookresearch/SecAlign": "3fc9c9c3244a21512f5a1f3859a9858090711f0e",
     "facebookresearch/SelfCite": "8d59a167b1625540bf69e4eeec944640bfbdc770",
     "facebookresearch/ShapeR": "d4402f55dc698104c69aaa7b5dc5e2c8e03bacd6",
     "facebookresearch/SlowFast": "287ec0076846560f44a9327e931a5a2360240533",
@@ -1077,7 +1089,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T07:38:21+00:00",
+    "time": "2026-12-14T07:47:53+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1431,7 +1443,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T03:15:31Z",
-  "last_run": "2026-12-14T07:38:21.188786+00:00",
+  "last_run": "2026-12-14T07:47:53.367991+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3032,6 +3044,7 @@
     "pypi:aiosqlite": true,
     "pypi:albumentations": true,
     "pypi:ale-py": true,
+    "pypi:alpaca-eval": true,
     "pypi:altair": true,
     "pypi:anls": true,
     "pypi:annotated-doc": true,
@@ -3338,6 +3351,7 @@
     "pypi:fpsample": true,
     "pypi:fqdn": true,
     "pypi:frozenlist": true,
+    "pypi:fschat": true,
     "pypi:fsspec": true,
     "pypi:ftfy": true,
     "pypi:funasr": true,
