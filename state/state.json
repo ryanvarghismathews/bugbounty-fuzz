@@ -299,7 +299,8 @@
     "facebookincubator/katran",
     "facebookincubator/Glean",
     "facebookincubator/hsthrift",
-    "facebookincubator/metaroce"
+    "facebookincubator/metaroce",
+    "facebookincubator/socket-lb"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -816,7 +817,7 @@
     "facebookincubator/senpai": "c51e8e21de5c459406a015c1860d5f6c5ff6a426",
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template": "5142f0efaa9124119764a5a13ea60d3867cabfcc",
     "facebookincubator/sks": "819169be894bb7a739c3ce52ef14392d1df0ebaf",
-    "facebookincubator/socket-lb": "0464a30287e558f818d68ef97eecd0132d5b4d3a",
+    "facebookincubator/socket-lb": "436ed5d1ff76edd7b5c1f867d86e322c9e451495",
     "facebookincubator/spark-ar-core-libs": "861426fa717de54ce0b1f5c06325cf6090cf336d",
     "facebookincubator/spectrum": "9c6aadde17f6d36557f9531104de0472b2cef7ac",
     "facebookincubator/strobelight": "8dcdc60877fa18e845b6ee600a5219ad4a381aa1",
