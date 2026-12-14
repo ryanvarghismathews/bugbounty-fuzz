@@ -375,7 +375,10 @@
     "facebookresearch/pplbench",
     "facebookresearch/projectaria_gen2_depth_from_stereo",
     "facebookresearch/repoprover",
-    "facebookresearch/spot-sim2real"
+    "facebookresearch/spot-sim2real",
+    "facebookresearch/univlg",
+    "facebookresearch/visual_inertial_bundle_adjustment",
+    "facebookresearch/volumetric_primitives"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -753,7 +756,10 @@
     "facebookresearch/pplbench",
     "facebookresearch/projectaria_gen2_depth_from_stereo",
     "facebookresearch/repoprover",
-    "facebookresearch/spot-sim2real"
+    "facebookresearch/spot-sim2real",
+    "facebookresearch/univlg",
+    "facebookresearch/visual_inertial_bundle_adjustment",
+    "facebookresearch/volumetric_primitives"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1142,6 +1148,7 @@
     "facebookresearch/uco3d": "b17b2afcd286d83cc1a31c2546c374bfb2e984f6",
     "facebookresearch/unibench": "e474d628a27660a0e1f107bfbcef18be912ae8f6",
     "facebookresearch/universal-brain": "8bb91c7dfe6336eb3839436aee4568d4b9bad0ed",
+    "facebookresearch/univlg": "f86f0d5fa13864a518d7634e6fe3ad66f50d9f07",
     "facebookresearch/verbal_uncertainty_feature_calibration": "c445bb678d9c9217a6a28d10656b789473c839dc",
     "facebookresearch/veripy": "dd1f995a27a6a797b126101826d43f92e0bd0bea",
     "facebookresearch/vggsfm": "e1d9d2eb2b3575525792206fb94b2c749c58dc50",
@@ -1149,8 +1156,10 @@
     "facebookresearch/vggt-omega": "48b23c8ce72c9a8fcf987f0d7f43d8e4870759f6",
     "facebookresearch/videoseal": "f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a",
     "facebookresearch/vissl": "09270ed25a6c2cf71263d955b64cbe076d34ac45",
+    "facebookresearch/visual_inertial_bundle_adjustment": "18c0c6dde35aace586ff07b4e65fac1945138984",
     "facebookresearch/vizseq": "bc3e01ff5dc5e9543ff551e9277bb3edabd376ac",
     "facebookresearch/vjepa2": "204698b45b3712590f06245fbfba32d3be539812",
+    "facebookresearch/volumetric_primitives": "622fabdac87aa446ca84131da97ebb9ac7d3d20c",
     "facebookresearch/vrs": "6b4ce6580a0abae36cde75475ea6bae9ffb2bf7c",
     "facebookresearch/webssl": "2474c6d496fa8e5534e7becd770e0cc6cd407f7c",
     "facebookresearch/xformers": "25217ff933c4d6d29dcc4e26d487ab8e1c327fc1",
@@ -1179,7 +1188,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 3,
-    "time": "2026-12-14T09:27:54+00:00",
+    "time": "2026-12-14T09:37:16+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1534,7 +1543,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T07:48:39Z",
-  "last_run": "2026-12-14T09:27:53.999877+00:00",
+  "last_run": "2026-12-14T09:37:16.011859+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3121,6 +3130,7 @@
     "npm:yarn": true,
     "pypi:absl-py": true,
     "pypi:accelerate": true,
+    "pypi:addict": true,
     "pypi:adjusttext": true,
     "pypi:agent-detector": true,
     "pypi:aioboto3": true,
@@ -3563,6 +3573,7 @@
     "pypi:ifcfg": true,
     "pypi:igraph": true,
     "pypi:ijson": true,
+    "pypi:image-utilities": true,
     "pypi:imagecodecs": true,
     "pypi:imagehash": true,
     "pypi:imageio": true,
@@ -3735,6 +3746,7 @@
     "pypi:mink": true,
     "pypi:mistral-common": true,
     "pypi:mistune": true,
+    "pypi:mitsuba": true,
     "pypi:mkdocs": true,
     "pypi:mkdocs-literate-nav": true,
     "pypi:mkdocs-material": true,
@@ -4194,6 +4206,7 @@
     "pypi:pyunpack": true,
     "pypi:pyusb": true,
     "pypi:pyvista": true,
+    "pypi:pyviz3d": true,
     "pypi:pywavelets": true,
     "pypi:pywsd": true,
     "pypi:pyxtal": true,
@@ -4471,6 +4484,7 @@
     "pypi:torchfix": true,
     "pypi:torchgeometry": true,
     "pypi:torchinfo": true,
+    "pypi:torchio": true,
     "pypi:torchmetrics": true,
     "pypi:torchmonarch": true,
     "pypi:torchode": true,
@@ -18275,6 +18289,14 @@
         "gh-action-pypi-publish",
         "release/v1",
         57
+      ]
+    ],
+    "facebookresearch/visual_inertial_bundle_adjustment/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        15
       ]
     ],
     "facebookresearch/vizseq/.github/workflows/ci.yml": [
