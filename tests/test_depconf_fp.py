@@ -149,5 +149,59 @@ class OlderDetector(unittest.TestCase):
         self.assertFalse(any("python-opencv" in u for u in urls))
 
 
+class CondaFreeze(unittest.TestCase):
+    """difFOCI (#206): a conda `pip freeze` with `pkg @ file:///croot/...` lines. pip stops on the first
+    missing local path before it looks up any name, so nothing in the file installs."""
+
+    def test_freeze_file_line_is_a_problem(self):
+        lines = ["absl-py==2.1.0", "filelock @ file:///croot/filelock_1700591183607/work", "py-uci==0.1"]
+        self.assertEqual(depconf.requirements_problem(lines)[0], 2)
+        self.assertEqual(depconf.requirements_problem(["gmpy2 @ FILE:///tmp/build/80754af9/gmpy2/work"])[0], 1)
+
+    def test_other_url_forms_still_fine(self):
+        for ln in ("pkg @ https://example.com/p.whl", "file:///opt/wheels/x.whl", "-e file:./local",
+                   "pkg @ git+https://github.com/a/b.git", "./wheels/x.whl"):
+            self.assertIsNone(depconf.requirements_problem(["numpy", ln]), ln)
+
+    def test_freeze_file_reports_nothing_and_skips_lookups(self):
+        d = repo({"requirements.txt": "py-uci==0.1\nfilelock @ file:///croot/filelock/work\n"})
+        out, seen = run_check(d, ["requirements.txt"], taken=set())
+        self.assertEqual(out, [])
+        self.assertEqual(seen, [])
+
+
+class CiInstallsThisFile(unittest.TestCase):
+    """fairo (#204): `pip install -r requirements.txt` in a root Dockerfile installs the ROOT file,
+    not droidlet/.../remote/requirements.txt. The fact used to match on the file name alone."""
+    sub = "droidlet/lowlevel/hello_robot/remote/requirements.txt"
+
+    def check(self, files: dict, manifest: str) -> bool:
+        d = repo(files)
+        return depconf.ci_installs_manifest(d, list(files), manifest)
+
+    def test_root_dockerfile_does_not_install_sub_file(self):
+        f = {"tools/docker/Dockerfile": "RUN pip3 install -r requirements.txt\n"}
+        self.assertFalse(self.check(f, self.sub))
+
+    def test_root_dockerfile_installs_root_file(self):
+        self.assertTrue(self.check({"Dockerfile": "RUN pip install -r requirements.txt\n"}, "requirements.txt"))
+
+    def test_full_and_dot_slash_paths(self):
+        self.assertTrue(self.check({"Dockerfile": f"RUN pip install -r {self.sub}\n"}, self.sub))
+        self.assertTrue(self.check({".github/workflows/ci.yml": f"run: pip install -r ./{self.sub} && echo ok\n"}, self.sub))
+        self.assertTrue(self.check({"Makefile": f"x:\n\tpip install --requirement={self.sub}\n"}, self.sub))
+
+    def test_script_in_same_folder_bare_name(self):
+        f = {"droidlet/lowlevel/hello_robot/remote/setup.sh": "pip install -r requirements.txt\n"}
+        self.assertTrue(self.check(f, self.sub))
+
+    def test_script_in_other_folder_bare_name(self):
+        f = {"agents/setup.sh": "pip install -r requirements.txt\n"}
+        self.assertFalse(self.check(f, self.sub))
+
+    def test_other_requirements_name_no_match(self):
+        self.assertFalse(self.check({"Dockerfile": "RUN pip install -r requirements-dev.txt\n"}, "requirements.txt"))
+
+
 if __name__ == "__main__":
     unittest.main()

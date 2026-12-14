@@ -58,6 +58,7 @@ def npm_scope_exists(scope: str) -> bool | None:
 
 # a requirement line pip accepts: name, optional [extras], then a version, marker or "@ url"
 _PIP_REQ_RE = re.compile(r"^[A-Za-z0-9](?:[A-Za-z0-9._-]*[A-Za-z0-9])?\s*(\[[^\]]*\])?\s*(\(?\s*[<>=!~].*|;.*|@.*)?$")
+_ABS_FILE_RE = re.compile(r"@\s*file:///", re.I)
 _PIP_PATHLIKE = ("-", ".", "/", "~", "git+", "hg+", "svn+", "bzr+", "http:", "https:", "file:")
 
 
@@ -75,6 +76,9 @@ def requirements_problem(lines: list[str]) -> tuple[int, str] | None:
             ln = ln.rstrip()[:-1] + " " + lines[i]
         i += 1
         s = re.split(r"(?:^|\s)#", ln, maxsplit=1)[0].strip()
+        if _ABS_FILE_RE.search(s):
+            return start, s       # "pkg @ file:///croot/..." from a conda `pip freeze`: that path exists
+            #                       only on the author's machine, and pip stops before installing anything
         if not s or s.lower().startswith(_PIP_PATHLIKE) or "://" in s or "$" in s or "\\" in s:
             continue
         s = re.split(r"\s+--?[A-Za-z]", s, maxsplit=1)[0].strip()   # per-line options (--hash=...)
@@ -197,8 +201,16 @@ def ci_installs_manifest(clone: Path, all_files: list[str], manifest_rel: str) -
         except OSError:
             continue
         if name.startswith("requirements"):
-            if re.search(r"-r\s*\S*" + re.escape(name), t) or re.search(r"--requirement[ =]\S*" + re.escape(name), t):
-                return True
+            # the reference must name THIS file: `-r requirements.txt` in a root Dockerfile installs
+            # the root file, not droidlet/.../requirements.txt (Dec 14: fairo was misread this way).
+            # A build file in the same folder may use the bare name.
+            here = str(Path(rel).parent).replace("\\", "/")
+            here = "" if here == "." else here
+            for m in re.finditer(r"(?:-r|--requirement)[ =]?\s*([^\s;&|'\"]+)", t):
+                ref = m.group(1).lstrip("./")
+                if ref == manifest_rel or ref.endswith("/" + manifest_rel) or \
+                        (ref == name and here == d) or (d and ref.endswith(d + "/" + name)):
+                    return True
         elif name == "package.json":
             if re.search(r"\b(npm\s+(ci|install|i)\b|yarn(\s+install)?\b|pnpm\s+(i|install)\b)", t) and \
                     (not d or d in t):
