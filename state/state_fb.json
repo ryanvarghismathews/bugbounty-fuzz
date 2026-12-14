@@ -358,7 +358,11 @@
     "facebookresearch/clutrr",
     "facebookresearch/collaborative-reasoner",
     "facebookresearch/dexwm",
-    "facebookresearch/diht"
+    "facebookresearch/diht",
+    "facebookresearch/egocentric_splats",
+    "facebookresearch/egolifter",
+    "facebookresearch/fastgen",
+    "facebookresearch/fillerbuster"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -719,7 +723,11 @@
     "facebookresearch/clutrr",
     "facebookresearch/collaborative-reasoner",
     "facebookresearch/dexwm",
-    "facebookresearch/diht"
+    "facebookresearch/diht",
+    "facebookresearch/egocentric_splats",
+    "facebookresearch/egolifter",
+    "facebookresearch/fastgen",
+    "facebookresearch/fillerbuster"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -935,6 +943,8 @@
     "facebookresearch/efm3d": "62e8534eccd5a9030b70103b8a0d9e4f4117426c",
     "facebookresearch/egagent": "a3081e7228522a8dd221dcf5f38ee7da7613d6fd",
     "facebookresearch/egobabyvlm": "0071ef4047afdf0a533f50bec63c9f9a79deda19",
+    "facebookresearch/egocentric_splats": "516dfe23d1c7dec54cea1696ff840f3790cfb95b",
+    "facebookresearch/egolifter": "d177089a153831e4cd592fb09c8f86f8a63d398c",
     "facebookresearch/embody-3d": "997d331f203bbc0a20c5de9674e5e7c25a454993",
     "facebookresearch/emg2pose": "5f6f62b1a0a08426adffe55900842e75a8adb38c",
     "facebookresearch/exca": "8b3c8235a441871d708f4ef5b62e725acd1a0e88",
@@ -943,9 +953,11 @@
     "facebookresearch/fairscale": "146f160241651e1211c4247979f159a4ef43b54a",
     "facebookresearch/fairseq2": "7f06d6f4f5d497eec02b1a238d2071eb5dc48df3",
     "facebookresearch/faiss": "2f25f0866f350703d185e7507d97ecb9ea37149e",
+    "facebookresearch/fastgen": "e87caed414a0ef2c6aa88d639529fae2c52797f2",
     "facebookresearch/fbcddisgraph": "e62492a8fb9c1b178b85b2b87acdcddbb2fd4fa1",
     "facebookresearch/fbcdgraph": "7214c119b1b8fe18e2774316a83a1257a523348d",
     "facebookresearch/fbpcf": "574355346ab0f08874194f814467ced3f892e9a3",
+    "facebookresearch/fillerbuster": "9073055d8c3f30d9312eea2020f671925543724f",
     "facebookresearch/flow_matching": "11568d37f8d5a080e12aa7b5305d9c35ae07d136",
     "facebookresearch/fuxi": "be1af184692f25425ab20ed49c6113939e4f3d65",
     "facebookresearch/fvcore": "8363d8d9e048e04a528112a15a50696fe125f97f",
@@ -1125,7 +1137,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T08:21:57+00:00",
+    "time": "2026-12-14T08:31:14+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1480,7 +1492,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T07:48:39Z",
-  "last_run": "2026-12-14T08:21:57.138668+00:00",
+  "last_run": "2026-12-14T08:31:14.213390+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3322,6 +3334,7 @@
     "pypi:exca": true,
     "pypi:exceptiongroup": true,
     "pypi:executing": true,
+    "pypi:exifread": true,
     "pypi:expecttest": true,
     "pypi:face-recognition": true,
     "pypi:facenet-pytorch": true,
@@ -3737,6 +3750,7 @@
     "pypi:nemo-curator": true,
     "pypi:neo4j": true,
     "pypi:nerfacc": true,
+    "pypi:nerfstudio": true,
     "pypi:nerfview": true,
     "pypi:nest-asyncio": true,
     "pypi:networkx": true,
