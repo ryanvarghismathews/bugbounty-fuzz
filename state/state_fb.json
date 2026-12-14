@@ -326,7 +326,11 @@
     "facebookresearch/digit360",
     "facebookresearch/dpr-scale",
     "facebookresearch/dynamic_stereo",
-    "facebookresearch/ears_dataset"
+    "facebookresearch/ears_dataset",
+    "facebookresearch/embody-3d",
+    "facebookresearch/fbpcf",
+    "facebookresearch/jepa-intuitive-physics",
+    "facebookresearch/lightplane"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -655,7 +659,11 @@
     "facebookresearch/digit360",
     "facebookresearch/dpr-scale",
     "facebookresearch/dynamic_stereo",
-    "facebookresearch/ears_dataset"
+    "facebookresearch/ears_dataset",
+    "facebookresearch/embody-3d",
+    "facebookresearch/fbpcf",
+    "facebookresearch/jepa-intuitive-physics",
+    "facebookresearch/lightplane"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -850,6 +858,7 @@
     "facebookresearch/efm3d": "62e8534eccd5a9030b70103b8a0d9e4f4117426c",
     "facebookresearch/egagent": "a3081e7228522a8dd221dcf5f38ee7da7613d6fd",
     "facebookresearch/egobabyvlm": "0071ef4047afdf0a533f50bec63c9f9a79deda19",
+    "facebookresearch/embody-3d": "997d331f203bbc0a20c5de9674e5e7c25a454993",
     "facebookresearch/emg2pose": "5f6f62b1a0a08426adffe55900842e75a8adb38c",
     "facebookresearch/exca": "8b3c8235a441871d708f4ef5b62e725acd1a0e88",
     "facebookresearch/fairchem": "6381b38e6406c9581e1abafdd3fbc9f6f100956f",
@@ -859,6 +868,7 @@
     "facebookresearch/faiss": "2f25f0866f350703d185e7507d97ecb9ea37149e",
     "facebookresearch/fbcddisgraph": "e62492a8fb9c1b178b85b2b87acdcddbb2fd4fa1",
     "facebookresearch/fbcdgraph": "7214c119b1b8fe18e2774316a83a1257a523348d",
+    "facebookresearch/fbpcf": "574355346ab0f08874194f814467ced3f892e9a3",
     "facebookresearch/flow_matching": "11568d37f8d5a080e12aa7b5305d9c35ae07d136",
     "facebookresearch/fuxi": "be1af184692f25425ab20ed49c6113939e4f3d65",
     "facebookresearch/fvcore": "8363d8d9e048e04a528112a15a50696fe125f97f",
@@ -875,11 +885,13 @@
     "facebookresearch/hyperreel": "c38063a02bc2549549a80efbce9bb71ddf4a748b",
     "facebookresearch/iopath": "97e3ced91e730d8d40b09eb2ebf7c0c2b6462742",
     "facebookresearch/jepa": "51c59d518fc63c08464af6de585f78ac0c7ed4d5",
+    "facebookresearch/jepa-intuitive-physics": "302a2e821d908b4a8667e0c0e48fe733e43c9156",
     "facebookresearch/jepa-wms": "13cf1d9c7e476f53c17714d2e0f1dc239a883ce0",
     "facebookresearch/language-model-plasticity": "4159c45368c0a8473ceca61a644f8a18c2d3b970",
     "facebookresearch/large_concept_model": "fd7db8022113ae2d2ff1219d9a4cb4def897e3ff",
     "facebookresearch/laxe": "c6276c6ea2b02e00e796e13151d9734f2c09ac15",
     "facebookresearch/lean_kernel_verify": "f830b8dfbc463cb211010afc5e9350d2d1f00659",
+    "facebookresearch/lightplane": "34fe6c6392028b2993613d4ceeeeec2abadbc1c9",
     "facebookresearch/lingua": "437d680e521873bb5971067148a69587790da853",
     "facebookresearch/logact": "2341dfb415d898695d446497eb10425439c624a9",
     "facebookresearch/logbook": "22c982fabd30256c5e9419e10ad0dd6e34ba6209",
@@ -1029,7 +1041,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T06:59:15+00:00",
+    "time": "2026-12-14T07:09:01+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1383,7 +1395,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T03:15:31Z",
-  "last_run": "2026-12-14T06:59:15.371671+00:00",
+  "last_run": "2026-12-14T07:09:01.795967+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
