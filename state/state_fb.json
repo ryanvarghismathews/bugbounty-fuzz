@@ -405,7 +405,9 @@
     "facebookresearch/CLOD-3DGS",
     "facebookresearch/CRAG-MM",
     "facebookresearch/CRV",
-    "facebookresearch/CSPI-MT"
+    "facebookresearch/CSPI-MT",
+    "facebookresearch/CarbonExplorer",
+    "facebookresearch/CausalRec"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -813,7 +815,9 @@
     "facebookresearch/CLOD-3DGS",
     "facebookresearch/CRAG-MM",
     "facebookresearch/CRV",
-    "facebookresearch/CSPI-MT"
+    "facebookresearch/CSPI-MT",
+    "facebookresearch/CarbonExplorer",
+    "facebookresearch/CausalRec"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -890,6 +894,8 @@
     "facebookresearch/CRAG-MM": "36b6b4bcd5405b440d9f0f6d74cef6f2fcace2be",
     "facebookresearch/CRV": "805a0f7bb6132702f82f2213cce0c63ea7f9d5e9",
     "facebookresearch/CSPI-MT": "b5af605a38a7866c52745c153e02cb4bf049ea01",
+    "facebookresearch/CarbonExplorer": "135f21862cb2427b3dbad690519bc05c5f6c539e",
+    "facebookresearch/CausalRec": "7b42555844bf6efa39c5a3ffdf009adc59700cdd",
     "facebookresearch/CodeGen": "e3e8855c4abbd7d19c8fec36b49d7e7fe7479dbf",
     "facebookresearch/ContactPose": "89cec790f2c7bdb3c81f4d9e98b337387ce6dda8",
     "facebookresearch/CutLER": "cca0a270cf68399efc8fd50df426b6d806e39416",
@@ -1269,7 +1275,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 2,
-    "time": "2026-12-14T13:52:26+00:00",
+    "time": "2026-12-14T14:09:01+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1625,7 +1631,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T12:21:51Z",
-  "last_run": "2026-12-14T13:52:26.341263+00:00",
+  "last_run": "2026-12-14T14:09:01.612282+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3566,6 +3572,7 @@
     "pypi:gdown": true,
     "pypi:gensim": true,
     "pypi:genson": true,
+    "pypi:geomloss": true,
     "pypi:geopy": true,
     "pypi:gevent-websocket": true,
     "pypi:ghp-import": true,
@@ -3840,6 +3847,7 @@
     "pypi:mkl-service": true,
     "pypi:ml-collections": true,
     "pypi:ml-dtypes": true,
+    "pypi:mlflow": true,
     "pypi:mmcv": true,
     "pypi:mmcv-full": true,
     "pypi:mmengine": true,
