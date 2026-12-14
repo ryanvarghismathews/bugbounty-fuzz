@@ -418,7 +418,11 @@
     "facebookresearch/mvdust3r",
     "facebookresearch/neuroai",
     "facebookresearch/RAM",
-    "facebookresearch/atlas-lean"
+    "facebookresearch/atlas-lean",
+    "facebookresearch/spdl",
+    "facebookresearch/ArtRL",
+    "facebookresearch/agentbox",
+    "facebookresearch/llm-speedrunner"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -842,7 +846,8 @@
     "facebookresearch/DVSR",
     "facebookresearch/DePALM",
     "facebookresearch/DeepRL-continuing-tasks",
-    "facebookresearch/DejaVuOSS"
+    "facebookresearch/DejaVuOSS",
+    "facebookresearch/llm-speedrunner"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1034,7 +1039,7 @@
     "facebookresearch/ads_model_kernel_library": "cdd7f669d582069651a7a1ce8522470efa08ee81",
     "facebookresearch/aepsych": "46ef2cd99e7ff162a35e54ac5bd8053b540988c8",
     "facebookresearch/agent-write-then-execute": "b8baade66f3311ee93cd7719eb29404cf15b37e2",
-    "facebookresearch/agentbox": "ae6b48445435adfded0c6f14494ae21f16629682",
+    "facebookresearch/agentbox": "e224a599546cd2cbb09ef04d2db0ef31f78e2719",
     "facebookresearch/ai4animationpy": "0feae690aebd0a4cb47a084577a50a937dd7edd1",
     "facebookresearch/aira-dojo": "c795d8649d30b77fa9b8c011b978bba7127507ad",
     "facebookresearch/airs-bench": "18e4f1d501069cf7d7e2740d81c2ca748c56a6a1",
@@ -1149,6 +1154,7 @@
     "facebookresearch/lean_kernel_verify": "f830b8dfbc463cb211010afc5e9350d2d1f00659",
     "facebookresearch/lightplane": "34fe6c6392028b2993613d4ceeeeec2abadbc1c9",
     "facebookresearch/lingua": "437d680e521873bb5971067148a69587790da853",
+    "facebookresearch/llm-speedrunner": "ec3e4afd6dcf7c99f7b0be35898e40df6e1257c9",
     "facebookresearch/logact": "2341dfb415d898695d446497eb10425439c624a9",
     "facebookresearch/logbook": "22c982fabd30256c5e9419e10ad0dd6e34ba6209",
     "facebookresearch/loopmap": "c9000a8307def5920f118fdb3dc70438f164d3f6",
@@ -1308,13 +1314,13 @@
       "groq3",
       "cloudflare"
     ],
-    "errors": 1,
+    "errors": 0,
     "pool": "code-scan-fb",
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
-    "semgrep_pack_failures": 1,
-    "semgrep_runs": 3,
-    "time": "2026-12-14T17:40:03+00:00",
+    "semgrep_pack_failures": 0,
+    "semgrep_runs": 2,
+    "time": "2026-12-14T17:55:07+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1671,7 +1677,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T17:40:03.589995+00:00",
+  "last_run": "2026-12-14T17:55:07.228177+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
