@@ -416,7 +416,8 @@
     "facebookresearch/ConvNeXt-V2",
     "facebookresearch/CrypTen",
     "facebookresearch/D3GA",
-    "facebookresearch/DIG-In"
+    "facebookresearch/DIG-In",
+    "facebookresearch/DST-EGQA"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -835,7 +836,8 @@
     "facebookresearch/ConvNeXt-V2",
     "facebookresearch/CrypTen",
     "facebookresearch/D3GA",
-    "facebookresearch/DIG-In"
+    "facebookresearch/DIG-In",
+    "facebookresearch/DST-EGQA"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -930,6 +932,7 @@
     "facebookresearch/DIG-In": "ce46b28f0fa3b926deddb60be98ce477556f8108",
     "facebookresearch/DIMCIM": "c429c40f2e790785ceabdf41f5a7f071cdd36379",
     "facebookresearch/DRTK": "f7572775d6a453222fc66ae8529f710081e8ea2b",
+    "facebookresearch/DST-EGQA": "09b64471b85d5779eb0eb921f854d8bdef5ed7eb",
     "facebookresearch/DeepHandMesh": "582b9f951dc255a41e9c826ee10b0361d13e5779",
     "facebookresearch/DepthLM_Official": "3e76f58c394cded6ea922fa2fe6967021ceb16bd",
     "facebookresearch/Detic": "436cda2a2347df60a7c66daca0e8c59f93dc5e79",
@@ -1302,7 +1305,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 1,
-    "time": "2026-12-14T15:35:33+00:00",
+    "time": "2026-12-14T15:50:03+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1658,7 +1661,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T12:21:51Z",
-  "last_run": "2026-12-14T15:35:33.468800+00:00",
+  "last_run": "2026-12-14T15:50:03.093196+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
