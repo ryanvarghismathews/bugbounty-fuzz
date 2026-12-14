@@ -258,7 +258,11 @@
     "facebookresearch/dynamic-shells",
     "facebookresearch/moodist",
     "facebookresearch/multicalibrated_llm_measurement",
-    "facebookresearch/pippo"
+    "facebookresearch/pippo",
+    "facebookresearch/projectaria_eyetracking",
+    "facebookresearch/proxymate",
+    "facebookresearch/retrieval-programs",
+    "facebookresearch/rl_whole_eye_oct"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -519,7 +523,11 @@
     "facebookresearch/dynamic-shells",
     "facebookresearch/moodist",
     "facebookresearch/multicalibrated_llm_measurement",
-    "facebookresearch/pippo"
+    "facebookresearch/pippo",
+    "facebookresearch/projectaria_eyetracking",
+    "facebookresearch/proxymate",
+    "facebookresearch/retrieval-programs",
+    "facebookresearch/rl_whole_eye_oct"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -732,16 +740,20 @@
     "facebookresearch/prism": "1a215e48b5092d0e1ac73c8ac3369fcd17ffa37a",
     "facebookresearch/project_superdex": "1f8d46d25952f266c2f8ae4c2a256fa3e0328ef6",
     "facebookresearch/projectaria-plugins": "a62e9f9ec1987ccda73b6b9a16928ed952b96ff8",
+    "facebookresearch/projectaria_eyetracking": "0064a4d21cb51dc853d4392868ef5b5d4660b985",
     "facebookresearch/projectaria_gen2_pilot_dataset": "d71f7ab6cfcfe4d09c5105074070e49250b2a0e9",
     "facebookresearch/projectaria_hloc_example": "facb99c0003e32702db59b4f387c584b9f100bc1",
     "facebookresearch/projectaria_timecode_bridge": "7693dfb5c5a94e61be39410196bdc04f3d78e57e",
     "facebookresearch/projectaria_tools": "16c35acfcd2a31e9dee1ebb0cd0831c07f028913",
+    "facebookresearch/proxymate": "c1d234c7322d18e16e7f5cdcb12b1d782c38a3c7",
     "facebookresearch/pytorch3d": "590f1630a5c83e053d7f34af2b2c0b4cb3794282",
     "facebookresearch/pytorchvideo": "2ac6ed361309cb25144636ad82dd8bd6a4970e0c",
     "facebookresearch/pyvrs": "a68afc3d0343fbf3e208c6db833c64ded96a2f2c",
     "facebookresearch/r3d": "05943d7708e9e7d734c588cf5db3587c790c7aa4",
     "facebookresearch/real-acoustic-fields": "7f52058a04c81c340a4b62183f948df05eb7cdac",
     "facebookresearch/recipes": "a211517af0f8e38e0db00994636234355935bf1e",
+    "facebookresearch/retrieval-programs": "992fda1f5f0eb01a8fb70202ff8f7a65aed48465",
+    "facebookresearch/rl_whole_eye_oct": "7804688cfc69409fd1899477813239a2be849a4c",
     "facebookresearch/rlr_scale4d": "d1928b1ba191b7b21329c971d4a93d15de3d6ade",
     "facebookresearch/robo_jepa": "f93106f5f4a451fd526d51778aa8ab7c852eb824",
     "facebookresearch/sam-3d-body": "b5c765a0d89d789985e186d396315e7590887b94",
@@ -820,7 +832,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T03:54:25+00:00",
+    "time": "2026-12-14T04:04:06+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1172,7 +1184,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T03:15:31Z",
-  "last_run": "2026-12-14T03:54:25.325222+00:00",
+  "last_run": "2026-12-14T04:04:06.003129+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3209,6 +3221,7 @@
     "pypi:matplotlib-inline": true,
     "pypi:maturin": true,
     "pypi:mccabe": true,
+    "pypi:mcgrad": true,
     "pypi:mcp": true,
     "pypi:mcp-types": true,
     "pypi:mdformat": true,
@@ -3542,6 +3555,7 @@
     "pypi:pyright": true,
     "pypi:pyro4": true,
     "pypi:pyserial": true,
+    "pypi:pyserini": true,
     "pypi:pyside6": true,
     "pypi:pysocks": true,
     "pypi:pystoi": true,
@@ -3832,6 +3846,7 @@
     "pypi:trackio": true,
     "pypi:traitlets": true,
     "pypi:traker": true,
+    "pypi:transferqueue": true,
     "pypi:transformer-engine": true,
     "pypi:transformer-lens": true,
     "pypi:transformers": true,
