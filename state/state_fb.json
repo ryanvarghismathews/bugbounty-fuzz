@@ -5685,6 +5685,10 @@
     "facebookresearch/zero": 0
   },
   "rule_stats": {},
+  "scan_attempts": {
+    "facebookresearch/AcousticRooms": 1,
+    "facebookresearch/VC-1K": 1
+  },
   "suppressed": {},
   "token_ledger": {
     "date": "2026-12-14",
