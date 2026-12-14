@@ -512,7 +512,12 @@
     "facebookresearch/Pitfalls-of-Memorization",
     "facebookresearch/PlatoNeRF",
     "facebookresearch/PointInfinity",
-    "facebookresearch/PoseDiffusion"
+    "facebookresearch/PoseDiffusion",
+    "facebookresearch/ProMerge",
+    "facebookresearch/PyTEI",
+    "facebookresearch/PyTorch-BigGraph",
+    "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks",
+    "facebookresearch/RPG_KDD2025"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1024,7 +1029,12 @@
     "facebookresearch/Pitfalls-of-Memorization",
     "facebookresearch/PlatoNeRF",
     "facebookresearch/PointInfinity",
-    "facebookresearch/PoseDiffusion"
+    "facebookresearch/PoseDiffusion",
+    "facebookresearch/ProMerge",
+    "facebookresearch/PyTEI",
+    "facebookresearch/PyTorch-BigGraph",
+    "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks",
+    "facebookresearch/RPG_KDD2025"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1274,11 +1284,16 @@
     "facebookresearch/PoseDiffusion": "b138198e2891a0f1a1c3435614b9490adb7fd4d6",
     "facebookresearch/PrivacyGuard": "dd4920a744405fe0baf6a3d90e83812020c20891",
     "facebookresearch/Private-ID": "c011848291f0799de4adbd28a32af4b1fcb442fe",
+    "facebookresearch/ProMerge": "a5246d6bbbea2cb954d1379fac82a2e4a809dc07",
     "facebookresearch/ProgramBench": "895f65916bc5ba34a915d36da321fde0301125ad",
     "facebookresearch/ProvenChance": "7f0001330e3fcab0d43d1a93d4c73498872e486c",
+    "facebookresearch/PyTEI": "0b97c749034a02b573ff90e3141508930b8b0133",
+    "facebookresearch/PyTorch-BigGraph": "6fccd3f572f530469fe97ee63669524c686bcc2a",
     "facebookresearch/Qinco": "5a324954d5c9b3700d4407d6cc24c3db6e52890e",
     "facebookresearch/RA-DIT": "754c76e159c3bc3c2134de355f113ee96c931a9a",
     "facebookresearch/RAM": "b326286945415861e9cdb5c61ee60672f2b5b6c4",
+    "facebookresearch/REAP-pipeline-for-coding-agent-benchmarks": "d4893f7a9aacdfee0fa025f17b443ea09b00a318",
+    "facebookresearch/RPG_KDD2025": "7dcf95ce9e08601810efdd1c850ed6dada5f97c2",
     "facebookresearch/ReAgent": "fc0facf0cc92b532648ba06cd8a815295861699c",
     "facebookresearch/Replica-Dataset": "75fd55679ee189325d3593e838a762dd9163ee57",
     "facebookresearch/ResponsibleNLP": "0ec714eb084217f44cd9ac466d9e988c795302f9",
@@ -1587,7 +1602,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T20:46:10+00:00",
+    "time": "2026-12-14T20:48:05+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1948,7 +1963,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T17:05:41Z",
-  "last_run": "2026-12-14T20:46:10.401212+00:00",
+  "last_run": "2026-12-14T20:48:05.436160+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
