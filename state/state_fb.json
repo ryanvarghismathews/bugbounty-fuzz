@@ -250,11 +250,6 @@
     "facebookresearch/jepa-wms",
     "facebookresearch/luxremix-dataset",
     "facebookresearch/midtraining-distillation",
-    "facebookresearch/fairchem",
-    "facebookresearch/project_superdex",
-    "facebookresearch/atlas-lean",
-    "facebookresearch/spdl",
-    "facebookresearch/ArtRL",
     "facebookresearch/dynamic-shells",
     "facebookresearch/moodist",
     "facebookresearch/multicalibrated_llm_measurement",
@@ -346,7 +341,12 @@
     "facebookresearch/Multi-SpatialMLLM",
     "facebookresearch/ParetoQ",
     "facebookresearch/Qinco",
-    "facebookresearch/SecAlign"
+    "facebookresearch/SecAlign",
+    "facebookresearch/fairchem",
+    "facebookresearch/project_superdex",
+    "facebookresearch/atlas-lean",
+    "facebookresearch/spdl",
+    "facebookresearch/ArtRL"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -736,7 +736,7 @@
     "facebookresearch/Action100M": "496f3b0090580273d40f75a8777e43a64e43c6f1",
     "facebookresearch/Ad-Library-API-Script-Repository": "7c90db6f9a2f8342fba8e2e908b57220354b8d09",
     "facebookresearch/AmbiGUI": "36625125c690573257b807c2a1028812a9a8d13d",
-    "facebookresearch/ArtRL": "725a024ab69c10c58715ea3c8e28539c22f85dce",
+    "facebookresearch/ArtRL": "0d03495f87b1facfdc82f7b01ef7b69ee3df88a2",
     "facebookresearch/AudioDec": "e451e62580a66fe74426db51d92a6d0d468b70b3",
     "facebookresearch/AugLy": "51a6e6f7913d6ee759b9aa326a326f9e730516bf",
     "facebookresearch/BenchMARL": "65d649d80e0bdcbdbe2c5d6a3f02dbfed8f0bec1",
@@ -1026,7 +1026,7 @@
     "facebookresearch/sixthview_benchmark": "0de761309cfb16044cee09cd6ed141b1122a5514",
     "facebookresearch/sonata": "18c09ff8d713494f78a8213792262b910977a65d",
     "facebookresearch/sparse-delta-memory": "deffa360e72092307f87d290fa806e9fa4f5be35",
-    "facebookresearch/spdl": "8550b52995752e4d22e1036799fbfe49ad42d69d",
+    "facebookresearch/spdl": "66e19cd62da2d42e9b95cd7b0789e61f7b696e34",
     "facebookresearch/sphere-encoder": "29d9095c6dbc6bb4b48797770ee8fac026fc1174",
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
     "facebookresearch/spidr": "0add969980a0001b416e6427aa41762d29f4657c",
@@ -1088,8 +1088,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 4,
-    "time": "2026-12-14T07:47:53+00:00",
+    "semgrep_runs": 2,
+    "time": "2026-12-14T07:53:44+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -1097,7 +1097,7 @@
       "dry": [],
       "pool": "code-scan-fb",
       "used": {
-        "groq": 18222
+        "groq": 20303
       }
     },
     "tools_missing": []
@@ -1108,7 +1108,8 @@
     "facebookresearch/DCI",
     "facebookresearch/DIMCIM",
     "facebookresearch/DepthLM_Official",
-    "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs"
+    "facebookresearch/Exact-Byte-Level-Probabilities-from-Tokenized-LMs",
+    "facebookresearch/Learning_Regularization_Structure_for_Biosignal_Template_Estimation"
   ],
   "issued": {
     "00e20f7abc2ac904": "reports/2026-12-13/F50_mmf_py.unsafe-deserialization_00e20f",
@@ -1442,8 +1443,8 @@
     "ff3be41b1be36cbe": "reports/2026-12-13/F22_map-anything_py.unsafe-deserialization_ff3be4",
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
-  "last_push_seen": "2026-12-14T03:15:31Z",
-  "last_run": "2026-12-14T07:47:53.367991+00:00",
+  "last_push_seen": "2026-12-14T07:48:39Z",
+  "last_run": "2026-12-14T07:53:44.206928+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -1762,7 +1763,6 @@
       "facebookresearch/agent-write-then-execute",
       "facebookresearch/agent2sim",
       "facebookresearch/agentbox",
-      "facebookresearch/agenthive",
       "facebookresearch/ai-agent-privacy",
       "facebookresearch/ai4animationpy",
       "facebookresearch/ai4code-cryptanalysis",
@@ -1948,6 +1948,7 @@
       "facebookresearch/gtmf",
       "facebookresearch/habitat-lab",
       "facebookresearch/habitat-sim",
+      "facebookresearch/hace",
       "facebookresearch/halteval",
       "facebookresearch/hand_tracking_toolkit",
       "facebookresearch/hcrbounds",
@@ -4514,7 +4515,7 @@
     "facebookresearch/ACT": "2026-12-07T13:15:50Z",
     "facebookresearch/ATEK": "2026-11-08T13:15:53Z",
     "facebookresearch/AmbiGUI": "2026-10-23T16:40:06Z",
-    "facebookresearch/ArtRL": "2026-12-14T03:07:42Z",
+    "facebookresearch/ArtRL": "2026-12-14T06:09:10Z",
     "facebookresearch/AugLy": "2026-12-09T01:38:37Z",
     "facebookresearch/AutoPartGen": "2026-06-28T17:19:20Z",
     "facebookresearch/CASAL": "2026-07-02T14:01:44Z",
@@ -4608,7 +4609,7 @@
     "facebookresearch/any4": "2026-07-02T06:54:45Z",
     "facebookresearch/approval-decisions-replay": "2026-12-05T00:43:28Z",
     "facebookresearch/atlas": "2026-12-08T17:21:53Z",
-    "facebookresearch/atlas-lean": "2026-12-14T03:15:31Z",
+    "facebookresearch/atlas-lean": "2026-12-14T07:48:39Z",
     "facebookresearch/audioseal": "2026-12-11T15:48:26Z",
     "facebookresearch/autoformbench": "2026-11-15T05:30:27Z",
     "facebookresearch/balance": "2026-12-06T03:52:13Z",
@@ -4646,7 +4647,7 @@
     "facebookresearch/egobabyvlm": "2026-11-06T19:44:42Z",
     "facebookresearch/exca": "2026-12-07T12:24:53Z",
     "facebookresearch/factual_reasoning": "2026-09-01T23:01:59Z",
-    "facebookresearch/fairchem": "2026-12-14T00:59:56Z",
+    "facebookresearch/fairchem": "2026-12-14T07:26:54Z",
     "facebookresearch/fairseq2": "2026-11-19T15:00:23Z",
     "facebookresearch/faiss": "2026-12-12T16:31:37Z",
     "facebookresearch/fastgen": "2026-07-17T22:09:53Z",
@@ -4660,6 +4661,7 @@
     "facebookresearch/gim": "2026-08-21T21:39:45Z",
     "facebookresearch/grog3d": "2026-12-11T13:15:02Z",
     "facebookresearch/gslm2": "2026-11-09T15:03:50Z",
+    "facebookresearch/hace": "2026-12-14T07:42:43Z",
     "facebookresearch/hand_tracking_toolkit": "2026-12-13T02:21:38Z",
     "facebookresearch/hear_voice_bias_benchmark": "2026-09-29T19:23:30Z",
     "facebookresearch/hot3d": "2026-12-07T17:34:29Z",
@@ -4707,7 +4709,7 @@
     "facebookresearch/pippo": "2026-07-02T11:17:08Z",
     "facebookresearch/pixio": "2026-08-21T18:53:31Z",
     "facebookresearch/prism": "2026-12-02T18:08:27Z",
-    "facebookresearch/project_superdex": "2026-12-14T03:13:10Z",
+    "facebookresearch/project_superdex": "2026-12-14T07:35:36Z",
     "facebookresearch/projectaria-plugins": "2026-12-10T22:51:22Z",
     "facebookresearch/projectaria_eyetracking": "2026-11-06T15:46:03Z",
     "facebookresearch/projectaria_gen2_pilot_dataset": "2026-12-02T03:18:38Z",
@@ -4743,7 +4745,7 @@
     "facebookresearch/sixthview_benchmark": "2026-12-11T05:16:08Z",
     "facebookresearch/sol": "2026-08-09T17:45:14Z",
     "facebookresearch/sparse-delta-memory": "2026-12-02T22:11:56Z",
-    "facebookresearch/spdl": "2026-12-14T01:45:45Z",
+    "facebookresearch/spdl": "2026-12-14T04:12:13Z",
     "facebookresearch/sphere-encoder": "2026-12-04T16:15:35Z",
     "facebookresearch/spider": "2026-11-21T02:31:34Z",
     "facebookresearch/spidr": "2026-12-06T21:08:45Z",
@@ -5129,6 +5131,7 @@
     "facebookresearch/gslm2": 6,
     "facebookresearch/gtmf": 0,
     "facebookresearch/habitat-lab": 35,
+    "facebookresearch/hace": 12,
     "facebookresearch/hand_tracking_toolkit": 12,
     "facebookresearch/hcrbounds": 0,
     "facebookresearch/hear_voice_bias_benchmark": 6,
@@ -5368,7 +5371,7 @@
     "denied": 0,
     "dry": [],
     "used": {
-      "groq": 18222
+      "groq": 20303
     }
   },
   "wf_backfilled": [],
@@ -5564,6 +5567,7 @@
     "facebookresearch/generic-neuromotor-interface/.github/workflows/integration_cpu.yml": "516bf5fb5fd69a4e46bc9924d252cf63590f4b3f",
     "facebookresearch/generic-neuromotor-interface/.github/workflows/integration_gpu.yml": "c903d1eaf202a668dec76e3cfe0b60351122eda0",
     "facebookresearch/generic-neuromotor-interface/.github/workflows/main.yml": "699e21af8dddbf875175af88ca0db51aef363b96",
+    "facebookresearch/hace/.github/workflows/ci.yml": "341480510a4126c8924c168f462fd69372e3792b",
     "facebookresearch/hand_tracking_toolkit/.github/workflows/python-app.yml": "df9d2867ab811ca093af9baea8626477135d25f4",
     "facebookresearch/hot3d/.github/workflows/build-and-test-pixi.yml": "6bca5321c68ffb932de72a44744ee74b8fad1863",
     "facebookresearch/lean_kernel_verify/.github/workflows/ci.yml": "5752863f5037060744982d48a9debc5f0126c360",
@@ -13678,6 +13682,20 @@
         "setup-miniconda",
         "v3.0.1",
         212
+      ]
+    ],
+    "facebookresearch/hace/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        21
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        22
       ]
     ],
     "facebookresearch/hand_tracking_toolkit/.github/workflows/python-app.yml": [
