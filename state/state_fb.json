@@ -559,7 +559,12 @@
     "facebookresearch/lean_kernel_verify",
     "facebookresearch/leanified-hoare-logic",
     "facebookresearch/logact",
-    "facebookresearch/surround"
+    "facebookresearch/surround",
+    "facebookresearch/VLMDejaVu",
+    "facebookresearch/VMZ",
+    "facebookresearch/VidDetours",
+    "facebookresearch/VidOSC",
+    "facebookresearch/ViewDiff"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1117,7 +1122,12 @@
     "facebookresearch/proofcert",
     "facebookresearch/code-proof",
     "facebookresearch/gate-delivery-control-replay",
-    "facebookresearch/leanified-hoare-logic"
+    "facebookresearch/leanified-hoare-logic",
+    "facebookresearch/VLMDejaVu",
+    "facebookresearch/VMZ",
+    "facebookresearch/VidDetours",
+    "facebookresearch/VidOSC",
+    "facebookresearch/ViewDiff"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1435,6 +1445,11 @@
     "facebookresearch/UnStep": "69ac6ddb90f6e9e6f3a83d2b1f570492ad122a75",
     "facebookresearch/UnifiedUncertaintyCalibration": "67189131ba897e9482df88bddeffbef4bc8db807",
     "facebookresearch/VLM3": "97eb744fe7e23704ec16404593351fe93cbf0378",
+    "facebookresearch/VLMDejaVu": "45bb66489b458ee12062702dcc031eb49cf3b142",
+    "facebookresearch/VMZ": "35cdbd7a569fa0f0c4b139934cd871c4314d2119",
+    "facebookresearch/VidDetours": "1447f25210140da4f7ebdabcf3dc194e28978f3c",
+    "facebookresearch/VidOSC": "59575773c97878ea30a0228f28ab00a3ee2f1ea2",
+    "facebookresearch/ViewDiff": "90300c129939891dd8f4177701707a6ef3affb28",
     "facebookresearch/WMReward": "f2af53737f64f12915f249f3ad18012e6afea1ba",
     "facebookresearch/WaiT": "f7fb2851e2c9289583d6eae64e699a24091c6a94",
     "facebookresearch/WavFlow": "38b890d5f216beb780187eaf56d0727eb8348099",
@@ -1728,8 +1743,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 4,
-    "time": "2026-12-14T22:10:21+00:00",
+    "semgrep_runs": 5,
+    "time": "2026-12-14T22:16:32+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2091,7 +2106,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T22:10:21.076725+00:00",
+  "last_run": "2026-12-14T22:16:32.743219+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -3921,6 +3936,7 @@
     "pypi:cairosvg": true,
     "pypi:calflops": true,
     "pypi:capture-metric": true,
+    "pypi:carvekit-colab": true,
     "pypi:case-converter": true,
     "pypi:catalogue": true,
     "pypi:catboost": true,
@@ -4265,6 +4281,7 @@
     "pypi:hf-xet": true,
     "pypi:hidapi": true,
     "pypi:holidays": true,
+    "pypi:horovod": true,
     "pypi:hpack": true,
     "pypi:html5lib": true,
     "pypi:htmlark": true,
