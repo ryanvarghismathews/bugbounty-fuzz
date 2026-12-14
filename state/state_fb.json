@@ -286,7 +286,11 @@
     "facebookresearch/diplomacy_cicero",
     "facebookresearch/eai-vc",
     "facebookresearch/language-model-plasticity",
-    "facebookresearch/meshflow"
+    "facebookresearch/meshflow",
+    "facebookresearch/partnr-planner",
+    "facebookresearch/pixio",
+    "facebookresearch/ssl-data-curation",
+    "facebookresearch/tokentune"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -575,7 +579,11 @@
     "facebookresearch/diplomacy_cicero",
     "facebookresearch/eai-vc",
     "facebookresearch/language-model-plasticity",
-    "facebookresearch/meshflow"
+    "facebookresearch/meshflow",
+    "facebookresearch/partnr-planner",
+    "facebookresearch/pixio",
+    "facebookresearch/ssl-data-curation",
+    "facebookresearch/tokentune"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -808,8 +816,10 @@
     "facebookresearch/optimizers": "2837ffc80e1b50f325821b53bd6d8ac8247dbae1",
     "facebookresearch/param": "46a08c8d31902d17060f61083a797362b8ca67c2",
     "facebookresearch/parq": "a1039c7b0cf18bae1b97396f7e221010181d7bed",
+    "facebookresearch/partnr-planner": "ddfff19f4b6c098a31edea4d19e7b75db72433c2",
     "facebookresearch/perception_models": "3e352cca660658d4b5c90f42a7808b11469e4c66",
     "facebookresearch/pippo": "6f80b22f32f58f7ae08f7b20a4901a3c66809368",
+    "facebookresearch/pixio": "5868b47eba9132ba21faef0c29ea705712768690",
     "facebookresearch/prism": "1a215e48b5092d0e1ac73c8ac3369fcd17ffa37a",
     "facebookresearch/project_superdex": "1f8d46d25952f266c2f8ae4c2a256fa3e0328ef6",
     "facebookresearch/projectaria-plugins": "a62e9f9ec1987ccda73b6b9a16928ed952b96ff8",
@@ -857,6 +867,7 @@
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
     "facebookresearch/spidr": "0add969980a0001b416e6427aa41762d29f4657c",
     "facebookresearch/spiritlm": "52fb2f4d585811450f192732a1c81760208b9fd0",
+    "facebookresearch/ssl-data-curation": "f5405376435b0b8ff46c440bc3fdb2d34ac1bd1f",
     "facebookresearch/stable_signature": "c91217c06e953a4eaf270ef9de4a3939bcea3366",
     "facebookresearch/stereo-splat": "70c71053fc10a19a23e97dd8416c1e7cfee39ca7",
     "facebookresearch/stereo_crossinjection": "2a3c0eb9a0add8d881c49dbdbb75d2d0e8f6d36e",
@@ -867,6 +878,7 @@
     "facebookresearch/telephony-watermark-replay": "dcd89dd8940da787d85a2b60a30e058123a45272",
     "facebookresearch/textseal": "761782e644ff5177a6bc245dbc46263b98b6e740",
     "facebookresearch/theseus": "c8583de41824613fb135ee9bad0e930ded6be404",
+    "facebookresearch/tokentune": "37ed0c9cc38cda2802adcf141f834c8ddf09f197",
     "facebookresearch/tracing-sycophancy-in-large-language-models": "29c3746abbdef5300ea4fbdf853ab658b32a948b",
     "facebookresearch/tribev2": "af58661791a351a448a489042a28f6c37e1c14b7",
     "facebookresearch/tuna-2": "b53594e308095b573c31be46f24ea62936f3c440",
@@ -907,7 +919,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 4,
-    "time": "2026-12-14T05:01:41+00:00",
+    "time": "2026-12-14T05:12:40+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -915,7 +927,7 @@
       "dry": [],
       "pool": "code-scan-fb",
       "used": {
-        "groq": 13447
+        "groq": 14527
       }
     },
     "tools_missing": []
@@ -1260,7 +1272,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T03:15:31Z",
-  "last_run": "2026-12-14T05:01:41.360750+00:00",
+  "last_run": "2026-12-14T05:12:40.895950+00:00",
   "org_repos": {
     "facebook": [
       "facebook/facebook.github.io"
@@ -3084,6 +3096,7 @@
     "pypi:fastavro": true,
     "pypi:fastbpe": true,
     "pypi:fastchat": true,
+    "pypi:fastcoref": true,
     "pypi:fasteners": true,
     "pypi:faster-fifo": true,
     "pypi:fastjsonschema": true,
@@ -3401,6 +3414,7 @@
     "pypi:mmtrack": true,
     "pypi:mne": true,
     "pypi:mne-bids": true,
+    "pypi:mock": true,
     "pypi:modal": true,
     "pypi:model-hosting-container-standards": true,
     "pypi:models-dev": true,
@@ -3847,6 +3861,7 @@
     "pypi:rerun-sdk": true,
     "pypi:responses": true,
     "pypi:retinaface-py": true,
+    "pypi:retry": true,
     "pypi:retrying": true,
     "pypi:rewardbench": true,
     "pypi:rfc3339-validator": true,
@@ -5080,7 +5095,7 @@
     "denied": 0,
     "dry": [],
     "used": {
-      "groq": 13447
+      "groq": 14527
     }
   },
   "wf_backfilled": [],
@@ -15023,6 +15038,38 @@
         "setup-miniconda",
         "v3",
         21
+      ]
+    ],
+    "facebookresearch/partnr-planner/.github/workflows/install_and_test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        16
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5.0.0",
+        18
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        33
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5.0.0",
+        35
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        62
       ]
     ],
     "facebookresearch/physkin/.github/workflows/ci.yml": [
