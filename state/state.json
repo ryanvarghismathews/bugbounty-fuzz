@@ -389,7 +389,12 @@
     "meta/chef-utils",
     "meta/dns",
     "meta/TestSlide",
-    "meta/fb303"
+    "meta/fb303",
+    "meta/meta-wearables-webapp",
+    "meta/squangle",
+    "meta/taste-tester",
+    "facebookincubator/antlir",
+    "facebookincubator/axiom"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -783,7 +788,10 @@
     "meta/chef-utils",
     "meta/dns",
     "meta/TestSlide",
-    "meta/fb303"
+    "meta/fb303",
+    "meta/meta-wearables-webapp",
+    "meta/squangle",
+    "meta/taste-tester"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -941,7 +949,7 @@
     "facebookincubator/Zurp": "296505b0727ad96b09a7b4b0454a57a1ae15d88d",
     "facebookincubator/antlir": "2eb055a60b20ab444a9ca6b2ae6890ee29e07ac9",
     "facebookincubator/automerge": "c466a8b425d68d04863a847a601960e4ca830cb0",
-    "facebookincubator/axiom": "e60dd06977638f2b027339cad3989ef926199e76",
+    "facebookincubator/axiom": "7510b44984597afa7929daf2da3c74cefc919e05",
     "facebookincubator/below": "91aba8f07bc3688c8265f51692241f352aec35e5",
     "facebookincubator/bpfjailer": "bb049930b43566bd1f6b0f5138b0101bdd619e6f",
     "facebookincubator/buck2-change-detector": "bb012b4a21c94825c613292caebec95ddd4472d8",
@@ -1277,6 +1285,7 @@
     "meta/meta-haptics-sdk": "7830bf2ae941adb6252ff943a77aa4f6ebf9e9a6",
     "meta/meta-wearables-dat-android": "ac96bd402621789c2b88ee5e3d504a96c76cbf9a",
     "meta/meta-wearables-dat-ios": "09602d1a9983a9e9635b4d582f20ca784908200f",
+    "meta/meta-wearables-webapp": "d67708b20363488176b7bae625c90b8529f42db9",
     "meta/mvfst": "253e3c86911ee6fbfa4a668d6c26b14f33ad5682",
     "meta/openbmc": "924f18e3098c84b3cd35d1461b0b2858509dac78",
     "meta/openr": "742b9300c84ce3ab899563147c0bd89367434632",
@@ -1288,8 +1297,10 @@
     "meta/relay": "9df3639588f95a5f18fdd25d2e46c28745c2830a",
     "meta/rocksdb": "8579995874968e654be27a7a2abf24d9ee89a75e",
     "meta/sapling": "a1790df113c89dacdb25ff150030e5d92b7eb3c6",
+    "meta/squangle": "4068c4b47a2780949a15e3b5ea7fd411c45c30b0",
     "meta/starlark-rust": "946d1b3ea773695d74e072bbefed2c41b4e60f6a",
     "meta/stylex": "e748fe0036cbd2d55d70e4ec52962f8c79b4ea62",
+    "meta/taste-tester": "993d7eff9bcda2b0be00c420172b1e26a51aa6f0",
     "meta/time": "b8ef719a4987a1319247eaaf8bfe859f386b2c4b",
     "meta/wangle": "fa527599300e6696ee1f9e62813b506e18520f08",
     "meta/watchman": "9c85fb5812ddc28006edbb50346886b826584bc8",
@@ -1315,8 +1326,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 5,
-    "time": "2026-12-15T03:10:56+00:00",
+    "semgrep_runs": 4,
+    "time": "2026-12-15T03:12:01+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1481,7 +1492,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T03:10:56.147795+00:00",
+  "last_run": "2026-12-15T03:12:01.065289+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -4486,6 +4497,8 @@
     "npm:http-proxy-middleware": true,
     "npm:http-server": true,
     "npm:husky": true,
+    "npm:i18next": true,
+    "npm:i18next-browser-languagedetector": true,
     "npm:iconv-lite": true,
     "npm:ignore": true,
     "npm:image-size": true,
