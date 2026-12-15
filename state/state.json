@@ -459,7 +459,12 @@
     "meta/fbnic_qemu",
     "meta/fbt",
     "meta/flipper",
-    "meta/gfxbench"
+    "meta/gfxbench",
+    "meta/gfxreconstruct",
+    "meta/glTF",
+    "meta/glTF-Sample-Assets",
+    "meta/glXF",
+    "meta/idx"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -921,7 +926,12 @@
     "meta/fbnic_qemu",
     "meta/fbt",
     "meta/flipper",
-    "meta/gfxbench"
+    "meta/gfxbench",
+    "meta/gfxreconstruct",
+    "meta/glTF",
+    "meta/glTF-Sample-Assets",
+    "meta/glXF",
+    "meta/idx"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1442,6 +1452,10 @@
     "meta/folly": "76362b38bf72f522f4f249ecfbf1189c1ad53f7d",
     "meta/fresco": "c82e327fac5d3602d850a89e81d62ad84524e9dc",
     "meta/gfxbench": "104469d5ca53e8092b65c57243e9cce11db4ea2e",
+    "meta/gfxreconstruct": "0f0cc76c80c98c63a7f319e9bb865be07cfaebbf",
+    "meta/glTF": "db364d24de052c76d10f9a6f04b7ae827d7375d6",
+    "meta/glTF-Sample-Assets": "fb8241ea0ece4430615cefe3c9669fd56558a4b7",
+    "meta/glXF": "93fdb2add7586cfb27b5d82352eaa0e52e175af0",
     "meta/grocery-delivery": "1162b85f5910e79d117ae7a96bc994b5a3f32da0",
     "meta/haptics-studio": "958dda10a18044e89c9d2a7f60fea627e87086fa",
     "meta/hermes": "f0673ccb73c8dce5b8beec4e87a37dc1f04bdcf0",
@@ -1449,6 +1463,7 @@
     "meta/homebrew-fb": "ab35cebf62ec5983606c674bf2bc7158e9aea7d9",
     "meta/hyperion": "f5abf3461072af8216fa8c5f6e72590619d0d409",
     "meta/idb": "4b872257ad1e8d6f50f49ced1ed19280ad96d331",
+    "meta/idx": "4a9a5444a64a52cd431969fab3c2720ba53fcacf",
     "meta/igl": "66c388aeffe079e6f62b11b273a18675b024725c",
     "meta/immersive-web-sdk": "41fb5b628b7bac0a45e6115df04a5c1fd59d3b7e",
     "meta/infer": "d4e64d42092eb460782400d1a4af4c203f9c8258",
@@ -1529,7 +1544,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T04:40:54+00:00",
+    "time": "2026-12-15T04:44:28+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1698,7 +1713,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T04:40:54.837827+00:00",
+  "last_run": "2026-12-15T04:44:28.517222+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -3718,6 +3733,10 @@
       true,
       "2026-12-13"
     ],
+    "fsfe": [
+      true,
+      "2026-12-15"
+    ],
     "gaurav-nelson": [
       true,
       "2026-12-13"
@@ -3745,6 +3764,10 @@
     "gradle": [
       true,
       "2026-12-13"
+    ],
+    "guillaumefalourd": [
+      true,
+      "2026-12-15"
     ],
     "haskell": [
       true,
@@ -5068,6 +5091,7 @@
     "npm:klaw-sync": true,
     "npm:knip": true,
     "npm:konva": true,
+    "npm:lerna": true,
     "npm:lerna-changelog": true,
     "npm:less": true,
     "npm:leven": true,
@@ -29286,6 +29310,328 @@
         "cuda-toolkit",
         "v0.2.15",
         184
+      ]
+    ],
+    "meta/gfxreconstruct/.github/workflows/ci_build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        38
+      ],
+      [
+        "lukka",
+        "get-cmake",
+        "latest",
+        45
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        70
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        85
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        117
+      ],
+      [
+        "ilammy",
+        "msvc-dev-cmd",
+        "v1",
+        123
+      ],
+      [
+        "GuillaumeFalourd",
+        "setup-windows10-sdk-action",
+        "v2",
+        125
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        132
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        151
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        165
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        195
+      ],
+      [
+        "actions",
+        "cache",
+        "v3",
+        200
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        230
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        253
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        281
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v4",
+        288
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        318
+      ]
+    ],
+    "meta/gfxreconstruct/.github/workflows/release_build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        44
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        64
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        84
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        99
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        120
+      ],
+      [
+        "actions",
+        "cache",
+        "v3",
+        125
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        146
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        165
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v4",
+        172
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        194
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        205
+      ],
+      [
+        "actions",
+        "create-release",
+        "v1",
+        221
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        234
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        286
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        294
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        304
+      ]
+    ],
+    "meta/gfxreconstruct/.github/workflows/sdk_android_build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        38
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v4",
+        42
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        64
+      ],
+      [
+        "actions",
+        "create-release",
+        "v1",
+        81
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        99
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        135
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        143
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        153
+      ]
+    ],
+    "meta/glTF-Sample-Assets/.github/workflows/AssetCheck.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        13
+      ],
+      [
+        "shivammathur",
+        "setup-php",
+        "v2",
+        16
+      ]
+    ],
+    "meta/glTF-Sample-Assets/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        13
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v2",
+        24
+      ]
+    ],
+    "meta/glTF/.github/workflows/CI.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        26
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        35
+      ]
+    ],
+    "meta/glTF/.github/workflows/reuse.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        13
+      ],
+      [
+        "fsfe",
+        "reuse-action",
+        "v1.1.1",
+        15
+      ]
+    ],
+    "meta/glXF/.github/workflows/reuse.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        13
+      ],
+      [
+        "fsfe",
+        "reuse-action",
+        "v1.1.1",
+        15
       ]
     ],
     "meta/grocery-delivery/.github/workflows/ci.yml": [
