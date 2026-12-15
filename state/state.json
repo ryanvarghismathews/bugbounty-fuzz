@@ -434,7 +434,12 @@
     "meta/meta-encoder-eval",
     "meta/open-graph-protocol",
     "meta/openbmc-linux",
-    "meta/openbmc-uboot"
+    "meta/openbmc-uboot",
+    "meta/voprf",
+    "meta/zapier-shops-orders",
+    "meta/akd",
+    "meta/usort",
+    "meta/grocery-delivery"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -871,7 +876,12 @@
     "meta/meta-encoder-eval",
     "meta/open-graph-protocol",
     "meta/openbmc-linux",
-    "meta/openbmc-uboot"
+    "meta/openbmc-uboot",
+    "meta/voprf",
+    "meta/zapier-shops-orders",
+    "meta/akd",
+    "meta/usort",
+    "meta/grocery-delivery"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1332,6 +1342,7 @@
     "meta/ThreatExchange": "9db7a4715fc8ed55e93bae03ba3fb3bebdb84f18",
     "meta/agentic-tools": "63a2e89033fb51d698a26c1f3d746387819dbd81",
     "meta/ai_simulation": "940cd53955f7d8b4553ab12f1818d341e61af155",
+    "meta/akd": "43a60ccf7dfdd8f4b628186410e871192adaf65b",
     "meta/astryx": "a04378dd5aeb1db79ed529207b18e926e90ade8a",
     "meta/bpfilter": "a61c672d0a75feb0e282cafb573e7f87d73befb7",
     "meta/buck2": "f502872b0814ec1e618bb62d80bbf522dbd8a7f8",
@@ -1370,6 +1381,7 @@
     "meta/flow": "24802b473642be8f3b92822350bf0f56bd47e997",
     "meta/folly": "76362b38bf72f522f4f249ecfbf1189c1ad53f7d",
     "meta/fresco": "c82e327fac5d3602d850a89e81d62ad84524e9dc",
+    "meta/grocery-delivery": "1162b85f5910e79d117ae7a96bc994b5a3f32da0",
     "meta/haptics-studio": "958dda10a18044e89c9d2a7f60fea627e87086fa",
     "meta/hermes": "f0673ccb73c8dce5b8beec4e87a37dc1f04bdcf0",
     "meta/hhvm": "b9df5ddbeb1827f2146c208dcd4afe2f6ecc7c49",
@@ -1426,10 +1438,13 @@
     "meta/stylex": "e748fe0036cbd2d55d70e4ec52962f8c79b4ea62",
     "meta/taste-tester": "993d7eff9bcda2b0be00c420172b1e26a51aa6f0",
     "meta/time": "b8ef719a4987a1319247eaaf8bfe859f386b2c4b",
+    "meta/usort": "ec221904f1c4b376941f72dd91cd0169067fcb14",
+    "meta/voprf": "701b57fcb1e289103fbf762b009da3eb0df6da9a",
     "meta/wangle": "fa527599300e6696ee1f9e62813b506e18520f08",
     "meta/watchman": "9c85fb5812ddc28006edbb50346886b826584bc8",
     "meta/wdt": "53782c6ef42d03dfca84f5e89de3d114521ecad7",
     "meta/winterfell": "2f78ee9bf667a561bdfcdfa68668d0f9b18b8315",
+    "meta/zapier-shops-orders": "161762c6b44f78fde7c04b02e64b6f5f2a2f477a",
     "meta/zstd": "bf8a1aa32cb5daa9249833d6eba78610ae8a4782"
   },
   "health": {
@@ -1452,7 +1467,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T03:58:13+00:00",
+    "time": "2026-12-15T03:59:36+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1621,7 +1636,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T03:58:13.397988+00:00",
+  "last_run": "2026-12-15T03:59:36.444768+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -4313,6 +4328,7 @@
     "npm:@types/eslint__js": true,
     "npm:@types/estree": true,
     "npm:@types/express": true,
+    "npm:@types/facebook-nodejs-business-sdk": true,
     "npm:@types/faker": true,
     "npm:@types/fb-watchman": true,
     "npm:@types/form-data": true,
@@ -4487,6 +4503,7 @@
     "npm:cd": true,
     "npm:chai": true,
     "npm:chai-as-promised": true,
+    "npm:chai-things": true,
     "npm:chalk": true,
     "npm:check-for-leaks": true,
     "npm:cheerio": true,
@@ -4660,6 +4677,7 @@
     "npm:expo-web-browser": true,
     "npm:express": true,
     "npm:extract-zip": true,
+    "npm:facebook-nodejs-business-sdk": true,
     "npm:faker": true,
     "npm:fancy-log": true,
     "npm:fast-check": true,
@@ -4881,6 +4899,7 @@
     "npm:next": true,
     "npm:next-auth": true,
     "npm:next-themes": true,
+    "npm:nock": true,
     "npm:node": true,
     "npm:node-abort-controller": true,
     "npm:node-api-headers": true,
@@ -4972,6 +4991,7 @@
     "npm:prop-types": true,
     "npm:proper-lockfile": true,
     "npm:protobufjs": true,
+    "npm:proxy-from-env": true,
     "npm:publint": true,
     "npm:puppeteer": true,
     "npm:puppeteer-core": true,
@@ -5195,6 +5215,7 @@
     "npm:util.promisify": true,
     "npm:utility-types": true,
     "npm:uuid": true,
+    "npm:uuidv4": true,
     "npm:vaul": true,
     "npm:vega": true,
     "npm:vega-datasets": true,
@@ -5258,6 +5279,7 @@
     "npm:yarn-audit-fix": true,
     "npm:yjs": true,
     "npm:ywasm": true,
+    "npm:zapier-platform-core": true,
     "npm:zod": true,
     "npm:zone.js": true,
     "npm:zustand": true,
@@ -5547,6 +5569,7 @@
     "pypi:h2": true,
     "pypi:h5py": true,
     "pypi:harbor": true,
+    "pypi:hatch": true,
     "pypi:heapdict": true,
     "pypi:helion": true,
     "pypi:hf-transfer": true,
@@ -5841,6 +5864,7 @@
     "pypi:pdqhash": true,
     "pypi:peewee": true,
     "pypi:peft": true,
+    "pypi:pessimist": true,
     "pypi:pexpect": true,
     "pypi:pgvector": true,
     "pypi:phik": true,
@@ -6076,6 +6100,7 @@
     "pypi:sphinx-copybutton": true,
     "pypi:sphinx-design": true,
     "pypi:sphinx-kr-theme": true,
+    "pypi:sphinx-mdinclude": true,
     "pypi:sphinx-reredirects": true,
     "pypi:sphinx-rtd-dark-mode": true,
     "pypi:sphinx-rtd-theme": true,
@@ -6177,6 +6202,7 @@
     "pypi:torchx-nightly": true,
     "pypi:tornado": true,
     "pypi:tqdm": true,
+    "pypi:trailrunner": true,
     "pypi:traitlets": true,
     "pypi:transaction": true,
     "pypi:transformer-lens": true,
@@ -26587,6 +26613,38 @@
         30
       ]
     ],
+    "meta/grocery-delivery/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        15
+      ],
+      [
+        "ruby",
+        "setup-ruby",
+        "v1",
+        17
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        46
+      ],
+      [
+        "actionshub",
+        "markdownlint",
+        "1.2.0",
+        48
+      ],
+      [
+        "gaurav-nelson",
+        "github-action-markdown-link-check",
+        "v1",
+        50
+      ]
+    ],
     "meta/haptics-studio/.github/workflows/test.yml": [
       [
         "actions",
@@ -31568,6 +31626,44 @@
         25
       ]
     ],
+    "meta/usort/.github/workflows/build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v5",
+        22
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v6",
+        26
+      ],
+      [
+        "actions",
+        "checkout",
+        "v5",
+        50
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v6",
+        54
+      ],
+      [
+        "actions",
+        "checkout",
+        "v5",
+        70
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v6",
+        74
+      ]
+    ],
     "meta/voprf/.github/workflows/main.yml": [
       [
         "actions",
@@ -31986,6 +32082,20 @@
         "checkout",
         "main",
         74
+      ]
+    ],
+    "meta/zapier-shops-orders/.github/workflows/node.js.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        23
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        25
       ]
     ],
     "meta/zstd/.github/workflows/all-workflows.yml": [],
