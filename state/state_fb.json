@@ -2511,7 +2511,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 0,
-    "time": "2026-12-15T04:42:45+00:00",
+    "time": "2026-12-15T04:42:49+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2877,7 +2877,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-15T02:04:18Z",
-  "last_run": "2026-12-15T04:42:45.503989+00:00",
+  "last_run": "2026-12-15T04:42:49.366741+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-15",
