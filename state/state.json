@@ -479,7 +479,12 @@
     "meta/nanohub",
     "meta/nanolib",
     "meta/nanomdm",
-    "meta/netconsd"
+    "meta/netconsd",
+    "meta/ocaml-scripts",
+    "meta/oram",
+    "meta/pake-kem",
+    "meta/private_processing",
+    "meta/prop-types"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -961,7 +966,12 @@
     "meta/nanohub",
     "meta/nanolib",
     "meta/nanomdm",
-    "meta/netconsd"
+    "meta/netconsd",
+    "meta/ocaml-scripts",
+    "meta/oram",
+    "meta/pake-kem",
+    "meta/private_processing",
+    "meta/prop-types"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1532,6 +1542,7 @@
     "meta/nanolib": "b1221ef35ba909630d8a3e3d9c29f51ab56001b9",
     "meta/nanomdm": "9ba4d95b3db2f068631e43fa0d2df7542037c3b3",
     "meta/netconsd": "081c950fda32da59d64683f8b490d2ca4562edda",
+    "meta/ocaml-scripts": "25d311341e823e786c7b1b4c8586cf3e41fdca1f",
     "meta/ocamlrep": "4f114395063b628d4168b33b79f2507ec9cd3903",
     "meta/opaque-ke": "309c28c858a388133b960e54ec236fc73cea86fb",
     "meta/open-graph-protocol": "718f79b0806ec0270d19d6943a01fa733fe9b898",
@@ -1541,6 +1552,10 @@
     "meta/openbmc-uboot": "114a4d2b10e6cea65d25a58ae2870824a3f37817",
     "meta/openr": "742b9300c84ce3ab899563147c0bd89367434632",
     "meta/openzl": "b02b00edac2de036d671a5d9410cf76f35221c8b",
+    "meta/oram": "0505e9c169653b754a9a548090ec494cc167b444",
+    "meta/pake-kem": "16724ebd89f63f2738951b008ba39d34abd143bb",
+    "meta/private_processing": "09e020aeb76a01e154c5cfa91d09e44ab3bd1413",
+    "meta/prop-types": "1c9c6311c1fb8778bffc7a1ca70c273ee8a8654d",
     "meta/prophecy": "93cdb06d69fab6ffd9a602eebe144bde1d626f0f",
     "meta/prophet": "bc14ac2f7a14b70e4f3755b108acb5ccd6b2265e",
     "meta/proxygen": "3e1659dce9216fc350420fb0352af27da156be0c",
@@ -1589,7 +1604,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T05:13:23+00:00",
+    "time": "2026-12-15T05:14:21+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1758,7 +1773,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T05:13:23.586911+00:00",
+  "last_run": "2026-12-15T05:14:21.184671+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -4745,6 +4760,7 @@
     "npm:babel-preset-fbjs": true,
     "npm:babel-preset-flow": true,
     "npm:babel-preset-minify": true,
+    "npm:babel-preset-react": true,
     "npm:babel-preset-react-app": true,
     "npm:babel-preset-stage-2": true,
     "npm:babel-runtime": true,
@@ -4763,6 +4779,7 @@
     "npm:browserslist": true,
     "npm:buffer": true,
     "npm:builtin-modules": true,
+    "npm:bundle-collapser": true,
     "npm:busboy": true,
     "npm:c8": true,
     "npm:capi-param-builder-nodejs": true,
@@ -5080,6 +5097,7 @@
     "npm:immer": true,
     "npm:immutable": true,
     "npm:import": true,
+    "npm:in-publish": true,
     "npm:input-otp": true,
     "npm:inquirer": true,
     "npm:internaldocs-fb-helpers": true,
@@ -5608,6 +5626,8 @@
     "npm:typescript": true,
     "npm:typescript-eslint": true,
     "npm:ua-parser-js": true,
+    "npm:uglifyify": true,
+    "npm:uglifyjs": true,
     "npm:undici": true,
     "npm:unicode-substring": true,
     "npm:unified": true,
@@ -32417,6 +32437,34 @@
         64
       ]
     ],
+    "meta/ocaml-scripts/.github/workflows/json.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        15
+      ],
+      [
+        "facebook",
+        "install-dotslash",
+        "latest",
+        18
+      ]
+    ],
+    "meta/ocaml-scripts/.github/workflows/run-tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        15
+      ],
+      [
+        "facebook",
+        "install-dotslash",
+        "latest",
+        18
+      ]
+    ],
     "meta/ocamlrep/.github/workflows/cargo-build-and-test.yml": [
       [
         "actions",
@@ -33174,6 +33222,94 @@
         168
       ]
     ],
+    "meta/oram/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "main",
+        21
+      ],
+      [
+        "actions-rs",
+        "toolchain",
+        "v1",
+        24
+      ],
+      [
+        "actions-rs",
+        "cargo",
+        "v1",
+        30
+      ],
+      [
+        "actions",
+        "checkout",
+        "main",
+        39
+      ],
+      [
+        "actions-rs",
+        "toolchain",
+        "v1",
+        41
+      ],
+      [
+        "actions-rs",
+        "cargo",
+        "v1",
+        49
+      ],
+      [
+        "actions",
+        "checkout",
+        "main",
+        58
+      ],
+      [
+        "actions-rs",
+        "toolchain",
+        "v1",
+        60
+      ],
+      [
+        "actions-rs",
+        "cargo",
+        "v1",
+        68
+      ],
+      [
+        "actions",
+        "checkout",
+        "main",
+        85
+      ],
+      [
+        "actions-rs",
+        "toolchain",
+        "v1",
+        87
+      ],
+      [
+        "actions-rs",
+        "cargo",
+        "v1",
+        93
+      ]
+    ],
+    "meta/oram/.github/workflows/publish.yml": [
+      [
+        "hecrj",
+        "setup-rust-action",
+        "v2",
+        16
+      ],
+      [
+        "actions",
+        "checkout",
+        "main",
+        19
+      ]
+    ],
     "meta/pake-kem/.github/workflows/ci.yml": [
       [
         "actions",
@@ -33260,6 +33396,20 @@
         "checkout",
         "main",
         19
+      ]
+    ],
+    "meta/prop-types/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        24
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v2",
+        25
       ]
     ],
     "meta/prophecy/.github/workflows/ci.yml": [
