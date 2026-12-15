@@ -766,7 +766,12 @@
     "facebookresearch/riemannian-fm",
     "facebookresearch/rl-injector",
     "facebookresearch/rlfh-gen-div",
-    "facebookresearch/scalable-curvature"
+    "facebookresearch/scalable-curvature",
+    "facebookresearch/searchformer",
+    "facebookresearch/segment_this_thing",
+    "facebookresearch/shoot-bounce-3d",
+    "facebookresearch/simex_deconvolution",
+    "facebookresearch/sol"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1530,7 +1535,12 @@
     "facebookresearch/riemannian-fm",
     "facebookresearch/rl-injector",
     "facebookresearch/rlfh-gen-div",
-    "facebookresearch/scalable-curvature"
+    "facebookresearch/scalable-curvature",
+    "facebookresearch/searchformer",
+    "facebookresearch/segment_this_thing",
+    "facebookresearch/shoot-bounce-3d",
+    "facebookresearch/simex_deconvolution",
+    "facebookresearch/sol"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2277,15 +2287,20 @@
     "facebookresearch/schlepp": "61adbb5b2d14f230bc680691d77e29f998cc04fa",
     "facebookresearch/seamless_communication": "bbef466fb2071367c67b9b4e0e48d51952b464f5",
     "facebookresearch/seamless_interaction": "b61b0324461f05221659cc38a1130f854fdd2855",
+    "facebookresearch/searchformer": "d33c2673f36e74258a2192c8c662365d8114f8b8",
     "facebookresearch/secpriv-skill": "cbda04eb140ee8c2071898b6b53b27efc64f180a",
     "facebookresearch/segment-anything": "dca509fe793f601edb92606367a655c15ac00fdf",
+    "facebookresearch/segment_this_thing": "fc477be61952496822537e9ec44aa9831c6be195",
     "facebookresearch/sgl-muse-mega": "e2ec30299d2cffd50263f8054378ac3059a8a721",
     "facebookresearch/shapcpm": "ef6c8a5857ca81e8c54df68bec6f088997254595",
+    "facebookresearch/shoot-bounce-3d": "725850b9733bd7a82124981c6de614a691474f5e",
     "facebookresearch/show3d": "21ee64f0cd3c276e102f064094ac2ee81eb30cd5",
     "facebookresearch/shumai": "1c14c76de0810934f45a42b448ad2e657d527163",
     "facebookresearch/silk": "b0deeb1569114d654f776d80944ddb7b1a647542",
+    "facebookresearch/simex_deconvolution": "1c6e87b15c9d5d476cfef757fe2fc2dd92bdbd63",
     "facebookresearch/sira": "57f9cbbe5d0a00c91a60f14f3532c8268edd6332",
     "facebookresearch/sixthview_benchmark": "0de761309cfb16044cee09cd6ed141b1122a5514",
+    "facebookresearch/sol": "7c272b66e6ebe72ca008526d33f7e2e40e660af5",
     "facebookresearch/sonata": "18c09ff8d713494f78a8213792262b910977a65d",
     "facebookresearch/sparse-delta-memory": "deffa360e72092307f87d290fa806e9fa4f5be35",
     "facebookresearch/spdl": "7cd8b6471d6239ada5a32a2fd48750b7fdf18ecf",
@@ -2355,7 +2370,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T01:52:06+00:00",
+    "time": "2026-12-15T01:55:11+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2720,7 +2735,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T01:52:06.536468+00:00",
+  "last_run": "2026-12-15T01:55:11.341398+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -4702,6 +4717,8 @@
     "pypi:clusterscope": true,
     "pypi:cma": true,
     "pypi:cmake": true,
+    "pypi:cmake-format": true,
+    "pypi:cmakelang": true,
     "pypi:cobs": true,
     "pypi:codebleu": true,
     "pypi:codespell": true,
@@ -4976,6 +4993,7 @@
     "pypi:glicko2": true,
     "pypi:glog": true,
     "pypi:gni": true,
+    "pypi:gnuplotlib": true,
     "pypi:google-api-core": true,
     "pypi:google-api-python-client": true,
     "pypi:google-auth": true,
@@ -5023,6 +5041,7 @@
     "pypi:gym-super-mario-bros": true,
     "pypi:gym3": true,
     "pypi:gymnasium": true,
+    "pypi:gymnasium-robotics": true,
     "pypi:gymnax": true,
     "pypi:h11": true,
     "pypi:h2": true,
@@ -5274,11 +5293,13 @@
     "pypi:mecab-python3": true,
     "pypi:mediapy": true,
     "pypi:megatron-core": true,
+    "pypi:memory-profiler": true,
     "pypi:meshio": true,
     "pypi:metaworld": true,
     "pypi:mhr": true,
     "pypi:milvus-lite": true,
     "pypi:mini-swe-agent": true,
+    "pypi:minihack": true,
     "pypi:mink": true,
     "pypi:mistral-common": true,
     "pypi:mistralai": true,
@@ -5396,12 +5417,14 @@
     "pypi:notebook-shim": true,
     "pypi:nox": true,
     "pypi:num2words": true,
+    "pypi:numa": true,
     "pypi:numba": true,
     "pypi:numexpr": true,
     "pypi:numpy": true,
     "pypi:numpy-quaternion": true,
     "pypi:numpydoc": true,
     "pypi:numpyencoder": true,
+    "pypi:numpysane": true,
     "pypi:nvalchemi-toolkit-ops": true,
     "pypi:nvidia-cublas": true,
     "pypi:nvidia-cublas-cu11": true,
@@ -5568,6 +5591,7 @@
     "pypi:pep8-naming": true,
     "pypi:perceiver-pytorch": true,
     "pypi:pesq": true,
+    "pypi:pettingzoo": true,
     "pypi:pexpect": true,
     "pypi:pgvector": true,
     "pypi:pgzip": true,
@@ -5901,6 +5925,7 @@
     "pypi:robust-laplacian": true,
     "pypi:roma": true,
     "pypi:roman": true,
+    "pypi:roman-numerals-py": true,
     "pypi:rootutils": true,
     "pypi:rospkg": true,
     "pypi:rotary-embedding-torch": true,
@@ -5972,6 +5997,7 @@
     "pypi:shellingham": true,
     "pypi:shortuuid": true,
     "pypi:shtab": true,
+    "pypi:signal-slot-mp": true,
     "pypi:silero-vad": true,
     "pypi:simcse": true,
     "pypi:simple-parsing": true,
@@ -6026,6 +6052,7 @@
     "pypi:sphinxcontrib-applehelp": true,
     "pypi:sphinxcontrib-devhelp": true,
     "pypi:sphinxcontrib-htmlhelp": true,
+    "pypi:sphinxcontrib-jquery": true,
     "pypi:sphinxcontrib-jsmath": true,
     "pypi:sphinxcontrib-mermaid": true,
     "pypi:sphinxcontrib-openapi": true,
@@ -6306,6 +6333,7 @@
     "pypi:viser": true,
     "pypi:visions": true,
     "pypi:vit-pytorch": true,
+    "pypi:vizdoom": true,
     "pypi:viztracer": true,
     "pypi:vllm": true,
     "pypi:vllm-omni": true,
@@ -21937,6 +21965,34 @@
         33
       ]
     ],
+    "facebookresearch/searchformer/.github/workflows/flake8.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        19
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        21
+      ]
+    ],
+    "facebookresearch/searchformer/.github/workflows/pytest.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        19
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        21
+      ]
+    ],
     "facebookresearch/secpriv-skill/.github/workflows/ci.yml": [],
     "facebookresearch/shapcpm/.github/workflows/ci.yml": [
       [
@@ -22096,6 +22152,20 @@
         "download-artifact",
         "v3",
         271
+      ]
+    ],
+    "facebookresearch/simex_deconvolution/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        17
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        20
       ]
     ],
     "facebookresearch/sixthview_benchmark/.github/workflows/ci.yml": [
