@@ -1,1 +1,1 @@
-scanned 123/125 eligible repos (98%) | resuming 21 | updated 2026-12-15T00:14Z
+scanned 125/125 eligible repos (100%) | resuming 21 | updated 2026-12-15T00:14Z

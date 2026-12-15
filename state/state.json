@@ -310,7 +310,9 @@
     "facebookincubator/fizz",
     "facebookincubator/MetaPython",
     "facebookincubator/antlir",
-    "facebookincubator/axiom"
+    "facebookincubator/axiom",
+    "facebookincubator/ft_utils",
+    "facebookincubator/scrut"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -795,7 +797,7 @@
     "facebookincubator/fboss.bsp.nexthop": "be75c2c5e2cc02886da34b71605b004ceee39fe4",
     "facebookincubator/fizz": "2e413f0c1eee447e0097cf390c61a621e1d75971",
     "facebookincubator/flowtorch": "867a1c7a840b4ef3de21983fa02a0227e115a756",
-    "facebookincubator/ft_utils": "788f86e2ea79bdc0a148e467685f6c13deb93bed",
+    "facebookincubator/ft_utils": "43535470c810a429df31b46715910e64ff51f6ea",
     "facebookincubator/gazebo": "7c9c7304a1dbd451e9e448749228e88de1c193ce",
     "facebookincubator/gazebo_lint": "4d3e339ec16445bfdfe3e035454a7bd987e6b548",
     "facebookincubator/glTFVariantMeld": "165df2c7225db442546a8aa8060a63fa007ee0d1",
@@ -835,7 +837,7 @@
     "facebookincubator/roxygen": "47e38e4f8406907a87d7d706f6a56d57a14b042d",
     "facebookincubator/rush": "abe3fd7fc3d9bb3462765d5e41b80cff52e6c949",
     "facebookincubator/sado": "3d211c22cbba3c90d863e4adc6f8d3cb11000257",
-    "facebookincubator/scrut": "c9bfa06e15a95607c03e44f57eaf6c8b04ad1f2d",
+    "facebookincubator/scrut": "4ee1981cc106ee7fe3af5618a325fcf69704eb19",
     "facebookincubator/senpai": "c51e8e21de5c459406a015c1860d5f6c5ff6a426",
     "facebookincubator/signals_gateway_pixel_google_tag_manager_template": "5142f0efaa9124119764a5a13ea60d3867cabfcc",
     "facebookincubator/sks": "819169be894bb7a739c3ce52ef14392d1df0ebaf",
@@ -1069,8 +1071,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 4,
-    "time": "2026-12-15T00:14:04+00:00",
+    "semgrep_runs": 2,
+    "time": "2026-12-15T00:14:26+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1232,7 +1234,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-14T23:43:06Z",
-  "last_run": "2026-12-15T00:14:04.709295+00:00",
+  "last_run": "2026-12-15T00:14:26.549766+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
