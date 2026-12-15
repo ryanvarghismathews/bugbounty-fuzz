@@ -741,7 +741,12 @@
     "facebookresearch/outlier_impact",
     "facebookresearch/pal",
     "facebookresearch/personal-timeline",
-    "facebookresearch/physkin"
+    "facebookresearch/physkin",
+    "facebookresearch/pifuhd",
+    "facebookresearch/playtorch",
+    "facebookresearch/poincare-embeddings",
+    "facebookresearch/polymath",
+    "facebookresearch/preference_discerning"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1480,7 +1485,12 @@
     "facebookresearch/outlier_impact",
     "facebookresearch/pal",
     "facebookresearch/personal-timeline",
-    "facebookresearch/physkin"
+    "facebookresearch/physkin",
+    "facebookresearch/pifuhd",
+    "facebookresearch/playtorch",
+    "facebookresearch/poincare-embeddings",
+    "facebookresearch/polymath",
+    "facebookresearch/preference_discerning"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2164,9 +2174,14 @@
     "facebookresearch/perfect": "a3dc00d6c3fbbb43af1932e45a64bf348379c835",
     "facebookresearch/personal-timeline": "ff74564b054833f2fcdb6bc10ad6047a6eb39f5d",
     "facebookresearch/physkin": "9877a8b17aba12d5e9c475d07f5196c915c83381",
+    "facebookresearch/pifuhd": "e47c4d918aaedd5f5608192b130bda150b1fb0ab",
     "facebookresearch/pippo": "6f80b22f32f58f7ae08f7b20a4901a3c66809368",
     "facebookresearch/pixio": "5868b47eba9132ba21faef0c29ea705712768690",
+    "facebookresearch/playtorch": "8efaffbe1c5b456dc68f422d01ac958eeb7456d4",
+    "facebookresearch/poincare-embeddings": "dff101b5089a635a751aa45e3a6cb21670a3588e",
+    "facebookresearch/polymath": "dfe0ed60bcdfe39312a2337ba392cf8ae9ab10e5",
     "facebookresearch/pplbench": "3023989cf05e96c3316046c40a9745f8628de5eb",
+    "facebookresearch/preference_discerning": "cf2d58f014477ca3702d63c7937289cf3c2f9ade",
     "facebookresearch/prism": "1a215e48b5092d0e1ac73c8ac3369fcd17ffa37a",
     "facebookresearch/project_superdex": "1f8d46d25952f266c2f8ae4c2a256fa3e0328ef6",
     "facebookresearch/projectaria-plugins": "a62e9f9ec1987ccda73b6b9a16928ed952b96ff8",
@@ -2280,7 +2295,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T01:35:08+00:00",
+    "time": "2026-12-15T01:39:52+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2645,7 +2660,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T01:35:08.564752+00:00",
+  "last_run": "2026-12-15T01:39:52.270176+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -3744,6 +3759,10 @@
       true,
       "2026-12-13"
     ],
+    "ruby": [
+      true,
+      "2026-12-15"
+    ],
     "s-weigand": [
       true,
       "2026-12-13"
@@ -3796,6 +3815,7 @@
   "pkg_exists": {
     "npm:@algolia/client-search": true,
     "npm:@ant-design/icons": true,
+    "npm:@apollo/client": true,
     "npm:@arethetypeswrong/cli": true,
     "npm:@babel/cli": true,
     "npm:@babel/core": true,
@@ -3828,10 +3848,12 @@
     "npm:@docusaurus/core": true,
     "npm:@docusaurus/mdx-loader": true,
     "npm:@docusaurus/module-type-aliases": true,
+    "npm:@docusaurus/plugin-client-redirects": true,
     "npm:@docusaurus/plugin-content-docs": true,
     "npm:@docusaurus/plugin-google-gtag": true,
     "npm:@docusaurus/plugin-sitemap": true,
     "npm:@docusaurus/preset-classic": true,
+    "npm:@docusaurus/remark-plugin-npm2yarn": true,
     "npm:@docusaurus/theme-classic": true,
     "npm:@docusaurus/theme-mermaid": true,
     "npm:@docusaurus/types": true,
@@ -3843,6 +3865,7 @@
     "npm:@eslint/eslintrc": true,
     "npm:@eslint/js": true,
     "npm:@expo-google-fonts/space-grotesk": true,
+    "npm:@expo/config-plugins": true,
     "npm:@expo/metro-runtime": true,
     "npm:@expo/vector-icons": true,
     "npm:@fontsource-variable/montserrat": true,
@@ -3893,14 +3916,19 @@
     "npm:@radix-ui/react-tooltip": true,
     "npm:@react-google-maps/api": true,
     "npm:@react-native-community/datetimepicker": true,
+    "npm:@react-native-community/eslint-config": true,
+    "npm:@react-native-community/masked-view": true,
     "npm:@react-native-community/slider": true,
     "npm:@react-native-picker/picker": true,
+    "npm:@react-native/assets": true,
     "npm:@react-native/codegen": true,
     "npm:@react-navigation/bottom-tabs": true,
     "npm:@react-navigation/drawer": true,
     "npm:@react-navigation/native": true,
     "npm:@react-navigation/native-stack": true,
+    "npm:@release-it/conventional-changelog": true,
     "npm:@shopify/flash-list": true,
+    "npm:@shopify/react-native-skia": true,
     "npm:@shumai/darwin_arm64_shumai_flashlight": true,
     "npm:@shumai/darwin_x64_shumai_flashlight": true,
     "npm:@shumai/linux_arm64_shumai_flashlight_cpu": true,
@@ -3937,9 +3965,11 @@
     "npm:@types/react": true,
     "npm:@types/react-dom": true,
     "npm:@types/react-native": true,
+    "npm:@types/react-native-vector-icons": true,
     "npm:@types/react-relay": true,
     "npm:@types/react-resizable": true,
     "npm:@types/react-router-dom": true,
+    "npm:@types/react-test-renderer": true,
     "npm:@types/relay-runtime": true,
     "npm:@types/underscore": true,
     "npm:@types/uuid": true,
@@ -3993,6 +4023,7 @@
     "npm:clone": true,
     "npm:clsx": true,
     "npm:com.unity.nuget.newtonsoft-json": true,
+    "npm:commitlint": true,
     "npm:cookie-parser": true,
     "npm:copy-webpack-plugin": true,
     "npm:core-js": true,
@@ -4012,6 +4043,7 @@
     "npm:deepmerge": true,
     "npm:docusaurus": true,
     "npm:docusaurus-plugin-internaldocs-fb": true,
+    "npm:docusaurus-plugin-typedoc": true,
     "npm:dompurify": true,
     "npm:dotenv": true,
     "npm:dotenv-expand": true,
@@ -4049,25 +4081,36 @@
     "npm:eslint-plugin-vue": true,
     "npm:esmify": true,
     "npm:expo": true,
+    "npm:expo-app-loading": true,
+    "npm:expo-application": true,
     "npm:expo-asset": true,
     "npm:expo-av": true,
     "npm:expo-barcode-scanner": true,
     "npm:expo-blur": true,
     "npm:expo-build-properties": true,
     "npm:expo-camera": true,
+    "npm:expo-checkbox": true,
     "npm:expo-constants": true,
     "npm:expo-contacts": true,
+    "npm:expo-dev-client": true,
+    "npm:expo-device": true,
     "npm:expo-document-picker": true,
     "npm:expo-drizzle-studio-plugin": true,
+    "npm:expo-error-recovery": true,
     "npm:expo-file-system": true,
     "npm:expo-font": true,
     "npm:expo-gl": true,
     "npm:expo-haptics": true,
+    "npm:expo-image-manipulator": true,
     "npm:expo-image-picker": true,
     "npm:expo-linear-gradient": true,
     "npm:expo-linking": true,
     "npm:expo-localization": true,
+    "npm:expo-random": true,
     "npm:expo-router": true,
+    "npm:expo-sensors": true,
+    "npm:expo-sharing": true,
+    "npm:expo-speech": true,
     "npm:expo-splash-screen": true,
     "npm:expo-sqlite": true,
     "npm:expo-status-bar": true,
@@ -4139,6 +4182,7 @@
     "npm:lodash.merge": true,
     "npm:lodash.set": true,
     "npm:lodash.unset": true,
+    "npm:lottie-react-native": true,
     "npm:lucide-react": true,
     "npm:material-icons-react": true,
     "npm:material-ui": true,
@@ -4175,6 +4219,7 @@
     "npm:papaparse": true,
     "npm:patch-package": true,
     "npm:pnp-webpack-plugin": true,
+    "npm:pod-install": true,
     "npm:popper.js": true,
     "npm:postcss": true,
     "npm:postcss-flexbugs-fixes": true,
@@ -4226,6 +4271,7 @@
     "npm:react-file-reader-input": true,
     "npm:react-fluid-textarea": true,
     "npm:react-ga": true,
+    "npm:react-github-btn": true,
     "npm:react-github-calendar": true,
     "npm:react-grid-system": true,
     "npm:react-hash-string": true,
@@ -4243,7 +4289,10 @@
     "npm:react-markdown": true,
     "npm:react-motion": true,
     "npm:react-native": true,
+    "npm:react-native-blob-util": true,
+    "npm:react-native-builder-bob": true,
     "npm:react-native-circular-progress": true,
+    "npm:react-native-circular-progress-indicator": true,
     "npm:react-native-drawer-layout": true,
     "npm:react-native-fast-image": true,
     "npm:react-native-file-viewer": true,
@@ -4253,6 +4302,8 @@
     "npm:react-native-linear-gradient": true,
     "npm:react-native-mmkv": true,
     "npm:react-native-modal": true,
+    "npm:react-native-pager-view": true,
+    "npm:react-native-paper": true,
     "npm:react-native-qrcode-svg": true,
     "npm:react-native-reanimated": true,
     "npm:react-native-safe-area-context": true,
@@ -4261,6 +4312,7 @@
     "npm:react-native-shimmer": true,
     "npm:react-native-svg": true,
     "npm:react-native-svg-transformer": true,
+    "npm:react-native-vector-icons": true,
     "npm:react-native-video-info": true,
     "npm:react-native-web": true,
     "npm:react-native-webview": true,
@@ -4309,6 +4361,7 @@
     "npm:rehype-katex": true,
     "npm:relay-compiler": true,
     "npm:relay-runtime": true,
+    "npm:release-it": true,
     "npm:remark-copy-linked-files": true,
     "npm:remark-gfm": true,
     "npm:remark-math": true,
@@ -4327,6 +4380,8 @@
     "npm:serve": true,
     "npm:serve-index": true,
     "npm:shiki": true,
+    "npm:snack-babel-standalone": true,
+    "npm:snack-runtime": true,
     "npm:socket.io": true,
     "npm:socket.io-client": true,
     "npm:sonner": true,
@@ -4355,6 +4410,8 @@
     "npm:tw-animate-css": true,
     "npm:typedoc": true,
     "npm:typedoc-plugin-katex": true,
+    "npm:typedoc-plugin-markdown": true,
+    "npm:typedoc-plugin-param-names": true,
     "npm:typescript": true,
     "npm:typescript-eslint": true,
     "npm:underscore": true,
@@ -20302,6 +20359,186 @@
         "actions",
         "setup-python",
         "v5",
+        15
+      ]
+    ],
+    "facebookresearch/playtorch/.github/workflows/build-react-native-pytorch-core-android.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        30
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3",
+        32
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        37
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        71
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3",
+        73
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        78
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        112
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3",
+        114
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        119
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        153
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3",
+        155
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        160
+      ],
+      [
+        "ruby",
+        "setup-ruby",
+        "v1",
+        164
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        198
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3",
+        200
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        205
+      ],
+      [
+        "ruby",
+        "setup-ruby",
+        "v1",
+        209
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        234
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3",
+        236
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        241
+      ],
+      [
+        "ruby",
+        "setup-ruby",
+        "v1",
+        245
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        270
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3",
+        272
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3",
+        277
+      ],
+      [
+        "ruby",
+        "setup-ruby",
+        "v1",
+        281
+      ]
+    ],
+    "facebookresearch/playtorch/.github/workflows/npm-publish-nightly.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        29
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v2",
+        30
+      ]
+    ],
+    "facebookresearch/playtorch/.github/workflows/npm-publish.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        14
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v2",
         15
       ]
     ],
