@@ -671,7 +671,12 @@
     "facebookresearch/goliath",
     "facebookresearch/griphin",
     "facebookresearch/grounding-inductive-biases",
-    "facebookresearch/gtmf"
+    "facebookresearch/gtmf",
+    "facebookresearch/habitat-sim",
+    "facebookresearch/halteval",
+    "facebookresearch/hcrbounds",
+    "facebookresearch/head-to-tail",
+    "facebookresearch/heterogeneous_botl"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1340,7 +1345,12 @@
     "facebookresearch/goliath",
     "facebookresearch/griphin",
     "facebookresearch/grounding-inductive-biases",
-    "facebookresearch/gtmf"
+    "facebookresearch/gtmf",
+    "facebookresearch/habitat-sim",
+    "facebookresearch/halteval",
+    "facebookresearch/hcrbounds",
+    "facebookresearch/head-to-tail",
+    "facebookresearch/heterogeneous_botl"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1881,9 +1891,14 @@
     "facebookresearch/gslm2": "e3020fe804075c6e17a22aa78c566f6ac7891c77",
     "facebookresearch/gtmf": "5667a55d67bfe17801b5c4d490223290e870ab57",
     "facebookresearch/habitat-lab": "0fb6f43ffe806a8088a171b036336c093bcf604e",
+    "facebookresearch/habitat-sim": "57ee4941dc4765240f0f91f70b2c97a919bf9038",
     "facebookresearch/hace": "280b98030c9ed3534ec90bdb7e23ae3c117f3dbb",
+    "facebookresearch/halteval": "f8cc2b9b3b9a1558b02059872fdbc5b7da8c7c88",
     "facebookresearch/hand_tracking_toolkit": "a22c3a1e4561b3c15ad097fe97611f96025081a0",
+    "facebookresearch/hcrbounds": "b240d5bc8902a36a4514c0aae2fa56bf6f0e7e8b",
+    "facebookresearch/head-to-tail": "391222b8e8ce212175644eea1ee775fecf69683d",
     "facebookresearch/hear_voice_bias_benchmark": "c0ce48b351f6c32d6bf8ec46db6c9a1edaf91426",
+    "facebookresearch/heterogeneous_botl": "36dda55cb22f176b6dad3315d599ec2c790aff0b",
     "facebookresearch/hiera": "b12b842542ee5c757fcfec8c41f6b56fcbe89b65",
     "facebookresearch/holotorch": "45fd4c5b6b6a02fa657fadb2a2efc0110788ca59",
     "facebookresearch/home-robot": "ede6a67a2d0c0c8e12ad3b9726f330cea6cf90f5",
@@ -2069,7 +2084,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T00:28:21+00:00",
+    "time": "2026-12-15T00:30:42+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2432,7 +2447,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T00:28:21.996585+00:00",
+  "last_run": "2026-12-15T00:30:42.018478+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -4828,6 +4843,7 @@
     "pypi:lerobot": true,
     "pypi:levenshtein": true,
     "pypi:libclang": true,
+    "pypi:libcst": true,
     "pypi:libigl": true,
     "pypi:librosa": true,
     "pypi:liger-kernel": true,
@@ -4931,6 +4947,7 @@
     "pypi:moodist": true,
     "pypi:mooncake-transfer-engine-cuda13": true,
     "pypi:more-itertools": true,
+    "pypi:moreorless": true,
     "pypi:mosaicml-streaming": true,
     "pypi:mosestokenizer": true,
     "pypi:moto": true,
@@ -4952,6 +4969,7 @@
     "pypi:multi-storage-client": true,
     "pypi:multidict": true,
     "pypi:multimethod": true,
+    "pypi:multipledispatch": true,
     "pypi:multiprocess": true,
     "pypi:multivolumefile": true,
     "pypi:munch": true,
@@ -5281,6 +5299,7 @@
     "pypi:pydantic-settings": true,
     "pypi:pydata-sphinx-theme": true,
     "pypi:pydispatcher": true,
+    "pypi:pydocstyle": true,
     "pypi:pydot": true,
     "pypi:pydub": true,
     "pypi:pyee": true,
@@ -5353,6 +5372,8 @@
     "pypi:pyrender": true,
     "pypi:pyriemann": true,
     "pypi:pyright": true,
+    "pypi:pyro-api": true,
+    "pypi:pyro-ppl": true,
     "pypi:pyro4": true,
     "pypi:pyroomacoustics": true,
     "pypi:pyrsistent": true,
@@ -5367,6 +5388,7 @@
     "pypi:pytablewriter": true,
     "pypi:pytest": true,
     "pypi:pytest-asyncio": true,
+    "pypi:pytest-benchmark": true,
     "pypi:pytest-cov": true,
     "pypi:pytest-cpp": true,
     "pypi:pytest-custom-exit-code": true,
@@ -5780,6 +5802,7 @@
     "pypi:tqdm": true,
     "pypi:tqdm-multiprocess": true,
     "pypi:trackio": true,
+    "pypi:trailrunner": true,
     "pypi:train": true,
     "pypi:traitlets": true,
     "pypi:traker": true,
@@ -17464,6 +17487,74 @@
         212
       ]
     ],
+    "facebookresearch/habitat-sim/.github/workflows/install_and_test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        16
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5.0.0",
+        18
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        33
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5.0.0",
+        35
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        82
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v5",
+        174
+      ],
+      [
+        "codecov",
+        "codecov-action",
+        "v5",
+        182
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        212
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        345
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4.1.1",
+        423
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v3",
+        428
+      ]
+    ],
     "facebookresearch/hace/.github/workflows/ci.yml": [
       [
         "actions",
@@ -17490,6 +17581,20 @@
         "setup-python",
         "v3",
         20
+      ]
+    ],
+    "facebookresearch/heterogeneous_botl/.github/workflows/test_and_lint.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        15
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        17
       ]
     ],
     "facebookresearch/hiera/.github/workflows/python-publish.yml": [
