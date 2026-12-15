@@ -661,7 +661,12 @@
     "facebookresearch/flowception",
     "facebookresearch/flowmm",
     "facebookresearch/fmmax",
-    "facebookresearch/forwardgnn"
+    "facebookresearch/forwardgnn",
+    "facebookresearch/fresco",
+    "facebookresearch/gen_dgrl",
+    "facebookresearch/generalized-schrodinger-bridge-matching",
+    "facebookresearch/gim",
+    "facebookresearch/glemos"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1320,7 +1325,12 @@
     "facebookresearch/flowception",
     "facebookresearch/flowmm",
     "facebookresearch/fmmax",
-    "facebookresearch/forwardgnn"
+    "facebookresearch/forwardgnn",
+    "facebookresearch/fresco",
+    "facebookresearch/gen_dgrl",
+    "facebookresearch/generalized-schrodinger-bridge-matching",
+    "facebookresearch/gim",
+    "facebookresearch/glemos"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1357,7 +1367,8 @@
     "eaa4d96ac43c9298551e44980717316e61e0c493",
     "c422cdf9a615f59db3e29671cd8b5a0d9cbb2483",
     "cfbfdd2e6dcd2da4d06147bd8ca79b4c0608d1f0",
-    "5b83e912f8f856d583388a1e95056899694c3888"
+    "5b83e912f8f856d583388a1e95056899694c3888",
+    "7e9683267b98141d5781c2dba208d537b7e7b473"
   ],
   "heads": {
     "facebook/facebook.github.io": "9edb7118e7a371fe1a753de4cdbf4ccd28e26242",
@@ -1841,11 +1852,16 @@
     "facebookresearch/fmmax": "ec1de1899480674364a9825c547db0ba67b5b065",
     "facebookresearch/forwardgnn": "73fe25720afd0f854e49c099f9c2517c0549617d",
     "facebookresearch/foundpose": "3103473bfa3985fdf563bb31cefc0cae8f979ae0",
+    "facebookresearch/fresco": "51eadebff0e8ec625d66ace44d44e12020c550a2",
     "facebookresearch/fuxi": "be1af184692f25425ab20ed49c6113939e4f3d65",
     "facebookresearch/fvcore": "8363d8d9e048e04a528112a15a50696fe125f97f",
     "facebookresearch/gate-delivery-control-replay": "138dc763b4b318a491907c0078ebe634b0df6c0b",
     "facebookresearch/gcm": "c8c45884bc7b7d4ad120bd6ce42a1c3f07e6b261",
+    "facebookresearch/gen_dgrl": "9fa7e3a314491f1659e561da13c04cf982cb9897",
+    "facebookresearch/generalized-schrodinger-bridge-matching": "a8ab5b500dcea8b1c0df84822188f69758a08442",
     "facebookresearch/generic-neuromotor-interface": "4fdef8fa6b9f95528ff600c4c55943ae481fa2a4",
+    "facebookresearch/gim": "99caae5c54ed1696059dbefc60c1c1021f2adf14",
+    "facebookresearch/glemos": "87321a21224515a910cc4e1615fd0c90f85ec256",
     "facebookresearch/gotrack": "68f76055755f2a4a8967e13ece834f975f008bdf",
     "facebookresearch/grog3d": "0522624e62ed656937bc6124c1ad338ef4ed14f0",
     "facebookresearch/gslm2": "e3020fe804075c6e17a22aa78c566f6ac7891c77",
@@ -2038,7 +2054,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T00:18:15+00:00",
+    "time": "2026-12-15T00:23:30+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2398,7 +2414,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T00:18:15.264558+00:00",
+  "last_run": "2026-12-15T00:23:30.299506+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -4279,6 +4295,7 @@
     "pypi:cityscapesscripts": true,
     "pypi:ckip-transformers": true,
     "pypi:clean-fid": true,
+    "pypi:cleantext": true,
     "pypi:click": true,
     "pypi:click-option-group": true,
     "pypi:cloudpathlib": true,
@@ -4436,6 +4453,7 @@
     "pypi:encodec": true,
     "pypi:engression": true,
     "pypi:entrypoints": true,
+    "pypi:env": true,
     "pypi:ephemeral-port-reserve": true,
     "pypi:etils": true,
     "pypi:eva-decord": true,
@@ -4672,6 +4690,7 @@
     "pypi:iniconfig": true,
     "pypi:inputimeout": true,
     "pypi:inquirer": true,
+    "pypi:inspect-ai": true,
     "pypi:instanttensor": true,
     "pypi:interegular": true,
     "pypi:intervaltree": true,
@@ -5577,6 +5596,7 @@
     "pypi:srsly": true,
     "pypi:sse-starlette": true,
     "pypi:stack-data": true,
+    "pypi:stamina": true,
     "pypi:stanza": true,
     "pypi:starlette": true,
     "pypi:statsmodels": true,
@@ -5652,6 +5672,7 @@
     "pypi:tf-keras": true,
     "pypi:tf-models-official": true,
     "pypi:thai-segmenter": true,
+    "pypi:thefuzz": true,
     "pypi:thinc": true,
     "pypi:threadpoolctl": true,
     "pypi:tifffile": true,
@@ -5728,6 +5749,7 @@
     "pypi:tqdm": true,
     "pypi:tqdm-multiprocess": true,
     "pypi:trackio": true,
+    "pypi:train": true,
     "pypi:traitlets": true,
     "pypi:traker": true,
     "pypi:transaction": true,
