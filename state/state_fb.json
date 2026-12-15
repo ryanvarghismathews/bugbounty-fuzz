@@ -751,7 +751,12 @@
     "facebookresearch/projectaria_unity_tools",
     "facebookresearch/prompt-siren",
     "facebookresearch/pycls",
-    "facebookresearch/pyrobot"
+    "facebookresearch/pyrobot",
+    "facebookresearch/qmf",
+    "facebookresearch/quantized_identifiability",
+    "facebookresearch/radioactive-watermark",
+    "facebookresearch/rates",
+    "facebookresearch/reading_in_the_wild"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1500,7 +1505,12 @@
     "facebookresearch/projectaria_unity_tools",
     "facebookresearch/prompt-siren",
     "facebookresearch/pycls",
-    "facebookresearch/pyrobot"
+    "facebookresearch/pyrobot",
+    "facebookresearch/qmf",
+    "facebookresearch/quantized_identifiability",
+    "facebookresearch/radioactive-watermark",
+    "facebookresearch/rates",
+    "facebookresearch/reading_in_the_wild"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2211,7 +2221,12 @@
     "facebookresearch/pytorch3d": "590f1630a5c83e053d7f34af2b2c0b4cb3794282",
     "facebookresearch/pytorchvideo": "2ac6ed361309cb25144636ad82dd8bd6a4970e0c",
     "facebookresearch/pyvrs": "a68afc3d0343fbf3e208c6db833c64ded96a2f2c",
+    "facebookresearch/qmf": "16c21f83576ecc91c2ab2e86133f75ef741d7e59",
+    "facebookresearch/quantized_identifiability": "8f7682ea1421612eab900b062187127c1eea21c9",
     "facebookresearch/r3d": "05943d7708e9e7d734c588cf5db3587c790c7aa4",
+    "facebookresearch/radioactive-watermark": "19c6dc90e7a0dddb1a241b73e7fae708b68f024e",
+    "facebookresearch/rates": "6cb5749477a0728e10ef6b565ac6dab15c394da5",
+    "facebookresearch/reading_in_the_wild": "cb315554cf54927b9ca6056143bca96191afc98d",
     "facebookresearch/real-acoustic-fields": "7f52058a04c81c340a4b62183f948df05eb7cdac",
     "facebookresearch/recipes": "a211517af0f8e38e0db00994636234355935bf1e",
     "facebookresearch/repoprover": "386adba3df572cb71df534add2c764e071898a2e",
@@ -2310,7 +2325,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T01:44:34+00:00",
+    "time": "2026-12-15T01:46:43+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2675,7 +2690,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T01:44:34.521209+00:00",
+  "last_run": "2026-12-15T01:46:43.301179+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
