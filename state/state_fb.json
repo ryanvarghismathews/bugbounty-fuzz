@@ -646,7 +646,12 @@
     "facebookresearch/ecevecce",
     "facebookresearch/ego-env",
     "facebookresearch/ego4d-goalstep",
-    "facebookresearch/egoman"
+    "facebookresearch/egoman",
+    "facebookresearch/emg2qwerty",
+    "facebookresearch/estimate-level-adjustment",
+    "facebookresearch/factual_reasoning",
+    "facebookresearch/fairemg",
+    "facebookresearch/fairseq"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1290,7 +1295,12 @@
     "facebookresearch/ecevecce",
     "facebookresearch/ego-env",
     "facebookresearch/ego4d-goalstep",
-    "facebookresearch/egoman"
+    "facebookresearch/egoman",
+    "facebookresearch/emg2qwerty",
+    "facebookresearch/estimate-level-adjustment",
+    "facebookresearch/factual_reasoning",
+    "facebookresearch/fairemg",
+    "facebookresearch/fairseq"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1777,10 +1787,15 @@
     "facebookresearch/egoman": "20f19ccf3135748496febf06bcd917e71b000a87",
     "facebookresearch/embody-3d": "997d331f203bbc0a20c5de9674e5e7c25a454993",
     "facebookresearch/emg2pose": "5f6f62b1a0a08426adffe55900842e75a8adb38c",
+    "facebookresearch/emg2qwerty": "3200d91eeb952cbed1f278e47d0cc56928334fd1",
+    "facebookresearch/estimate-level-adjustment": "1bf368a78e738f4d9569ee3b611ba25d7b3be8e1",
     "facebookresearch/exca": "8b3c8235a441871d708f4ef5b62e725acd1a0e88",
+    "facebookresearch/factual_reasoning": "d1a472d6c2cb14346b63ac622477b0f8068fa326",
     "facebookresearch/fairchem": "6381b38e6406c9581e1abafdd3fbc9f6f100956f",
+    "facebookresearch/fairemg": "35d6a401dbdd2949fd3adfddbd2a190dcfea80bd",
     "facebookresearch/fairo": "0a01a7fa7a7c65b2f9a3aebf5e79040940daf9d2",
     "facebookresearch/fairscale": "146f160241651e1211c4247979f159a4ef43b54a",
+    "facebookresearch/fairseq": "3d262bb25690e4eb2e7d3c1309b1e9c406ca4b99",
     "facebookresearch/fairseq2": "7f06d6f4f5d497eec02b1a238d2071eb5dc48df3",
     "facebookresearch/faiss": "4d2c0ac9218a4110597e0c46319d21565a08cea7",
     "facebookresearch/fastgen": "e87caed414a0ef2c6aa88d639529fae2c52797f2",
@@ -1988,7 +2003,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-14T23:54:39+00:00",
+    "time": "2026-12-15T00:04:38+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-14",
@@ -2350,7 +2365,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-14T23:54:39.428818+00:00",
+  "last_run": "2026-12-15T00:04:38.538976+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -14699,6 +14714,20 @@
         13
       ]
     ],
+    "facebookresearch/emg2qwerty/.github/workflows/testing.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        12
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v3.0.4",
+        15
+      ]
+    ],
     "facebookresearch/exca/.github/workflows/codespell.yml": [
       [
         "actions",
@@ -15428,6 +15457,30 @@
         14
       ]
     ],
+    "facebookresearch/fairemg/.github/workflows/lint.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        12
+      ]
+    ],
+    "facebookresearch/fairemg/.github/workflows/qwerty_distill_smoke_test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        12
+      ]
+    ],
+    "facebookresearch/fairemg/.github/workflows/qwerty_smoke_test.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        12
+      ]
+    ],
     "facebookresearch/fairo/.github/workflows/lint.yml": [
       [
         "actions",
@@ -15504,6 +15557,102 @@
         "release-action",
         "v1",
         92
+      ]
+    ],
+    "facebookresearch/fairseq/.github/workflows/build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        22
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        25
+      ]
+    ],
+    "facebookresearch/fairseq/.github/workflows/depreview.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        12
+      ],
+      [
+        "actions",
+        "dependency-review-action",
+        "v4",
+        14
+      ]
+    ],
+    "facebookresearch/fairseq/.github/workflows/release.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        17
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        20
+      ],
+      [
+        "EndBug",
+        "add-and-commit",
+        "v9",
+        49
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        74
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        79
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v2",
+        91
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        105
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        110
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v2",
+        133
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v2",
+        143
+      ],
+      [
+        "ncipollo",
+        "release-action",
+        "v1",
+        159
       ]
     ],
     "facebookresearch/fairseq2/.github/workflows/_build_doc.yaml": [
