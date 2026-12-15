@@ -454,7 +454,12 @@
     "meta/dont-use-facebook-for-woocommerce",
     "meta/errpy",
     "meta/facebook360_dep",
-    "meta/fatal"
+    "meta/fatal",
+    "meta/fbghc",
+    "meta/fbnic_qemu",
+    "meta/fbt",
+    "meta/flipper",
+    "meta/gfxbench"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -911,7 +916,12 @@
     "meta/dont-use-facebook-for-woocommerce",
     "meta/errpy",
     "meta/facebook360_dep",
-    "meta/fatal"
+    "meta/fatal",
+    "meta/fbghc",
+    "meta/fbnic_qemu",
+    "meta/fbt",
+    "meta/flipper",
+    "meta/gfxbench"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1033,7 +1043,9 @@
     "007f680787ac58802dedf9efb57e5616d9eda6aa",
     "ca7b70676c646ae4d45d3d14b8ced7478cd9555b",
     "6a3df9dd56484e38a14f81a2f877c45b47bc6f4f",
-    "3f05ad07b110b685c6bbfff8e656d1798d1ab5cb"
+    "3f05ad07b110b685c6bbfff8e656d1798d1ab5cb",
+    "104469d5ca53e8092b65c57243e9cce11db4ea2e",
+    "d54d009b368c189924f910635e59e19b46aaa115"
   ],
   "heads": {
     "facebook/facebook.github.io": "9edb7118e7a371fe1a753de4cdbf4ccd28e26242",
@@ -1417,14 +1429,19 @@
     "meta/facebook360_dep": "1dc00cad9c8ba507e40da1ee1cb9734305a0d10c",
     "meta/fatal": "26502c39b02609ccec7d5373c4351eac1fcc3277",
     "meta/fb303": "02e0a2fabe6272ebfd7e4917193bc62b886201d1",
+    "meta/fbghc": "068b7e983f4a0b35f453aa5e609998efd0c3f334",
     "meta/fbjs": "021f61158252e745e6bce76209cc6083282fb4a4",
     "meta/fbnic-mock-fw": "ec3fbd59c7a5d6a53a47cfd6a7064e88c9cce8b3",
+    "meta/fbnic_qemu": "407716862111d8f5fe066a2ed9b32e6c53efe8b1",
     "meta/fboss": "6fd2944729d02ad0f636916468714d7c27832218",
+    "meta/fbt": "81614682caa6107c9dedb44c0fc4ac8ecaac4a5f",
     "meta/fbthrift": "472ba65b368aed5c9eeee2e24fbe7f39f162dabf",
     "meta/fishhook": "aadc161ac3b80db07a9908851839a17ba63a9eb1",
+    "meta/flipper": "1ce504a7c0afec6d6f78162408ad82191129bf16",
     "meta/flow": "24802b473642be8f3b92822350bf0f56bd47e997",
     "meta/folly": "76362b38bf72f522f4f249ecfbf1189c1ad53f7d",
     "meta/fresco": "c82e327fac5d3602d850a89e81d62ad84524e9dc",
+    "meta/gfxbench": "104469d5ca53e8092b65c57243e9cce11db4ea2e",
     "meta/grocery-delivery": "1162b85f5910e79d117ae7a96bc994b5a3f32da0",
     "meta/haptics-studio": "958dda10a18044e89c9d2a7f60fea627e87086fa",
     "meta/hermes": "f0673ccb73c8dce5b8beec4e87a37dc1f04bdcf0",
@@ -1512,7 +1529,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T04:16:08+00:00",
+    "time": "2026-12-15T04:40:54+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1681,7 +1698,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T04:16:08.970885+00:00",
+  "last_run": "2026-12-15T04:40:54.837827+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -3593,6 +3610,10 @@
       true,
       "2026-12-15"
     ],
+    "benc-uk": [
+      true,
+      "2026-12-15"
+    ],
     "bytecodealliance": [
       true,
       "2026-12-13"
@@ -3612,6 +3633,10 @@
     "conda-incubator": [
       true,
       "2026-12-13"
+    ],
+    "coverallsapp": [
+      true,
+      "2026-12-15"
     ],
     "crate-ci": [
       true,
@@ -3765,7 +3790,15 @@
       true,
       "2026-12-13"
     ],
+    "jasonetco": [
+      true,
+      "2026-12-15"
+    ],
     "jidicula": [
+      true,
+      "2026-12-15"
+    ],
+    "jimver": [
       true,
       "2026-12-15"
     ],
@@ -3845,6 +3878,10 @@
       true,
       "2026-12-15"
     ],
+    "nick-fields": [
+      true,
+      "2026-12-15"
+    ],
     "nick-invision": [
       true,
       "2026-12-15"
@@ -3862,6 +3899,10 @@
       "2026-12-15"
     ],
     "nttld": [
+      true,
+      "2026-12-15"
+    ],
+    "nuget": [
       true,
       "2026-12-15"
     ],
@@ -3884,6 +3925,10 @@
     "pascalgn": [
       true,
       "2026-12-13"
+    ],
+    "passy": [
+      true,
+      "2026-12-15"
     ],
     "peaceiris": [
       true,
@@ -4055,10 +4100,14 @@
     ]
   },
   "pkg_exists": {
+    "npm:7zip-bin-mac": true,
     "npm:@11ty/gray-matter": true,
+    "npm:@adobe/node-fetch-retry": true,
     "npm:@ai-sdk/react": true,
     "npm:@algolia/autocomplete-core": true,
     "npm:@algolia/client-search": true,
+    "npm:@ant-design/colors": true,
+    "npm:@ant-design/icons": true,
     "npm:@ant-design/v5-patch-for-react-19": true,
     "npm:@apollo/client": true,
     "npm:@arethetypeswrong/cli": true,
@@ -4083,13 +4132,20 @@
     "npm:@babel/plugin-proposal-decorators": true,
     "npm:@babel/plugin-proposal-export-namespace-from": true,
     "npm:@babel/plugin-proposal-nullish-coalescing-operator": true,
+    "npm:@babel/plugin-proposal-object-rest-spread": true,
     "npm:@babel/plugin-proposal-optional-catch-binding": true,
     "npm:@babel/plugin-proposal-optional-chaining": true,
     "npm:@babel/plugin-proposal-private-property-in-object": true,
+    "npm:@babel/plugin-syntax-bigint": true,
     "npm:@babel/plugin-syntax-class-properties": true,
+    "npm:@babel/plugin-syntax-dynamic-import": true,
     "npm:@babel/plugin-syntax-flow": true,
     "npm:@babel/plugin-syntax-jsx": true,
+    "npm:@babel/plugin-syntax-nullish-coalescing-operator": true,
+    "npm:@babel/plugin-syntax-numeric-separator": true,
     "npm:@babel/plugin-syntax-object-rest-spread": true,
+    "npm:@babel/plugin-syntax-optional-catch-binding": true,
+    "npm:@babel/plugin-syntax-optional-chaining": true,
     "npm:@babel/plugin-syntax-typescript": true,
     "npm:@babel/plugin-transform-arrow-functions": true,
     "npm:@babel/plugin-transform-async-to-generator": true,
@@ -4130,6 +4186,7 @@
     "npm:@babel/register": true,
     "npm:@babel/runtime": true,
     "npm:@babel/runtime-corejs3": true,
+    "npm:@babel/standalone": true,
     "npm:@babel/template": true,
     "npm:@babel/traverse": true,
     "npm:@babel/types": true,
@@ -4140,6 +4197,7 @@
     "npm:@chakra-ui/react": true,
     "npm:@changesets/cli": true,
     "npm:@clack/prompts": true,
+    "npm:@cnakazawa/watch": true,
     "npm:@craco/craco": true,
     "npm:@crowdin/cli": true,
     "npm:@crowdin/crowdin-api-client": true,
@@ -4178,6 +4236,8 @@
     "npm:@electron/fuses": true,
     "npm:@electron/get": true,
     "npm:@electron/typescript-definitions": true,
+    "npm:@emotion/babel-plugin": true,
+    "npm:@emotion/css": true,
     "npm:@emotion/react": true,
     "npm:@emotion/styled": true,
     "npm:@esbuild/darwin-arm64": true,
@@ -4217,6 +4277,7 @@
     "npm:@hotosm/underpass-ui": true,
     "npm:@huggingface/transformers": true,
     "npm:@ianvs/prettier-plugin-sort-imports": true,
+    "npm:@iarna/toml": true,
     "npm:@iwer/devui": true,
     "npm:@iwer/sem": true,
     "npm:@jest/create-cache-key-function": true,
@@ -4253,6 +4314,13 @@
     "npm:@mui/material": true,
     "npm:@mui/x-tree-view": true,
     "npm:@napi-rs/cli": true,
+    "npm:@nicksrandall/console-feed": true,
+    "npm:@oclif/command": true,
+    "npm:@oclif/config": true,
+    "npm:@oclif/dev-cli": true,
+    "npm:@oclif/parser": true,
+    "npm:@oclif/plugin-help": true,
+    "npm:@oclif/plugin-warn-if-update-available": true,
     "npm:@octokit/auth-app": true,
     "npm:@octokit/rest": true,
     "npm:@openstreetmap/id-tagging-schema": true,
@@ -4294,6 +4362,7 @@
     "npm:@rapideditor/rapid": true,
     "npm:@rapideditor/temaki": true,
     "npm:@rapideditor/wayback-core": true,
+    "npm:@reach/observe-rect": true,
     "npm:@react-native-async-storage/async-storage": true,
     "npm:@react-native-community/cli": true,
     "npm:@react-native-community/cli-platform-android": true,
@@ -4358,6 +4427,7 @@
     "npm:@tailwindcss/postcss": true,
     "npm:@tailwindcss/typography": true,
     "npm:@tailwindcss/vite": true,
+    "npm:@tanishiking/aho-corasick": true,
     "npm:@tanstack/eslint-plugin-query": true,
     "npm:@tanstack/react-query": true,
     "npm:@tanstack/react-query-devtools": true,
@@ -4382,20 +4452,26 @@
     "npm:@turf/transform-scale": true,
     "npm:@turf/truncate": true,
     "npm:@types/adm-zip": true,
+    "npm:@types/adobe__node-fetch-retry": true,
+    "npm:@types/archiver": true,
     "npm:@types/array-move": true,
+    "npm:@types/async": true,
     "npm:@types/babel-core": true,
+    "npm:@types/babel__code-frame": true,
     "npm:@types/babel__core": true,
     "npm:@types/babel__generator": true,
     "npm:@types/babel__helper-module-imports": true,
     "npm:@types/babel__traverse": true,
     "npm:@types/basic-auth": true,
     "npm:@types/blessed": true,
+    "npm:@types/brotli": true,
     "npm:@types/busboy": true,
     "npm:@types/chai": true,
     "npm:@types/chai-as-promised": true,
     "npm:@types/chrome": true,
     "npm:@types/cls-hooked": true,
     "npm:@types/color": true,
+    "npm:@types/core-js": true,
     "npm:@types/cross-spawn": true,
     "npm:@types/cytoscape": true,
     "npm:@types/cytoscape-dagre": true,
@@ -4404,6 +4480,10 @@
     "npm:@types/d3-array": true,
     "npm:@types/d3-scale": true,
     "npm:@types/d3-shape": true,
+    "npm:@types/dateformat": true,
+    "npm:@types/decompress": true,
+    "npm:@types/deep-equal": true,
+    "npm:@types/detect-port": true,
     "npm:@types/diff": true,
     "npm:@types/dirty-chai": true,
     "npm:@types/escape-html": true,
@@ -4414,21 +4494,28 @@
     "npm:@types/facebook-nodejs-business-sdk": true,
     "npm:@types/faker": true,
     "npm:@types/fb-watchman": true,
+    "npm:@types/file-saver": true,
     "npm:@types/form-data": true,
     "npm:@types/fs-extra": true,
     "npm:@types/hast": true,
     "npm:@types/history": true,
+    "npm:@types/http-proxy": true,
+    "npm:@types/inquirer": true,
+    "npm:@types/invariant": true,
     "npm:@types/jest": true,
     "npm:@types/jest-axe": true,
     "npm:@types/jsdom": true,
+    "npm:@types/jsonwebtoken": true,
     "npm:@types/katex": true,
     "npm:@types/klaw": true,
     "npm:@types/lodash": true,
     "npm:@types/lodash-es": true,
+    "npm:@types/lodash.memoize": true,
     "npm:@types/luxon": true,
     "npm:@types/lz-string": true,
     "npm:@types/markdown-it": true,
     "npm:@types/mdast": true,
+    "npm:@types/memorystream": true,
     "npm:@types/mime": true,
     "npm:@types/minimist": true,
     "npm:@types/mocha": true,
@@ -4436,9 +4523,12 @@
     "npm:@types/netlify-auth-providers": true,
     "npm:@types/node": true,
     "npm:@types/node-fetch": true,
+    "npm:@types/node-forge": true,
     "npm:@types/node-polyglot": true,
+    "npm:@types/npm-packlist": true,
     "npm:@types/nprogress": true,
     "npm:@types/os-name": true,
+    "npm:@types/pako": true,
     "npm:@types/papaparse": true,
     "npm:@types/picomatch": true,
     "npm:@types/prismjs": true,
@@ -4447,6 +4537,7 @@
     "npm:@types/qrcode.react": true,
     "npm:@types/qs": true,
     "npm:@types/react": true,
+    "npm:@types/react-color": true,
     "npm:@types/react-cytoscapejs": true,
     "npm:@types/react-dom": true,
     "npm:@types/react-is": true,
@@ -4460,7 +4551,13 @@
     "npm:@types/react-slider": true,
     "npm:@types/react-test-renderer": true,
     "npm:@types/react-transition-group": true,
+    "npm:@types/react-virtualized-auto-sizer": true,
+    "npm:@types/react-window": true,
+    "npm:@types/recursive-readdir": true,
+    "npm:@types/redux-mock-store": true,
     "npm:@types/rimraf": true,
+    "npm:@types/rsocket-core": true,
+    "npm:@types/rsocket-tcp-server": true,
     "npm:@types/rtlcss": true,
     "npm:@types/semver": true,
     "npm:@types/send": true,
@@ -4468,7 +4565,10 @@
     "npm:@types/showdown": true,
     "npm:@types/sinon": true,
     "npm:@types/split": true,
+    "npm:@types/split2": true,
+    "npm:@types/sql-formatter": true,
     "npm:@types/stream-json": true,
+    "npm:@types/string-natural-compare": true,
     "npm:@types/temp": true,
     "npm:@types/three": true,
     "npm:@types/tmp": true,
@@ -4485,6 +4585,7 @@
     "npm:@types/xxhashjs": true,
     "npm:@types/yargs": true,
     "npm:@typescript-eslint/eslint-plugin": true,
+    "npm:@typescript-eslint/experimental-utils": true,
     "npm:@typescript-eslint/parser": true,
     "npm:@typescript-eslint/rule-tester": true,
     "npm:@typescript-eslint/types": true,
@@ -4517,16 +4618,24 @@
     "npm:@y/websocket": true,
     "npm:@y/y": true,
     "npm:@zeit/webpack-asset-relocator-loader": true,
+    "npm:JSONStream": true,
     "npm:acorn": true,
+    "npm:adbkit": true,
+    "npm:adbkit-logcat": true,
     "npm:adm-zip": true,
+    "npm:ajv": true,
+    "npm:ajv-errors": true,
     "npm:algoliasearch": true,
     "npm:algoliasearch-helper": true,
     "npm:amaro": true,
     "npm:anser": true,
     "npm:ansi": true,
     "npm:ansi-colors": true,
+    "npm:ansi-to-html": true,
     "npm:ansis": true,
+    "npm:ant-design": true,
     "npm:antd": true,
+    "npm:archiver": true,
     "npm:array-move": true,
     "npm:asar": true,
     "npm:asciinema-player": true,
@@ -4549,6 +4658,7 @@
     "npm:babel-plugin-async-to-promises": true,
     "npm:babel-plugin-external-helpers": true,
     "npm:babel-plugin-macros": true,
+    "npm:babel-plugin-minify-replace": true,
     "npm:babel-plugin-react-compiler": true,
     "npm:babel-plugin-relay": true,
     "npm:babel-plugin-syntax-hermes-parser": true,
@@ -4576,6 +4686,7 @@
     "npm:bootstrap-icons": true,
     "npm:brace-expansion": true,
     "npm:brain.js": true,
+    "npm:brotli": true,
     "npm:browserify": true,
     "npm:browserslist": true,
     "npm:buffer": true,
@@ -4584,6 +4695,7 @@
     "npm:c8": true,
     "npm:capi-param-builder-nodejs": true,
     "npm:cbor2": true,
+    "npm:cbuffer": true,
     "npm:cd": true,
     "npm:chai": true,
     "npm:chai-as-promised": true,
@@ -4603,6 +4715,7 @@
     "npm:cldr-localenames-full": true,
     "npm:cldr-misc-full": true,
     "npm:clean-webpack-plugin": true,
+    "npm:cli-ux": true,
     "npm:cloc": true,
     "npm:clone": true,
     "npm:cls-hooked": true,
@@ -4624,6 +4737,7 @@
     "npm:copy-text-to-clipboard": true,
     "npm:copy-webpack-plugin": true,
     "npm:copyfiles": true,
+    "npm:core-js": true,
     "npm:core-js-pure": true,
     "npm:cosmiconfig": true,
     "npm:cross-env": true,
@@ -4647,6 +4761,11 @@
     "npm:d3-scale": true,
     "npm:d3-shape": true,
     "npm:date-fns": true,
+    "npm:dateformat": true,
+    "npm:dayjs": true,
+    "npm:decompress": true,
+    "npm:decompress-targz": true,
+    "npm:decompress-unzip": true,
     "npm:dedent": true,
     "npm:deep-equal": true,
     "npm:del": true,
@@ -4686,6 +4805,7 @@
     "npm:emoji-datasource-facebook": true,
     "npm:emojibase-data": true,
     "npm:enhanced-resolve": true,
+    "npm:envinfo": true,
     "npm:esbuild": true,
     "npm:esbuild-visualizer": true,
     "npm:esbuild-wasm": true,
@@ -4699,7 +4819,9 @@
     "npm:eslint-config-prettier": true,
     "npm:eslint-config-react-app": true,
     "npm:eslint-config-standard": true,
+    "npm:eslint-import-resolver-typescript": true,
     "npm:eslint-plugin-babel": true,
+    "npm:eslint-plugin-communist-spelling": true,
     "npm:eslint-plugin-compat": true,
     "npm:eslint-plugin-eslint-plugin": true,
     "npm:eslint-plugin-fb-flow": true,
@@ -4727,6 +4849,7 @@
     "npm:eslint-plugin-react-you-might-not-need-an-effect": true,
     "npm:eslint-plugin-regexp": true,
     "npm:eslint-plugin-relay": true,
+    "npm:eslint-plugin-rulesdir": true,
     "npm:eslint-plugin-security": true,
     "npm:eslint-plugin-simple-import-sort": true,
     "npm:eslint-plugin-sort-keys-fix": true,
@@ -4739,7 +4862,9 @@
     "npm:esrecurse": true,
     "npm:estree-util-value-to-estree": true,
     "npm:eta": true,
+    "npm:eventemitter3": true,
     "npm:execa": true,
+    "npm:exit-hook": true,
     "npm:expo": true,
     "npm:expo-auth-session": true,
     "npm:expo-av": true,
@@ -4766,6 +4891,7 @@
     "npm:express": true,
     "npm:extract-zip": true,
     "npm:facebook-nodejs-business-sdk": true,
+    "npm:fake-indexeddb": true,
     "npm:faker": true,
     "npm:fancy-log": true,
     "npm:fast-check": true,
@@ -4776,16 +4902,21 @@
     "npm:fast-sha256": true,
     "npm:fb-watchman": true,
     "npm:fbjs": true,
+    "npm:fbjs-scripts": true,
     "npm:feed": true,
     "npm:fetch-mock": true,
     "npm:fflate": true,
+    "npm:file-cli": true,
     "npm:file-loader": true,
+    "npm:file-saver": true,
+    "npm:file-stream-rotator": true,
     "npm:final-form": true,
     "npm:firebase": true,
     "npm:firebase-admin": true,
     "npm:firebase-functions": true,
     "npm:firebase-functions-test": true,
     "npm:firebase-tools": true,
+    "npm:firefox-client": true,
     "npm:flatbuffers": true,
     "npm:flatted": true,
     "npm:flexsearch-ts": true,
@@ -4826,15 +4957,23 @@
     "npm:gulp": true,
     "npm:gulp-babel": true,
     "npm:gulp-chmod": true,
+    "npm:gulp-clean-css": true,
     "npm:gulp-cli": true,
+    "npm:gulp-concat": true,
+    "npm:gulp-derequire": true,
+    "npm:gulp-each": true,
     "npm:gulp-filenames": true,
     "npm:gulp-flatten": true,
+    "npm:gulp-header": true,
+    "npm:gulp-if": true,
     "npm:gulp-load-plugins": true,
+    "npm:gulp-once": true,
     "npm:gulp-open": true,
     "npm:gulp-postcss": true,
     "npm:gulp-rename": true,
     "npm:gulp-rtlcss": true,
     "npm:gulp-sourcemaps": true,
+    "npm:gulp-util": true,
     "npm:gulp-webserver": true,
     "npm:gzip-size": true,
     "npm:h3-js": true,
@@ -4849,10 +4988,12 @@
     "npm:highcharts-react-official": true,
     "npm:highlight.js": true,
     "npm:history": true,
+    "npm:hotkeys-js": true,
     "npm:html-loader": true,
     "npm:html-tags": true,
     "npm:html-webpack-plugin": true,
     "npm:http-cache-semantics": true,
+    "npm:http-proxy": true,
     "npm:http-proxy-middleware": true,
     "npm:http-server": true,
     "npm:humanize-duration": true,
@@ -4860,11 +5001,14 @@
     "npm:i18next": true,
     "npm:i18next-browser-languagedetector": true,
     "npm:iconv-lite": true,
+    "npm:idb": true,
     "npm:ignore": true,
     "npm:image-size": true,
+    "npm:immer": true,
     "npm:immutable": true,
     "npm:import": true,
     "npm:input-otp": true,
+    "npm:inquirer": true,
     "npm:internaldocs-fb-helpers": true,
     "npm:intl-messageformat": true,
     "npm:invariant": true,
@@ -4876,9 +5020,12 @@
     "npm:jest-canvas-mock": true,
     "npm:jest-cli": true,
     "npm:jest-css-modules-transform": true,
+    "npm:jest-docblock": true,
     "npm:jest-environment-jsdom": true,
     "npm:jest-expo": true,
+    "npm:jest-fetch-mock": true,
     "npm:jest-matcher-deep-close-to": true,
+    "npm:jest-mock-console": true,
     "npm:jest-serializer-ansi-escapes": true,
     "npm:jest-serializer-react-helmet-async": true,
     "npm:jest-specific-snapshot": true,
@@ -4888,6 +5035,7 @@
     "npm:jotai": true,
     "npm:jotai-family": true,
     "npm:jquery": true,
+    "npm:js-base64": true,
     "npm:js-beautify": true,
     "npm:js-sha256": true,
     "npm:js-yaml": true,
@@ -4895,10 +5043,12 @@
     "npm:jsdoc": true,
     "npm:jsdom": true,
     "npm:jshint-sourcemap-reporter": true,
+    "npm:json-diff": true,
     "npm:json-stringify-pretty-compact": true,
     "npm:json5": true,
     "npm:jsonc-parser": true,
     "npm:jsonpath-plus": true,
+    "npm:jsonwebtoken": true,
     "npm:jss-preset-default": true,
     "npm:jszip": true,
     "npm:karma": true,
@@ -4919,6 +5069,7 @@
     "npm:knip": true,
     "npm:konva": true,
     "npm:lerna-changelog": true,
+    "npm:less": true,
     "npm:leven": true,
     "npm:lexical": true,
     "npm:lib0": true,
@@ -4927,9 +5078,12 @@
     "npm:linkedom": true,
     "npm:lint": true,
     "npm:lint-staged": true,
+    "npm:live-plugin-manager": true,
     "npm:lodash": true,
     "npm:lodash-es": true,
+    "npm:lodash.memoize": true,
     "npm:loose-envify": true,
+    "npm:lossless-json": true,
     "npm:lottie-react": true,
     "npm:lucide": true,
     "npm:lucide-react": true,
@@ -4957,10 +5111,19 @@
     "npm:mdast-util-to-markdown": true,
     "npm:mdast-util-to-string": true,
     "npm:memfs": true,
+    "npm:memoize-weak": true,
+    "npm:memorystream": true,
     "npm:mephisto-task": true,
     "npm:merge": true,
     "npm:merge-stream": true,
     "npm:mermaid": true,
+    "npm:metro": true,
+    "npm:metro-cache": true,
+    "npm:metro-config": true,
+    "npm:metro-minify-terser": true,
+    "npm:metro-react-native-babel-preset": true,
+    "npm:metro-runtime": true,
+    "npm:microbundle": true,
     "npm:micromark": true,
     "npm:micromark-core-commonmark": true,
     "npm:micromark-extension-gfm-autolink-literal": true,
@@ -5006,24 +5169,31 @@
     "npm:node-polyglot": true,
     "npm:node-sass": true,
     "npm:nodejs": true,
+    "npm:normalize.css": true,
     "npm:npm": true,
+    "npm:npm-api": true,
+    "npm:npm-packlist": true,
     "npm:npm-run-all": true,
     "npm:npm-run-all2": true,
     "npm:npm-to-yarn": true,
     "npm:nprogress": true,
+    "npm:nt-shared": true,
     "npm:null-loader": true,
     "npm:nullthrows": true,
     "npm:nyc": true,
     "npm:object-assign": true,
     "npm:ogx-client": true,
     "npm:open": true,
+    "npm:openssl-wrapper": true,
     "npm:ora": true,
+    "npm:os-browserify": true,
     "npm:os-name": true,
     "npm:osm-auth": true,
     "npm:osm-community-index": true,
     "npm:osmtogeojson": true,
     "npm:oxfmt": true,
     "npm:oxlint": true,
+    "npm:p-filter": true,
     "npm:p-limit": true,
     "npm:p-map": true,
     "npm:p-queue": true,
@@ -5044,6 +5214,7 @@
     "npm:pixelmatch": true,
     "npm:pixi-filters": true,
     "npm:pixi.js": true,
+    "npm:pkg-fetch": true,
     "npm:pkg-pr-new": true,
     "npm:playwright": true,
     "npm:playwright-core": true,
@@ -5077,11 +5248,13 @@
     "npm:prettier-plugin-organize-attributes": true,
     "npm:prettier-plugin-organize-imports": true,
     "npm:prettier-plugin-tailwindcss": true,
+    "npm:pretty-format": true,
     "npm:prism-react-renderer": true,
     "npm:prismjs": true,
     "npm:process": true,
     "npm:promise": true,
     "npm:promise-polyfill": true,
+    "npm:promisify-child-process": true,
     "npm:prompt-confirm": true,
     "npm:prompts": true,
     "npm:prop-types": true,
@@ -5092,31 +5265,39 @@
     "npm:puppeteer": true,
     "npm:puppeteer-core": true,
     "npm:q": true,
+    "npm:qrcode.react": true,
     "npm:qs": true,
     "npm:query-string": true,
     "npm:radix-ui": true,
+    "npm:raf": true,
     "npm:raw-loader": true,
     "npm:rbush": true,
     "npm:rc-slider": true,
     "npm:react": true,
     "npm:react-accessible-accordion": true,
     "npm:react-app-polyfill": true,
+    "npm:react-async": true,
     "npm:react-bbox-annotator": true,
     "npm:react-bootstrap": true,
     "npm:react-calendar-heatmap": true,
     "npm:react-chartjs-2": true,
     "npm:react-circular-progressbar": true,
     "npm:react-codemirror2": true,
+    "npm:react-color": true,
     "npm:react-cytoscapejs": true,
     "npm:react-d3-tree": true,
     "npm:react-datepicker": true,
     "npm:react-day-picker": true,
+    "npm:react-debounce-render": true,
+    "npm:react-devtools-core": true,
+    "npm:react-devtools-inline": true,
     "npm:react-dnd": true,
     "npm:react-dnd-html5-backend": true,
     "npm:react-dnd-test-backend": true,
     "npm:react-dnd-test-utils": true,
     "npm:react-dom": true,
     "npm:react-dropzone": true,
+    "npm:react-element-to-jsx-string": true,
     "npm:react-error-boundary": true,
     "npm:react-final-form": true,
     "npm:react-force-graph": true,
@@ -5127,10 +5308,12 @@
     "npm:react-hook-form": true,
     "npm:react-hot-loader": true,
     "npm:react-hot-toast": true,
+    "npm:react-hotkeys-hook": true,
     "npm:react-icons": true,
     "npm:react-intl": true,
     "npm:react-is": true,
     "npm:react-json-view": true,
+    "npm:react-json-view-compare": true,
     "npm:react-json-view-lite": true,
     "npm:react-jss": true,
     "npm:react-konva": true,
@@ -5156,7 +5339,10 @@
     "npm:react-native-web": true,
     "npm:react-native-web-webview": true,
     "npm:react-native-webview": true,
+    "npm:react-native-windows": true,
+    "npm:react-player": true,
     "npm:react-plotly.js": true,
+    "npm:react-query": true,
     "npm:react-querybuilder": true,
     "npm:react-reconciler": true,
     "npm:react-redux": true,
@@ -5179,12 +5365,20 @@
     "npm:react-tooltip": true,
     "npm:react-transition-group": true,
     "npm:react-trend": true,
+    "npm:react-use": true,
+    "npm:react-virtual": true,
+    "npm:react-virtualized-auto-sizer": true,
+    "npm:react-vis": true,
+    "npm:react-window": true,
     "npm:react-youtube": true,
     "npm:reactjs-popup": true,
     "npm:recast": true,
     "npm:recharts": true,
     "npm:recma-mdx-displayname": true,
+    "npm:reconnecting-websocket": true,
+    "npm:recursive-readdir": true,
     "npm:redux": true,
+    "npm:redux-mock-store": true,
     "npm:redux-persist": true,
     "npm:redux-thunk": true,
     "npm:reflect-metadata": true,
@@ -5193,6 +5387,7 @@
     "npm:rehype-raw": true,
     "npm:rehype-slug": true,
     "npm:rehype-stringify": true,
+    "npm:relative-deps": true,
     "npm:relay-compiler": true,
     "npm:relay-compiler-playground": true,
     "npm:relay-runtime": true,
@@ -5210,7 +5405,10 @@
     "npm:remark-preset-lint-markdown-style-guide": true,
     "npm:remark-rehype": true,
     "npm:remeda": true,
+    "npm:remove-flow-types-loader": true,
+    "npm:replace-in-file-webpack-plugin": true,
     "npm:request": true,
+    "npm:reselect": true,
     "npm:resize-observer-polyfill": true,
     "npm:resolve-pathname": true,
     "npm:rewire": true,
@@ -5225,6 +5423,10 @@
     "npm:rollup-plugin-worker64": true,
     "npm:rollup-stream": true,
     "npm:rrweb-player": true,
+    "npm:rsocket-core": true,
+    "npm:rsocket-flowable": true,
+    "npm:rsocket-tcp-server": true,
+    "npm:rsocket-types": true,
     "npm:rtlcss": true,
     "npm:rxjs": true,
     "npm:sass": true,
@@ -5233,6 +5435,7 @@
     "npm:semver": true,
     "npm:send": true,
     "npm:sepia": true,
+    "npm:serialize-error": true,
     "npm:serialize-javascript": true,
     "npm:serve": true,
     "npm:serve-handler": true,
@@ -5247,6 +5450,7 @@
     "npm:shpjs": true,
     "npm:shx": true,
     "npm:signedsource": true,
+    "npm:simple-plist": true,
     "npm:sinon": true,
     "npm:sitemap": true,
     "npm:slug": true,
@@ -5259,11 +5463,14 @@
     "npm:source-map-support": true,
     "npm:spec-md": true,
     "npm:spectorjs": true,
+    "npm:split2": true,
+    "npm:sql-formatter": true,
     "npm:srcset": true,
     "npm:standard-markdown": true,
     "npm:static-server": true,
     "npm:storybook": true,
     "npm:stream-json": true,
+    "npm:string-natural-compare": true,
     "npm:string-replace-loader": true,
     "npm:string-width": true,
     "npm:strip-ansi": true,
@@ -5307,6 +5514,7 @@
     "npm:ts-loader": true,
     "npm:ts-morph": true,
     "npm:ts-node": true,
+    "npm:ts-retry-promise": true,
     "npm:tsc-alias": true,
     "npm:tsconfig-paths": true,
     "npm:tslib": true,
@@ -5315,6 +5523,7 @@
     "npm:tsup": true,
     "npm:tsx": true,
     "npm:tw-animate-css": true,
+    "npm:typed-emitter": true,
     "npm:typedoc": true,
     "npm:typedoc-plugin-markdown": true,
     "npm:typedoc-plugin-no-inherit": true,
@@ -5324,6 +5533,7 @@
     "npm:typescript-eslint": true,
     "npm:ua-parser-js": true,
     "npm:undici": true,
+    "npm:unicode-substring": true,
     "npm:unified": true,
     "npm:unist-builder": true,
     "npm:unist-util-visit": true,
@@ -5372,6 +5582,7 @@
     "npm:webpack-cli": true,
     "npm:webpack-dev-server": true,
     "npm:webpack-merge": true,
+    "npm:webpack-stream": true,
     "npm:which": true,
     "npm:which-polygon": true,
     "npm:winston": true,
@@ -5390,7 +5601,9 @@
     "npm:ws": true,
     "npm:wxt": true,
     "npm:xcode": true,
+    "npm:xdg-basedir": true,
     "npm:xhr-mock": true,
+    "npm:xml-beautifier": true,
     "npm:xml-formatter": true,
     "npm:xvfb": true,
     "npm:xxhash-wasm": true,
@@ -26597,6 +26810,14 @@
         16
       ]
     ],
+    "meta/fbnic_qemu/.github/workflows/lockdown.yml": [
+      [
+        "dessant",
+        "repo-lockdown",
+        "v2",
+        16
+      ]
+    ],
     "meta/fboss/.github/workflows/agent-config-generation-verification.yml": [
       [
         "actions",
@@ -26929,6 +27150,20 @@
         "setup-python",
         "v7",
         34
+      ]
+    ],
+    "meta/fbt/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        28
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v2-beta",
+        30
       ]
     ],
     "meta/fbthrift/.github/workflows/devcontainer.yml": [
@@ -27753,6 +27988,736 @@
         60
       ]
     ],
+    "meta/flipper/.github/workflows/android-sample.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        10
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3.11.0",
+        12
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        18
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        34
+      ]
+    ],
+    "meta/flipper/.github/workflows/build-and-deploy.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        12
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v4",
+        14
+      ]
+    ],
+    "meta/flipper/.github/workflows/docs.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        13
+      ],
+      [
+        "JamesIves",
+        "github-pages-deploy-action",
+        "v4.4.2",
+        24
+      ]
+    ],
+    "meta/flipper/.github/workflows/gradle-wrapper-validation.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        9
+      ],
+      [
+        "gradle",
+        "wrapper-validation-action",
+        "v1",
+        10
+      ]
+    ],
+    "meta/flipper/.github/workflows/iOS-Sample.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        25
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        40
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        55
+      ]
+    ],
+    "meta/flipper/.github/workflows/iOS-dependent-pod-lint.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        18
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        30
+      ]
+    ],
+    "meta/flipper/.github/workflows/iOS-pod-lint.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        23
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        27
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        36
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        40
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        49
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        53
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        62
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        66
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        75
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        79
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        88
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        92
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        101
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        105
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        114
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        118
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        127
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        131
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        140
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        144
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        153
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        157
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        166
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        170
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        179
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        183
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        192
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        196
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        205
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        209
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        218
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        222
+      ]
+    ],
+    "meta/flipper/.github/workflows/issues.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        19
+      ],
+      [
+        "hramos",
+        "needs-attention",
+        "v2.0.0",
+        21
+      ]
+    ],
+    "meta/flipper/.github/workflows/js.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        12
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        13
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        17
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        33
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        34
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        38
+      ],
+      [
+        "nick-fields",
+        "retry",
+        "v2.8.3",
+        47
+      ]
+    ],
+    "meta/flipper/.github/workflows/nodejs-pkg.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        11
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        12
+      ]
+    ],
+    "meta/flipper/.github/workflows/nodejs.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        16
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        18
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        25
+      ],
+      [
+        "nick-invision",
+        "retry",
+        "v2.6.0",
+        33
+      ],
+      [
+        "coverallsapp",
+        "github-action",
+        "v1.1.2",
+        45
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        64
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        70
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        76
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        82
+      ]
+    ],
+    "meta/flipper/.github/workflows/packer.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        10
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "stable",
+        12
+      ]
+    ],
+    "meta/flipper/.github/workflows/publish-android.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        18
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3.11.0",
+        20
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        30
+      ],
+      [
+        "softprops",
+        "action-gh-release",
+        "v0.1.15",
+        48
+      ],
+      [
+        "JasonEtco",
+        "create-an-issue",
+        "v2.4.0",
+        57
+      ]
+    ],
+    "meta/flipper/.github/workflows/publish-npm.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        18
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        19
+      ],
+      [
+        "nick-invision",
+        "retry",
+        "v2.0.0",
+        23
+      ]
+    ],
+    "meta/flipper/.github/workflows/publish-pods.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        14
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        35
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        56
+      ],
+      [
+        "peter-evans",
+        "create-pull-request",
+        "v5.0.2",
+        130
+      ]
+    ],
+    "meta/flipper/.github/workflows/react-native-example.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        12
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        13
+      ],
+      [
+        "maxim-lobanov",
+        "setup-cocoapods",
+        "v1.3.0",
+        16
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        39
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        40
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v3.11.0",
+        44
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        50
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        73
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        74
+      ],
+      [
+        "NuGet",
+        "setup-nuget",
+        "v1.2.0",
+        78
+      ],
+      [
+        "microsoft",
+        "setup-msbuild",
+        "v1.3.1",
+        82
+      ]
+    ],
+    "meta/flipper/.github/workflows/release.yml": [
+      [
+        "passy",
+        "extract-version-commit",
+        "v1.0.0",
+        17
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        21
+      ],
+      [
+        "passy",
+        "tag-version-commit",
+        "v1.2.0",
+        28
+      ],
+      [
+        "softprops",
+        "action-gh-release",
+        "v0.1.15",
+        36
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        56
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        59
+      ],
+      [
+        "nick-invision",
+        "retry",
+        "v2.0.0",
+        63
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        73
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        78
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        83
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        88
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        101
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v3.6.0",
+        104
+      ],
+      [
+        "nick-invision",
+        "retry",
+        "v2.0.0",
+        108
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        118
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3.5.3",
+        131
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        136
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        142
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        148
+      ],
+      [
+        "softprops",
+        "action-gh-release",
+        "v0.1.15",
+        154
+      ],
+      [
+        "JasonEtco",
+        "create-an-issue",
+        "v2.9.1",
+        175
+      ],
+      [
+        "benc-uk",
+        "workflow-dispatch",
+        "v1.2.2",
+        193
+      ],
+      [
+        "benc-uk",
+        "workflow-dispatch",
+        "v1.2.2",
+        199
+      ],
+      [
+        "benc-uk",
+        "workflow-dispatch",
+        "v1.2.2",
+        205
+      ]
+    ],
     "meta/flow/.github/workflows/build_and_test.yml": [
       [
         "actions",
@@ -28301,6 +29266,26 @@
         "setup-ndk",
         "v1",
         30
+      ]
+    ],
+    "meta/gfxbench/.github/workflows/main.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        52
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v4",
+        56
+      ],
+      [
+        "Jimver",
+        "cuda-toolkit",
+        "v0.2.15",
+        184
       ]
     ],
     "meta/grocery-delivery/.github/workflows/ci.yml": [
