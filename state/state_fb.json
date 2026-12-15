@@ -701,7 +701,12 @@
     "facebookresearch/llm-cross-capabilities",
     "facebookresearch/llm-transparency-tool",
     "facebookresearch/llm_souping",
-    "facebookresearch/locate-3d"
+    "facebookresearch/locate-3d",
+    "facebookresearch/lst",
+    "facebookresearch/lt-swap",
+    "facebookresearch/maca",
+    "facebookresearch/mae",
+    "facebookresearch/maws"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1400,7 +1405,12 @@
     "facebookresearch/llm-cross-capabilities",
     "facebookresearch/llm-transparency-tool",
     "facebookresearch/llm_souping",
-    "facebookresearch/locate-3d"
+    "facebookresearch/locate-3d",
+    "facebookresearch/lst",
+    "facebookresearch/lt-swap",
+    "facebookresearch/maca",
+    "facebookresearch/mae",
+    "facebookresearch/maws"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1996,12 +2006,17 @@
     "facebookresearch/logact": "06d7cbb206a786fdc09872aed43815ef93272373",
     "facebookresearch/logbook": "22c982fabd30256c5e9419e10ad0dd6e34ba6209",
     "facebookresearch/loopmap": "c9000a8307def5920f118fdb3dc70438f164d3f6",
+    "facebookresearch/lst": "06aac027749cefb2e1e915bd987d653924a9c1d2",
+    "facebookresearch/lt-swap": "617bcc137009a4be3117c8d0d4e5f5fb610b8546",
     "facebookresearch/luckmatters": "625b5f7de69dc321f24376f5c6fe3446af3a364b",
     "facebookresearch/luxremix-dataset": "0f02c9c0510e9564761a30fbf87d86a300de8ffa",
+    "facebookresearch/maca": "1b3ce08c029b2b6dd5f4646dc1f3752a874a05cf",
     "facebookresearch/madgrad": "0d858b919a703ebee0a5feb674b7f710d02db09e",
+    "facebookresearch/mae": "efb2a8062c206524e35e47d04501ed4f544c0ae8",
     "facebookresearch/mae_st": "1e6b68ab4a1e5f483c6ac736b145e02f6c572402",
     "facebookresearch/map-anything": "b9e220cd778b8559e8a868a553bc6890e684ae94",
     "facebookresearch/matrix": "0801afd276f2f7086ae8fecb07a5eac102227b74",
+    "facebookresearch/maws": "cce939c47bd8f905bdb50732b445772690defcd4",
     "facebookresearch/mcp-tool-authorization": "a5e87b8dd298661d53a2495b6d21b6f10a0e6120",
     "facebookresearch/memory": "7f85280cee4a4696f5e0444d5657dc09282408ff",
     "facebookresearch/meshflow": "55f56f60e1bbf98d1c1991670ac998094d5f59ae",
@@ -2159,7 +2174,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T00:56:26+00:00",
+    "time": "2026-12-15T00:58:47+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2523,7 +2538,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T00:56:26.643558+00:00",
+  "last_run": "2026-12-15T00:58:47.911348+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -17892,6 +17907,34 @@
         "setup-python",
         "v5",
         22
+      ]
+    ],
+    "facebookresearch/lst/.github/workflows/black.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        9
+      ],
+      [
+        "psf",
+        "black",
+        "stable",
+        10
+      ]
+    ],
+    "facebookresearch/lst/.github/workflows/isort.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        9
+      ],
+      [
+        "isort",
+        "isort-action",
+        "master",
+        10
       ]
     ],
     "facebookresearch/matrix/.github/workflows/docker_image.yml": [
