@@ -495,7 +495,9 @@
     "facebookincubator/metaroce",
     "meta/buck2-shims-meta",
     "meta/screenshot-tests-for-android",
-    "meta/stetho"
+    "meta/stetho",
+    "meta/tac_plus",
+    "meta/transform360"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -993,7 +995,9 @@
     "meta/ristretto255-js",
     "meta/rocm-libraries",
     "meta/screenshot-tests-for-android",
-    "meta/stetho"
+    "meta/stetho",
+    "meta/tac_plus",
+    "meta/transform360"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1606,9 +1610,11 @@
     "meta/stetho": "2198797c0ff961dd2d9b87efa711a7d734c0e4d5",
     "meta/stilla-skills": "8518cf2bde426f7c6f8d30338f78d32856c8fa53",
     "meta/stylex": "e748fe0036cbd2d55d70e4ec52962f8c79b4ea62",
+    "meta/tac_plus": "cb2cf71397c79ee5f9c6838f1bf3786b968afcec",
     "meta/taste-tester": "993d7eff9bcda2b0be00c420172b1e26a51aa6f0",
     "meta/threat-research": "2d664e985e55fb754de7b1175f713e11f73cf8c8",
     "meta/time": "b8ef719a4987a1319247eaaf8bfe859f386b2c4b",
+    "meta/transform360": "635a0c3d8795e7c81bbca8ecee24a380f54a8f6a",
     "meta/usort": "ec221904f1c4b376941f72dd91cd0169067fcb14",
     "meta/voprf": "701b57fcb1e289103fbf762b009da3eb0df6da9a",
     "meta/wangle": "fa527599300e6696ee1f9e62813b506e18520f08",
@@ -1637,8 +1643,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 5,
-    "time": "2026-12-15T06:35:49+00:00",
+    "semgrep_runs": 2,
+    "time": "2026-12-15T06:36:09+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1810,7 +1816,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T05:48:02Z",
-  "last_run": "2026-12-15T06:35:49.542538+00:00",
+  "last_run": "2026-12-15T06:36:09.790224+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
