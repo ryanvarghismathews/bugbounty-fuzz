@@ -731,7 +731,12 @@
     "facebookresearch/nccl",
     "facebookresearch/ninjadesc",
     "facebookresearch/nle",
-    "facebookresearch/nocturne"
+    "facebookresearch/nocturne",
+    "facebookresearch/offline_rl",
+    "facebookresearch/omni3d",
+    "facebookresearch/omnisealbench",
+    "facebookresearch/oni",
+    "facebookresearch/online-dt"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1460,7 +1465,12 @@
     "facebookresearch/nccl",
     "facebookresearch/ninjadesc",
     "facebookresearch/nle",
-    "facebookresearch/nocturne"
+    "facebookresearch/nocturne",
+    "facebookresearch/offline_rl",
+    "facebookresearch/omni3d",
+    "facebookresearch/omnisealbench",
+    "facebookresearch/oni",
+    "facebookresearch/online-dt"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2124,8 +2134,13 @@
     "facebookresearch/nwm": "3f6cd8e70d6f2d1e2b9684acff510710135f0f41",
     "facebookresearch/nymeria_dataset": "c5c1003d2e666cc383a975e45840007b0730c6e4",
     "facebookresearch/ocean": "19b01e4ea4dac0fe44b6e67bf53ca7856fb7d4a8",
+    "facebookresearch/offline_rl": "a53d64f5579e50ed6b93dff40e0bb6d1aea3b691",
+    "facebookresearch/omni3d": "778bd0210e5e1b584cc52daeba57cae3a3ee8c4e",
     "facebookresearch/omnifacerig": "ca464d03150bc655856b7201c62d867ce0e678f5",
     "facebookresearch/omnilingual-asr": "81f51e224ce9e74b02cc2a3eaf21b2d91d743455",
+    "facebookresearch/omnisealbench": "bd141394a0dfeac0b4cfedfdb4feaebb2a2c6db6",
+    "facebookresearch/oni": "f0f86e8abea877e045e74f4bf786d246df0638a4",
+    "facebookresearch/online-dt": "c376fa113ba34bcd422da44598e8c2433c06a590",
     "facebookresearch/optimizers": "2837ffc80e1b50f325821b53bd6d8ac8247dbae1",
     "facebookresearch/paco": "cdefd3198773f7d7cad26478e311ce563c200326",
     "facebookresearch/param": "46a08c8d31902d17060f61083a797362b8ca67c2",
@@ -2249,7 +2264,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T01:21:42+00:00",
+    "time": "2026-12-15T01:26:32+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2257,7 +2272,7 @@
       "dry": [],
       "pool": "code-scan-fb",
       "used": {
-        "groq": 9125
+        "groq": 10909
       }
     },
     "tools_missing": []
@@ -2322,6 +2337,7 @@
     "23395e35135feeb7": "reports/2026-12-13/F24_Pearl_py.unsafe-deserialization_23395e",
     "23fdcbd43bf059eb": "reports/2026-12-13/F32_sam3_py.unsafe-deserialization_23fdcb",
     "25c8cbff61fa2eff": "reports/2026-12-13/F02_fairchem_py.unsafe-deserialization_25c8cb",
+    "25efd41f6d9488fb": "reports/2026-12-15/F01_omnisealbench_dep.confusion_25efd4",
     "260c7da68138d791": "reports/2026-12-13/F51_fizz_secret.private-key_260c7d",
     "26997b88938a0f76": "reports/2026-12-13/F47_fizz_secret.gitleaks-private-key_26997b",
     "270ca4e3a0d51d51": "reports/2026-12-13/F52_sapiens_py.unsafe-deserialization_270ca4",
@@ -2613,7 +2629,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T01:21:42.095258+00:00",
+  "last_run": "2026-12-15T01:26:32.508295+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -6127,6 +6143,7 @@
     "pypi:watchdog": true,
     "pypi:watchfiles": true,
     "pypi:wavedrom": true,
+    "pypi:wavmark": true,
     "pypi:wcmatch": true,
     "pypi:wcwidth": true,
     "pypi:weasel": true,
@@ -7068,7 +7085,7 @@
     "denied": 0,
     "dry": [],
     "used": {
-      "groq": 9125
+      "groq": 10909
     }
   },
   "wf_backfilled": [],
@@ -19875,6 +19892,246 @@
         "setup-python",
         "v5",
         29
+      ]
+    ],
+    "facebookresearch/omnisealbench/.github/workflows/test_audios.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        24
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        50
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        52
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        86
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        88
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        156
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        158
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        202
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        204
+      ]
+    ],
+    "facebookresearch/omnisealbench/.github/workflows/test_base.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        23
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "v3",
+        25
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        42
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        44
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        81
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        83
+      ]
+    ],
+    "facebookresearch/omnisealbench/.github/workflows/test_deps.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        24
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        42
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        44
+      ]
+    ],
+    "facebookresearch/omnisealbench/.github/workflows/test_images.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        24
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        53
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        55
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        87
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        89
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        170
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        172
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        221
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        223
+      ]
+    ],
+    "facebookresearch/omnisealbench/.github/workflows/test_leaderboard.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        23
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "v3",
+        25
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        42
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        44
+      ]
+    ],
+    "facebookresearch/omnisealbench/.github/workflows/test_videos.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        24
+      ],
+      [
+        "dorny",
+        "paths-filter",
+        "v3",
+        26
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        90
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        92
       ]
     ],
     "facebookresearch/optimizers/.github/workflows/examples.yaml": [
