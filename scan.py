@@ -471,13 +471,60 @@ def backlog_candidates(state: dict, cfg: dict, targets, new_repos) -> list[str]:
     return cand
 
 
+SCAN_ERRORS_KEEP = 200
+
+
+def log_scan_error(state: dict, repo: str, kind: str, detail: str = "", now: dt.datetime | None = None) -> None:
+    """Keep a saved record of what went wrong (state["scan_errors"], newest last, capped), so a failure
+    is never only in a log that disappears. Public state: repo name, kind and an error CLASS only."""
+    errs = state.setdefault("scan_errors", [])
+    if not isinstance(errs, list):
+        errs = state["scan_errors"] = []
+    t = (now or dt.datetime.now(dt.timezone.utc)).strftime("%Y-%m-%dT%H:%M:%SZ")
+    errs.append({"t": t, "repo": str(repo)[:120], "kind": str(kind)[:40], "detail": str(detail)[:80]})
+    del errs[:-SCAN_ERRORS_KEEP]
+
+
+def release_set_aside(state: dict, retry_days: float, max_tries: int, now: dt.datetime | None = None) -> list:
+    """A repo set aside after max_tries failed scans gets ONE more try every retry_days, instead of
+    being skipped for good (a network blip or a GitHub outage used to cost a repo forever). Returns
+    the repos put back in the queue."""
+    if retry_days <= 0:
+        return []
+    now = now or dt.datetime.now(dt.timezone.utc)
+    aside = state.get("scan_set_aside")
+    if not isinstance(aside, dict):
+        return []
+    done = state.setdefault("deepread_done", [])
+    attempts = state.setdefault("scan_attempts", {})
+    retries = state.setdefault("set_aside_retries", {})
+    out = []
+    for full, day in list(aside.items()):
+        try:
+            since = dt.datetime.strptime(str(day)[:10], "%Y-%m-%d").replace(tzinfo=dt.timezone.utc)
+        except ValueError:
+            since = now - dt.timedelta(days=retry_days)       # unreadable date: retry now
+        if (now - since).total_seconds() < retry_days * 86400:
+            continue
+        aside.pop(full, None)
+        while full in done:
+            done.remove(full)
+        attempts[full] = max(0, int(max_tries) - 1)            # one try; failing again sets it aside again
+        retries[full] = int(retries.get(full, 0) or 0) + 1
+        log(f"{full}: set aside since {day}; one more try now")
+        out.append(full)
+    return out
+
+
 def take_scan_attempt(state: dict, full: str, max_tries: int) -> bool:
     """Count one scan try of a backlog repo before it starts. False when it already failed to finish
-    max_tries times: it is then set aside (marked done) so it can't stall the backlog."""
+    max_tries times: it is then set aside (marked done) so it can't stall the backlog; release_set_aside
+    gives it another try later."""
     attempts = state.setdefault("scan_attempts", {})
     if int(attempts.get(full, 0) or 0) >= max_tries:
         log(f"{full}: scan did not finish in {max_tries} tries; set aside")
         state.setdefault("scan_set_aside", {})[full] = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")
+        log_scan_error(state, full, "set-aside", f"did not finish in {max_tries} tries")
         if full not in state.setdefault("deepread_done", []):
             state["deepread_done"].append(full)
         attempts.pop(full, None)
@@ -1058,6 +1105,11 @@ def main() -> int:
         # partly-read repos are retried. NOTE: this is gated on --backlog, NOT --skip-clones, so a
         # loop batch that skips the org crawl still advances the backlog.
         if args.backlog and not args.offline:
+            back = release_set_aside(state, float(gen.get("set_aside_retry_days", 7)),
+                                     int(gen.get("max_scan_attempts", 3)))
+            if back:
+                meta.setdefault("set_aside_retried", []).extend(back)
+                save_json(STATE_FILE, state)
             cand = backlog_candidates(state, cfg, targets, meta.get("new_repos", []))
             n_back = min(int(os.environ.get("BACKLOG_PER_RUN") or gen.get("backlog_per_run", 5)), 10)
             meta["backlog_remaining"] = len(cand)
@@ -1071,6 +1123,7 @@ def main() -> int:
             for full in cand[:n_back]:
                 if time.time() - batch_start > batch_budget:
                     meta["errors"].append(f"batch time budget hit; deferred {len(cand[:n_back]) - cand[:n_back].index(full)} repos")
+                    log_scan_error(state, full, "time-budget", "batch ran out of time; repo waits for the next batch")
                     break
                 # a repo whose scan was cut off (batch killed, crash) max_tries times is set aside,
                 # so one oversized repo can't stall the whole backlog forever (Dec 14: stuck at 301)
@@ -1089,10 +1142,13 @@ def main() -> int:
                         # killed later keeps every finished repo's leads (the workflow encrypts after a kill)
                         finalize(found, ctx)
                         attempts.pop(full, None)
+                    else:
+                        log_scan_error(state, full, "clone-failed", "")
                     save_json(STATE_FILE, state)
                 except Exception as e:  # noqa: BLE001 - one odd repo must not end the batch
                     log(f"{full}: scan error {e.__class__.__name__}: {str(e)[:200]}")
                     meta["errors"].append(f"{full}: {e.__class__.__name__}")
+                    log_scan_error(state, full, "scan-error", e.__class__.__name__)
                     save_json(STATE_FILE, state)
                 shutil.rmtree(dest, ignore_errors=True)
         elif not args.skip_clones and not args.offline:
@@ -1106,9 +1162,12 @@ def main() -> int:
                         shutil.rmtree(dest, ignore_errors=True)
                         finalize(found, ctx)
                         save_json(STATE_FILE, state)
+                    else:
+                        log_scan_error(state, full, "clone-failed", "")
                 except Exception as e:  # noqa: BLE001
                     log(f"{full}: scan error {e.__class__.__name__}: {str(e)[:200]}")
                     meta["errors"].append(f"{full}: {e.__class__.__name__}")
+                    log_scan_error(state, full, "scan-error", e.__class__.__name__)
                 shutil.rmtree(dest, ignore_errors=True)
 
         # full-git-history secret scan: heavy (full clone), so first batch of a job only, and only

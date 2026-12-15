@@ -33,6 +33,7 @@ max_workflow_repos_with_pat = 600
 work_dir = ".work"
 # A repo whose scan is cut off this many times in a row is set aside (never stalls the backlog).
 max_scan_attempts = 3
+set_aside_retry_days = 7      # a repo set aside after max_scan_attempts gets one more try this often (0 = never)
 # Start the full-history secret scan only this early in a batch (the batch is killed at 2400 s).
 history_latest_start_s = 1000
 
