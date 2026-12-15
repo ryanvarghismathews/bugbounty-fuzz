@@ -449,7 +449,12 @@
     "meta/aiter",
     "meta/between-meals",
     "meta/bookworm",
-    "meta/buck"
+    "meta/buck",
+    "meta/clap_types",
+    "meta/dont-use-facebook-for-woocommerce",
+    "meta/errpy",
+    "meta/facebook360_dep",
+    "meta/fatal"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -901,7 +906,12 @@
     "meta/aiter",
     "meta/between-meals",
     "meta/bookworm",
-    "meta/buck"
+    "meta/buck",
+    "meta/clap_types",
+    "meta/dont-use-facebook-for-woocommerce",
+    "meta/errpy",
+    "meta/facebook360_dep",
+    "meta/fatal"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1382,15 +1392,18 @@
     "meta/chef-cookbooks": "2731e2f8e7cf3b280264a771a8ce9bbd7040c914",
     "meta/chef-utils": "98892b05de9a978b5cb237882052a9121b4cad6d",
     "meta/chisel": "b28507a68daa10ebad609de278efe43589372649",
+    "meta/clap_types": "353566736a54d57178a87fb2e051cad412e46480",
     "meta/componentkit": "7344753038fbd76d80e46813425e508a37074933",
     "meta/content-review-filters": "4c9fec33c5b5ac67db25ac0f8963e6635dd83f1e",
     "meta/dhcplb": "312157759040c186a4ed6eae7c6a6d35748af916",
     "meta/di": "bdb7ae1ac694b8201c2586d4e0a92fa5c8ba3433",
     "meta/dns": "be779f832ded46b73e1be22b9623b67f79d49d4f",
     "meta/docusaurus": "d77c0e76daeac90be45aa7fd2af15a11022b694a",
+    "meta/dont-use-facebook-for-woocommerce": "67076528661cc98ccab004b61e465eee354e458a",
     "meta/dotslash": "38294abfb15955cc3f5308c603ce1e336078ba38",
     "meta/dotslash-publish-release": "6cf5d80be830d2be83fea6b8de5d23cb97848ca8",
     "meta/duckling": "59a13ff87b1aa8be6b93d387244f8636b26185c5",
+    "meta/errpy": "fa190b47860e871dcabd08f571a344d3128754b4",
     "meta/facebook-android-sdk": "21b819a654e0bc691918a0417fca59cbc9c20680",
     "meta/facebook-business-sdk-codegen": "89300f7be29360568a44a633e9a0c37e47972ab5",
     "meta/facebook-for-woocommerce": "2227b82baa53acd42e37ae7079f6e8fa5069b8f5",
@@ -1401,6 +1414,8 @@
     "meta/facebook-python-business-sdk": "896b2218b4df906f52c768e2282617e7ec571c10",
     "meta/facebook-ruby-business-sdk": "7bc0598e1bec7d83a8633c2f0119ac40ce421ffd",
     "meta/facebook-sdk-for-unity": "7da8cebdb16227af05d80e5dc1ef6a2caf56915f",
+    "meta/facebook360_dep": "1dc00cad9c8ba507e40da1ee1cb9734305a0d10c",
+    "meta/fatal": "26502c39b02609ccec7d5373c4351eac1fcc3277",
     "meta/fb303": "02e0a2fabe6272ebfd7e4917193bc62b886201d1",
     "meta/fbjs": "021f61158252e745e6bce76209cc6083282fb4a4",
     "meta/fbnic-mock-fw": "ec3fbd59c7a5d6a53a47cfd6a7064e88c9cce8b3",
@@ -1497,7 +1512,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T04:13:04+00:00",
+    "time": "2026-12-15T04:16:08+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1666,7 +1681,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T04:13:04.705654+00:00",
+  "last_run": "2026-12-15T04:16:08.970885+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -5439,6 +5454,7 @@
     "pypi:autoevals": true,
     "pypi:autopep8": true,
     "pypi:av": true,
+    "pypi:awscli": true,
     "pypi:ax-platform": true,
     "pypi:babel": true,
     "pypi:backcall": true,
@@ -5863,6 +5879,7 @@
     "pypi:needlehaystack": true,
     "pypi:neo4j": true,
     "pypi:nest-asyncio": true,
+    "pypi:netifaces": true,
     "pypi:networkx": true,
     "pypi:newrelic": true,
     "pypi:nh3": true,
@@ -6121,6 +6138,7 @@
     "pypi:pytz": true,
     "pypi:pytz-deprecation-shim": true,
     "pypi:pyusb": true,
+    "pypi:pyvidia": true,
     "pypi:pywavelets": true,
     "pypi:pywin32": true,
     "pypi:pyyaml": true,
@@ -24832,6 +24850,100 @@
         26
       ]
     ],
+    "meta/clap_types/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v6",
+        18
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "stable",
+        21
+      ],
+      [
+        "actions",
+        "checkout",
+        "v6",
+        51
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "stable",
+        54
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v6",
+        57
+      ],
+      [
+        "actions",
+        "checkout",
+        "v6",
+        98
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "stable",
+        101
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v6",
+        104
+      ],
+      [
+        "oven-sh",
+        "setup-bun",
+        "v2",
+        110
+      ],
+      [
+        "actions",
+        "checkout",
+        "v6",
+        145
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "stable",
+        148
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v5",
+        153
+      ]
+    ],
+    "meta/clap_types/.github/workflows/publish.yml": [
+      [
+        "actions",
+        "checkout",
+        "v6",
+        33
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "stable",
+        36
+      ],
+      [
+        "rust-lang",
+        "crates-io-auth-action",
+        "v1",
+        40
+      ]
+    ],
     "meta/content-review-filters/.github/workflows/deploy-pages.yml": [
       [
         "actions",
@@ -25448,6 +25560,84 @@
         45
       ]
     ],
+    "meta/dont-use-facebook-for-woocommerce/.github/workflows/backlog-automation.yml": [
+      [
+        "actions",
+        "add-to-project",
+        "v0.4.0",
+        13
+      ]
+    ],
+    "meta/dont-use-facebook-for-woocommerce/.github/workflows/branch-labels.yml": [
+      [
+        "woocommerce",
+        "grow",
+        "actions-v1",
+        11
+      ]
+    ],
+    "meta/dont-use-facebook-for-woocommerce/.github/workflows/php-cs-on-changes.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        24
+      ],
+      [
+        "woocommerce",
+        "grow",
+        "actions-v1",
+        29
+      ],
+      [
+        "tj-actions",
+        "changed-files",
+        "v41",
+        35
+      ]
+    ],
+    "meta/dont-use-facebook-for-woocommerce/.github/workflows/php-unit-tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        38
+      ],
+      [
+        "woocommerce",
+        "grow",
+        "actions-v1",
+        41
+      ],
+      [
+        "woocommerce",
+        "grow",
+        "actions-v1",
+        46
+      ]
+    ],
+    "meta/dont-use-facebook-for-woocommerce/.github/workflows/post-release-automerge.yml": [
+      [
+        "woocommerce",
+        "grow",
+        "actions-v1",
+        19
+      ]
+    ],
+    "meta/dont-use-facebook-for-woocommerce/.github/workflows/prepare-release.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        29
+      ],
+      [
+        "woocommerce",
+        "grow",
+        "actions-v1",
+        32
+      ]
+    ],
     "meta/dotslash/.github/workflows/build.yml": [
       [
         "actions",
@@ -25804,6 +25994,32 @@
         "cache",
         "v2.1.4",
         28
+      ]
+    ],
+    "meta/errpy/.github/workflows/cargo_vendor.yml": [
+      [
+        "dawidd6",
+        "action-delete-branch",
+        "v3",
+        12
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        16
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "stable",
+        17
+      ],
+      [
+        "EndBug",
+        "add-and-commit",
+        "v9.1.1",
+        33
       ]
     ],
     "meta/facebook-android-sdk/.github/workflows/needs-attention.yml": [
@@ -26319,6 +26535,32 @@
         "setup-ruby",
         "v1",
         16
+      ]
+    ],
+    "meta/fatal/.github/workflows/TagIt.yml": [
+      [
+        "actions",
+        "checkout",
+        "v7",
+        20
+      ],
+      [
+        "actions",
+        "create-release",
+        "v1",
+        37
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        57
+      ],
+      [
+        "actions",
+        "upload-release-asset",
+        "v1",
+        66
       ]
     ],
     "meta/fb303/.github/workflows/getdeps_linux.yml": [
