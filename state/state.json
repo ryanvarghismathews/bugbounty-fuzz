@@ -349,7 +349,12 @@
     "meta/chisel",
     "meta/componentkit",
     "meta/duckling",
-    "meta/fishhook"
+    "meta/fishhook",
+    "meta/CacheLib",
+    "meta/ThreatExchange",
+    "meta/mvfst",
+    "meta/Haxl",
+    "meta/PathPicker"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -703,7 +708,12 @@
     "meta/chisel",
     "meta/componentkit",
     "meta/duckling",
-    "meta/fishhook"
+    "meta/fishhook",
+    "meta/CacheLib",
+    "meta/ThreatExchange",
+    "meta/mvfst",
+    "meta/Haxl",
+    "meta/PathPicker"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -812,7 +822,8 @@
     "d1dd81bb0e69f67262b7a356ce364e649bfb48a5",
     "d3c1402e869cbf76ea00caed7693721bb5c63ef0",
     "f1f56fcb24a899c5e85e07ce7be812f7b190e586",
-    "fc4a48e273a1b765f5abc37bc4a573d85943b985"
+    "fc4a48e273a1b765f5abc37bc4a573d85943b985",
+    "c9a6acc3c3f6a4142279ba6b5c8ed0d0876c4ca0"
   ],
   "heads": {
     "facebook/facebook.github.io": "9edb7118e7a371fe1a753de4cdbf4ccd28e26242",
@@ -1129,7 +1140,11 @@
     "meta-llama/prompt-ops": "f6ce9977392c10aae51b9832c8558cf0001e68f2",
     "meta-llama/synthetic-data-kit": "27a5541b2cc3537954c381eafc5398ab0838a397",
     "meta/Ax": "dff010ae1353e8b63bc3fd8c04a990796aa69355",
+    "meta/CacheLib": "750268eda6421f116275fe1701e5bce99e41af7e",
     "meta/FBRetainCycleDetector": "b0112ca8a3b00b2429d8b9876ecf8d68c7a00455",
+    "meta/Haxl": "b33c1c1f132fa1d704cc0f7b6233f9c86bb50afe",
+    "meta/PathPicker": "c1dd1f7fc4dae5aa807218cf086942f1c9241783",
+    "meta/ThreatExchange": "9db7a4715fc8ed55e93bae03ba3fb3bebdb84f18",
     "meta/astryx": "a04378dd5aeb1db79ed529207b18e926e90ade8a",
     "meta/buck2": "f502872b0814ec1e618bb62d80bbf522dbd8a7f8",
     "meta/chisel": "b28507a68daa10ebad609de278efe43589372649",
@@ -1155,6 +1170,7 @@
     "meta/litho": "d6630661ccc2fdca5d4559d2725f52d0f13e088a",
     "meta/mcrouter": "4874e75809ded4365faae3dbc0581807ce6da81b",
     "meta/memlab": "53156836d2150632d905d2b2fe4ec22890c1c324",
+    "meta/mvfst": "253e3c86911ee6fbfa4a668d6c26b14f33ad5682",
     "meta/openzl": "b02b00edac2de036d671a5d9410cf76f35221c8b",
     "meta/prophet": "bc14ac2f7a14b70e4f3755b108acb5ccd6b2265e",
     "meta/proxygen": "3e1659dce9216fc350420fb0352af27da156be0c",
@@ -1188,7 +1204,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T02:42:37+00:00",
+    "time": "2026-12-15T02:47:27+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1353,7 +1369,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T02:42:37.658998+00:00",
+  "last_run": "2026-12-15T02:47:27.394448+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -3213,6 +3229,10 @@
     ]
   },
   "owner_exists": {
+    "abatilo": [
+      true,
+      "2026-12-15"
+    ],
     "actions": [
       true,
       "2026-12-13"
@@ -3721,6 +3741,7 @@
     "npm:@babel/generator": true,
     "npm:@babel/helper-check-duplicate-nodes": true,
     "npm:@babel/helper-module-imports": true,
+    "npm:@babel/helpers": true,
     "npm:@babel/highlight": true,
     "npm:@babel/node": true,
     "npm:@babel/parser": true,
@@ -3759,6 +3780,7 @@
     "npm:@babel/types": true,
     "npm:@base-ui/react": true,
     "npm:@bokuweb/zstd-wasm": true,
+    "npm:@braintree/sanitize-url": true,
     "npm:@chakra-ui/react": true,
     "npm:@changesets/cli": true,
     "npm:@clack/prompts": true,
@@ -4062,6 +4084,7 @@
     "npm:body-parser": true,
     "npm:bootstrap": true,
     "npm:bootstrap-icons": true,
+    "npm:brace-expansion": true,
     "npm:brain.js": true,
     "npm:browserify": true,
     "npm:browserslist": true,
@@ -4125,6 +4148,7 @@
     "npm:docusaurus-plugin-llms": true,
     "npm:docusaurus-plugin-typedoc": true,
     "npm:dom-accessibility-api": true,
+    "npm:dompurify": true,
     "npm:dotenv-safe": true,
     "npm:dts-bundle-generator": true,
     "npm:dugite": true,
@@ -4228,6 +4252,7 @@
     "npm:firebase-functions-test": true,
     "npm:firebase-tools": true,
     "npm:flatbuffers": true,
+    "npm:flatted": true,
     "npm:flexsearch-ts": true,
     "npm:flow-api-translator": true,
     "npm:flow-bin": true,
@@ -4238,6 +4263,7 @@
     "npm:flow-transform": true,
     "npm:flow-typed": true,
     "npm:folder-hash": true,
+    "npm:follow-redirects": true,
     "npm:force-graph": true,
     "npm:framer-motion": true,
     "npm:fs": true,
@@ -4266,6 +4292,7 @@
     "npm:gulp-webserver": true,
     "npm:gzip-size": true,
     "npm:happy-dom": true,
+    "npm:hash-wasm": true,
     "npm:hast-util-to-estree": true,
     "npm:hermes-eslint": true,
     "npm:hermes-estree": true,
@@ -4276,6 +4303,8 @@
     "npm:history": true,
     "npm:html-loader": true,
     "npm:html-tags": true,
+    "npm:http-cache-semantics": true,
+    "npm:http-proxy-middleware": true,
     "npm:http-server": true,
     "npm:husky": true,
     "npm:iconv-lite": true,
@@ -4539,7 +4568,11 @@
     "npm:rtlcss": true,
     "npm:schema-dts": true,
     "npm:semver": true,
+    "npm:send": true,
+    "npm:sepia": true,
+    "npm:serialize-javascript": true,
     "npm:serve-handler": true,
+    "npm:serve-static": true,
     "npm:shadcn": true,
     "npm:sharp": true,
     "npm:shelljs": true,
@@ -4566,6 +4599,7 @@
     "npm:stylelint-high-performance-animation": true,
     "npm:stylelint-order": true,
     "npm:styleq": true,
+    "npm:svgo": true,
     "npm:syncpack": true,
     "npm:tailwind-merge": true,
     "npm:tailwindcss": true,
@@ -4599,6 +4633,7 @@
     "npm:typedoc-plugin-rename-defaults": true,
     "npm:typescript": true,
     "npm:typescript-eslint": true,
+    "npm:ua-parser-js": true,
     "npm:undici": true,
     "npm:unified": true,
     "npm:unist-builder": true,
@@ -4618,6 +4653,7 @@
     "npm:vite-plugin-singlefile": true,
     "npm:vite-plugin-static-copy": true,
     "npm:vite-tsconfig-paths": true,
+    "npm:vitepress": true,
     "npm:vitest": true,
     "npm:vlq": true,
     "npm:vsce": true,
@@ -4627,6 +4663,8 @@
     "npm:vscode-oniguruma": true,
     "npm:vscode-textmate": true,
     "npm:vscode-uri": true,
+    "npm:vue": true,
+    "npm:wasm-imagemagick": true,
     "npm:watchify": true,
     "npm:web-ext": true,
     "npm:web-vitals": true,
@@ -4748,6 +4786,7 @@
     "pypi:charset-normalizer": true,
     "pypi:chromadb": true,
     "pypi:chromadb-client": true,
+    "pypi:clang-format": true,
     "pypi:click": true,
     "pypi:click-option-group": true,
     "pypi:cloudpathlib": true,
@@ -4876,7 +4915,11 @@
     "pypi:flashinfer-cubin": true,
     "pypi:flashinfer-python": true,
     "pypi:flask": true,
+    "pypi:flask-apscheduler": true,
     "pypi:flask-cors": true,
+    "pypi:flask-migrate": true,
+    "pypi:flask-openapi3": true,
+    "pypi:flask-sqlalchemy": true,
     "pypi:flask-wtf": true,
     "pypi:flatbuffers": true,
     "pypi:flit": true,
@@ -4919,6 +4962,7 @@
     "pypi:grpcio": true,
     "pypi:grpcio-tools": true,
     "pypi:gsplat": true,
+    "pypi:gunicorn": true,
     "pypi:gym": true,
     "pypi:gymnasium": true,
     "pypi:h11": true,
@@ -5210,6 +5254,7 @@
     "pypi:pdf2image": true,
     "pypi:pdfminer-six": true,
     "pypi:pdoc": true,
+    "pypi:pdqhash": true,
     "pypi:peewee": true,
     "pypi:peft": true,
     "pypi:pexpect": true,
@@ -5246,6 +5291,7 @@
     "pypi:proto-plus": true,
     "pypi:protobuf": true,
     "pypi:psutil": true,
+    "pypi:psycopg2": true,
     "pypi:psycopg2-binary": true,
     "pypi:ptflops": true,
     "pypi:ptyprocess": true,
@@ -5253,6 +5299,7 @@
     "pypi:py": true,
     "pypi:py-cpuinfo": true,
     "pypi:py-spy": true,
+    "pypi:py-tlsh": true,
     "pypi:py7zr": true,
     "pypi:pyaml": true,
     "pypi:pyarrow": true,
@@ -5310,6 +5357,7 @@
     "pypi:pyside6": true,
     "pypi:pysocks": true,
     "pypi:pysolr": true,
+    "pypi:pytesseract": true,
     "pypi:pytest": true,
     "pypi:pytest-asyncio": true,
     "pypi:pytest-cov": true,
@@ -5357,6 +5405,7 @@
     "pypi:qualname": true,
     "pypi:qwen-vl-utils": true,
     "pypi:rank-bm25": true,
+    "pypi:rapidfuzz": true,
     "pypi:rarfile": true,
     "pypi:ray": true,
     "pypi:realtime": true,
@@ -5397,6 +5446,7 @@
     "pypi:scanpy": true,
     "pypi:scantree": true,
     "pypi:scenegraphparser": true,
+    "pypi:scikit-build-core": true,
     "pypi:scikit-image": true,
     "pypi:scikit-learn": true,
     "pypi:scikit-learn-intelex": true,
@@ -5556,7 +5606,9 @@
     "pypi:typed-ast": true,
     "pypi:typeguard": true,
     "pypi:typer": true,
+    "pypi:types-flask-migrate": true,
     "pypi:types-psutil": true,
+    "pypi:types-psycopg2": true,
     "pypi:types-python-dateutil": true,
     "pypi:types-requests": true,
     "pypi:types-setuptools": true,
@@ -18311,6 +18363,26 @@
         25
       ]
     ],
+    "meta/Haxl/.github/workflows/haskell-ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        171
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        207
+      ],
+      [
+        "actions",
+        "cache",
+        "v4",
+        234
+      ]
+    ],
     "meta/IT-CPE/.github/workflows/rspec.yml": [
       [
         "actions",
@@ -18610,6 +18682,26 @@
         "checkout",
         "v2",
         20
+      ]
+    ],
+    "meta/PathPicker/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        16
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        18
+      ],
+      [
+        "abatilo",
+        "actions-poetry",
+        "v2.0.0",
+        22
       ]
     ],
     "meta/Pysa/.github/workflows/publish_website.yml": [
