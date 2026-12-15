@@ -474,7 +474,12 @@
     "meta/meta-instant-games-unity-plugin",
     "meta/mysql-5.6",
     "meta/mysql-8.0",
-    "meta/nanocmd"
+    "meta/nanocmd",
+    "meta/nanodep",
+    "meta/nanohub",
+    "meta/nanolib",
+    "meta/nanomdm",
+    "meta/netconsd"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -951,7 +956,12 @@
     "meta/meta-instant-games-unity-plugin",
     "meta/mysql-5.6",
     "meta/mysql-8.0",
-    "meta/nanocmd"
+    "meta/nanocmd",
+    "meta/nanodep",
+    "meta/nanohub",
+    "meta/nanolib",
+    "meta/nanomdm",
+    "meta/netconsd"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1517,6 +1527,11 @@
     "meta/mysql-5.6": "c6e4b9f3f93dce206370105fe73ee337ece0c5e7",
     "meta/mysql-8.0": "78338faa2a033d5e0420745fb24e77638a3294b6",
     "meta/nanocmd": "fd51f67a6e58fa703bc2e71adf1b6f33aaeb8e5d",
+    "meta/nanodep": "8d3f9d11335f0cc86c9546ff44890d311861ed83",
+    "meta/nanohub": "5173a62fc9b07ab09fb98f4c90bbb582b2d0075b",
+    "meta/nanolib": "b1221ef35ba909630d8a3e3d9c29f51ab56001b9",
+    "meta/nanomdm": "9ba4d95b3db2f068631e43fa0d2df7542037c3b3",
+    "meta/netconsd": "081c950fda32da59d64683f8b490d2ca4562edda",
     "meta/ocamlrep": "4f114395063b628d4168b33b79f2507ec9cd3903",
     "meta/opaque-ke": "309c28c858a388133b960e54ec236fc73cea86fb",
     "meta/open-graph-protocol": "718f79b0806ec0270d19d6943a01fa733fe9b898",
@@ -1574,7 +1589,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T05:12:19+00:00",
+    "time": "2026-12-15T05:13:23+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1743,7 +1758,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T05:12:19.887039+00:00",
+  "last_run": "2026-12-15T05:13:23.586911+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -32096,6 +32111,310 @@
         "setup-go",
         "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
         14
+      ]
+    ],
+    "meta/nanodep/.github/workflows/on-push-pr.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        16
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        17
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        36
+      ],
+      [
+        "docker",
+        "login-action",
+        "dbcb813823bdd20940b903addbd779551569679f",
+        39
+      ],
+      [
+        "docker",
+        "setup-buildx-action",
+        "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+        45
+      ],
+      [
+        "docker",
+        "metadata-action",
+        "dc802804100637a589fabce1cb79ff13a1411302",
+        47
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        59
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        73
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        76
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        82
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        108
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        109
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        151
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        152
+      ]
+    ],
+    "meta/nanodep/.github/workflows/on-release.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        11
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        14
+      ]
+    ],
+    "meta/nanohub/.github/workflows/on-push-pr.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        16
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        17
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        35
+      ],
+      [
+        "docker",
+        "login-action",
+        "dbcb813823bdd20940b903addbd779551569679f",
+        38
+      ],
+      [
+        "docker",
+        "setup-buildx-action",
+        "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+        44
+      ],
+      [
+        "docker",
+        "metadata-action",
+        "dc802804100637a589fabce1cb79ff13a1411302",
+        46
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        58
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        71
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        74
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        80
+      ]
+    ],
+    "meta/nanohub/.github/workflows/on-release.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        11
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        14
+      ]
+    ],
+    "meta/nanolib/.github/workflows/on-push-pr.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        16
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        17
+      ]
+    ],
+    "meta/nanomdm/.github/workflows/on-push-pr.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        16
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        17
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        36
+      ],
+      [
+        "docker",
+        "login-action",
+        "dbcb813823bdd20940b903addbd779551569679f",
+        39
+      ],
+      [
+        "docker",
+        "setup-buildx-action",
+        "f87e5991a6d7451dcb8d9637bfbc97413f497069",
+        45
+      ],
+      [
+        "docker",
+        "metadata-action",
+        "dc802804100637a589fabce1cb79ff13a1411302",
+        47
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
+        59
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        73
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        76
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        82
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        108
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        109
+      ]
+    ],
+    "meta/nanomdm/.github/workflows/on-release.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        11
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        14
+      ]
+    ],
+    "meta/netconsd/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        22
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        60
+      ],
+      [
+        "actionshub",
+        "markdownlint",
+        "2.0.2",
+        62
+      ],
+      [
+        "gaurav-nelson",
+        "github-action-markdown-link-check",
+        "1.0.13",
+        64
       ]
     ],
     "meta/ocamlrep/.github/workflows/cargo-build-and-test.yml": [
