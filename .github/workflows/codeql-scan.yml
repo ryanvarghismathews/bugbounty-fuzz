@@ -24,7 +24,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 350
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@v7
 
       - name: Key + kill switch gate
         id: gate
@@ -32,7 +32,7 @@ jobs:
           if [ -f STOP ]; then echo "go=false" >> "$GITHUB_OUTPUT"; echo "STOP present"; exit 0; fi
           if grep -q '^age1' scan_pubkey.txt 2>/dev/null; then echo "go=true" >> "$GITHUB_OUTPUT"; else echo "go=false" >> "$GITHUB_OUTPUT"; echo "no age key yet"; fi
 
-      - uses: actions/setup-python@v5
+      - uses: actions/setup-python@v7
         if: steps.gate.outputs.go == 'true'
         with:
           python-version: "3.12"
