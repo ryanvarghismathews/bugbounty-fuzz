@@ -726,7 +726,12 @@
     "facebookresearch/multimodal_rewardbench",
     "facebookresearch/multiply_robust",
     "facebookresearch/multisense_consistency",
-    "facebookresearch/multiview_hair_capture"
+    "facebookresearch/multiview_hair_capture",
+    "facebookresearch/mvit",
+    "facebookresearch/nccl",
+    "facebookresearch/ninjadesc",
+    "facebookresearch/nle",
+    "facebookresearch/nocturne"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1450,7 +1455,12 @@
     "facebookresearch/multimodal_rewardbench",
     "facebookresearch/multiply_robust",
     "facebookresearch/multisense_consistency",
-    "facebookresearch/multiview_hair_capture"
+    "facebookresearch/multiview_hair_capture",
+    "facebookresearch/mvit",
+    "facebookresearch/nccl",
+    "facebookresearch/ninjadesc",
+    "facebookresearch/nle",
+    "facebookresearch/nocturne"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2102,9 +2112,14 @@
     "facebookresearch/multisense_consistency": "c721bca89c21d54bdf68f0000a7b658eb1378242",
     "facebookresearch/multiview_hair_capture": "4b6070d5ec65b113fb00d7e4ef39d03c92f4706b",
     "facebookresearch/mvdust3r": "5322fcf3acfaad695d4aba1a44563c3a1c8f8979",
+    "facebookresearch/mvit": "dfbdfdf60efb36128cb2847950deaa560ceb7bfc",
+    "facebookresearch/nccl": "9605b2a5cbfcf76acac27232d72542d58683c5eb",
     "facebookresearch/neuralfeels": "36398b861c05a66868490fa43dfb7742cf345386",
     "facebookresearch/neuroai": "9e22a9667bd8f3b449a73fbcde039578f62770c1",
     "facebookresearch/nevergrad": "25945f4b5b2bf9e5e9c966104eb06673a59d4798",
+    "facebookresearch/ninjadesc": "cc59f9d2dccb05b62bf46f6c4865eb133f962ffd",
+    "facebookresearch/nle": "862a439a84f52abca94d1f744d57061da12c5831",
+    "facebookresearch/nocturne": "6d1e0f329f7acbed01c934842b269333540af6d2",
     "facebookresearch/nougat": "5a92920d342fb6acf05fc9b594ccb4053dbe8e7a",
     "facebookresearch/nwm": "3f6cd8e70d6f2d1e2b9684acff510710135f0f41",
     "facebookresearch/nymeria_dataset": "c5c1003d2e666cc383a975e45840007b0730c6e4",
@@ -2234,7 +2249,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T01:16:30+00:00",
+    "time": "2026-12-15T01:21:42+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2598,7 +2613,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T01:16:30.909031+00:00",
+  "last_run": "2026-12-15T01:21:42.095258+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -3501,6 +3516,10 @@
       true,
       "2026-12-13"
     ],
+    "doozyx": [
+      true,
+      "2026-12-15"
+    ],
     "dorny": [
       true,
       "2026-12-13"
@@ -3724,6 +3743,10 @@
     "tcort": [
       true,
       "2026-12-13"
+    ],
+    "timonvs": [
+      true,
+      "2026-12-15"
     ],
     "tj-actions": [
       true,
@@ -19532,6 +19555,216 @@
         "checkout",
         "v4.1.0",
         17
+      ]
+    ],
+    "facebookresearch/nle/.github/workflows/build_docker.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        19
+      ],
+      [
+        "docker",
+        "login-action",
+        "v2",
+        23
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "v2",
+        28
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "v2",
+        43
+      ]
+    ],
+    "facebookresearch/nle/.github/workflows/check_license.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        14
+      ],
+      [
+        "tj-actions",
+        "changed-files",
+        "v1.1.2",
+        20
+      ]
+    ],
+    "facebookresearch/nle/.github/workflows/lint_cc.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        24
+      ],
+      [
+        "DoozyX",
+        "clang-format-lint-action",
+        "v0.12",
+        25
+      ]
+    ],
+    "facebookresearch/nle/.github/workflows/lint_python.yml": [
+      [
+        "actions",
+        "setup-python",
+        "v1",
+        24
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        28
+      ]
+    ],
+    "facebookresearch/nle/.github/workflows/pr-labeler.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        11
+      ],
+      [
+        "TimonVS",
+        "pr-labeler-action",
+        "v3",
+        12
+      ]
+    ],
+    "facebookresearch/nle/.github/workflows/release-drafter.yml": [
+      [
+        "release-drafter",
+        "release-drafter",
+        "v5",
+        14
+      ]
+    ],
+    "facebookresearch/nle/.github/workflows/test_and_deploy.yml": [
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        26
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        46
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v1",
+        59
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        70
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        78
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v1",
+        101
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v1",
+        107
+      ],
+      [
+        "actions",
+        "checkout",
+        "v2",
+        120
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v2",
+        127
+      ],
+      [
+        "pypa",
+        "gh-action-pypi-publish",
+        "master",
+        141
+      ]
+    ],
+    "facebookresearch/nle/.github/workflows/test_package.yml": [
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        18
+      ]
+    ],
+    "facebookresearch/nocturne/.github/workflows/run_cpp_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        12
+      ]
+    ],
+    "facebookresearch/nocturne/.github/workflows/run_flake8.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        12
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v2",
+        14
+      ]
+    ],
+    "facebookresearch/nocturne/.github/workflows/run_pydocstyle.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        12
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v2",
+        14
+      ]
+    ],
+    "facebookresearch/nocturne/.github/workflows/run_python_tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "v2",
+        12
+      ],
+      [
+        "conda-incubator",
+        "setup-miniconda",
+        "v2",
+        20
       ]
     ],
     "facebookresearch/ocean/.github/workflows/build_and_deploy_website.yml": [
