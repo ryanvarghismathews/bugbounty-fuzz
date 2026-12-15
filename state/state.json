@@ -374,7 +374,12 @@
     "meta/meta-wearables-dat-ios",
     "meta/time",
     "meta/IT-CPE",
-    "meta/SPARTA"
+    "meta/SPARTA",
+    "meta/facebook-business-sdk-codegen",
+    "meta/lexical-ios",
+    "meta/meta-wearables-dat-android",
+    "meta/bpfilter",
+    "meta/capi-param-builder"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -753,7 +758,12 @@
     "meta/meta-wearables-dat-ios",
     "meta/time",
     "meta/IT-CPE",
-    "meta/SPARTA"
+    "meta/SPARTA",
+    "meta/facebook-business-sdk-codegen",
+    "meta/lexical-ios",
+    "meta/meta-wearables-dat-android",
+    "meta/bpfilter",
+    "meta/capi-param-builder"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -863,7 +873,13 @@
     "d3c1402e869cbf76ea00caed7693721bb5c63ef0",
     "f1f56fcb24a899c5e85e07ce7be812f7b190e586",
     "fc4a48e273a1b765f5abc37bc4a573d85943b985",
-    "c9a6acc3c3f6a4142279ba6b5c8ed0d0876c4ca0"
+    "c9a6acc3c3f6a4142279ba6b5c8ed0d0876c4ca0",
+    "59fb86ac1280e5129924f157fef4dcdea0aa9fbf",
+    "a998c1a29179a8f95659cc84b45a996ae05ddd5d",
+    "0a2a1d2abe6a8539ca5c8fa7496b50f3e821f7b0",
+    "8cde96063044d038c98e8b103c0dcdbc2a531338",
+    "08cf920818537f3d1ce95315f7139fc246d2ae78",
+    "7649cb0b798571ea54a8ac5e847024416b945ff4"
   ],
   "heads": {
     "facebook/facebook.github.io": "9edb7118e7a371fe1a753de4cdbf4ccd28e26242",
@@ -1190,7 +1206,9 @@
     "meta/TextLayoutBuilder": "bf48755fcd4a9330899f01e4e85ad25df1f28085",
     "meta/ThreatExchange": "9db7a4715fc8ed55e93bae03ba3fb3bebdb84f18",
     "meta/astryx": "a04378dd5aeb1db79ed529207b18e926e90ade8a",
+    "meta/bpfilter": "a61c672d0a75feb0e282cafb573e7f87d73befb7",
     "meta/buck2": "f502872b0814ec1e618bb62d80bbf522dbd8a7f8",
+    "meta/capi-param-builder": "59fb86ac1280e5129924f157fef4dcdea0aa9fbf",
     "meta/chef-cookbooks": "2731e2f8e7cf3b280264a771a8ce9bbd7040c914",
     "meta/chisel": "b28507a68daa10ebad609de278efe43589372649",
     "meta/componentkit": "7344753038fbd76d80e46813425e508a37074933",
@@ -1199,6 +1217,7 @@
     "meta/dotslash": "38294abfb15955cc3f5308c603ce1e336078ba38",
     "meta/duckling": "59a13ff87b1aa8be6b93d387244f8636b26185c5",
     "meta/facebook-android-sdk": "21b819a654e0bc691918a0417fca59cbc9c20680",
+    "meta/facebook-business-sdk-codegen": "89300f7be29360568a44a633e9a0c37e47972ab5",
     "meta/facebook-ios-sdk": "21bbd6fa42fb023cfa1b883f7411037ba081ef0e",
     "meta/facebook-java-business-sdk": "b9f00180a770165cbec8e58cb1091046e8921d5c",
     "meta/facebook-nodejs-business-sdk": "46fb58375a4cc0858ab435e6a7cf23f9d03e2985",
@@ -1221,10 +1240,12 @@
     "meta/infer": "d4e64d42092eb460782400d1a4af4c203f9c8258",
     "meta/jscodeshift": "e44815232acb1ef312dfc144dcbc44e2c94a0d7c",
     "meta/lexical": "c74d28c874b87de34e47065c8b4c90e94653abce",
+    "meta/lexical-ios": "b9abe3289718ccd378a7a92479d434d01ed7481f",
     "meta/litho": "d6630661ccc2fdca5d4559d2725f52d0f13e088a",
     "meta/mariana-trench": "3ea1a3941476a4cfe8e2eb83f6733ee1457839a9",
     "meta/mcrouter": "4874e75809ded4365faae3dbc0581807ce6da81b",
     "meta/memlab": "53156836d2150632d905d2b2fe4ec22890c1c324",
+    "meta/meta-wearables-dat-android": "ac96bd402621789c2b88ee5e3d504a96c76cbf9a",
     "meta/meta-wearables-dat-ios": "09602d1a9983a9e9635b4d582f20ca784908200f",
     "meta/mvfst": "253e3c86911ee6fbfa4a668d6c26b14f33ad5682",
     "meta/openbmc": "924f18e3098c84b3cd35d1461b0b2858509dac78",
@@ -1264,7 +1285,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T03:05:14+00:00",
+    "time": "2026-12-15T03:06:55+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1429,7 +1450,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T03:05:14.510766+00:00",
+  "last_run": "2026-12-15T03:06:55.587720+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -4167,6 +4188,7 @@
     "npm:babel-plugin-syntax-hermes-parser": true,
     "npm:babel-plugin-syntax-trailing-function-commas": true,
     "npm:babel-plugin-tester": true,
+    "npm:babel-plugin-transform-es2015-modules-commonjs": true,
     "npm:babel-plugin-transform-flow-enums": true,
     "npm:babel-plugin-transform-flow-strip-types": true,
     "npm:babel-plugin-transform-typescript-metadata": true,
@@ -4223,6 +4245,7 @@
     "npm:cookie": true,
     "npm:copy-text-to-clipboard": true,
     "npm:copyfiles": true,
+    "npm:core-js-pure": true,
     "npm:cosmiconfig": true,
     "npm:cross-env": true,
     "npm:cross-fetch": true,
@@ -4444,6 +4467,7 @@
     "npm:joi": true,
     "npm:jotai": true,
     "npm:jotai-family": true,
+    "npm:js-beautify": true,
     "npm:js-sha256": true,
     "npm:js-yaml": true,
     "npm:jscodeshift": true,
@@ -4452,6 +4476,7 @@
     "npm:jshint-sourcemap-reporter": true,
     "npm:json5": true,
     "npm:jsonc-parser": true,
+    "npm:jsonpath-plus": true,
     "npm:jszip": true,
     "npm:karma": true,
     "npm:karma-chrome-launcher": true,
@@ -4499,6 +4524,7 @@
     "npm:mdast-util-to-string": true,
     "npm:memfs": true,
     "npm:mephisto-task": true,
+    "npm:merge": true,
     "npm:merge-stream": true,
     "npm:mermaid": true,
     "npm:micromark": true,
@@ -4522,6 +4548,7 @@
     "npm:monaco-editor-webpack-plugin": true,
     "npm:mongodb": true,
     "npm:moti": true,
+    "npm:mustache": true,
     "npm:natural": true,
     "npm:neo-async": true,
     "npm:netlify-auth-providers": true,
@@ -4571,6 +4598,7 @@
     "npm:plist": true,
     "npm:plotly.js": true,
     "npm:plugin-error": true,
+    "npm:pluralize": true,
     "npm:pngjs": true,
     "npm:postcss": true,
     "npm:postcss-color-mod-function": true,
