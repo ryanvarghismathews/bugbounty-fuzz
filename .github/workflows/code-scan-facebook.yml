@@ -2,7 +2,7 @@ name: code-scan-facebook
 
 # Continuous encrypted code scan (facebook + facebookresearch slice) on this PUBLIC repo.
 # Parallel sibling of code-scan.yml; both drop into the same drops/ for the private import.
-# Runs hourly, works through the backlog of in-scope code, and encrypts every finding into an
+# Runs twice a day (about 85 min each), works through the backlog of in-scope code, and encrypts every finding into an
 # age 'drop' with the owner's PUBLIC key before anything could leak. ALL scan output is redirected
 # into the encrypted drop, so public Actions logs never show a finding. Only ciphertext (drops/),
 # scan progress (state/), and a heartbeat are committed here. The private repo decrypts the drops.
@@ -12,7 +12,7 @@ name: code-scan-facebook
 
 on:
   schedule:
-    - cron: "37 * * * *"     # hourly backup start (staggered off the main pipeline); each run also starts the next
+    - cron: "37 8,20 * * *"   # twice a day, about 85 min each, staggered with the other pipeline; no chaining
   workflow_dispatch:
     inputs:
       backlog_repos:
@@ -22,8 +22,6 @@ on:
 
 permissions:
   contents: write
-  actions: write     # lets a finished run start the next one (GitHub often skips scheduled runs)
-  issues: write      # one alert Issue if the private-repo token stops working (no finding data)
 
 concurrency:
   group: code-scan-facebook
@@ -35,7 +33,7 @@ env:
 jobs:
   scan:
     runs-on: ubuntu-latest
-    timeout-minutes: 330
+    timeout-minutes: 115
     steps:
       # the branch as it is NOW: a run that waited in the queue would otherwise get the commit from
       # when it was started, miss the last run's saved state, and never be able to save its own
@@ -86,7 +84,7 @@ jobs:
       - name: Continuous scan loop (back-to-back batches, no plaintext to console)
         id: loop
         if: steps.gate.outputs.go == 'true'
-        timeout-minutes: 315   # under the job's 330 minus setup (up to ~10 min), so a hung command fails this step and the next run still starts
+        timeout-minutes: 100   # under the job's 115 minus setup (up to ~10 min)
         env:
           GROQ_API_KEY: ${{ secrets.GROQ_API_KEY || secrets.BUGBOUNTY }}
           GROQ_API_KEY2: ${{ secrets.GROQ_API_KEY2 }}
@@ -110,11 +108,11 @@ jobs:
           git config user.name "code-scan-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           echo "LOOP_START=$(date +%s)" >> "$GITHUB_ENV"
-          END=$(( $(date +%s) + 18300 ))   # ~5h05m of back-to-back batches (inside the step's 315 min), then the next run starts
+          END=$(( $(date +%s) + 5100 ))    # ~85 min of batches per scheduled run (GitHub Support: no nonstop runs)
           FIRST=1
           timeout 120 git pull --rebase -X theirs --autostash --quiet origin "${GITHUB_REF_NAME}" || { git rebase --abort >/dev/null 2>&1; true; }
           # start a batch only if it (2400s cap) plus the idle backoff (300s) ends before END, so the job
-          # always finishes inside timeout-minutes and reaches the "start the next run" step below
+          # always finishes inside timeout-minutes
           while [ $(( $(date +%s) + 2700 )) -lt "$END" ]; do
             if [ -f STOP ]; then echo "STOP flag present; ending loop"; break; fi
             D="$(date -u +%F)"
@@ -145,15 +143,6 @@ jobs:
             df -h / | tail -1               # disk use only; no finding data
             date -u +%FT%TZ > "$HB"
             python scanner/write_progress.py || echo "progress: n/a" > "$PF"
-            # restart the other scan pipeline if its run died (e.g. GitHub lost its machine); token only for this call
-            GITHUB_TOKEN="${{ github.token }}" timeout 90 python scanner/scan_kick.py code-scan.yml 10 || true
-            # start the private import if GitHub skipped its schedule for 2h+; needs the optional IMPORT_KICK_TOKEN secret
-            # (fine-grained, Actions read/write on the private repo only). Empty secret = skipped quietly.
-            GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}" IMPORT_REPO="ryanvarghismathews/bugbounty" \
-              ALERT_REPO="${GITHUB_REPOSITORY}" ALERT_TOKEN="${{ github.token }}" timeout 90 python scanner/import_kick.py kick 2 || true
-            # same token: start the private health check if GitHub skipped it for 12h+ (it skipped every
-            # scheduled health run on Dec 13-14, so stall alerts never came)
-            GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}" IMPORT_REPO="ryanvarghismathews/bugbounty" timeout 90 python scanner/import_kick.py kick 12 health.yml || true
             rm -rf reports   # never let plaintext findings be committed
             git add drops "$SF" "$HB" "$PF" 2>/dev/null || true
             # "real progress" = drops or this pipeline's state changed; heartbeat/progress always
@@ -173,23 +162,3 @@ jobs:
             done
             [ "$pushed" = 1 ] || echo "push failed 3 times; it goes with the next batch"
           done
-
-      - name: Start the next run (GitHub's hourly schedule is often skipped, so each run chains the next)
-        # also after a loop that failed or hit its time limit (it can't loop fast: under 30 min never chains);
-        # not after a cancel, so stopping a run by hand stays stopped
-        if: ${{ !cancelled() && steps.gate.outputs.go == 'true' && (steps.loop.outcome == 'success' || steps.loop.outcome == 'failure') }}
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git pull --quiet origin "${GITHUB_REF_NAME}" >/dev/null 2>&1 || true
-          if [ -f STOP ]; then echo "STOP flag present; not starting the next run"; exit 0; fi
-          ran=$(( $(date +%s) - ${LOOP_START:-$(date +%s)} ))
-          if [ "$ran" -lt 1800 ]; then
-            echo "loop ran only ${ran}s; not chaining (the hourly schedule will retry), so a fast failure can't loop"; exit 0
-          fi
-          code=$(curl -sS -o /tmp/dispatch.out -w "%{http_code}" -X POST \
-            -H "Authorization: Bearer ${GH_TOKEN}" -H "Accept: application/vnd.github+json" \
-            "https://api.github.com/repos/${GITHUB_REPOSITORY}/actions/workflows/code-scan-facebook.yml/dispatches" \
-            -d "{\"ref\":\"${GITHUB_REF_NAME}\"}") || code=000
-          echo "next run requested: HTTP $code"
-          [ "$code" = "204" ] || { head -c 300 /tmp/dispatch.out 2>/dev/null; echo; echo "could not start the next run; the hourly schedule is the fallback"; }

@@ -392,78 +392,51 @@ class CheckWorkflow(unittest.TestCase):
         self.assertNotIn("set -x", run)
 
 
-class PublicWiring(unittest.TestCase):
-    """Each scan loop starts the private import with the optional secret, scoped to that one call."""
+class NoAutoStarts(unittest.TestCase):
+    """GitHub turned Actions off on Dec 15 over nonstop chained runs. The Support ticket promised a few
+    scheduled runs a day and nothing that starts another run, so no workflow may call import_kick or
+    scan_kick, dispatch a workflow, or hold actions: write. (import-kick-check stays: manual only.)"""
 
-    def test_scan_loops_kick_private_import(self):
-        wfs = [ROOT / ".github/workflows/code-scan.yml", ROOT / ".github/workflows/code-scan-facebook.yml"]
-        if not all(f.exists() for f in wfs):
-            self.skipTest("not the public repo")
+    def _wfs(self):
+        return [f for f in sorted((ROOT / ".github/workflows").glob("*.yml")) if f.name != "import-kick-check.yml"]
+
+    def test_no_workflow_starts_another_run(self):
         import yaml
-        for f in wfs:
-            w = yaml.safe_load(f.read_text())
-            steps = w["jobs"][next(iter(w["jobs"]))]["steps"]
-            loop = next(x for x in steps if x.get("id") == "loop")
-            run = loop["run"].replace("\\\n", " ")     # join bash line continuations
-            lines = [" ".join(l.split()) for l in run.splitlines()
-                     if "import_kick.py" in l and not l.strip().startswith("#")]
-            self.assertEqual(len(lines), 2, f.name)
-            self.assertTrue(lines[0].endswith("import_kick.py kick 2 || true"), f.name)
-            self.assertTrue(lines[1].endswith("import_kick.py kick 12 health.yml || true"), f.name)
-            # the import kick reports a refused token on the public repo, with this run's own token
-            self.assertIn('ALERT_REPO="${GITHUB_REPOSITORY}" ALERT_TOKEN="${{ github.token }}"', lines[0])
-            for ln in lines:
-                self.assertTrue(ln.startswith('GITHUB_TOKEN="${{ secrets.IMPORT_KICK_TOKEN }}"'), f.name)
-                self.assertIn('IMPORT_REPO="ryanvarghismathews/bugbounty"', ln)
-                self.assertTrue(ln.endswith("|| true"), f.name)
-                self.assertIn("timeout 90", ln)
-            # the secret never sits in the step or job env, where scan.py would see it
-            self.assertNotIn("IMPORT_KICK_TOKEN", str(loop.get("env", {})))
-            self.assertNotIn("IMPORT_KICK_TOKEN", str(w["jobs"][next(iter(w["jobs"]))].get("env", {})))
-            self.assertNotIn("IMPORT_KICK_TOKEN", str(w.get("env", {})))
+        for f in self._wfs():
+            text = f.read_text()
+            for bad in ("import_kick.py kick", "scan_kick.py", "/dispatches", "workflow_run:"):
+                self.assertNotIn(bad, text, (f.name, bad))
+            w = yaml.safe_load(text)
+            self.assertNotIn("actions", w.get("permissions") or {}, f.name)
 
-
-class Workflows(unittest.TestCase):
-    """The private workflows wire the script up as intended (only checked where they exist)."""
-
-    def test_import_backup_slot_is_gated(self):
+    def test_import_runs_four_times_a_day(self):
         f = ROOT / ".github/workflows/import-drops.yml"
-        if not f.exists() or "import_kick" not in f.read_text():
+        if not f.exists():
             self.skipTest("not the private repo")
         import yaml
         w = yaml.safe_load(f.read_text())
         crons = [c["cron"] for c in w[True]["schedule"]]
-        self.assertIn("20 * * * *", crons)
-        self.assertIn("50 */2 * * *", crons)
-        self.assertIn("50 */2 * * *", f.read_text().split("Backup slot")[1].split("Check key")[0])
-        self.assertEqual(w["permissions"].get("actions"), "write")   # gate reads, health kick writes
+        per_day = sum(len(c.split()[1].split(",")) for c in crons)
+        self.assertTrue(all(c.split()[1] != "*" and "/" not in c.split()[1] for c in crons), crons)
+        self.assertLessEqual(per_day, 4)
+        self.assertGreaterEqual(per_day, 2)
         co = w["jobs"]["import"]["steps"][0]
         self.assertEqual(co.get("with", {}).get("ref"), "${{ github.ref_name }}")
-        # at most 36 slots a day: keeps worst-case minutes well under the free 2000/month
-        per_day = sum(24 if c.split()[1] == "*" else 12 for c in crons)
-        self.assertLessEqual(per_day, 36)
+        self.assertLessEqual(w["jobs"]["import"]["timeout-minutes"], 20)
 
-    def test_import_starts_health(self):
-        f = ROOT / ".github/workflows/import-drops.yml"
-        if not f.exists() or "import_kick" not in f.read_text():
-            self.skipTest("not the private repo")
+    def test_scheduled_runs_are_spread_out(self):
         import yaml
-        steps = yaml.safe_load(f.read_text())["jobs"]["import"]["steps"]
-        st = next(s for s in steps if "kick 12 health.yml" in s.get("run", ""))
-        self.assertIn("|| true", st["run"])
-        self.assertEqual(st["env"]["GITHUB_TOKEN"], "${{ github.token }}")
-        self.assertIn("stop.outputs.run", st["if"])
-        names = [s.get("name", "") for s in steps]
-        self.assertLess(names.index(st["name"]), names.index("Commit imported reports + state"))
-
-    def test_health_kicks_import(self):
-        f = ROOT / ".github/workflows/health.yml"
-        if not f.exists() or "import_kick" not in f.read_text():
-            self.skipTest("not the private repo")
-        import yaml
-        w = yaml.safe_load(f.read_text())
-        self.assertEqual(w["permissions"].get("actions"), "write")
-        self.assertIn("import_kick.py kick 4", f.read_text())
+        sched = 0
+        for f in self._wfs():
+            w = yaml.safe_load(f.read_text())
+            for c in (w.get(True) or {}).get("schedule") or []:
+                minute, hour, dom, mon, dow = c["cron"].split()
+                self.assertTrue(minute.isdigit(), (f.name, c))
+                self.assertNotIn("*", hour, (f.name, c))      # never hourly
+                self.assertNotIn("/", hour, (f.name, c))
+                if dow == "*":
+                    sched += len(hour.split(","))
+        self.assertLessEqual(sched, 8)      # daily scheduled runs in this repo
 
 
 if __name__ == "__main__":

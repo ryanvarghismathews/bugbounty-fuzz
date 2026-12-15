@@ -1,5 +1,5 @@
 """The public scan loop (code-scan workflows) survives a hung scan or screenshot, a push that
-conflicts, and quiet batches, and still reaches "start the next run". The loop's real shell is
+conflicts, and quiet batches, and ends on time without starting any other run. The loop's real shell is
 pulled out of the workflow, its time limits shrunk to seconds, and run against stub tools and a
 local git remote."""
 import os
@@ -51,7 +51,7 @@ def _loop_script(path, end_s):
     for a, b in (("timeout --kill-after=60 2400", "timeout --kill-after=1 3"),
                  ("timeout --kill-after=30 600", "timeout --kill-after=1 3"),
                  ("timeout 600", "timeout 3"), ("timeout 120", "timeout 5"),
-                 ("+ 18300", f"+ {end_s}"), ("+ 2700", "+ 4"),
+                 ("+ 5100", f"+ {end_s}"), ("+ 2700", "+ 4"),
                  ("sleep 300", "sleep 0"), ("sleep 5", "sleep 0"),
                  ("${{ github.token }}", "faketoken"),
                  ("${{ secrets.IMPORT_KICK_TOKEN }}", ""),   # unset secret
@@ -118,21 +118,19 @@ class ScanLoop(unittest.TestCase):
         p, _ = self._run("none", 8)
         self.assertEqual(p.returncode, 0, p.stderr[-500:])
         self.assertTrue(any(s.startswith("heartbeat ") for s in self._remote_log()))
-        self.assertIn("code-scan-facebook.yml", (self.d / "kick.log").read_text())   # checked the other pipeline
 
-    def test_each_batch_checks_private_import_with_only_its_token(self):
-        p, _ = self._run("none", 8)
-        self.assertEqual(p.returncode, 0, p.stderr[-500:])
-        log = (self.d / "kick.log").read_text()
-        self.assertIn("kick 2 repo=ryanvarghismathews/bugbounty tok=[]", log)
-        self.assertNotIn("tok=[faketoken]", log)      # never handed the scanner's own token
-
-    def test_hung_or_failing_import_kick_never_stops_the_loop(self):
-        for mode in ("hang", "fail"):
-            p, took = self._run("find", 8, import_mode=mode)
+    def test_loop_never_starts_another_run(self):
+        # GitHub turned Actions off on Dec 15 over nonstop chained runs: a batch must not restart the
+        # other pipeline, the private import or the health check
+        for mode in ("none", "find"):
+            p, _ = self._run(mode, 8)
             self.assertEqual(p.returncode, 0, (mode, p.stderr[-500:]))
-            self.assertLess(took, 40, mode)
-            self.assertTrue(any(s.startswith("scan ") for s in self._remote_log()), mode)
+            self.assertFalse((self.d / "kick.log").exists(), mode)
+
+    def test_loop_stops_at_its_end_time(self):
+        p, took = self._run("none", 6)
+        self.assertEqual(p.returncode, 0, p.stderr[-500:])
+        self.assertLess(took, 30)
 
     def test_batch_temp_files_and_work_dir_are_cleared(self):
         for mode in ("find", "hang"):        # hang = scan.py killed mid-batch, can't clean up itself
@@ -194,29 +192,45 @@ class ScanLoop(unittest.TestCase):
 
 @unittest.skipUnless(HAVE, "only the public repo has the scan workflows")
 class Wiring(unittest.TestCase):
-    def test_limits_and_chain_condition(self):
+    def test_limits(self):
+        import re
         for f in WFS:
             w, steps = _wf(f)
             job_limit = w["jobs"][next(iter(w["jobs"]))]["timeout-minutes"]
             loop = next(x for x in steps if x.get("id") == "loop")
             self.assertLess(loop["timeout-minutes"], job_limit, f.name)
-            # the loop's END (no batch starts that could run past it) plus ~10 min for the last
-            # batch's commit/push and kicks fits in the step limit, so a normal run never hits it
-            import re
             end_s = int(re.search(r"END=\$\(\( \$\(date \+%s\) \+ (\d+) \)\)", loop["run"]).group(1))
+            # no batch starts that could run past END; the last batch's save fits in the step limit
             self.assertLessEqual(end_s + 600, loop["timeout-minutes"] * 60, f.name)
-            # and the step limit leaves room for setup inside the job limit
             self.assertGreaterEqual((job_limit - loop["timeout-minutes"]) * 60, 600, f.name)
-            chain = next(x for x in steps if x.get("name", "").startswith("Start the next run"))
-            cond = chain["if"]
-            self.assertIn("!cancelled()", cond)
-            self.assertIn("steps.loop.outcome == 'failure'", cond)
-            self.assertIn('-lt 1800', chain["run"])       # a fast failure still never chains
+            self.assertLessEqual(job_limit, 120, f.name)       # a run is short, never hours
             co = next(x for x in steps if str(x.get("uses", "")).startswith("actions/checkout"))
             self.assertEqual(co.get("with", {}).get("ref"), "${{ github.ref_name }}", f.name)
             for cmd in ("timeout --kill-after=60 2400 python scan.py", "timeout --kill-after=30 600 python scanner/shoot.py",
                         "git rebase --abort", "git pull --rebase -X theirs"):
                 self.assertIn(cmd, loop["run"], f.name)
+
+    def test_no_chaining_and_few_runs_a_day(self):
+        # what the GitHub Support ticket promised: a few scheduled runs a day, nothing starts another run
+        hours = {}
+        for f in WFS:
+            w, steps = _wf(f)
+            text = f.read_text()
+            for bad in ("dispatches", "scan_kick", "import_kick", "Start the next run", "workflow_run"):
+                self.assertNotIn(bad, text, (f.name, bad))
+            perms = w.get("permissions") or {}
+            self.assertNotIn("actions", perms, f.name)
+            on = w.get("on") or w.get(True)
+            crons = [c["cron"] for c in on["schedule"]]
+            self.assertEqual(len(crons), 1, f.name)
+            minute, hour = crons[0].split()[:2]
+            self.assertTrue(minute.isdigit() and all(h.isdigit() for h in hour.split(",")), crons[0])
+            hours[f.name] = [int(h) * 60 + int(minute) for h in hour.split(",")]
+            self.assertLessEqual(len(hours[f.name]), 3, f.name)
+        # starts of all scan runs are at least 2h apart, so two pipelines never overlap (runs <= 115 min)
+        starts = sorted(m for v in hours.values() for m in v)
+        gaps = [(b - a) for a, b in zip(starts, starts[1:])] + [starts[0] + 1440 - starts[-1]]
+        self.assertGreaterEqual(min(gaps), 120, starts)
 
 
 if __name__ == "__main__":

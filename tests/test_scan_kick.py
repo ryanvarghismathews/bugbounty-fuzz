@@ -135,18 +135,17 @@ class Script(unittest.TestCase):
 
 
 class Wiring(unittest.TestCase):
-    def test_each_pipeline_kicks_the_other(self):
-        pairs = {"code-scan.yml": "code-scan-facebook.yml", "code-scan-facebook.yml": "code-scan.yml"}
-        for me, other in pairs.items():
+    def test_pipelines_no_longer_kick_each_other(self):
+        # Dec 15: GitHub turned Actions off over nonstop runs; scan_kick.py stays for manual use only
+        for me in ("code-scan.yml", "code-scan-facebook.yml"):
             f = ROOT / ".github/workflows" / me
             if not f.exists():
                 self.skipTest("scan workflows live in the public repo")
             txt = f.read_text()
-            self.assertIn(f"scan_kick.py {other} 10 || true", txt, me)
-            self.assertNotIn(f"scan_kick.py {me}", txt, me)
+            self.assertNotIn("scan_kick.py", txt, me)
             import yaml
             w = yaml.safe_load(txt)
-            self.assertEqual(w["permissions"].get("actions"), "write")
+            self.assertNotIn("actions", w["permissions"], me)
             loop = next(s for s in w["jobs"][next(iter(w["jobs"]))]["steps"] if s.get("id") == "loop")
             self.assertNotIn("GITHUB_TOKEN", loop.get("env", {}), "token must not reach scan.py's tools")
 

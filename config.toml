@@ -223,7 +223,7 @@ min_repeats = 3            # the same (rule, reason) this many times becomes a r
 enabled = true
 recheck_days = 7            # how often maybe leads are looked at again
 maybe_expire_weeks = 8      # a maybe lead still unsure after this long is dropped
-import_judge_max = 12       # AI judge calls per hourly import (about 6.6K tokens each)
+import_judge_max = 20       # AI judge calls per import, 4 imports a day (about 6.6K tokens each)
 unjudged_expire_days = 14   # a lead the judge never reached in this long becomes a maybe
 
 [noisy]
@@ -244,8 +244,8 @@ urgent_push_tiers = []     # e.g. ["high"] to still get an instant push for high
 
 [health]
 # Daily self-check (health.yml) opens an Issue when something is wrong.
-scan_stale_hours = 12
-import_stale_hours = 8        # alert when the private import has not run (or drops wait) this long
-heartbeat_stale_hours = 6
+scan_stale_hours = 26        # each pipeline runs twice a day: alert after two missed runs
+import_stale_hours = 14       # imports run 4 times a day; alert when the private import has not run (or drops wait) this long
+heartbeat_stale_hours = 26
 failed_runs_in_a_row = 3
 groq_alert_fraction = 0.95
