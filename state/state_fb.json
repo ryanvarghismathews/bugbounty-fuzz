@@ -686,7 +686,12 @@
     "facebookresearch/iGSM",
     "facebookresearch/igpo",
     "facebookresearch/ijepa",
-    "facebookresearch/infoshap"
+    "facebookresearch/infoshap",
+    "facebookresearch/iphg",
+    "facebookresearch/iris",
+    "facebookresearch/jailbreak-objectives",
+    "facebookresearch/kernel_bench_verified",
+    "facebookresearch/lagernvs"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1370,7 +1375,12 @@
     "facebookresearch/iGSM",
     "facebookresearch/igpo",
     "facebookresearch/ijepa",
-    "facebookresearch/infoshap"
+    "facebookresearch/infoshap",
+    "facebookresearch/iphg",
+    "facebookresearch/iris",
+    "facebookresearch/jailbreak-objectives",
+    "facebookresearch/kernel_bench_verified",
+    "facebookresearch/lagernvs"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1936,9 +1946,14 @@
     "facebookresearch/ijepa": "52c1ae95d05f743e000e8f10a1f3a79b10cff048",
     "facebookresearch/infoshap": "c1308588dfb5565f4483d95b97ce8e1eedfb3b98",
     "facebookresearch/iopath": "97e3ced91e730d8d40b09eb2ebf7c0c2b6462742",
+    "facebookresearch/iphg": "27b8f575423373c4c70151b79848fd66706384ff",
+    "facebookresearch/iris": "d2d438171e281aec7e05355dad1e87dc1024aeba",
+    "facebookresearch/jailbreak-objectives": "7b8ea767b087664859cf56377a8212a85acabf0c",
     "facebookresearch/jepa": "51c59d518fc63c08464af6de585f78ac0c7ed4d5",
     "facebookresearch/jepa-intuitive-physics": "302a2e821d908b4a8667e0c0e48fe733e43c9156",
     "facebookresearch/jepa-wms": "13cf1d9c7e476f53c17714d2e0f1dc239a883ce0",
+    "facebookresearch/kernel_bench_verified": "3fdf6fec7372a4d0cb682635f00e7bdcbc55d50e",
+    "facebookresearch/lagernvs": "665f727aba8298a04ff4c040fd6279a32ef23017",
     "facebookresearch/language-model-plasticity": "4159c45368c0a8473ceca61a644f8a18c2d3b970",
     "facebookresearch/large_concept_model": "fd7db8022113ae2d2ff1219d9a4cb4def897e3ff",
     "facebookresearch/laxe": "c6276c6ea2b02e00e796e13151d9734f2c09ac15",
@@ -2114,7 +2129,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T00:40:38+00:00",
+    "time": "2026-12-15T00:47:14+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2478,7 +2493,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T00:40:38.563111+00:00",
+  "last_run": "2026-12-15T00:47:14.968026+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -4245,6 +4260,7 @@
     "pypi:appnope": true,
     "pypi:apted": true,
     "pypi:arch": true,
+    "pypi:archon-ai": true,
     "pypi:argbind": true,
     "pypi:argcomplete": true,
     "pypi:argconf": true,
@@ -5334,6 +5350,7 @@
     "pypi:pydispatcher": true,
     "pypi:pydocstyle": true,
     "pypi:pydot": true,
+    "pypi:pydra-config": true,
     "pypi:pydub": true,
     "pypi:pyee": true,
     "pypi:pyelftools": true,
