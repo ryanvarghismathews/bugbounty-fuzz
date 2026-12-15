@@ -330,7 +330,7 @@ def write_folder(day_dir: Path, idx: int, f: Finding, file_text: str | None) -> 
                else "dep" if f.rule.startswith("dep.") else "py" if f.rule.startswith("py.")
                else fam if fam in REPRO_T else "default")
         steps = [s.format(**ctx) for s in REPRO_T[key]]
-    (folder / "repro_steps.md").write_text("\n".join(f"{i}. {s}" for i, s in enumerate(steps, 1)) + "\n",
+    (folder / "repro_steps.md").write_text(_numbered("\n".join(str(s) for s in steps)) + "\n",
                                            encoding="utf-8")
 
     att = folder / "attachments"
@@ -424,43 +424,147 @@ def _read(folder: Path, name: str) -> str:
         return ""
 
 
-def write_submit_file(folder: Path, f: Finding, ans: dict | None = None) -> Path:
-    """SUBMIT_TO_META.md: the four parts Meta's form asks for (title, impact, steps, fix), in that
-    order and ready to paste, with the 3-question checklist on top. Built from the folder's own files,
-    so it can be rewritten after the private import judges a lead."""
+ZIP_NAME = "proof.zip"
+ZIP_SKIP = {"finding.json"}        # the scanner's own record of the lead: internal, not proof for Meta
+_STEP_RE = re.compile(r"^\s*(?:\d+\s*[.)]|[-*\u2022])\s+")
+
+
+def _numbered(text: str) -> str:
+    """Number step lines 1, 2, 3... whatever they started with (an AI write-up may send "1)", "-" or
+    already-numbered lines). A line that is indented or follows no step stays as it is."""
+    out, n, fence = [], 0, False
+    for ln in (text or "").splitlines():
+        if ln.strip().startswith("```"):
+            fence = not fence
+            out.append("   " + ln.strip())
+            continue
+        if fence:
+            out.append("   " + ln)
+            continue
+        if not ln.strip():
+            continue
+        if _STEP_RE.match(ln) and not ln.startswith(("  ", "\t")):
+            n += 1
+            out.append(f"{n}. {_STEP_RE.sub('', ln, count=1).strip()}")
+        elif n == 0 or not ln.startswith((" ", "\t")):
+            n += 1
+            out.append(f"{n}. {ln.strip()}")
+        else:
+            out.append("   " + ln.strip())
+    return "\n".join(out)
+
+
+def _demote(md: str) -> str:
+    """Headings inside a pasted section go one level down, so they sit under the form's own heading."""
+    return re.sub(r"^(#{1,5}) ", lambda m: "#" + m.group(1) + " ", md or "", flags=re.M)
+
+
+def build_proof_zip(folder: Path) -> Path | None:
+    """proof.zip next to attachments/: every proof file (screenshots, text, the affected file) in one
+    download. Same bytes for the same files, so a rewrite doesn't make a new commit for nothing."""
+    import zipfile
+    att = folder / "attachments"
+    files = sorted(p for p in att.iterdir() if p.is_file() and p.name not in ZIP_SKIP) if att.is_dir() else []
+    out = folder / ZIP_NAME
+    if not files:
+        out.unlink(missing_ok=True)
+        return None
+    tmp = folder / (ZIP_NAME + ".tmp")
+    try:
+        with zipfile.ZipFile(tmp, "w", zipfile.ZIP_DEFLATED) as z:
+            for p in files:
+                zi = zipfile.ZipInfo(p.name, date_time=(2020, 1, 1, 0, 0, 0))
+                zi.compress_type = zipfile.ZIP_DEFLATED
+                zi.external_attr = 0o644 << 16
+                z.writestr(zi, p.read_bytes())
+        tmp.replace(out)
+        return out
+    except (OSError, zipfile.BadZipFile) as e:
+        log(f"proof zip not made for {folder.name}: {e}")
+        tmp.unlink(missing_ok=True)
+        return None
+
+
+def proof_zip_link(folder: Path, repo: str | None = None) -> str | None:
+    """Download link for proof.zip in the PRIVATE repo, or None where there is none to give.
+    Only folders under reports/imported/ (the private repo's copy) get a link, so lead details are
+    only reachable by someone signed in with access to that repo."""
+    import os
+    from .common import ROOT
+    repo = repo if repo is not None else os.environ.get("GITHUB_REPOSITORY", "")
+    try:
+        rel = folder.resolve().relative_to(ROOT.resolve()).as_posix()
+    except ValueError:
+        return None
+    if not repo or not rel.startswith("reports/imported/") or not re.fullmatch(r"[\w.-]+/[\w.-]+", repo):
+        return None
+    return f"https://github.com/{repo}/raw/HEAD/{rel}/{ZIP_NAME}"
+
+
+def _private_folder(folder: Path) -> bool:
+    from .common import ROOT
+    try:
+        return folder.resolve().relative_to(ROOT.resolve()).as_posix().startswith("reports/imported/")
+    except ValueError:
+        return False
+
+
+def write_submit_file(folder: Path, f: Finding, ans: dict | None = None, repo: str | None = None) -> Path:
+    """SUBMIT_TO_META.md: Meta's report form, box by box and in the form's order (Title, Description,
+    Impact, Mobile app version, Setup steps, Reproduction steps), then Proof: one link that downloads
+    every proof file as proof.zip. The checklist sits above the form, marked as not part of it.
+    Built from the folder's own files, so it can be rewritten after the private import judges a lead."""
     from . import checklist as checklist_mod     # local import: checklist imports nothing from here
     ans = ans or (f.evidence or {}).get("checklist")
     check = checklist_mod.as_markdown(ans) if ans and all(k in ans for k in ("q1", "q2", "q3")) else \
         "_Checklist not answered yet: this lead has not been judged._"
     perm = _read(folder, "attachments/proof_link.txt")
+    link = None
+    if _private_folder(folder) and build_proof_zip(folder):
+        link = proof_zip_link(folder, repo)
+    att = folder / "attachments"
+    inside = sorted(p.name for p in att.iterdir() if p.is_file() and p.name not in ZIP_SKIP) if att.is_dir() else []
+    if link:
+        proof = f"Download all proof files (one zip): {link}"
+    elif (folder / ZIP_NAME).exists():
+        proof = f"All proof files are in `{ZIP_NAME}` in this report folder."
+    else:
+        proof = "All proof files are in the `attachments/` folder of this report."
+    proof += "\n\nAttach every file in it with Meta's \"Choose files\":\n" + \
+        ("\n".join(f"{i}. {n}" for i, n in enumerate(inside, 1)) or "1. (no files yet)")
+    if perm:
+        proof += f"\n\nProof link (exact line on GitHub): {perm}"
+    setup = _read(folder, "setup_steps.md") or "Users: n/a\n\nEnvironment: n/a\n\nBrowser: n/a\n\nOS: n/a"
     text = f"""# Ready to paste into Meta's bug bounty form
 
-Before you paste anything, do the last check yourself: follow the steps on a copy you own (never on
+Not part of the form: do the last check yourself first. Follow the steps on a copy you own (never on
 Meta's real systems), and change any line that turns out wrong. Nothing here has been sent to Meta.
 
-## Is it worth sending?
+### Is it worth sending?
 {check}
 
-## 1. Title
+---
+
+## Title
 {_read(folder, "title.txt")}
 
-## 2. Impact
+## Description
+{_demote(_read(folder, "description.md"))}
+
+## Impact
 {_read(folder, "impact.md")}
 
-## 3. Steps to reproduce
-{_read(folder, "setup_steps.md")}
+## Mobile app version
+{_read(folder, "mobile_version.txt") or "n/a"}
 
-{_read(folder, "repro_steps.md")}
+## Setup steps
+{setup}
 
-Proof link: {perm or "see attachments/proof_link.txt"}
+## Reproduction steps
+{_numbered(_read(folder, "repro_steps.md")) or "1. (no steps written yet)"}
 
-## 4. Suggested fix
-{_fix_hint(f)}
-
-## Background (paste into the description box)
-{_read(folder, "description.md")}
-
-Files to attach with Meta's "Choose files": everything in the `attachments/` folder.
+## Proof
+{proof}
 """
     out = folder / "SUBMIT_TO_META.md"
     out.write_text(text, encoding="utf-8")
@@ -514,6 +618,16 @@ def issue_body(f: Finding, folder_rel: str, repo_url: str | None) -> str:
         except OSError:
             return ""
     link = f"{repo_url}/tree/HEAD/{folder_rel}" if repo_url else folder_rel
+    zip_ok = (Path(folder_rel) / ZIP_NAME).exists()
+    if zip_ok and repo_url:
+        proof_line = f"Download all proof files (one zip): {repo_url}/raw/HEAD/{folder_rel}/{ZIP_NAME}"
+    elif repo_url:
+        proof_line = f"Proof files are in the report folder's `attachments/`: {link}/attachments"
+    else:
+        proof_line = f"Proof files: `{folder_rel}/{ZIP_NAME if zip_ok else 'attachments/'}`"
+    perm = rd("attachments/proof_link.txt").strip()
+    if perm:
+        proof_line += f"\n\nProof link (exact line on GitHub): {perm}"
     ans = (f.evidence or {}).get("checklist")
     check = ""
     if ans and all(k in ans for k in ("q1", "q2", "q3")):
@@ -526,29 +640,29 @@ def issue_body(f: Finding, folder_rel: str, repo_url: str | None) -> str:
 
 {check}
 
+<details><summary>Verify first (not part of the form)</summary>
+
+{_demote(_demote(rd('VERIFY_FIRST.md')))}
+</details>
+
+---
+
 ### Title
 {rd('title.txt')}
 ### Description
-{rd('description.md')}
+{_demote(rd('description.md'))}
 ### Impact
 {rd('impact.md')}
 ### Mobile app version
-n/a
+{rd('mobile_version.txt').strip() or 'n/a'}
 
 ### Setup steps
 {rd('setup_steps.md')}
 ### Reproduction steps
-{rd('repro_steps.md')}
-### Proof to upload
-Paste this permalink as the proof link, and attach the files below via Meta's "Choose files":
+{_numbered(rd('repro_steps.md'))}
 
-{rd('PROOF_TO_UPLOAD.md')}
-
-Also check for `proof_github.png` (a screenshot of the live github.com page) in the folder.
-Download them from the `attachments/` folder: {link}/attachments
-
-### Verify first
-{rd('VERIFY_FIRST.md')}
+### Proof
+{proof_line}
 
 <!-- fp:{f.fingerprint} rule:{f.rule} -->
 """

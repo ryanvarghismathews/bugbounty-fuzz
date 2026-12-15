@@ -255,6 +255,7 @@ def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key
     check(drops[0].name in pst.get("imported_drops", []), "drop recorded as imported")
     leads = [i for i in fakeserver.S.issues if any(l["name"] == "lead" for l in i["labels"])]
     check(len(leads) >= 1, f"lead Issue opened on the fake GitHub ({len(leads)})")
+    _check_meta_form(priv, leads)
     r, _ = run([sys.executable, "scanner/import_drops.py", str(pub)], priv, ienv, "import again")
     leads2 = [i for i in fakeserver.S.issues if any(l["name"] == "lead" for l in i["labels"])]
     check(r.returncode == 0 and len(leads2) == len(leads), "second import adds no duplicate Issues")
@@ -277,6 +278,31 @@ def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key
     check(not fakeserver.S.comments.get(mon[0]["number"]), "and adds no same-day comment to it")
     srv.shutdown()
 
+
+
+def _check_meta_form(priv: Path, leads: list) -> None:
+    """The imported report follows Meta's form and ends with one private proof.zip link."""
+    import zipfile
+    subs = sorted((priv / "reports" / "imported").glob("F*/SUBMIT_TO_META.md"))
+    check(bool(subs), "imported report has SUBMIT_TO_META.md")
+    if not subs:
+        return
+    text, folder = subs[0].read_text(), subs[0].parent
+    heads = ["## Title", "## Description", "## Impact", "## Mobile app version", "## Setup steps",
+             "## Reproduction steps", "## Proof"]
+    pos = [text.find(h) for h in heads]
+    check(all(p >= 0 for p in pos) and pos == sorted(pos), "report headings follow Meta's form order")
+    check(text.rstrip().rfind("\n## ") + 1 == text.find("## Proof"), "Proof is the last heading")
+    check(f"https://github.com/me/private/raw/HEAD/reports/imported/{folder.name}/proof.zip" in text,
+          "Proof links the zip in the private repo")
+    zp = folder / "proof.zip"
+    ok = zp.exists()
+    names = zipfile.ZipFile(zp).namelist() if ok else []
+    check(ok and "proof.png" in names and "finding.json" not in names, f"proof.zip holds the proof files ({names})")
+    steps = text.split("## Reproduction steps", 1)[1].split("## Proof", 1)[0].strip().splitlines()
+    check(bool(steps) and steps[0].startswith("1. ") and not any(s.startswith("1. 1.") for s in steps),
+          "reproduction steps numbered once")
+    check(bool(leads) and "/proof.zip" in leads[0]["body"], "Issue links the proof zip too")
 
 def main() -> int:
     if len(sys.argv) < 3:

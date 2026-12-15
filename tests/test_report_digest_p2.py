@@ -34,8 +34,9 @@ class SubmitFile(unittest.TestCase):
         f.evidence["checklist"] = checklist.answer(f)
         folder = report.write_folder(self.d, 1, f, H.PWN_REQUEST)
         text = (folder / "SUBMIT_TO_META.md").read_text()
-        order = [text.index(h) for h in ("## Is it worth sending?", "## 1. Title", "## 2. Impact",
-                                         "## 3. Steps to reproduce", "## 4. Suggested fix")]
+        order = [text.index(h) for h in ("### Is it worth sending?", "## Title", "## Description", "## Impact",
+                                         "## Mobile app version", "## Setup steps", "## Reproduction steps",
+                                         "## Proof")]
         self.assertEqual(order, sorted(order))
         self.assertIn("Fork code runs with secrets", text)
         self.assertIn("**Yes**", text)
