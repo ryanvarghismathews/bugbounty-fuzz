@@ -439,7 +439,12 @@
     "meta/zapier-shops-orders",
     "meta/akd",
     "meta/usort",
-    "meta/grocery-delivery"
+    "meta/grocery-delivery",
+    "meta/threat-research",
+    "meta/.github",
+    "meta/Conversion-Leads-Salesforce-APEX",
+    "meta/OSM-HOT-Tasking-Manager",
+    "meta/SPIRV-Headers"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -881,7 +886,12 @@
     "meta/zapier-shops-orders",
     "meta/akd",
     "meta/usort",
-    "meta/grocery-delivery"
+    "meta/grocery-delivery",
+    "meta/threat-research",
+    "meta/.github",
+    "meta/Conversion-Leads-Salesforce-APEX",
+    "meta/OSM-HOT-Tasking-Manager",
+    "meta/SPIRV-Headers"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1319,9 +1329,11 @@
     "meta-llama/llama3": "a0940f9cf7065d45bb6675660f80d305c041a754",
     "meta-llama/prompt-ops": "f6ce9977392c10aae51b9832c8558cf0001e68f2",
     "meta-llama/synthetic-data-kit": "27a5541b2cc3537954c381eafc5398ab0838a397",
+    "meta/.github": "8d5c7eb12f13fb13e2dd471e5cbe1fdcc2e22e17",
     "meta/Ax": "dff010ae1353e8b63bc3fd8c04a990796aa69355",
     "meta/BGP": "394a8211bdb4abaaf637b635bb95036d22ac236f",
     "meta/CacheLib": "750268eda6421f116275fe1701e5bce99e41af7e",
+    "meta/Conversion-Leads-Salesforce-APEX": "d77ec8175d0cdcb251ae08230465881daf81aec0",
     "meta/DNE-TaaC": "de71f19c88bfb65daef538d4880051f5c7b5c8e1",
     "meta/FAI-PEP": "e5d1753a638611f0e4b87992a47be8e558d53d4f",
     "meta/FBAudienceNetwork": "4a7051592f50bb276c7346d5751967cdbbd64ac6",
@@ -1330,12 +1342,14 @@
     "meta/Haxl": "b33c1c1f132fa1d704cc0f7b6233f9c86bb50afe",
     "meta/IT-CPE": "634b42f93f6887908c42aeb8bf13e63f3d6e70db",
     "meta/Lifeguard": "66dc3beb2b3d5fe306791d9cdedee8019a7b0f1e",
+    "meta/OSM-HOT-Tasking-Manager": "c3c02d9de1cbb3d4962ff62666a58e47498abf99",
     "meta/OpenBIC": "99a98299cc4d205e4789702ce5fb829518108aad",
     "meta/PathPicker": "c1dd1f7fc4dae5aa807218cf086942f1c9241783",
     "meta/Pysa": "528f8076f4ac9a0cd6685353ee7d107cdc6c6bc5",
     "meta/QuickLayout": "77e11654c9cfc37fb65bbb06ee1519f856594044",
     "meta/Rapid": "249abff91e6982c6cc99c3e8bae4718a02913fa3",
     "meta/SPARTA": "0c3d05a25770a4d083b692dc9d246169f77c7d01",
+    "meta/SPIRV-Headers": "8e2ad27488ed2f87c068c01a8f5e8979f7086405",
     "meta/SoLoader": "5f5b9444d74173391a4b3774c1dfc9dbc154ca01",
     "meta/TestSlide": "dd269ee0b220c856668ad33c7412534303b5fb78",
     "meta/TextLayoutBuilder": "bf48755fcd4a9330899f01e4e85ad25df1f28085",
@@ -1437,6 +1451,7 @@
     "meta/stilla-skills": "8518cf2bde426f7c6f8d30338f78d32856c8fa53",
     "meta/stylex": "e748fe0036cbd2d55d70e4ec52962f8c79b4ea62",
     "meta/taste-tester": "993d7eff9bcda2b0be00c420172b1e26a51aa6f0",
+    "meta/threat-research": "2d664e985e55fb754de7b1175f713e11f73cf8c8",
     "meta/time": "b8ef719a4987a1319247eaaf8bfe859f386b2c4b",
     "meta/usort": "ec221904f1c4b376941f72dd91cd0169067fcb14",
     "meta/voprf": "701b57fcb1e289103fbf762b009da3eb0df6da9a",
@@ -1467,7 +1482,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T03:59:36+00:00",
+    "time": "2026-12-15T04:02:01+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1636,7 +1651,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T03:59:36.444768+00:00",
+  "last_run": "2026-12-15T04:02:01.846652+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -3688,6 +3703,10 @@
       true,
       "2026-12-15"
     ],
+    "hotosm": [
+      true,
+      "2026-12-15"
+    ],
     "hramos": [
       true,
       "2026-12-15"
@@ -3723,6 +3742,10 @@
     "ludeeus": [
       true,
       "2026-12-13"
+    ],
+    "lukka": [
+      true,
+      "2026-12-15"
     ],
     "mamba-org": [
       true,
@@ -4079,6 +4102,7 @@
     "npm:@chakra-ui/react": true,
     "npm:@changesets/cli": true,
     "npm:@clack/prompts": true,
+    "npm:@craco/craco": true,
     "npm:@crowdin/cli": true,
     "npm:@crowdin/crowdin-api-client": true,
     "npm:@csstools/css-syntax-patches-for-csstree": true,
@@ -4150,6 +4174,9 @@
     "npm:@graphql-codegen/typescript-operations": true,
     "npm:@heroicons/react": true,
     "npm:@hot-loader/react-dom": true,
+    "npm:@hotosm/id": true,
+    "npm:@hotosm/iso-countries-languages": true,
+    "npm:@hotosm/underpass-ui": true,
     "npm:@huggingface/transformers": true,
     "npm:@ianvs/prettier-plugin-sort-imports": true,
     "npm:@iwer/devui": true,
@@ -4171,6 +4198,9 @@
     "npm:@mapbox/geojson-area": true,
     "npm:@mapbox/geojson-rewind": true,
     "npm:@mapbox/maki": true,
+    "npm:@mapbox/mapbox-gl-draw": true,
+    "npm:@mapbox/mapbox-gl-geocoder": true,
+    "npm:@mapbox/mapbox-gl-language": true,
     "npm:@mapbox/polylabel": true,
     "npm:@mapbox/sexagesimal": true,
     "npm:@mapbox/vector-tile": true,
@@ -4189,6 +4219,7 @@
     "npm:@octokit/rest": true,
     "npm:@openstreetmap/id-tagging-schema": true,
     "npm:@pixi/jsdoc-template": true,
+    "npm:@placemarkio/geo-viewport": true,
     "npm:@playwright/test": true,
     "npm:@pmndrs/handle": true,
     "npm:@pmndrs/pointer-events": true,
@@ -4222,6 +4253,7 @@
     "npm:@rapideditor/country-coder": true,
     "npm:@rapideditor/location-conflation": true,
     "npm:@rapideditor/mapillary_sprite_source": true,
+    "npm:@rapideditor/rapid": true,
     "npm:@rapideditor/temaki": true,
     "npm:@rapideditor/wayback-core": true,
     "npm:@react-native-async-storage/async-storage": true,
@@ -4259,6 +4291,8 @@
     "npm:@rsdoctor/webpack-plugin": true,
     "npm:@rspack/core": true,
     "npm:@rspack/dev-server": true,
+    "npm:@sentry/cli": true,
+    "npm:@sentry/react": true,
     "npm:@shadcn/react": true,
     "npm:@shikijs/core": true,
     "npm:@shikijs/engine-javascript": true,
@@ -4286,7 +4320,9 @@
     "npm:@tailwindcss/postcss": true,
     "npm:@tailwindcss/typography": true,
     "npm:@tailwindcss/vite": true,
+    "npm:@tanstack/eslint-plugin-query": true,
     "npm:@tanstack/react-query": true,
+    "npm:@tanstack/react-query-devtools": true,
     "npm:@tanstack/react-table": true,
     "npm:@tanstack/react-virtual": true,
     "npm:@testing-library/dom": true,
@@ -4298,6 +4334,15 @@
     "npm:@total-typescript/shoehorn": true,
     "npm:@transifex/api": true,
     "npm:@tsconfig/docusaurus": true,
+    "npm:@turf/area": true,
+    "npm:@turf/bbox": true,
+    "npm:@turf/bbox-polygon": true,
+    "npm:@turf/centroid": true,
+    "npm:@turf/helpers": true,
+    "npm:@turf/intersect": true,
+    "npm:@turf/line-to-polygon": true,
+    "npm:@turf/transform-scale": true,
+    "npm:@turf/truncate": true,
     "npm:@types/adm-zip": true,
     "npm:@types/array-move": true,
     "npm:@types/babel-core": true,
@@ -4409,6 +4454,7 @@
     "npm:@typescript-eslint/visitor-keys": true,
     "npm:@typescript/native-preview": true,
     "npm:@typescript/typescript6": true,
+    "npm:@uiw/react-md-editor": true,
     "npm:@vercel/analytics": true,
     "npm:@vercel/speed-insights": true,
     "npm:@vitejs/plugin-basic-ssl": true,
@@ -4505,6 +4551,8 @@
     "npm:chai-as-promised": true,
     "npm:chai-things": true,
     "npm:chalk": true,
+    "npm:chart.js": true,
+    "npm:chartjs-adapter-date-fns": true,
     "npm:check-for-leaks": true,
     "npm:cheerio": true,
     "npm:chokidar": true,
@@ -4528,6 +4576,7 @@
     "npm:colorjs.io": true,
     "npm:colors": true,
     "npm:combine-promises": true,
+    "npm:combine-react-intl-messages": true,
     "npm:command-line-args": true,
     "npm:commander": true,
     "npm:concat-files": true,
@@ -4578,6 +4627,7 @@
     "npm:dompurify": true,
     "npm:dotenv": true,
     "npm:dotenv-safe": true,
+    "npm:downshift-hooks": true,
     "npm:dts-bundle-generator": true,
     "npm:dugite": true,
     "npm:electron": true,
@@ -4692,6 +4742,7 @@
     "npm:fetch-mock": true,
     "npm:fflate": true,
     "npm:file-loader": true,
+    "npm:final-form": true,
     "npm:firebase": true,
     "npm:firebase-admin": true,
     "npm:firebase-functions": true,
@@ -4715,6 +4766,7 @@
     "npm:form-data": true,
     "npm:framer-motion": true,
     "npm:from": true,
+    "npm:fromentries": true,
     "npm:fs": true,
     "npm:fs-extra": true,
     "npm:fzstd": true,
@@ -4747,6 +4799,7 @@
     "npm:gulp-sourcemaps": true,
     "npm:gulp-webserver": true,
     "npm:gzip-size": true,
+    "npm:h3-js": true,
     "npm:happen": true,
     "npm:happy-dom": true,
     "npm:hash-wasm": true,
@@ -4764,6 +4817,7 @@
     "npm:http-cache-semantics": true,
     "npm:http-proxy-middleware": true,
     "npm:http-server": true,
+    "npm:humanize-duration": true,
     "npm:husky": true,
     "npm:i18next": true,
     "npm:i18next-browser-languagedetector": true,
@@ -4844,6 +4898,8 @@
     "npm:luxon": true,
     "npm:lz-string": true,
     "npm:magic-string": true,
+    "npm:mapbox-gl": true,
+    "npm:mapbox-gl-draw-rectangle-mode": true,
     "npm:mapillary-js": true,
     "npm:maplibre-gl": true,
     "npm:markdown-it": true,
@@ -4889,6 +4945,7 @@
     "npm:monaco-editor-webpack-plugin": true,
     "npm:mongodb": true,
     "npm:moti": true,
+    "npm:msw": true,
     "npm:music-metadata": true,
     "npm:mustache": true,
     "npm:name-suggestion-index": true,
@@ -4926,6 +4983,7 @@
     "npm:os-name": true,
     "npm:osm-auth": true,
     "npm:osm-community-index": true,
+    "npm:osmtogeojson": true,
     "npm:oxfmt": true,
     "npm:oxlint": true,
     "npm:p-limit": true,
@@ -4997,18 +5055,23 @@
     "npm:puppeteer-core": true,
     "npm:q": true,
     "npm:qs": true,
+    "npm:query-string": true,
     "npm:radix-ui": true,
     "npm:raw-loader": true,
     "npm:rbush": true,
     "npm:rc-slider": true,
     "npm:react": true,
+    "npm:react-accessible-accordion": true,
     "npm:react-app-polyfill": true,
     "npm:react-bbox-annotator": true,
     "npm:react-bootstrap": true,
+    "npm:react-calendar-heatmap": true,
+    "npm:react-chartjs-2": true,
     "npm:react-circular-progressbar": true,
     "npm:react-codemirror2": true,
     "npm:react-cytoscapejs": true,
     "npm:react-d3-tree": true,
+    "npm:react-datepicker": true,
     "npm:react-day-picker": true,
     "npm:react-dnd": true,
     "npm:react-dnd-html5-backend": true,
@@ -5016,6 +5079,8 @@
     "npm:react-dnd-test-utils": true,
     "npm:react-dom": true,
     "npm:react-dropzone": true,
+    "npm:react-error-boundary": true,
+    "npm:react-final-form": true,
     "npm:react-force-graph": true,
     "npm:react-force-graph-2d": true,
     "npm:react-github-btn": true,
@@ -5023,7 +5088,9 @@
     "npm:react-highlight": true,
     "npm:react-hook-form": true,
     "npm:react-hot-loader": true,
+    "npm:react-hot-toast": true,
     "npm:react-icons": true,
+    "npm:react-intl": true,
     "npm:react-is": true,
     "npm:react-json-view": true,
     "npm:react-json-view-lite": true,
@@ -5036,6 +5103,7 @@
     "npm:react-loadable-ssr-addon-v5-slorber": true,
     "npm:react-markdown": true,
     "npm:react-medium-image-zoom": true,
+    "npm:react-meta-elements": true,
     "npm:react-native": true,
     "npm:react-native-gesture-handler": true,
     "npm:react-native-get-random-values": true,
@@ -5062,6 +5130,7 @@
     "npm:react-router-dom": true,
     "npm:react-scripts": true,
     "npm:react-select": true,
+    "npm:react-select-event": true,
     "npm:react-server-dom-webpack": true,
     "npm:react-simple-code-editor": true,
     "npm:react-slider": true,
@@ -5069,13 +5138,17 @@
     "npm:react-table": true,
     "npm:react-test-renderer": true,
     "npm:react-toastify": true,
+    "npm:react-tooltip": true,
     "npm:react-transition-group": true,
     "npm:react-trend": true,
     "npm:react-youtube": true,
+    "npm:reactjs-popup": true,
     "npm:recast": true,
     "npm:recharts": true,
     "npm:recma-mdx-displayname": true,
     "npm:redux": true,
+    "npm:redux-persist": true,
+    "npm:redux-thunk": true,
     "npm:reflect-metadata": true,
     "npm:rehype-highlight": true,
     "npm:rehype-katex": true,
@@ -5131,15 +5204,19 @@
     "npm:sharp": true,
     "npm:shelljs": true,
     "npm:shiki": true,
+    "npm:short-number": true,
     "npm:showdown": true,
+    "npm:shpjs": true,
     "npm:shx": true,
     "npm:signedsource": true,
     "npm:sinon": true,
     "npm:sitemap": true,
+    "npm:slug": true,
     "npm:socket.io": true,
     "npm:socket.io-client": true,
     "npm:socket.io-parser": true,
     "npm:sonner": true,
+    "npm:source-map-explorer": true,
     "npm:source-map-loader": true,
     "npm:source-map-support": true,
     "npm:spec-md": true,
@@ -5163,8 +5240,10 @@
     "npm:styleq": true,
     "npm:svg-sprite": true,
     "npm:svgo": true,
+    "npm:swiper": true,
     "npm:syncpack": true,
     "npm:systemjs": true,
+    "npm:tachyons": true,
     "npm:tailwind-merge": true,
     "npm:tailwindcss": true,
     "npm:tailwindcss-animate": true,
@@ -5185,6 +5264,7 @@
     "npm:tmp-promise": true,
     "npm:to-vfile": true,
     "npm:tree-node-cli": true,
+    "npm:tributejs": true,
     "npm:ts-jest": true,
     "npm:ts-loader": true,
     "npm:ts-morph": true,
@@ -5212,6 +5292,7 @@
     "npm:unplugin": true,
     "npm:url-join": true,
     "npm:url-loader": true,
+    "npm:use-query-params": true,
     "npm:util.promisify": true,
     "npm:utility-types": true,
     "npm:uuid": true,
@@ -5248,6 +5329,7 @@
     "npm:web-ext": true,
     "npm:web-vitals": true,
     "npm:web-worker": true,
+    "npm:webfontloader": true,
     "npm:webpack": true,
     "npm:webpack-cli": true,
     "npm:webpack-dev-server": true,
@@ -5258,7 +5340,10 @@
     "npm:wkt": true,
     "npm:wmf-sitematrix": true,
     "npm:workbox-build": true,
+    "npm:workbox-core": true,
+    "npm:workbox-expiration": true,
     "npm:workbox-precaching": true,
+    "npm:workbox-recipes": true,
     "npm:workbox-routing": true,
     "npm:workbox-strategies": true,
     "npm:workbox-window": true,
@@ -5294,6 +5379,7 @@
     "pypi:aioitertools": true,
     "pypi:aiosignal": true,
     "pypi:aiosqlite": true,
+    "pypi:alembic": true,
     "pypi:altair": true,
     "pypi:altair-data-server": true,
     "pypi:altair-saver": true,
@@ -5309,6 +5395,7 @@
     "pypi:apex": true,
     "pypi:appdirs": true,
     "pypi:appnope": true,
+    "pypi:apscheduler": true,
     "pypi:argon2-cffi": true,
     "pypi:argon2-cffi-bindings": true,
     "pypi:arrow": true,
@@ -5513,10 +5600,14 @@
     "pypi:flask-apscheduler": true,
     "pypi:flask-cors": true,
     "pypi:flask-graphql": true,
+    "pypi:flask-httpauth": true,
+    "pypi:flask-mail": true,
     "pypi:flask-migrate": true,
     "pypi:flask-openapi3": true,
+    "pypi:flask-restful": true,
     "pypi:flask-socketio": true,
     "pypi:flask-sqlalchemy": true,
+    "pypi:flask-swagger": true,
     "pypi:flask-wtf": true,
     "pypi:flatbuffers": true,
     "pypi:flit": true,
@@ -5535,7 +5626,10 @@
     "pypi:gdown": true,
     "pypi:geco": true,
     "pypi:gensim": true,
+    "pypi:geoalchemy2": true,
+    "pypi:geojson": true,
     "pypi:geomloss": true,
+    "pypi:gevent": true,
     "pypi:ghstack": true,
     "pypi:gitdb": true,
     "pypi:gitpython": true,
@@ -5746,6 +5840,7 @@
     "pypi:neo4j": true,
     "pypi:nest-asyncio": true,
     "pypi:networkx": true,
+    "pypi:newrelic": true,
     "pypi:nh3": true,
     "pypi:ninja": true,
     "pypi:nlpaug": true,
@@ -5986,6 +6081,7 @@
     "pypi:python-magic": true,
     "pypi:python-multipart": true,
     "pypi:python-pptx": true,
+    "pypi:python-slugify": true,
     "pypi:python-socketio": true,
     "pypi:python-swiftclient": true,
     "pypi:python3-openid": true,
@@ -6056,6 +6152,7 @@
     "pypi:scanpy": true,
     "pypi:scantree": true,
     "pypi:scenegraphparser": true,
+    "pypi:schematics": true,
     "pypi:scikit-build-core": true,
     "pypi:scikit-image": true,
     "pypi:scikit-learn": true,
@@ -19203,6 +19300,111 @@
         25
       ]
     ],
+    "meta/OSM-HOT-Tasking-Manager/.github/workflows/add-version-to-db.yml": [],
+    "meta/OSM-HOT-Tasking-Manager/.github/workflows/container-image.yml": [
+      [
+        "docker",
+        "setup-qemu-action",
+        "v3",
+        36
+      ],
+      [
+        "docker",
+        "setup-buildx-action",
+        "v3",
+        39
+      ],
+      [
+        "docker",
+        "login-action",
+        "v3",
+        42
+      ],
+      [
+        "docker",
+        "metadata-action",
+        "v5",
+        51
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "v5",
+        63
+      ]
+    ],
+    "meta/OSM-HOT-Tasking-Manager/.github/workflows/docker-image-push.yml": [
+      [
+        "hotosm",
+        "gh-workflows",
+        "1.5.1",
+        22
+      ]
+    ],
+    "meta/OSM-HOT-Tasking-Manager/.github/workflows/ecs-deploy.yml": [
+      [
+        "docker",
+        "setup-qemu-action",
+        "v3",
+        31
+      ],
+      [
+        "docker",
+        "setup-buildx-action",
+        "v3",
+        34
+      ],
+      [
+        "docker",
+        "login-action",
+        "v3",
+        37
+      ],
+      [
+        "docker",
+        "metadata-action",
+        "v5",
+        45
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "v5",
+        54
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        72
+      ],
+      [
+        "aws-actions",
+        "configure-aws-credentials",
+        "v4",
+        75
+      ],
+      [
+        "aws-actions",
+        "amazon-ecs-render-task-definition",
+        "v1",
+        87
+      ],
+      [
+        "aws-actions",
+        "amazon-ecs-deploy-task-definition",
+        "v1",
+        94
+      ]
+    ],
+    "meta/OSM-HOT-Tasking-Manager/.github/workflows/label.yml": [
+      [
+        "actions",
+        "labeler",
+        "v3",
+        18
+      ]
+    ],
     "meta/OpenBIC/.github/workflows/build_and_lint_pr.yml": [
       [
         "actions",
@@ -19507,6 +19709,86 @@
         "toolchain",
         "v1",
         20
+      ]
+    ],
+    "meta/SPIRV-Headers/.github/workflows/presubmit.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        15
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        45
+      ],
+      [
+        "lukka",
+        "get-cmake",
+        "latest",
+        46
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        57
+      ],
+      [
+        "lukka",
+        "get-cmake",
+        "latest",
+        58
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        67
+      ],
+      [
+        "lukka",
+        "get-cmake",
+        "latest",
+        68
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        79
+      ],
+      [
+        "lukka",
+        "get-cmake",
+        "latest",
+        80
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        95
+      ],
+      [
+        "lukka",
+        "get-cmake",
+        "latest",
+        96
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        112
+      ],
+      [
+        "lukka",
+        "get-cmake",
+        "latest",
+        113
       ]
     ],
     "meta/SoLoader/.github/workflows/build.yml": [
