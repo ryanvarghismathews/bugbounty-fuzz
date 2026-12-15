@@ -464,7 +464,12 @@
     "meta/glTF",
     "meta/glTF-Sample-Assets",
     "meta/glXF",
-    "meta/idx"
+    "meta/idx",
+    "meta/install-dotslash",
+    "meta/jemalloc",
+    "meta/kuduraft",
+    "meta/lightweightvk",
+    "meta/lr-with-bins"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -931,7 +936,12 @@
     "meta/glTF",
     "meta/glTF-Sample-Assets",
     "meta/glXF",
-    "meta/idx"
+    "meta/idx",
+    "meta/install-dotslash",
+    "meta/jemalloc",
+    "meta/kuduraft",
+    "meta/lightweightvk",
+    "meta/lr-with-bins"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1467,10 +1477,15 @@
     "meta/igl": "66c388aeffe079e6f62b11b273a18675b024725c",
     "meta/immersive-web-sdk": "41fb5b628b7bac0a45e6115df04a5c1fd59d3b7e",
     "meta/infer": "d4e64d42092eb460782400d1a4af4c203f9c8258",
+    "meta/install-dotslash": "0971fd2071b83392cf02706266fee3877e3bcaf3",
+    "meta/jemalloc": "6642deb6267c8486f0db7a7cc550064c4cc71ab5",
     "meta/jscodeshift": "e44815232acb1ef312dfc144dcbc44e2c94a0d7c",
+    "meta/kuduraft": "1ad1c79d8c782e94394548e9a57c1706ca0d4142",
     "meta/lexical": "c74d28c874b87de34e47065c8b4c90e94653abce",
     "meta/lexical-ios": "b9abe3289718ccd378a7a92479d434d01ed7481f",
+    "meta/lightweightvk": "b50025efbd8cfe7f5424e6e8809c85b41fd983ce",
     "meta/litho": "d6630661ccc2fdca5d4559d2725f52d0f13e088a",
+    "meta/lr-with-bins": "7261475974b99dc4fc98b6c49a0e5dc2506897e6",
     "meta/mariana-trench": "3ea1a3941476a4cfe8e2eb83f6733ee1457839a9",
     "meta/mathchamp": "4e498859def6b5e7fbf13b0268ce149b5f42855f",
     "meta/mbt": "354a749fb50f8db4926a1a3f72b11586f5b642d2",
@@ -1544,7 +1559,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T04:44:28+00:00",
+    "time": "2026-12-15T04:48:51+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1713,7 +1728,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T04:44:28.517222+00:00",
+  "last_run": "2026-12-15T04:48:51.447636+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -3696,6 +3711,10 @@
     "dorny": [
       true,
       "2026-12-13"
+    ],
+    "dsaltares": [
+      true,
+      "2026-12-15"
     ],
     "dtolnay": [
       true,
@@ -30830,6 +30849,102 @@
         29
       ]
     ],
+    "meta/jemalloc/.github/workflows/check_formatting.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        8
+      ]
+    ],
+    "meta/jemalloc/.github/workflows/freebsd-ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        28
+      ],
+      [
+        "vmactions",
+        "freebsd-vm",
+        "v1",
+        33
+      ]
+    ],
+    "meta/jemalloc/.github/workflows/linux-ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        513
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        642
+      ]
+    ],
+    "meta/jemalloc/.github/workflows/macos-ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        65
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        167
+      ]
+    ],
+    "meta/jemalloc/.github/workflows/static_analysis.yaml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        10
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        26
+      ],
+      [
+        "dsaltares",
+        "fetch-gh-release-asset",
+        "master",
+        31
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        57
+      ]
+    ],
+    "meta/jemalloc/.github/workflows/windows-ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        57
+      ],
+      [
+        "msys2",
+        "setup-msys2",
+        "v2",
+        71
+      ],
+      [
+        "ilammy",
+        "msvc-dev-cmd",
+        "v1",
+        112
+      ]
+    ],
     "meta/jscodeshift/.github/workflows/cr.yml": [
       [
         "actions",
@@ -31113,6 +31228,110 @@
         "upload-artifact",
         "v7",
         99
+      ]
+    ],
+    "meta/lightweightvk/.github/workflows/c-cpp.yml": [
+      [
+        "actions",
+        "checkout",
+        "v6",
+        20
+      ],
+      [
+        "actions",
+        "cache",
+        "v5",
+        25
+      ],
+      [
+        "nttld",
+        "setup-ndk",
+        "v1.6.0",
+        32
+      ],
+      [
+        "actions",
+        "setup-java",
+        "v5",
+        38
+      ],
+      [
+        "actions",
+        "checkout",
+        "v6",
+        154
+      ],
+      [
+        "actions",
+        "cache",
+        "v5",
+        159
+      ],
+      [
+        "jakoch",
+        "install-vulkan-sdk-action",
+        "v1.7.0",
+        171
+      ],
+      [
+        "SimenB",
+        "github-actions-cpu-cores",
+        "v3",
+        180
+      ],
+      [
+        "actions",
+        "checkout",
+        "v6",
+        209
+      ],
+      [
+        "actions",
+        "cache",
+        "v5",
+        214
+      ],
+      [
+        "jakoch",
+        "install-vulkan-sdk-action",
+        "v1.7.0",
+        220
+      ],
+      [
+        "SimenB",
+        "github-actions-cpu-cores",
+        "v3",
+        229
+      ],
+      [
+        "actions",
+        "checkout",
+        "v6",
+        257
+      ],
+      [
+        "actions",
+        "cache",
+        "v5",
+        262
+      ],
+      [
+        "jakoch",
+        "install-vulkan-sdk-action",
+        "v1.7.0",
+        278
+      ],
+      [
+        "SimenB",
+        "github-actions-cpu-cores",
+        "v3",
+        311
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v6",
+        358
       ]
     ],
     "meta/litho/.github/workflows/ci.yml": [
