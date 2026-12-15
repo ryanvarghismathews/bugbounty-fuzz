@@ -801,7 +801,12 @@
     "facebookresearch/unity",
     "facebookresearch/unnas",
     "facebookresearch/vector_db_id_compression",
-    "facebookresearch/veet"
+    "facebookresearch/veet",
+    "facebookresearch/vfusion3d",
+    "facebookresearch/video_rep_learning",
+    "facebookresearch/vip",
+    "facebookresearch/vkraygs",
+    "facebookresearch/vocoder-benchmark"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1600,7 +1605,12 @@
     "facebookresearch/unity",
     "facebookresearch/unnas",
     "facebookresearch/vector_db_id_compression",
-    "facebookresearch/veet"
+    "facebookresearch/veet",
+    "facebookresearch/vfusion3d",
+    "facebookresearch/video_rep_learning",
+    "facebookresearch/vip",
+    "facebookresearch/vkraygs",
+    "facebookresearch/vocoder-benchmark"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2423,14 +2433,19 @@
     "facebookresearch/veet": "dcffe5a7d2bed7d5cdb0ca65bf38e6630fa011a4",
     "facebookresearch/verbal_uncertainty_feature_calibration": "c445bb678d9c9217a6a28d10656b789473c839dc",
     "facebookresearch/veripy": "dd1f995a27a6a797b126101826d43f92e0bd0bea",
+    "facebookresearch/vfusion3d": "a2adcca62226497267aa9a89b2e89b21ff9ef7f7",
     "facebookresearch/vggsfm": "e1d9d2eb2b3575525792206fb94b2c749c58dc50",
     "facebookresearch/vggt": "a288dd0f14786c93483e45524328726ab7b1b4ce",
     "facebookresearch/vggt-omega": "48b23c8ce72c9a8fcf987f0d7f43d8e4870759f6",
+    "facebookresearch/video_rep_learning": "38f4472e23e51caf73cb89cbefcab3021b941acc",
     "facebookresearch/videoseal": "f12875a9b5e711e0c6e2dc3a22aca18231ce4a1a",
+    "facebookresearch/vip": "81b052014591bb157cfb036fc3bd0b213653e86b",
     "facebookresearch/vissl": "09270ed25a6c2cf71263d955b64cbe076d34ac45",
     "facebookresearch/visual_inertial_bundle_adjustment": "18c0c6dde35aace586ff07b4e65fac1945138984",
     "facebookresearch/vizseq": "bc3e01ff5dc5e9543ff551e9277bb3edabd376ac",
     "facebookresearch/vjepa2": "204698b45b3712590f06245fbfba32d3be539812",
+    "facebookresearch/vkraygs": "974de31548610f800d6480c724eb9515556dbb1e",
+    "facebookresearch/vocoder-benchmark": "3b8be4f84da350d280f8abf9d130d39b022794f3",
     "facebookresearch/volumetric_primitives": "622fabdac87aa446ca84131da97ebb9ac7d3d20c",
     "facebookresearch/vrs": "6b4ce6580a0abae36cde75475ea6bae9ffb2bf7c",
     "facebookresearch/webssl": "2474c6d496fa8e5534e7becd770e0cc6cd407f7c",
@@ -2460,7 +2475,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T02:54:37+00:00",
+    "time": "2026-12-15T02:59:42+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2826,7 +2841,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-15T02:04:18Z",
-  "last_run": "2026-12-15T02:54:37.082793+00:00",
+  "last_run": "2026-12-15T02:59:42.136029+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-15",
@@ -3772,6 +3787,10 @@
     "hendrikmuhs": [
       true,
       "2026-12-13"
+    ],
+    "humbletim": [
+      true,
+      "2026-12-15"
     ],
     "ibiqlik": [
       true,
@@ -4982,6 +5001,7 @@
     "pypi:drjit": true,
     "pypi:dscribe": true,
     "pypi:dspy": true,
+    "pypi:dtw": true,
     "pypi:dtw-python": true,
     "pypi:duckduckgo-search": true,
     "pypi:e2cnn": true,
@@ -5333,6 +5353,7 @@
     "pypi:kaolin": true,
     "pypi:kenlm": true,
     "pypi:keras": true,
+    "pypi:keras-applications": true,
     "pypi:keras-preprocessing": true,
     "pypi:khmer-nltk": true,
     "pypi:killport": true,
@@ -6306,6 +6327,7 @@
     "pypi:tensorflow-addons": true,
     "pypi:tensorflow-datasets": true,
     "pypi:tensorflow-estimator": true,
+    "pypi:tensorflow-gpu": true,
     "pypi:tensorflow-hub": true,
     "pypi:tensorflow-io-gcs-filesystem": true,
     "pypi:tensorflow-metadata": true,
@@ -6592,6 +6614,7 @@
     "pypi:ydata-profiling": true,
     "pypi:yellowbrick": true,
     "pypi:youtokentome": true,
+    "pypi:youtube-dl": true,
     "pypi:yt-dlp": true,
     "pypi:z3-solver": true,
     "pypi:zarr": true,
@@ -23742,6 +23765,20 @@
         "setup-python",
         "v5",
         30
+      ]
+    ],
+    "facebookresearch/vkraygs/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        13
+      ],
+      [
+        "humbletim",
+        "install-vulkan-sdk",
+        "v1.2.1",
+        18
       ]
     ],
     "facebookresearch/vrs/.github/workflows/build-and-test-pixi.yml": [
