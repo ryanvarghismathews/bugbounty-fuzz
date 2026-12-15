@@ -666,7 +666,12 @@
     "facebookresearch/gen_dgrl",
     "facebookresearch/generalized-schrodinger-bridge-matching",
     "facebookresearch/gim",
-    "facebookresearch/glemos"
+    "facebookresearch/glemos",
+    "facebookresearch/gni",
+    "facebookresearch/goliath",
+    "facebookresearch/griphin",
+    "facebookresearch/grounding-inductive-biases",
+    "facebookresearch/gtmf"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1330,7 +1335,12 @@
     "facebookresearch/gen_dgrl",
     "facebookresearch/generalized-schrodinger-bridge-matching",
     "facebookresearch/gim",
-    "facebookresearch/glemos"
+    "facebookresearch/glemos",
+    "facebookresearch/gni",
+    "facebookresearch/goliath",
+    "facebookresearch/griphin",
+    "facebookresearch/grounding-inductive-biases",
+    "facebookresearch/gtmf"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1862,9 +1872,14 @@
     "facebookresearch/generic-neuromotor-interface": "4fdef8fa6b9f95528ff600c4c55943ae481fa2a4",
     "facebookresearch/gim": "99caae5c54ed1696059dbefc60c1c1021f2adf14",
     "facebookresearch/glemos": "87321a21224515a910cc4e1615fd0c90f85ec256",
+    "facebookresearch/gni": "24d83e1e84eb0fb62f4766c37eb41d05dc17c582",
+    "facebookresearch/goliath": "13095ad113e3e6e3bf3c93139ae32948b9322091",
     "facebookresearch/gotrack": "68f76055755f2a4a8967e13ece834f975f008bdf",
+    "facebookresearch/griphin": "147c3a77a0bb23db8c72576279bddc68f3912a57",
     "facebookresearch/grog3d": "0522624e62ed656937bc6124c1ad338ef4ed14f0",
+    "facebookresearch/grounding-inductive-biases": "a4facc020421ea7ccaa9ba9e47c82f05fb84ac68",
     "facebookresearch/gslm2": "e3020fe804075c6e17a22aa78c566f6ac7891c77",
+    "facebookresearch/gtmf": "5667a55d67bfe17801b5c4d490223290e870ab57",
     "facebookresearch/habitat-lab": "0fb6f43ffe806a8088a171b036336c093bcf604e",
     "facebookresearch/hace": "280b98030c9ed3534ec90bdb7e23ae3c117f3dbb",
     "facebookresearch/hand_tracking_toolkit": "a22c3a1e4561b3c15ad097fe97611f96025081a0",
@@ -2054,14 +2069,16 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T00:23:30+00:00",
+    "time": "2026-12-15T00:28:21+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
       "denied": 0,
       "dry": [],
       "pool": "code-scan-fb",
-      "used": {}
+      "used": {
+        "groq": 2824
+      }
     },
     "tools_missing": []
   },
@@ -2299,6 +2316,7 @@
     "a719c48c49a3f9fe": "reports/2026-12-13/F40_wangle_secret.gitleaks-private-key_a719c4",
     "a8ee538ff8e98b95": "reports/2026-12-13/F49_fizz_secret.gitleaks-private-key_a8ee53",
     "a96999fb23234d38": "reports/2026-12-13/F23_sapiens_py.unsafe-deserialization_a96999",
+    "aa592b89aa2ef8b7": "reports/2026-12-15/F01_grounding-inductive-biases_dep.confusion_aa592b",
     "aa7cde0998dd419c": "reports/2026-12-13/F43_fizz_secret.private-key_aa7cde",
     "aaa6433567b37208": "reports/2026-12-13/F13_fizz_secret.gitleaks-generic-api-key_aaa643",
     "abca8af9f87637f3": "reports/2026-12-13/F29_sapiens_py.unsafe-deserialization_abca8a",
@@ -2414,7 +2432,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T00:23:30.299506+00:00",
+  "last_run": "2026-12-15T00:28:21.996585+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -3237,6 +3255,10 @@
       true,
       "2026-12-13"
     ],
+    "actions-rs": [
+      true,
+      "2026-12-15"
+    ],
     "amannn": [
       true,
       "2026-12-13"
@@ -3480,6 +3502,10 @@
     "psf": [
       true,
       "2026-12-13"
+    ],
+    "pyo3": [
+      true,
+      "2026-12-15"
     ],
     "pypa": [
       true,
@@ -4217,6 +4243,7 @@
     "pypi:backcall": true,
     "pypi:backoff": true,
     "pypi:backpack-for-pytorch": true,
+    "pypi:balance": true,
     "pypi:bashlex": true,
     "pypi:beaker-gantry": true,
     "pypi:beaker-py": true,
@@ -4435,6 +4462,7 @@
     "pypi:dspy": true,
     "pypi:dtw-python": true,
     "pypi:duckduckgo-search": true,
+    "pypi:e2cnn": true,
     "pypi:e3nn": true,
     "pypi:easydict": true,
     "pypi:edit-distance": true,
@@ -5055,6 +5083,7 @@
     "pypi:ogb": true,
     "pypi:ogx-client": true,
     "pypi:olefile": true,
+    "pypi:olive-oil-ml": true,
     "pypi:omegaconf": true,
     "pypi:onnx": true,
     "pypi:onnx-graphsurgeon": true,
@@ -5533,6 +5562,7 @@
     "pypi:simcse": true,
     "pypi:simple-parsing": true,
     "pypi:simple-websocket": true,
+    "pypi:simpledorff": true,
     "pypi:simplejson": true,
     "pypi:six": true,
     "pypi:sklearn": true,
@@ -5715,6 +5745,7 @@
     "pypi:torchcfm": true,
     "pypi:torchcodec": true,
     "pypi:torchcomms": true,
+    "pypi:torchcontrib": true,
     "pypi:torchdata": true,
     "pypi:torchdiffeq": true,
     "pypi:torchdyn": true,
@@ -6803,7 +6834,9 @@
     "date": "2026-12-15",
     "denied": 0,
     "dry": [],
-    "used": {}
+    "used": {
+      "groq": 2824
+    }
   },
   "wf_backfilled": [],
   "wf_sha": {
@@ -17221,6 +17254,144 @@
         "setup-miniconda",
         "v3.0.4",
         14
+      ]
+    ],
+    "facebookresearch/gni/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        10
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "nightly",
+        13
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        26
+      ],
+      [
+        "dtolnay",
+        "rust-toolchain",
+        "nightly",
+        29
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        42
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        52
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        62
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        73
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        84
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        95
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        98
+      ]
+    ],
+    "facebookresearch/gni/.github/workflows/python-build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        16
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        19
+      ],
+      [
+        "PyO3",
+        "maturin-action",
+        "v1",
+        24
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        31
+      ],
+      [
+        "actions",
+        "checkout",
+        "v3",
+        41
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        44
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "v4",
+        55
+      ],
+      [
+        "actions",
+        "download-artifact",
+        "v4",
+        68
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v4",
+        73
+      ]
+    ],
+    "facebookresearch/gni/.github/workflows/rust-build.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        15
+      ],
+      [
+        "actions-rs",
+        "toolchain",
+        "v1",
+        18
       ]
     ],
     "facebookresearch/habitat-lab/.github/workflows/deploy_pypi.yml": [
