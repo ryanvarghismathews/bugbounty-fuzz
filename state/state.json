@@ -1072,7 +1072,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 0,
-    "time": "2026-12-15T01:23:56+00:00",
+    "time": "2026-12-15T01:23:59+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1234,7 +1234,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-14T23:43:06Z",
-  "last_run": "2026-12-15T01:23:56.342291+00:00",
+  "last_run": "2026-12-15T01:23:59.484320+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
