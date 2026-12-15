@@ -490,7 +490,12 @@
     "facebookincubator/superconsole",
     "meta/rebalancer",
     "facebookincubator/reindeer",
-    "facebookincubator/antlir"
+    "facebookincubator/antlir",
+    "meta/ocamlrep",
+    "facebookincubator/metaroce",
+    "meta/buck2-shims-meta",
+    "meta/screenshot-tests-for-android",
+    "meta/stetho"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -986,7 +991,9 @@
     "meta/react-router-3",
     "meta/regenerator",
     "meta/ristretto255-js",
-    "meta/rocm-libraries"
+    "meta/rocm-libraries",
+    "meta/screenshot-tests-for-android",
+    "meta/stetho"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1194,7 +1201,7 @@
     "facebookincubator/later": "4625d78cef666460dfaa524e01fb2943863d145f",
     "facebookincubator/meta-code-verify": "da90e677a6b5f299323d8f8fa5b56f38509d099f",
     "facebookincubator/meta-fbvuln": "f5aa5c12e2cc3133bb53f7a308f7de581ec3b815",
-    "facebookincubator/metaroce": "d1ee5a97c718bc060f26a9d8f1a11639fd084474",
+    "facebookincubator/metaroce": "6d2f48b6f467b6f45e80b637fc8edf201791b348",
     "facebookincubator/muse-gadget-sdk": "5e011153dca517d7f75ac530ab868f083f38880d",
     "facebookincubator/nimble": "acead744054eb006da753390ba80d3b6a29212ce",
     "facebookincubator/npe-toolkit": "766ffcb9c46760b342271661c3d0d05c18b69996",
@@ -1464,7 +1471,7 @@
     "meta/buck": "9c7c421e49f4d92d67321f18c6d1cd90974c77c4",
     "meta/buck2": "5a4a845bb845d60f0484b924adb4fd70010596f0",
     "meta/buck2-prelude": "98bd2198bebe08ba77393f7a2a8e55d1aee7aee4",
-    "meta/buck2-shims-meta": "217f9442110a1da48140f4d2dfe834ba58604cb8",
+    "meta/buck2-shims-meta": "39cc8bdda8753aa72def0e8954cc985629825e98",
     "meta/bunnylol.rs": "d628fb037f37596204efce663b8023a44b01c6fa",
     "meta/capi-param-builder": "59fb86ac1280e5129924f157fef4dcdea0aa9fbf",
     "meta/chef-cookbooks": "2731e2f8e7cf3b280264a771a8ce9bbd7040c914",
@@ -1559,7 +1566,7 @@
     "meta/nanomdm": "9ba4d95b3db2f068631e43fa0d2df7542037c3b3",
     "meta/netconsd": "081c950fda32da59d64683f8b490d2ca4562edda",
     "meta/ocaml-scripts": "25d311341e823e786c7b1b4c8586cf3e41fdca1f",
-    "meta/ocamlrep": "4f114395063b628d4168b33b79f2507ec9cd3903",
+    "meta/ocamlrep": "1ed75ccd799391394d122adbd2092b2cfc8d0a45",
     "meta/opaque-ke": "309c28c858a388133b960e54ec236fc73cea86fb",
     "meta/open-graph-protocol": "718f79b0806ec0270d19d6943a01fa733fe9b898",
     "meta/openapi": "e96a1c9dbf240c2937b6a95920685230458e346b",
@@ -1592,9 +1599,11 @@
     "meta/rocm-libraries": "a834f96043ac2870fb4a1037cf968b60b1546725",
     "meta/sapling": "a1790df113c89dacdb25ff150030e5d92b7eb3c6",
     "meta/sapp": "4420266e995a04fd05f950d4548f99a9171fbda6",
+    "meta/screenshot-tests-for-android": "e098fd7fdbbf077e5172af5c04d7c04cf5ccb0f0",
     "meta/shortcake": "e1f963f263e57f566d7d4b12f1d3d77b7af5e075",
     "meta/squangle": "4068c4b47a2780949a15e3b5ea7fd411c45c30b0",
     "meta/starlark-rust": "3c7aa22112c03dd4844d5a516dbab82261178749",
+    "meta/stetho": "2198797c0ff961dd2d9b87efa711a7d734c0e4d5",
     "meta/stilla-skills": "8518cf2bde426f7c6f8d30338f78d32856c8fa53",
     "meta/stylex": "e748fe0036cbd2d55d70e4ec52962f8c79b4ea62",
     "meta/taste-tester": "993d7eff9bcda2b0be00c420172b1e26a51aa6f0",
@@ -1629,7 +1638,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T06:34:52+00:00",
+    "time": "2026-12-15T06:35:49+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1801,7 +1810,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T05:48:02Z",
-  "last_run": "2026-12-15T06:34:52.411311+00:00",
+  "last_run": "2026-12-15T06:35:49.542538+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
