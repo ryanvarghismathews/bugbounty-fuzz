@@ -781,7 +781,12 @@
     "facebookresearch/spidr-adapt",
     "facebookresearch/spoken-lm",
     "facebookresearch/ssvp_slt",
-    "facebookresearch/stepdiff"
+    "facebookresearch/stepdiff",
+    "facebookresearch/stmg",
+    "facebookresearch/surface_normal_integration",
+    "facebookresearch/svg",
+    "facebookresearch/svinfer",
+    "facebookresearch/synth_gen"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1560,7 +1565,12 @@
     "facebookresearch/spidr-adapt",
     "facebookresearch/spoken-lm",
     "facebookresearch/ssvp_slt",
-    "facebookresearch/stepdiff"
+    "facebookresearch/stepdiff",
+    "facebookresearch/stmg",
+    "facebookresearch/surface_normal_integration",
+    "facebookresearch/svg",
+    "facebookresearch/svinfer",
+    "facebookresearch/synth_gen"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2343,12 +2353,17 @@
     "facebookresearch/stepdiff": "dffbd1b391b9ddca42d2f8c34d90490a87b541ee",
     "facebookresearch/stereo-splat": "70c71053fc10a19a23e97dd8416c1e7cfee39ca7",
     "facebookresearch/stereo_crossinjection": "2a3c0eb9a0add8d881c49dbdbb75d2d0e8f6d36e",
+    "facebookresearch/stmg": "051799561ee55c7e204d8b1943ef11fa769d2743",
     "facebookresearch/stopes": "a4e75e8cb5b8eed629ac0056f301d32d8f194db2",
+    "facebookresearch/surface_normal_integration": "f68e47cfadc590120e1322df417067cf42442de7",
     "facebookresearch/surrogate": "399f949cc1543b313aaaf071226abaeadd5beba8",
     "facebookresearch/surround": "d5a630e579996300308054a7c548b77cf55488e6",
+    "facebookresearch/svg": "9fdf03a8a61aa40620c282d8ab96ab704e7264fe",
+    "facebookresearch/svinfer": "29b99170459b35b211cee7956a15d1232c96421c",
     "facebookresearch/swe-rl": "5aa10d67f1db07ecd3a20483d63fe2d5029ac9c9",
     "facebookresearch/swe-sweep": "3cd65a2d8dd9275da8ec24963aa807ebff9243f2",
     "facebookresearch/sweet_rl": "38daf2a58497e898a65ef530a7b1c13ff4b0f128",
+    "facebookresearch/synth_gen": "b42470ea7ca21bd8059f366376de7e85604e1ec1",
     "facebookresearch/telephony-watermark-replay": "dcd89dd8940da787d85a2b60a30e058123a45272",
     "facebookresearch/tensor-layouts": "8849a9eac17fdedc0881e6c9a802f51d75262656",
     "facebookresearch/textseal": "761782e644ff5177a6bc245dbc46263b98b6e740",
@@ -2400,7 +2415,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T02:38:55+00:00",
+    "time": "2026-12-15T02:40:15+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2766,7 +2781,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-15T02:04:18Z",
-  "last_run": "2026-12-15T02:38:55.936408+00:00",
+  "last_run": "2026-12-15T02:40:15.442852+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-15",
@@ -4875,6 +4890,7 @@
     "pypi:dotenv": true,
     "pypi:dotmap": true,
     "pypi:download": true,
+    "pypi:dpath": true,
     "pypi:draccus": true,
     "pypi:dreamsim": true,
     "pypi:drjit": true,
@@ -5241,6 +5257,7 @@
     "pypi:langchain-google-vertexai": true,
     "pypi:langchain-openai": true,
     "pypi:langchain-text-splitters": true,
+    "pypi:langchain-together": true,
     "pypi:langcodes": true,
     "pypi:langdetect": true,
     "pypi:langgraph": true,
@@ -5356,6 +5373,7 @@
     "pypi:mmcv-full": true,
     "pypi:mmdet": true,
     "pypi:mmengine": true,
+    "pypi:mmh3": true,
     "pypi:mmsegmentation": true,
     "pypi:mmtrack": true,
     "pypi:mne": true,
