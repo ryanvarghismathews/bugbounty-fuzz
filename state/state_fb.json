@@ -771,7 +771,12 @@
     "facebookresearch/segment_this_thing",
     "facebookresearch/shoot-bounce-3d",
     "facebookresearch/simex_deconvolution",
-    "facebookresearch/sol"
+    "facebookresearch/sol",
+    "facebookresearch/sondos_fpga",
+    "facebookresearch/soundvista",
+    "facebookresearch/sparsh",
+    "facebookresearch/sparsh-multisensory-touch",
+    "facebookresearch/spatio_directional_hash_encoding"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1540,7 +1545,12 @@
     "facebookresearch/segment_this_thing",
     "facebookresearch/shoot-bounce-3d",
     "facebookresearch/simex_deconvolution",
-    "facebookresearch/sol"
+    "facebookresearch/sol",
+    "facebookresearch/sondos_fpga",
+    "facebookresearch/soundvista",
+    "facebookresearch/sparsh",
+    "facebookresearch/sparsh-multisensory-touch",
+    "facebookresearch/spatio_directional_hash_encoding"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2302,7 +2312,12 @@
     "facebookresearch/sixthview_benchmark": "0de761309cfb16044cee09cd6ed141b1122a5514",
     "facebookresearch/sol": "7c272b66e6ebe72ca008526d33f7e2e40e660af5",
     "facebookresearch/sonata": "18c09ff8d713494f78a8213792262b910977a65d",
+    "facebookresearch/sondos_fpga": "6e9117232ee36b3b27feae664c10044c7915d549",
+    "facebookresearch/soundvista": "5992a6dee544944d4445397c0f3eae56e55f24cc",
     "facebookresearch/sparse-delta-memory": "deffa360e72092307f87d290fa806e9fa4f5be35",
+    "facebookresearch/sparsh": "fee6a05a97330eca014b59c71ac41596fe3974a7",
+    "facebookresearch/sparsh-multisensory-touch": "219ee2f30c52da6eba1071c0a8e71b24ec33a697",
+    "facebookresearch/spatio_directional_hash_encoding": "14b1ff1af224bb866a021b388ef0f96b25cdbb76",
     "facebookresearch/spdl": "7cd8b6471d6239ada5a32a2fd48750b7fdf18ecf",
     "facebookresearch/sphere-encoder": "29d9095c6dbc6bb4b48797770ee8fac026fc1174",
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
@@ -2370,7 +2385,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T01:55:11+00:00",
+    "time": "2026-12-15T02:03:11+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2735,7 +2750,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T01:55:11.341398+00:00",
+  "last_run": "2026-12-15T02:03:11.220058+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -4700,6 +4715,7 @@
     "pypi:chess": true,
     "pypi:chex": true,
     "pypi:chgnet": true,
+    "pypi:cholespy": true,
     "pypi:chromadb": true,
     "pypi:chromadb-client": true,
     "pypi:chumpy": true,
@@ -4845,6 +4861,7 @@
     "pypi:download": true,
     "pypi:draccus": true,
     "pypi:dreamsim": true,
+    "pypi:drjit": true,
     "pypi:dscribe": true,
     "pypi:dspy": true,
     "pypi:dtw-python": true,
@@ -4951,6 +4968,7 @@
     "pypi:flask-socketio": true,
     "pypi:flatbuffers": true,
     "pypi:flax": true,
+    "pypi:flip-evaluator": true,
     "pypi:flit": true,
     "pypi:flopth": true,
     "pypi:flow-vis": true,
@@ -5105,6 +5123,7 @@
     "pypi:imantics": true,
     "pypi:imath": true,
     "pypi:imbalanced-learn": true,
+    "pypi:imgui": true,
     "pypi:imgui-bundle": true,
     "pypi:immutabledict": true,
     "pypi:importlib-metadata": true,
@@ -22218,6 +22237,14 @@
         "deploy-pages",
         "v4",
         79
+      ]
+    ],
+    "facebookresearch/sondos_fpga/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v5",
+        15
       ]
     ],
     "facebookresearch/sparse-delta-memory/.github/workflows/release.yml": [
