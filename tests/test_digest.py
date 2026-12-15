@@ -94,3 +94,12 @@ class Digest(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class DigestOff(unittest.TestCase):
+    def test_daily_digest_is_off_in_config(self):
+        import pathlib
+        import tomllib
+        cfg = tomllib.loads((pathlib.Path(digest.__file__).resolve().parent.parent / "config.toml").read_text())
+        self.assertIs(cfg["digest"]["enabled"], False)
+        self.assertFalse(digest.due({}, cfg["digest"], NOW))

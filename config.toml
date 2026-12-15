@@ -237,8 +237,9 @@ keep_on = []                # rule names here are never switched off, e.g. ["ci.
 retry_days = 60             # a switched-off rule gets a fresh trial after this many days (0 = never)
 
 [digest]
-# One summary Issue a day instead of a phone push per lead.
-enabled = true
+# One summary Issue a day instead of a phone push per lead. Off since Dec 15 (owner: "not needed");
+# each new lead Issue then mentions the owner instead.
+enabled = false
 hour_utc = 3               # 08:30 India time
 post_when_empty = false
 urgent_push_tiers = []     # e.g. ["high"] to still get an instant push for high-tier leads
