@@ -419,7 +419,12 @@
     "meta/meta-for-magento2",
     "meta/meta-ray-ban-display-ui-toolkit-web",
     "meta/meta_glasses_webmcp",
-    "meta/prophecy"
+    "meta/prophecy",
+    "meta/rocksdb-extensions",
+    "meta/shortcake",
+    "meta/stilla-skills",
+    "meta/opaque-ke",
+    "meta/dotslash-publish-release"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -841,7 +846,12 @@
     "meta/meta-for-magento2",
     "meta/meta-ray-ban-display-ui-toolkit-web",
     "meta/meta_glasses_webmcp",
-    "meta/prophecy"
+    "meta/prophecy",
+    "meta/rocksdb-extensions",
+    "meta/shortcake",
+    "meta/stilla-skills",
+    "meta/opaque-ke",
+    "meta/dotslash-publish-release"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1316,6 +1326,7 @@
     "meta/dns": "be779f832ded46b73e1be22b9623b67f79d49d4f",
     "meta/docusaurus": "d77c0e76daeac90be45aa7fd2af15a11022b694a",
     "meta/dotslash": "38294abfb15955cc3f5308c603ce1e336078ba38",
+    "meta/dotslash-publish-release": "6cf5d80be830d2be83fea6b8de5d23cb97848ca8",
     "meta/duckling": "59a13ff87b1aa8be6b93d387244f8636b26185c5",
     "meta/facebook-android-sdk": "21b819a654e0bc691918a0417fca59cbc9c20680",
     "meta/facebook-business-sdk-codegen": "89300f7be29360568a44a633e9a0c37e47972ab5",
@@ -1363,6 +1374,7 @@
     "meta/meta_glasses_webmcp": "9bae0a8f4bb82292b6e7533f50b212e41f98868c",
     "meta/mvfst": "253e3c86911ee6fbfa4a668d6c26b14f33ad5682",
     "meta/ocamlrep": "4f114395063b628d4168b33b79f2507ec9cd3903",
+    "meta/opaque-ke": "309c28c858a388133b960e54ec236fc73cea86fb",
     "meta/openbmc": "924f18e3098c84b3cd35d1461b0b2858509dac78",
     "meta/openr": "742b9300c84ce3ab899563147c0bd89367434632",
     "meta/openzl": "b02b00edac2de036d671a5d9410cf76f35221c8b",
@@ -1373,10 +1385,13 @@
     "meta/redex": "60fd4f2b1dd119ea92043a33f1dba2754181a70f",
     "meta/relay": "9df3639588f95a5f18fdd25d2e46c28745c2830a",
     "meta/rocksdb": "8579995874968e654be27a7a2abf24d9ee89a75e",
+    "meta/rocksdb-extensions": "7eb609abb017ffbb6f4017fc6b4d9726ab5f3a38",
     "meta/sapling": "a1790df113c89dacdb25ff150030e5d92b7eb3c6",
     "meta/sapp": "4420266e995a04fd05f950d4548f99a9171fbda6",
+    "meta/shortcake": "e1f963f263e57f566d7d4b12f1d3d77b7af5e075",
     "meta/squangle": "4068c4b47a2780949a15e3b5ea7fd411c45c30b0",
     "meta/starlark-rust": "946d1b3ea773695d74e072bbefed2c41b4e60f6a",
+    "meta/stilla-skills": "8518cf2bde426f7c6f8d30338f78d32856c8fa53",
     "meta/stylex": "e748fe0036cbd2d55d70e4ec52962f8c79b4ea62",
     "meta/taste-tester": "993d7eff9bcda2b0be00c420172b1e26a51aa6f0",
     "meta/time": "b8ef719a4987a1319247eaaf8bfe859f386b2c4b",
@@ -1406,7 +1421,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T03:35:28+00:00",
+    "time": "2026-12-15T03:36:26+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1575,7 +1590,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T03:35:28.292980+00:00",
+  "last_run": "2026-12-15T03:36:26.916330+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
