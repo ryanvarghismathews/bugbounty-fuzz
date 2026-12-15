@@ -756,7 +756,12 @@
     "facebookresearch/quantized_identifiability",
     "facebookresearch/radioactive-watermark",
     "facebookresearch/rates",
-    "facebookresearch/reading_in_the_wild"
+    "facebookresearch/reading_in_the_wild",
+    "facebookresearch/reasoning-memory",
+    "facebookresearch/rebel",
+    "facebookresearch/recsys_multistage_personalization",
+    "facebookresearch/reliable-cua",
+    "facebookresearch/response-time-gps"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1510,7 +1515,12 @@
     "facebookresearch/quantized_identifiability",
     "facebookresearch/radioactive-watermark",
     "facebookresearch/rates",
-    "facebookresearch/reading_in_the_wild"
+    "facebookresearch/reading_in_the_wild",
+    "facebookresearch/reasoning-memory",
+    "facebookresearch/rebel",
+    "facebookresearch/recsys_multistage_personalization",
+    "facebookresearch/reliable-cua",
+    "facebookresearch/response-time-gps"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2228,8 +2238,13 @@
     "facebookresearch/rates": "6cb5749477a0728e10ef6b565ac6dab15c394da5",
     "facebookresearch/reading_in_the_wild": "cb315554cf54927b9ca6056143bca96191afc98d",
     "facebookresearch/real-acoustic-fields": "7f52058a04c81c340a4b62183f948df05eb7cdac",
+    "facebookresearch/reasoning-memory": "791d275ce74c666e607e21b3d01975ca9145008c",
+    "facebookresearch/rebel": "7960a42750f3407ea9eb2c3333d4c2a7961f6df4",
     "facebookresearch/recipes": "a211517af0f8e38e0db00994636234355935bf1e",
+    "facebookresearch/recsys_multistage_personalization": "17bbf5a1119cdfca1fe4b27d84517d352f72cd58",
+    "facebookresearch/reliable-cua": "b1ad624edd0f3cda80c77c242a4131c751334fb1",
     "facebookresearch/repoprover": "386adba3df572cb71df534add2c764e071898a2e",
+    "facebookresearch/response-time-gps": "5352b60719299fa049544fc37112c29e74f7fcc5",
     "facebookresearch/retrieval-programs": "992fda1f5f0eb01a8fb70202ff8f7a65aed48465",
     "facebookresearch/rl_whole_eye_oct": "7804688cfc69409fd1899477813239a2be849a4c",
     "facebookresearch/rlr_scale4d": "d1928b1ba191b7b21329c971d4a93d15de3d6ade",
@@ -2325,7 +2340,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T01:46:43+00:00",
+    "time": "2026-12-15T01:48:15+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2690,7 +2705,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T01:46:43.301179+00:00",
+  "last_run": "2026-12-15T01:48:15.864380+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
