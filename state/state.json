@@ -469,7 +469,12 @@
     "meta/jemalloc",
     "meta/kuduraft",
     "meta/lightweightvk",
-    "meta/lr-with-bins"
+    "meta/lr-with-bins",
+    "meta/messaging_schemas",
+    "meta/meta-instant-games-unity-plugin",
+    "meta/mysql-5.6",
+    "meta/mysql-8.0",
+    "meta/nanocmd"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -941,7 +946,12 @@
     "meta/jemalloc",
     "meta/kuduraft",
     "meta/lightweightvk",
-    "meta/lr-with-bins"
+    "meta/lr-with-bins",
+    "meta/messaging_schemas",
+    "meta/meta-instant-games-unity-plugin",
+    "meta/mysql-5.6",
+    "meta/mysql-8.0",
+    "meta/nanocmd"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1492,16 +1502,21 @@
     "meta/mcpguard-dynamic": "d91e9d787a7a727792e418fb20862fddf41dc72b",
     "meta/mcrouter": "4874e75809ded4365faae3dbc0581807ce6da81b",
     "meta/memlab": "53156836d2150632d905d2b2fe4ec22890c1c324",
+    "meta/messaging_schemas": "01740541184ccd2a464389b7de252ec393135a59",
     "meta/meta-embeds-for-wordpress": "5ab73ddc69af4315d9adc8bf47344a05d780f836",
     "meta/meta-encoder-eval": "ecc7792287415e68707f4c539745e49620ce28ec",
     "meta/meta-for-magento2": "974338b51fbaa094e6da4aaa9ee6472a1de2e5e1",
     "meta/meta-haptics-sdk": "7830bf2ae941adb6252ff943a77aa4f6ebf9e9a6",
+    "meta/meta-instant-games-unity-plugin": "ec32ba76dc3716b3a08e4ebe15e5b5725488e005",
     "meta/meta-ray-ban-display-ui-toolkit-web": "6a3df9dd56484e38a14f81a2f877c45b47bc6f4f",
     "meta/meta-wearables-dat-android": "ac96bd402621789c2b88ee5e3d504a96c76cbf9a",
     "meta/meta-wearables-dat-ios": "09602d1a9983a9e9635b4d582f20ca784908200f",
     "meta/meta-wearables-webapp": "d67708b20363488176b7bae625c90b8529f42db9",
     "meta/meta_glasses_webmcp": "9bae0a8f4bb82292b6e7533f50b212e41f98868c",
     "meta/mvfst": "253e3c86911ee6fbfa4a668d6c26b14f33ad5682",
+    "meta/mysql-5.6": "c6e4b9f3f93dce206370105fe73ee337ece0c5e7",
+    "meta/mysql-8.0": "78338faa2a033d5e0420745fb24e77638a3294b6",
+    "meta/nanocmd": "fd51f67a6e58fa703bc2e71adf1b6f33aaeb8e5d",
     "meta/ocamlrep": "4f114395063b628d4168b33b79f2507ec9cd3903",
     "meta/opaque-ke": "309c28c858a388133b960e54ec236fc73cea86fb",
     "meta/open-graph-protocol": "718f79b0806ec0270d19d6943a01fa733fe9b898",
@@ -1559,7 +1574,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T04:48:51+00:00",
+    "time": "2026-12-15T05:12:19+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1728,7 +1743,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T04:48:51.447636+00:00",
+  "last_run": "2026-12-15T05:12:19.887039+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -4802,6 +4817,7 @@
     "npm:d3-array": true,
     "npm:d3-scale": true,
     "npm:d3-shape": true,
+    "npm:database-jones": true,
     "npm:date-fns": true,
     "npm:dateformat": true,
     "npm:dayjs": true,
@@ -5074,6 +5090,8 @@
     "npm:jest-watch-typeahead": true,
     "npm:jiti": true,
     "npm:joi": true,
+    "npm:jones-mysql": true,
+    "npm:jones-test": true,
     "npm:jotai": true,
     "npm:jotai-family": true,
     "npm:jquery": true,
@@ -5578,6 +5596,7 @@
     "npm:undici": true,
     "npm:unicode-substring": true,
     "npm:unified": true,
+    "npm:unified_debug": true,
     "npm:unist-builder": true,
     "npm:unist-util-visit": true,
     "npm:unplugin": true,
@@ -31989,6 +32008,94 @@
         "rust-toolchain",
         "df2a88e9fe4098bad09cb42c3dec7187f15861fc",
         127
+      ]
+    ],
+    "meta/nanocmd/.github/workflows/on-push-pr.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        16
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        17
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        36
+      ],
+      [
+        "docker",
+        "login-action",
+        "dbcb813823bdd20940b903addbd779551569679f",
+        39
+      ],
+      [
+        "docker",
+        "setup-buildx-action",
+        "8d2750c68a42422c14e847fe6c8ac0403b4cbd6f",
+        45
+      ],
+      [
+        "docker",
+        "metadata-action",
+        "dc802804100637a589fabce1cb79ff13a1411302",
+        47
+      ],
+      [
+        "docker",
+        "build-push-action",
+        "263435318d21b8e681c14492fe198d362a7d2c83",
+        59
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        73
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        76
+      ],
+      [
+        "actions",
+        "upload-artifact",
+        "043fb46d1a93c77aae656e7c1c64a875d1fc6a0a",
+        82
+      ],
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        108
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        109
+      ]
+    ],
+    "meta/nanocmd/.github/workflows/on-release.yml": [
+      [
+        "actions",
+        "checkout",
+        "3d3c42e5aac5ba805825da76410c181273ba90b1",
+        11
+      ],
+      [
+        "actions",
+        "setup-go",
+        "b7ad1dad31e06c5925ef5d2fc7ad053ef454303e",
+        14
       ]
     ],
     "meta/ocamlrep/.github/workflows/cargo-build-and-test.yml": [
