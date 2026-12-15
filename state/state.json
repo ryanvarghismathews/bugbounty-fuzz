@@ -475,7 +475,12 @@
     "meta/hhvm",
     "meta/lexical",
     "meta/litho",
-    "meta/mcrouter"
+    "meta/mcrouter",
+    "meta/redex",
+    "meta/relay",
+    "meta/buck2",
+    "meta/openzl",
+    "meta/mvfst"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1447,7 +1452,7 @@
     "meta/bookworm": "505485b82641c1599d8871d00044fff558ce10a8",
     "meta/bpfilter": "a61c672d0a75feb0e282cafb573e7f87d73befb7",
     "meta/buck": "9c7c421e49f4d92d67321f18c6d1cd90974c77c4",
-    "meta/buck2": "f502872b0814ec1e618bb62d80bbf522dbd8a7f8",
+    "meta/buck2": "5a4a845bb845d60f0484b924adb4fd70010596f0",
     "meta/buck2-prelude": "98bd2198bebe08ba77393f7a2a8e55d1aee7aee4",
     "meta/buck2-shims-meta": "217f9442110a1da48140f4d2dfe834ba58604cb8",
     "meta/bunnylol.rs": "d628fb037f37596204efce663b8023a44b01c6fa",
@@ -1534,7 +1539,7 @@
     "meta/meta-wearables-dat-ios": "09602d1a9983a9e9635b4d582f20ca784908200f",
     "meta/meta-wearables-webapp": "d67708b20363488176b7bae625c90b8529f42db9",
     "meta/meta_glasses_webmcp": "9bae0a8f4bb82292b6e7533f50b212e41f98868c",
-    "meta/mvfst": "253e3c86911ee6fbfa4a668d6c26b14f33ad5682",
+    "meta/mvfst": "03aa33f940bf2b6f945ab3765ef9672c0f4c4b00",
     "meta/mysql-5.6": "c6e4b9f3f93dce206370105fe73ee337ece0c5e7",
     "meta/mysql-8.0": "78338faa2a033d5e0420745fb24e77638a3294b6",
     "meta/nanocmd": "fd51f67a6e58fa703bc2e71adf1b6f33aaeb8e5d",
@@ -1568,9 +1573,9 @@
     "meta/react-native-deprecated-modules": "9b41cbba06eb4f578ca70695f8b63b06d283baa7",
     "meta/react-router-3": "edf1dfc3327f721045ed672870b4f99825aa8fb8",
     "meta/rebalancer": "64eda24c93ef6cd86f166c0f028556ffc2980632",
-    "meta/redex": "60fd4f2b1dd119ea92043a33f1dba2754181a70f",
+    "meta/redex": "3e71c571904236adcf986ed304df0535b1403afc",
     "meta/regenerator": "cb755fd82c648cbc5307a5a2d61cdd598e698fc4",
-    "meta/relay": "9df3639588f95a5f18fdd25d2e46c28745c2830a",
+    "meta/relay": "56da585b6e0e316b72ff26a9d2bea7c1b2bafdde",
     "meta/ristretto255-js": "9680894b408f71b0f5cf183f457db444930ff3da",
     "meta/rocksdb": "8579995874968e654be27a7a2abf24d9ee89a75e",
     "meta/rocksdb-extensions": "7eb609abb017ffbb6f4017fc6b4d9726ab5f3a38",
@@ -1613,8 +1618,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 5,
-    "time": "2026-12-15T06:24:04+00:00",
+    "semgrep_runs": 4,
+    "time": "2026-12-15T06:29:13+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1786,7 +1791,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T05:48:02Z",
-  "last_run": "2026-12-15T06:24:04.692563+00:00",
+  "last_run": "2026-12-15T06:29:13.340583+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
