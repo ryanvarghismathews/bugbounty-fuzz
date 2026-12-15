@@ -656,7 +656,12 @@
     "facebookresearch/fastMRI",
     "facebookresearch/fastText",
     "facebookresearch/fbpcp",
-    "facebookresearch/fbpcs"
+    "facebookresearch/fbpcs",
+    "facebookresearch/feint6k",
+    "facebookresearch/flowception",
+    "facebookresearch/flowmm",
+    "facebookresearch/fmmax",
+    "facebookresearch/forwardgnn"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1310,7 +1315,12 @@
     "facebookresearch/fastMRI",
     "facebookresearch/fastText",
     "facebookresearch/fbpcp",
-    "facebookresearch/fbpcs"
+    "facebookresearch/fbpcs",
+    "facebookresearch/feint6k",
+    "facebookresearch/flowception",
+    "facebookresearch/flowmm",
+    "facebookresearch/fmmax",
+    "facebookresearch/forwardgnn"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1822,9 +1832,14 @@
     "facebookresearch/fbpcf": "574355346ab0f08874194f814467ced3f892e9a3",
     "facebookresearch/fbpcp": "81b7ad8146c91fb9a9eb37579bfbf4465db99f98",
     "facebookresearch/fbpcs": "f7c0847de52003552b3976e78acaf9836feedadb",
+    "facebookresearch/feint6k": "e9ba73505bc33e7867914a2cbbec7cb49c383feb",
     "facebookresearch/fillerbuster": "9073055d8c3f30d9312eea2020f671925543724f",
     "facebookresearch/flashy": "3881ba496437cbbc34aea21c6ea42453d298e006",
     "facebookresearch/flow_matching": "11568d37f8d5a080e12aa7b5305d9c35ae07d136",
+    "facebookresearch/flowception": "429ffd49c5fbbf53c4510175121fdd877e88134e",
+    "facebookresearch/flowmm": "6a96aec3b6eba89f6fa07436f0c8837979abb285",
+    "facebookresearch/fmmax": "ec1de1899480674364a9825c547db0ba67b5b065",
+    "facebookresearch/forwardgnn": "73fe25720afd0f854e49c099f9c2517c0549617d",
     "facebookresearch/foundpose": "3103473bfa3985fdf563bb31cefc0cae8f979ae0",
     "facebookresearch/fuxi": "be1af184692f25425ab20ed49c6113939e4f3d65",
     "facebookresearch/fvcore": "8363d8d9e048e04a528112a15a50696fe125f97f",
@@ -2023,7 +2038,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T00:12:46+00:00",
+    "time": "2026-12-15T00:18:15+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2383,7 +2398,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-14T21:40:09Z",
-  "last_run": "2026-12-15T00:12:46.135799+00:00",
+  "last_run": "2026-12-15T00:18:15.264558+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-14",
@@ -4233,6 +4248,7 @@
     "pypi:browsergym-core": true,
     "pypi:bs4": true,
     "pypi:build": true,
+    "pypi:bump-my-version": true,
     "pypi:cached-property": true,
     "pypi:cachetools": true,
     "pypi:caio": true,
@@ -4327,6 +4343,7 @@
     "pypi:d4rl": true,
     "pypi:dacite": true,
     "pypi:dall-e": true,
+    "pypi:darglint": true,
     "pypi:dash": true,
     "pypi:dash-bootstrap-components": true,
     "pypi:dask": true,
@@ -4564,6 +4581,7 @@
     "pypi:gradio": true,
     "pypi:gradio-client": true,
     "pypi:graphviz": true,
+    "pypi:grcwa": true,
     "pypi:greenlet": true,
     "pypi:groq": true,
     "pypi:grpc-google-iam-v1": true,
@@ -4678,6 +4696,7 @@
     "pypi:jaxlib": true,
     "pypi:jaxtyping": true,
     "pypi:jedi": true,
+    "pypi:jeig": true,
     "pypi:jieba": true,
     "pypi:jinja2": true,
     "pypi:jiter": true,
@@ -16544,6 +16563,128 @@
         "setup-micromamba",
         "v1.8.1",
         9
+      ]
+    ],
+    "facebookresearch/fmmax/.github/workflows/build-ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        17
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        19
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        46
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        48
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        65
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        67
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        84
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        86
+      ],
+      [
+        "actions",
+        "checkout",
+        "v4",
+        103
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        105
+      ]
+    ],
+    "facebookresearch/fmmax/.github/workflows/deploy.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        20
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        22
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        28
+      ],
+      [
+        "peaceiris",
+        "actions-gh-pages",
+        "v4",
+        39
+      ]
+    ],
+    "facebookresearch/fmmax/.github/workflows/release.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        12
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        14
+      ]
+    ],
+    "facebookresearch/fmmax/.github/workflows/test-deploy.yml": [
+      [
+        "actions",
+        "checkout",
+        "v4",
+        18
+      ],
+      [
+        "actions",
+        "setup-node",
+        "v4",
+        20
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v5",
+        26
       ]
     ],
     "facebookresearch/fuxi/.github/workflows/ci.yml": [
