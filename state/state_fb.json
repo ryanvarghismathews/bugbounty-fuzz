@@ -776,7 +776,12 @@
     "facebookresearch/atlas-lean",
     "facebookresearch/spdl",
     "facebookresearch/OpenApps",
-    "facebookresearch/ArtRL"
+    "facebookresearch/ArtRL",
+    "facebookresearch/FLEx",
+    "facebookresearch/spidr-adapt",
+    "facebookresearch/spoken-lm",
+    "facebookresearch/ssvp_slt",
+    "facebookresearch/stepdiff"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1550,7 +1555,12 @@
     "facebookresearch/soundvista",
     "facebookresearch/sparsh",
     "facebookresearch/sparsh-multisensory-touch",
-    "facebookresearch/spatio_directional_hash_encoding"
+    "facebookresearch/spatio_directional_hash_encoding",
+    "facebookresearch/FLEx",
+    "facebookresearch/spidr-adapt",
+    "facebookresearch/spoken-lm",
+    "facebookresearch/ssvp_slt",
+    "facebookresearch/stepdiff"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -1694,6 +1704,7 @@
     "facebookresearch/ExploreToM": "6a9372870ddc1c7b9b9ce1f3ee1641dbbdb56760",
     "facebookresearch/EyefulTower": "06a01a4915afc872b893c20a025a0e14598c8478",
     "facebookresearch/FAMBench": "24702680c827e97b269d20e3b7becf62f0b66cc4",
+    "facebookresearch/FLEx": "a00ac13105e5945203ca5d71eb748c8746376f80",
     "facebookresearch/FLSim": "7311f2db471f89f14a0c8c9ea1c9584171677f5a",
     "facebookresearch/FaceMap": "a37460af47fa4908965be5e0fd9541a9eba263ca",
     "facebookresearch/FastBO": "bc840cfb878273970635f5d74ef5ef9de912ca2d",
@@ -2322,10 +2333,14 @@
     "facebookresearch/sphere-encoder": "29d9095c6dbc6bb4b48797770ee8fac026fc1174",
     "facebookresearch/spider": "1d607af226dcb5aeb8c1013335732ab513fff125",
     "facebookresearch/spidr": "0add969980a0001b416e6427aa41762d29f4657c",
+    "facebookresearch/spidr-adapt": "2e4e86e19de88680638eb29c9092342fe8e658ac",
     "facebookresearch/spiritlm": "52fb2f4d585811450f192732a1c81760208b9fd0",
+    "facebookresearch/spoken-lm": "4c22e7ec0dabdee2b012aaabd3494a8c863c78e9",
     "facebookresearch/spot-sim2real": "37be4466f9e32e296f3c31dac61547365ff833b6",
     "facebookresearch/ssl-data-curation": "f5405376435b0b8ff46c440bc3fdb2d34ac1bd1f",
+    "facebookresearch/ssvp_slt": "7ed332b0db35884a36b73019ca29bf0755537def",
     "facebookresearch/stable_signature": "c91217c06e953a4eaf270ef9de4a3939bcea3366",
+    "facebookresearch/stepdiff": "dffbd1b391b9ddca42d2f8c34d90490a87b541ee",
     "facebookresearch/stereo-splat": "70c71053fc10a19a23e97dd8416c1e7cfee39ca7",
     "facebookresearch/stereo_crossinjection": "2a3c0eb9a0add8d881c49dbdbb75d2d0e8f6d36e",
     "facebookresearch/stopes": "a4e75e8cb5b8eed629ac0056f301d32d8f194db2",
@@ -2384,8 +2399,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 3,
-    "time": "2026-12-15T02:33:38+00:00",
+    "semgrep_runs": 5,
+    "time": "2026-12-15T02:38:55+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2751,7 +2766,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-15T02:04:18Z",
-  "last_run": "2026-12-15T02:33:38.730212+00:00",
+  "last_run": "2026-12-15T02:38:55.936408+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-15",
@@ -5098,6 +5113,7 @@
     "pypi:humming-kernels": true,
     "pypi:hupper": true,
     "pypi:hydra": true,
+    "pypi:hydra-ax-sweeper": true,
     "pypi:hydra-colorlog": true,
     "pypi:hydra-core": true,
     "pypi:hydra-fair-cluster": true,
@@ -5812,6 +5828,7 @@
     "pypi:pysocks": true,
     "pypi:pysoundfile": true,
     "pypi:pysqlite3": true,
+    "pypi:pysrt": true,
     "pypi:pystoi": true,
     "pypi:pysubs2": true,
     "pypi:pytablewriter": true,
@@ -6278,6 +6295,7 @@
     "pypi:triton": true,
     "pypi:triton-ascend": true,
     "pypi:trl": true,
+    "pypi:truecase": true,
     "pypi:truststore": true,
     "pypi:tueplots": true,
     "pypi:twine": true,
