@@ -399,7 +399,12 @@
     "meta/OpenBIC",
     "meta/Rapid",
     "meta/buck2-prelude",
-    "meta/bunnylol.rs"
+    "meta/bunnylol.rs",
+    "meta/ocamlrep",
+    "meta/sapp",
+    "meta/winterfell",
+    "meta/BGP",
+    "meta/DNE-TaaC"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -801,7 +806,12 @@
     "meta/OpenBIC",
     "meta/Rapid",
     "meta/buck2-prelude",
-    "meta/bunnylol.rs"
+    "meta/bunnylol.rs",
+    "meta/ocamlrep",
+    "meta/sapp",
+    "meta/winterfell",
+    "meta/BGP",
+    "meta/DNE-TaaC"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -918,7 +928,9 @@
     "8cde96063044d038c98e8b103c0dcdbc2a531338",
     "08cf920818537f3d1ce95315f7139fc246d2ae78",
     "7649cb0b798571ea54a8ac5e847024416b945ff4",
-    "ffa76ea14ab194a1d3a7d70d082a4b47498548bd"
+    "ffa76ea14ab194a1d3a7d70d082a4b47498548bd",
+    "ddedcbc5814dfdb96d12afd8fe4bd7efb05f9b3d",
+    "007f680787ac58802dedf9efb57e5616d9eda6aa"
   ],
   "heads": {
     "facebook/facebook.github.io": "9edb7118e7a371fe1a753de4cdbf4ccd28e26242",
@@ -1235,7 +1247,9 @@
     "meta-llama/prompt-ops": "f6ce9977392c10aae51b9832c8558cf0001e68f2",
     "meta-llama/synthetic-data-kit": "27a5541b2cc3537954c381eafc5398ab0838a397",
     "meta/Ax": "dff010ae1353e8b63bc3fd8c04a990796aa69355",
+    "meta/BGP": "394a8211bdb4abaaf637b635bb95036d22ac236f",
     "meta/CacheLib": "750268eda6421f116275fe1701e5bce99e41af7e",
+    "meta/DNE-TaaC": "de71f19c88bfb65daef538d4880051f5c7b5c8e1",
     "meta/FAI-PEP": "e5d1753a638611f0e4b87992a47be8e558d53d4f",
     "meta/FBRetainCycleDetector": "b0112ca8a3b00b2429d8b9876ecf8d68c7a00455",
     "meta/Haxl": "b33c1c1f132fa1d704cc0f7b6233f9c86bb50afe",
@@ -1302,6 +1316,7 @@
     "meta/meta-wearables-dat-ios": "09602d1a9983a9e9635b4d582f20ca784908200f",
     "meta/meta-wearables-webapp": "d67708b20363488176b7bae625c90b8529f42db9",
     "meta/mvfst": "253e3c86911ee6fbfa4a668d6c26b14f33ad5682",
+    "meta/ocamlrep": "4f114395063b628d4168b33b79f2507ec9cd3903",
     "meta/openbmc": "924f18e3098c84b3cd35d1461b0b2858509dac78",
     "meta/openr": "742b9300c84ce3ab899563147c0bd89367434632",
     "meta/openzl": "b02b00edac2de036d671a5d9410cf76f35221c8b",
@@ -1312,6 +1327,7 @@
     "meta/relay": "9df3639588f95a5f18fdd25d2e46c28745c2830a",
     "meta/rocksdb": "8579995874968e654be27a7a2abf24d9ee89a75e",
     "meta/sapling": "a1790df113c89dacdb25ff150030e5d92b7eb3c6",
+    "meta/sapp": "4420266e995a04fd05f950d4548f99a9171fbda6",
     "meta/squangle": "4068c4b47a2780949a15e3b5ea7fd411c45c30b0",
     "meta/starlark-rust": "946d1b3ea773695d74e072bbefed2c41b4e60f6a",
     "meta/stylex": "e748fe0036cbd2d55d70e4ec52962f8c79b4ea62",
@@ -1320,6 +1336,7 @@
     "meta/wangle": "fa527599300e6696ee1f9e62813b506e18520f08",
     "meta/watchman": "9c85fb5812ddc28006edbb50346886b826584bc8",
     "meta/wdt": "53782c6ef42d03dfca84f5e89de3d114521ecad7",
+    "meta/winterfell": "2f78ee9bf667a561bdfcdfa68668d0f9b18b8315",
     "meta/zstd": "bf8a1aa32cb5daa9249833d6eba78610ae8a4782"
   },
   "health": {
@@ -1342,7 +1359,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T03:17:37+00:00",
+    "time": "2026-12-15T03:20:46+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1507,7 +1524,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T03:17:37.439123+00:00",
+  "last_run": "2026-12-15T03:20:46.637746+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -3869,6 +3886,8 @@
     "npm:@ai-sdk/react": true,
     "npm:@algolia/autocomplete-core": true,
     "npm:@algolia/client-search": true,
+    "npm:@ant-design/v5-patch-for-react-19": true,
+    "npm:@apollo/client": true,
     "npm:@arethetypeswrong/cli": true,
     "npm:@argos-ci/cli": true,
     "npm:@argos-ci/playwright": true,
@@ -3893,6 +3912,7 @@
     "npm:@babel/plugin-proposal-nullish-coalescing-operator": true,
     "npm:@babel/plugin-proposal-optional-catch-binding": true,
     "npm:@babel/plugin-proposal-optional-chaining": true,
+    "npm:@babel/plugin-proposal-private-property-in-object": true,
     "npm:@babel/plugin-syntax-class-properties": true,
     "npm:@babel/plugin-syntax-flow": true,
     "npm:@babel/plugin-syntax-jsx": true,
@@ -3919,6 +3939,7 @@
     "npm:@babel/plugin-transform-optional-chaining": true,
     "npm:@babel/plugin-transform-parameters": true,
     "npm:@babel/plugin-transform-private-methods": true,
+    "npm:@babel/plugin-transform-private-property-in-object": true,
     "npm:@babel/plugin-transform-property-literals": true,
     "npm:@babel/plugin-transform-react-display-name": true,
     "npm:@babel/plugin-transform-react-jsx": true,
@@ -4257,6 +4278,7 @@
     "npm:ansi": true,
     "npm:ansi-colors": true,
     "npm:ansis": true,
+    "npm:antd": true,
     "npm:asar": true,
     "npm:asciinema-player": true,
     "npm:ast-types": true,
@@ -4290,6 +4312,7 @@
     "npm:babel-preset-es2015": true,
     "npm:babel-preset-fbjs": true,
     "npm:babel-preset-flow": true,
+    "npm:babel-preset-react-app": true,
     "npm:babel-preset-stage-2": true,
     "npm:babel-runtime": true,
     "npm:babelrc-rollup": true,
@@ -4332,6 +4355,7 @@
     "npm:clsx": true,
     "npm:cmdk": true,
     "npm:cn": true,
+    "npm:codemirror": true,
     "npm:color": true,
     "npm:colorjs.io": true,
     "npm:colors": true,
@@ -4565,11 +4589,13 @@
     "npm:jest": true,
     "npm:jest-axe": true,
     "npm:jest-cli": true,
+    "npm:jest-css-modules-transform": true,
     "npm:jest-environment-jsdom": true,
     "npm:jest-expo": true,
     "npm:jest-serializer-ansi-escapes": true,
     "npm:jest-serializer-react-helmet-async": true,
     "npm:jest-specific-snapshot": true,
+    "npm:jest-watch-typeahead": true,
     "npm:jiti": true,
     "npm:joi": true,
     "npm:jotai": true,
@@ -4767,8 +4793,10 @@
     "npm:rbush": true,
     "npm:rc-slider": true,
     "npm:react": true,
+    "npm:react-app-polyfill": true,
     "npm:react-bbox-annotator": true,
     "npm:react-bootstrap": true,
+    "npm:react-codemirror2": true,
     "npm:react-d3-tree": true,
     "npm:react-day-picker": true,
     "npm:react-dom": true,
@@ -4858,6 +4886,7 @@
     "npm:rollup-stream": true,
     "npm:rrweb-player": true,
     "npm:rtlcss": true,
+    "npm:rxjs": true,
     "npm:schema-dts": true,
     "npm:semistandard": true,
     "npm:semver": true,
@@ -5040,6 +5069,7 @@
     "pypi:async-timeout": true,
     "pypi:asyncio": true,
     "pypi:asyncpg": true,
+    "pypi:asyncssh": true,
     "pypi:atomicwrites": true,
     "pypi:attrs": true,
     "pypi:audioread": true,
@@ -5097,6 +5127,7 @@
     "pypi:chromadb-client": true,
     "pypi:clang-format": true,
     "pypi:click": true,
+    "pypi:click-log": true,
     "pypi:click-option-group": true,
     "pypi:cloudpathlib": true,
     "pypi:cloudpickle": true,
@@ -5228,6 +5259,7 @@
     "pypi:flask": true,
     "pypi:flask-apscheduler": true,
     "pypi:flask-cors": true,
+    "pypi:flask-graphql": true,
     "pypi:flask-migrate": true,
     "pypi:flask-openapi3": true,
     "pypi:flask-sqlalchemy": true,
@@ -5261,11 +5293,14 @@
     "pypi:google-genai": true,
     "pypi:google-generativeai": true,
     "pypi:google-pasta": true,
+    "pypi:google-re2": true,
     "pypi:googleapis-common-protos": true,
     "pypi:gpustat": true,
     "pypi:gputil": true,
     "pypi:gql": true,
     "pypi:gradio": true,
+    "pypi:graphene": true,
+    "pypi:graphene-sqlalchemy": true,
     "pypi:graphql-core": true,
     "pypi:graphviz": true,
     "pypi:greenlet": true,
@@ -5332,6 +5367,7 @@
     "pypi:isoduration": true,
     "pypi:isort": true,
     "pypi:itsdangerous": true,
+    "pypi:ixnetwork-restpy": true,
     "pypi:jaxtyping": true,
     "pypi:jedi": true,
     "pypi:jinja2": true,
@@ -5375,6 +5411,7 @@
     "pypi:langdetect": true,
     "pypi:langgraph": true,
     "pypi:lark": true,
+    "pypi:later": true,
     "pypi:libclang": true,
     "pypi:librosa": true,
     "pypi:lightgbm": true,
@@ -5542,6 +5579,7 @@
     "pypi:opentelemetry-util-http": true,
     "pypi:opt-einsum": true,
     "pypi:optimum": true,
+    "pypi:ordered-set": true,
     "pypi:ormsgpack": true,
     "pypi:outdated": true,
     "pypi:outlines-core": true,
@@ -5734,6 +5772,7 @@
     "pypi:requests-futures": true,
     "pypi:requests-oauthlib": true,
     "pypi:rerun-sdk": true,
+    "pypi:result": true,
     "pypi:rfc3339-validator": true,
     "pypi:rfc3986-validator": true,
     "pypi:rich": true,
@@ -5789,6 +5828,7 @@
     "pypi:smp": true,
     "pypi:smpclient": true,
     "pypi:snakeviz": true,
+    "pypi:snappi": true,
     "pypi:sniffio": true,
     "pypi:sortedcontainers": true,
     "pypi:sounddevice": true,
@@ -31680,6 +31720,38 @@
         "upload-artifact",
         "v6",
         157
+      ]
+    ],
+    "meta/winterfell/.github/workflows/ci.yml": [
+      [
+        "actions",
+        "checkout",
+        "main",
+        14
+      ],
+      [
+        "actions",
+        "checkout",
+        "main",
+        33
+      ],
+      [
+        "actions",
+        "checkout",
+        "main",
+        45
+      ],
+      [
+        "actions",
+        "checkout",
+        "main",
+        60
+      ],
+      [
+        "actions",
+        "checkout",
+        "main",
+        74
       ]
     ],
     "meta/zstd/.github/workflows/all-workflows.yml": [],
