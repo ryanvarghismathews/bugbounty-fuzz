@@ -75,7 +75,11 @@ def run(cmd: list[str], cwd: Path | None = None, timeout: int = 900) -> subproce
 
 TEST_PATH_RE = re.compile(
     r"(^|/)(tests?|testing|__tests__|spec|fixtures?|examples?|samples?|docs?|"
-    r"benchmarks?|third[_-]?party|vendor|node_modules)(/|$)|_test\.|\.test\.|test_[^/]*$",
+    r"benchmarks?|third[_-]?party|vendor|node_modules|"
+    # Dec 15: Pysa's test input (integration_test/fixture_source/, documentation/deliberately_vulnerable_
+    # flask_app/) opened 4 false lead Issues (#213-#216): folders of deliberately vulnerable code
+    r"documentation|integration[_-]?tests?|testdata|test[_-]data|fixtures?[_-][\w-]+|"
+    r"[\w-]*deliberately[_-]vulnerable[\w-]*)(/|$)|_test\.|\.test\.|test_[^/]*$",
     re.I,
 )
 

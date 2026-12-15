@@ -259,6 +259,7 @@ def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key
     r, _ = run([sys.executable, "scanner/import_drops.py", str(pub)], priv, ienv, "import again")
     leads2 = [i for i in fakeserver.S.issues if any(l["name"] == "lead" for l in i["labels"])]
     check(r.returncode == 0 and len(leads2) == len(leads), "second import adds no duplicate Issues")
+    _check_review_pack(priv, ienv, leads2)
 
     if trouble:
         trouble_checks(pub, priv, ienv, env, date, len(leads))
@@ -278,6 +279,42 @@ def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key
     check(not fakeserver.S.comments.get(mon[0]["number"]), "and adds no same-day comment to it")
     srv.shutdown()
 
+
+
+def _check_review_pack(priv: Path, ienv: dict, leads: list) -> None:
+    """The review/ folder for free Claude: one file per open lead, refreshed in place, and left
+    untouched when GitHub can't list the Issues."""
+    S = fakeserver.S
+    r, _ = run([sys.executable, "scanner/review_pack.py"], priv, ienv, "review pack")
+    rev = priv / "review"
+    files = sorted((rev / "leads").glob("*.md")) if (rev / "leads").exists() else []
+    check(r.returncode == 0, "review_pack.py exits 0")
+    check(all((rev / n).exists() for n in ("README.md", "INSTRUCTIONS.md", "BACKGROUND.md", "INDEX.md")),
+          "review folder has README, INSTRUCTIONS, BACKGROUND and INDEX")
+    check(len(files) == len(leads) and all(any(f.name.startswith(f"{i['number']}-") for f in files) for i in leads),
+          f"one review file per open lead ({len(files)} files, {len(leads)} leads)")
+    if files and leads:
+        t = files[0].read_text()
+        check("## The Issue as the scanner wrote it" in t and "## Reproduction steps" in t,
+              "review file carries the Issue and its Meta report")
+    idx = (rev / "INDEX.md").read_text() if (rev / "INDEX.md").exists() else ""
+    check(all(f"#{i['number']}:" in idx for i in leads), "INDEX lists every open lead")
+    snap = {p: p.read_text() for p in rev.rglob("*.md")}
+    r, tail = run([sys.executable, "scanner/review_pack.py"], priv, ienv, "review pack again")
+    check(r.returncode == 0 and "changed 0, removed 0" in tail, "second build changes nothing")
+    S.fail_issue_list = True
+    r, _ = run([sys.executable, "scanner/review_pack.py"], priv, ienv, "review pack (github down)")
+    S.fail_issue_list = False
+    check(r.returncode == 1 and snap == {p: p.read_text() for p in rev.rglob("*.md")},
+          "GitHub down: review pack fails loudly and leaves the folder as it was")
+    first = leads[0] if leads else None
+    if first:
+        first["state"] = "closed"
+        r, tail = run([sys.executable, "scanner/review_pack.py"], priv, ienv, "review pack (lead closed)")
+        first["state"] = "open"
+        check(r.returncode == 0 and not list((rev / "leads").glob(f"{first['number']}-*.md")),
+              "a closed lead's review file is removed")
+        run([sys.executable, "scanner/review_pack.py"], priv, ienv, "review pack (restore)")
 
 
 def _check_meta_form(priv: Path, leads: list) -> None:

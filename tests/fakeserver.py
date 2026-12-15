@@ -25,6 +25,7 @@ class State:
         self.last_import = "2026-01-01T00:00:00Z"
         self.fail_issue_create = False   # GitHub answers 502 to "open an Issue"
         self.advisories_down = False     # GitHub's advisory database answers 500
+        self.fail_issue_list = False     # GitHub answers 502 to "list Issues"
 
 
 S = State()
@@ -55,6 +56,8 @@ class H(BaseHTTPRequestHandler):
                 import urllib.parse
                 name = urllib.parse.unquote(m.group(1))
                 return self._send(200, {"name": name}) if name in S.labels else self._send(404, {"message": "Not Found"})
+            if re.match(r"/repos/[^/]+/[^/]+/issues\?", p) and S.fail_issue_list:
+                return self._send(502, {"message": "Bad Gateway"})
             if re.match(r"/repos/[^/]+/[^/]+/issues\?", p):
                 lab = re.search(r"labels=([^&]+)", p)
                 page = int((re.search(r"[?&]page=(\d+)", p) or [0, "1"])[1])
