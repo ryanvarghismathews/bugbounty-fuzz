@@ -484,7 +484,12 @@
     "meta/oram",
     "meta/pake-kem",
     "meta/private_processing",
-    "meta/prop-types"
+    "meta/prop-types",
+    "meta/pyre-action",
+    "meta/pyre-check",
+    "meta/pysa-action",
+    "meta/react-devtools",
+    "meta/react-native-deprecated-modules"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -971,7 +976,12 @@
     "meta/oram",
     "meta/pake-kem",
     "meta/private_processing",
-    "meta/prop-types"
+    "meta/prop-types",
+    "meta/pyre-action",
+    "meta/pyre-check",
+    "meta/pysa-action",
+    "meta/react-devtools",
+    "meta/react-native-deprecated-modules"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -1559,7 +1569,12 @@
     "meta/prophecy": "93cdb06d69fab6ffd9a602eebe144bde1d626f0f",
     "meta/prophet": "bc14ac2f7a14b70e4f3755b108acb5ccd6b2265e",
     "meta/proxygen": "3e1659dce9216fc350420fb0352af27da156be0c",
+    "meta/pyre-action": "f74f3a073756aa0a2435f955565fd2a89c2126e3",
+    "meta/pyre-check": "d5614e0a75f539443225fce3c3c55a77cfbfb72c",
     "meta/pyre2": "053612cd79dab923444454d0035835422e99a632",
+    "meta/pysa-action": "15c7aea01cff64049bafe04fac871bd2cb50df56",
+    "meta/react-devtools": "c37b8f611b03f46f0e629032f4912e71f4e9c0cd",
+    "meta/react-native-deprecated-modules": "9b41cbba06eb4f578ca70695f8b63b06d283baa7",
     "meta/rebalancer": "64eda24c93ef6cd86f166c0f028556ffc2980632",
     "meta/redex": "60fd4f2b1dd119ea92043a33f1dba2754181a70f",
     "meta/relay": "9df3639588f95a5f18fdd25d2e46c28745c2830a",
@@ -1604,15 +1619,16 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T05:14:21+00:00",
+    "time": "2026-12-15T05:19:39+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
-      "denied": 0,
+      "denied": 1,
       "dry": [],
       "pool": "code-scan",
       "used": {
-        "groq": 43773
+        "groq": 50132,
+        "groq2": 1049
       }
     },
     "tools_missing": []
@@ -1657,6 +1673,7 @@
     "32e55d25f7d534a6": "reports/2026-12-13/F14_CiT_py.unsafe-deserialization_32e55d",
     "356a5f70e6395360": "reports/2026-12-13/F91_MetaPython_secret.gitleaks-private-key_356a5f",
     "369ac04857476668": "reports/2026-12-13/F04_BalancingGroups_py.unsafe-deserialization_369ac0",
+    "36b83ec5cd1e01db": "reports/2026-12-15/F01_pyre-check_py.code-injection_36b83e",
     "37be5c02ca3fe08d": "reports/2026-12-13/F21_PurpleLlama_secret.gitleaks-private-key_37be5c",
     "3889f77812693287": "reports/2026-12-13/F01_MetaPython_py.unsafe-deserialization_3889f7",
     "399c5041180aaceb": "reports/2026-12-13/F14_PurpleLlama_secret.gitleaks-private-key_399c50",
@@ -1773,7 +1790,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T05:14:21.184671+00:00",
+  "last_run": "2026-12-15T05:19:39.833843+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -4458,6 +4475,7 @@
     "npm:@react-native/babel-preset": true,
     "npm:@react-native/eslint-config": true,
     "npm:@react-native/metro-config": true,
+    "npm:@react-native/normalize-colors": true,
     "npm:@react-native/typescript-config": true,
     "npm:@react-navigation/native": true,
     "npm:@react-navigation/native-stack": true,
@@ -4690,6 +4708,7 @@
     "npm:@vitest/coverage-v8": true,
     "npm:@vitest/eslint-plugin": true,
     "npm:@vscode/codicons": true,
+    "npm:@vscode/python-extension": true,
     "npm:@vscode/test-electron": true,
     "npm:@vscode/vsce": true,
     "npm:@webext-pegasus/rpc": true,
@@ -4829,6 +4848,7 @@
     "npm:core-js": true,
     "npm:core-js-pure": true,
     "npm:cosmiconfig": true,
+    "npm:create-react-class": true,
     "npm:cross-env": true,
     "npm:cross-fetch": true,
     "npm:cross-spawn": true,
@@ -5376,6 +5396,7 @@
     "npm:react-calendar-heatmap": true,
     "npm:react-chartjs-2": true,
     "npm:react-circular-progressbar": true,
+    "npm:react-clone-referenced-element": true,
     "npm:react-codemirror2": true,
     "npm:react-color": true,
     "npm:react-cytoscapejs": true,
@@ -7206,10 +7227,11 @@
   "suppressed": {},
   "token_ledger": {
     "date": "2026-12-15",
-    "denied": 0,
+    "denied": 1,
     "dry": [],
     "used": {
-      "groq": 43773
+      "groq": 50132,
+      "groq2": 1049
     }
   },
   "wf_backfilled": [],
@@ -33668,6 +33690,70 @@
         "build-push-action",
         "c3c9e263c25d99ce0380d002d59b67737d91b0dc",
         43
+      ]
+    ],
+    "meta/pyre-check/.github/workflows/publish_website.yml": [
+      [
+        "actions",
+        "checkout",
+        "8e8c483db84b4bee98b60c0593521ed34d9990e8",
+        15
+      ],
+      [
+        "JamesIves",
+        "github-pages-deploy-action",
+        "d92aa235d04922e8f08b40ce78cc5442fcfbfa2f",
+        26
+      ]
+    ],
+    "meta/pyre-check/.github/workflows/pysa.yml": [
+      [
+        "actions",
+        "checkout",
+        "8e8c483db84b4bee98b60c0593521ed34d9990e8",
+        16
+      ],
+      [
+        "actions",
+        "setup-python",
+        "83679a892e2d95755f2dac6acb0bfd1e9ac5d548",
+        17
+      ]
+    ],
+    "meta/pyre-check/.github/workflows/tests.yml": [
+      [
+        "actions",
+        "checkout",
+        "8e8c483db84b4bee98b60c0593521ed34d9990e8",
+        22
+      ],
+      [
+        "actions",
+        "setup-python",
+        "83679a892e2d95755f2dac6acb0bfd1e9ac5d548",
+        24
+      ]
+    ],
+    "meta/pysa-action/.github/workflows/test_no_pyre_config.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        14
+      ]
+    ],
+    "meta/pysa-action/.github/workflows/test_with_pyre_config.yml": [
+      [
+        "actions",
+        "checkout",
+        "v3",
+        14
+      ],
+      [
+        "actions",
+        "setup-python",
+        "v2",
+        18
       ]
     ],
     "meta/rebalancer/.github/workflows/docker-explorer.yml": [
