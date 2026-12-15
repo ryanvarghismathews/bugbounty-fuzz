@@ -75,7 +75,8 @@ class Private(unittest.TestCase):
         url = f"https://github.com/me/private/raw/HEAD/reports/imported/{folder.name}/proof.zip"
         self.assertIn(url, text)
         names = zipfile.ZipFile(folder / "proof.zip").namelist()
-        self.assertIn("proof.png", names)
+        att = sorted(p.name for p in (folder / "attachments").iterdir() if p.name != "finding.json")
+        self.assertEqual(names, att)          # every proof file (proof.png too, where Pillow is installed)
         self.assertIn("proof_link.txt", names)
         self.assertNotIn("finding.json", names)
         self.assertNotIn("proof.zip", names)
