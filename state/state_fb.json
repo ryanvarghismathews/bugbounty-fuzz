@@ -786,7 +786,12 @@
     "facebookresearch/surface_normal_integration",
     "facebookresearch/svg",
     "facebookresearch/svinfer",
-    "facebookresearch/synth_gen"
+    "facebookresearch/synth_gen",
+    "facebookresearch/synthetic_data_utility_prompt_complexity",
+    "facebookresearch/tan",
+    "facebookresearch/taser-tgnn",
+    "facebookresearch/taskmet",
+    "facebookresearch/td_jepa"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1570,7 +1575,12 @@
     "facebookresearch/surface_normal_integration",
     "facebookresearch/svg",
     "facebookresearch/svinfer",
-    "facebookresearch/synth_gen"
+    "facebookresearch/synth_gen",
+    "facebookresearch/synthetic_data_utility_prompt_complexity",
+    "facebookresearch/tan",
+    "facebookresearch/taser-tgnn",
+    "facebookresearch/taskmet",
+    "facebookresearch/td_jepa"
   ],
   "finished_moved": [],
   "fixdiff_seen": [
@@ -2364,6 +2374,11 @@
     "facebookresearch/swe-sweep": "3cd65a2d8dd9275da8ec24963aa807ebff9243f2",
     "facebookresearch/sweet_rl": "38daf2a58497e898a65ef530a7b1c13ff4b0f128",
     "facebookresearch/synth_gen": "b42470ea7ca21bd8059f366376de7e85604e1ec1",
+    "facebookresearch/synthetic_data_utility_prompt_complexity": "9a8a643fafa00e135c893ca9b2dbc4148faede2a",
+    "facebookresearch/tan": "9d8be82b62bdffaabb4a01f0f2938b6e026018bc",
+    "facebookresearch/taser-tgnn": "102e6de5ef49480da1560417353929ee210ddea0",
+    "facebookresearch/taskmet": "9c8b94c73007ddc974e20aad283d153b17d48000",
+    "facebookresearch/td_jepa": "840a745455a124f04a58ae7ee31d7d5054e381f5",
     "facebookresearch/telephony-watermark-replay": "dcd89dd8940da787d85a2b60a30e058123a45272",
     "facebookresearch/tensor-layouts": "8849a9eac17fdedc0881e6c9a802f51d75262656",
     "facebookresearch/textseal": "761782e644ff5177a6bc245dbc46263b98b6e740",
@@ -2415,7 +2430,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T02:40:15+00:00",
+    "time": "2026-12-15T02:46:46+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2781,7 +2796,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-15T02:04:18Z",
-  "last_run": "2026-12-15T02:40:15.442852+00:00",
+  "last_run": "2026-12-15T02:46:46.803246+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-15",
@@ -5548,6 +5563,7 @@
     "pypi:obonet": true,
     "pypi:obstore": true,
     "pypi:ogb": true,
+    "pypi:ogbench": true,
     "pypi:ogx-client": true,
     "pypi:olefile": true,
     "pypi:olive-oil-ml": true,
