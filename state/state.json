@@ -414,7 +414,12 @@
     "meta/haptics-studio",
     "meta/hyperion",
     "meta/mathchamp",
-    "meta/mcpguard-dynamic"
+    "meta/mcpguard-dynamic",
+    "meta/meta-embeds-for-wordpress",
+    "meta/meta-for-magento2",
+    "meta/meta-ray-ban-display-ui-toolkit-web",
+    "meta/meta_glasses_webmcp",
+    "meta/prophecy"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -831,7 +836,12 @@
     "meta/haptics-studio",
     "meta/hyperion",
     "meta/mathchamp",
-    "meta/mcpguard-dynamic"
+    "meta/mcpguard-dynamic",
+    "meta/meta-embeds-for-wordpress",
+    "meta/meta-for-magento2",
+    "meta/meta-ray-ban-display-ui-toolkit-web",
+    "meta/meta_glasses_webmcp",
+    "meta/prophecy"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -951,7 +961,8 @@
     "ffa76ea14ab194a1d3a7d70d082a4b47498548bd",
     "ddedcbc5814dfdb96d12afd8fe4bd7efb05f9b3d",
     "007f680787ac58802dedf9efb57e5616d9eda6aa",
-    "ca7b70676c646ae4d45d3d14b8ced7478cd9555b"
+    "ca7b70676c646ae4d45d3d14b8ced7478cd9555b",
+    "6a3df9dd56484e38a14f81a2f877c45b47bc6f4f"
   ],
   "heads": {
     "facebook/facebook.github.io": "9edb7118e7a371fe1a753de4cdbf4ccd28e26242",
@@ -1342,15 +1353,20 @@
     "meta/mcpguard-dynamic": "d91e9d787a7a727792e418fb20862fddf41dc72b",
     "meta/mcrouter": "4874e75809ded4365faae3dbc0581807ce6da81b",
     "meta/memlab": "53156836d2150632d905d2b2fe4ec22890c1c324",
+    "meta/meta-embeds-for-wordpress": "5ab73ddc69af4315d9adc8bf47344a05d780f836",
+    "meta/meta-for-magento2": "974338b51fbaa094e6da4aaa9ee6472a1de2e5e1",
     "meta/meta-haptics-sdk": "7830bf2ae941adb6252ff943a77aa4f6ebf9e9a6",
+    "meta/meta-ray-ban-display-ui-toolkit-web": "6a3df9dd56484e38a14f81a2f877c45b47bc6f4f",
     "meta/meta-wearables-dat-android": "ac96bd402621789c2b88ee5e3d504a96c76cbf9a",
     "meta/meta-wearables-dat-ios": "09602d1a9983a9e9635b4d582f20ca784908200f",
     "meta/meta-wearables-webapp": "d67708b20363488176b7bae625c90b8529f42db9",
+    "meta/meta_glasses_webmcp": "9bae0a8f4bb82292b6e7533f50b212e41f98868c",
     "meta/mvfst": "253e3c86911ee6fbfa4a668d6c26b14f33ad5682",
     "meta/ocamlrep": "4f114395063b628d4168b33b79f2507ec9cd3903",
     "meta/openbmc": "924f18e3098c84b3cd35d1461b0b2858509dac78",
     "meta/openr": "742b9300c84ce3ab899563147c0bd89367434632",
     "meta/openzl": "b02b00edac2de036d671a5d9410cf76f35221c8b",
+    "meta/prophecy": "93cdb06d69fab6ffd9a602eebe144bde1d626f0f",
     "meta/prophet": "bc14ac2f7a14b70e4f3755b108acb5ccd6b2265e",
     "meta/proxygen": "3e1659dce9216fc350420fb0352af27da156be0c",
     "meta/rebalancer": "64eda24c93ef6cd86f166c0f028556ffc2980632",
@@ -1390,7 +1406,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T03:32:50+00:00",
+    "time": "2026-12-15T03:35:28+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1559,7 +1575,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T03:32:50.879958+00:00",
+  "last_run": "2026-12-15T03:35:28.292980+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -4078,6 +4094,7 @@
     "npm:@iwer/devui": true,
     "npm:@iwer/sem": true,
     "npm:@jest/create-cache-key-function": true,
+    "npm:@jest/globals": true,
     "npm:@lexical/code": true,
     "npm:@lexical/extension": true,
     "npm:@lexical/headless": true,
@@ -4321,6 +4338,7 @@
     "npm:@types/which": true,
     "npm:@types/ws": true,
     "npm:@types/xxhashjs": true,
+    "npm:@types/yargs": true,
     "npm:@typescript-eslint/eslint-plugin": true,
     "npm:@typescript-eslint/parser": true,
     "npm:@typescript-eslint/rule-tester": true,
@@ -4345,7 +4363,9 @@
     "npm:@webext-pegasus/transport": true,
     "npm:@webxr-input-profiles/assets": true,
     "npm:@wordpress/env": true,
+    "npm:@wordpress/eslint-plugin": true,
     "npm:@wordpress/scripts": true,
+    "npm:@wordpress/stylelint-config": true,
     "npm:@xyflow/react": true,
     "npm:@y/protocols": true,
     "npm:@y/websocket": true,
@@ -5183,6 +5203,7 @@
     "npm:xhr-mock": true,
     "npm:xml-formatter": true,
     "npm:xvfb": true,
+    "npm:xxhash-wasm": true,
     "npm:xxhashjs": true,
     "npm:y-websocket": true,
     "npm:yaml": true,
