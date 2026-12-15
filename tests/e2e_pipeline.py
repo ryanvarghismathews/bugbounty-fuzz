@@ -181,7 +181,7 @@ def scenario(name: str, pub_src: Path, priv_src: Path, work: Path, dry_first_key
                 "GITHUB_STEP_SUMMARY": str(w / "job_summary.md")})
     date = "2026-12-14"
     r, tail = run([sys.executable, "scan.py", "--offline", "--no-issues", "--skip-variants", "--skip-orgs",
-                   "--skip-clones", "--local-target", f"{target}=meta-llama/fake-target", "--date", date],
+                   "--skip-clones", "--local-target", f"{target}=facebookincubator/fake-target", "--date", date],
                   pub, env, "scan")
     check(r.returncode == 0, "scan.py exits 0")
     js = w / "job_summary.md"

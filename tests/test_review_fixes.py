@@ -793,3 +793,67 @@ class OrgCoverage(unittest.TestCase):
         names = {t["repo"] for t in tg}
         for moved in ("facebook/folly", "facebook/proxygen", "facebook/wangle"):
             self.assertNotIn(moved, names)
+
+
+class ScopeList(unittest.TestCase):
+    """Q3 can be "yes" only for orgs on Meta's scope page (github.com/facebook, github.com/facebookincubator,
+    and github.com/meta where the facebook repos moved)."""
+    CHECKS = {"fork_can_trigger": True, "attacker_code_executes": True, "secrets_or_write_token": True}
+
+    def _a(self, repo, **ev):
+        from scanner import checklist
+        from tests.helpers import F
+        e = {"facts": {"kind": "ci", "checks": dict(self.CHECKS)},
+             "known_bug": {"checked": True, "known": False, "matches": []}}
+        e.update(ev)
+        f = F(repo=repo, evidence=e)
+        f.ai = {"judge": {"verdict": "yes", "outsider_can_trigger": True, "confidence": 0.9, "reason": "r"}}
+        return checklist.answer(f)
+
+    def test_listed_orgs_pass(self):
+        for repo in ("facebook/x", "facebookincubator/x", "meta/folly", "Facebook/X"):
+            a = self._a(repo)
+            self.assertEqual(a["q3"]["answer"], "yes", repo)
+            self.assertEqual(a["result"], "pass", repo)
+        self.assertIn("moved", self._a("meta/folly")["q3"]["why"])
+
+    def test_unlisted_meta_orgs_are_maybe(self):
+        for repo in ("facebookresearch/fairo", "meta-llama/llama-stack"):
+            a = self._a(repo)
+            self.assertEqual(a["q3"]["answer"], "unsure", repo)
+            self.assertEqual(a["result"], "maybe", repo)
+            self.assertIn("ask Meta", a["q3"]["why"])
+
+    def test_not_meta_and_known_still_no(self):
+        a = self._a("someone/else", out_of_scope_cap=60)
+        self.assertEqual(a["q3"]["answer"], "no")
+        a = self._a("facebookresearch/x", known_bug={"checked": True, "known": True, "matches": [{"id": "GHSA-1"}]})
+        self.assertEqual(a["q3"]["answer"], "no")
+        self.assertEqual(self._a("", )["q3"]["answer"], "unsure")
+
+    def test_listed_orgs_config_and_fallback(self):
+        import tomllib
+        from scanner import checklist
+        root = Path(__file__).resolve().parent.parent
+        cfg = tomllib.loads((root / "config.toml").read_text())
+        listed = {o.lower() for o in cfg["scope"]["listed_orgs"]}
+        self.assertEqual(listed, {"facebook", "facebookincubator", "meta"})
+        self.assertTrue(listed <= {o.lower() for o in cfg["scope"]["eligible_orgs"]})
+        old = checklist._LISTED_CACHE
+        try:
+            for bad in (ValueError("broken toml"), {"scope": {"listed_orgs": "facebook"}}, {"scope": {}}):
+                checklist._LISTED_CACHE = None
+                side = {"side_effect": bad} if isinstance(bad, Exception) else {"return_value": bad}
+                with mock.patch("tomllib.loads", **side):
+                    self.assertEqual(checklist.listed_orgs(), set(checklist.DEFAULT_LISTED))
+        finally:
+            checklist._LISTED_CACHE = old
+
+    def test_backlog_puts_listed_orgs_first(self):
+        import scan
+        st = {"org_repos": {"facebookresearch": ["facebookresearch/big"], "meta": ["meta/small"]},
+              "repo_value": {"facebookresearch/big": 99, "meta/small": 1}}
+        cfg = {"scope": {"eligible_orgs": ["meta", "facebookresearch"]},
+               "orgs": {"watch": ["meta", "facebookresearch"]}}
+        with mock.patch.dict("os.environ", {"ORGS": "meta,facebookresearch"}):
+            self.assertEqual(scan.backlog_candidates(st, cfg, [], []), ["meta/small", "facebookresearch/big"])

@@ -65,6 +65,10 @@ watch = ["facebook", "meta", "facebookincubator", "meta-llama", "facebookresearc
 # Meta-owned GitHub orgs in the open-source bounty scope (facebookarchive is ineligible).
 # NOTE: Instagram/WhatsApp/fbsamples not added - not yet confirmed in the listed scope.
 eligible_orgs = ["facebook", "meta", "facebookincubator", "meta-llama", "facebookresearch"]
+# Orgs Meta's scope page lists (bugbounty.meta.com/scope, read 2026-12-15: github.com/facebook and
+# github.com/facebookincubator; "meta" holds the repos moved from github.com/facebook). Only these can
+# answer "yes" to the checklist's in-scope question; leads elsewhere stay "maybe" (ask Meta first).
+listed_orgs = ["facebook", "facebookincubator", "meta"]
 # Findings in other orgs are kept on the watch list but never open Issues.
 # Ask Meta before reporting them.
 unlisted_org_cap = 60

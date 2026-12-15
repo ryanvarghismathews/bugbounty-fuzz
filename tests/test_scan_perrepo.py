@@ -122,7 +122,7 @@ class PerRepo(unittest.TestCase):
         own = FakeOwn()
         c = self.ctx(no_issues=False, own=own, own_repo="me/private")
         c.can_issue = True
-        self.run_repo(c, "meta-llama/aaa")             # judge yes + advisories checked: pass
+        self.run_repo(c, "facebookincubator/aaa")      # judge yes + advisories checked + listed org: pass
         self.assertEqual(len(own.issues), 1)
         self.assertIn("Is it worth sending?", own.issues[0]["body"])
         f = lead("meta-llama/bbb")
@@ -131,6 +131,8 @@ class PerRepo(unittest.TestCase):
         scan.finalize([f], c)
         self.assertEqual(len(own.issues), 1)
         self.assertTrue(any("maybe" in x for x in c.meta.get("checklist", [])))
+        self.run_repo(c, "meta-llama/ccc")             # all else yes, but not on Meta's scope page
+        self.assertEqual(len(own.issues), 1)
 
     def test_issue_mode_no_tokens_waits_on_watch(self):
         own = FakeOwn()

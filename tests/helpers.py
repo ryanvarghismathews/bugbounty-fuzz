@@ -21,7 +21,7 @@ def line_of(text: str, needle: str) -> int:
     raise AssertionError(f"{needle!r} not in fixture")
 
 
-def F(rule="ci.pwn-request", repo="example-org/demo", path=".github/workflows/ci.yml", line=1,
+def F(rule="ci.pwn-request", repo="facebook/demo", path=".github/workflows/ci.yml", line=1,
       message="", snippet="", source="builtin", evidence=None, score=80, bug_class="", severity="high",
       commit="") -> Finding:
     f = Finding(repo=repo, rule=rule, bug_class=bug_class or rule, path=path, line=line,

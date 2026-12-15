@@ -14,12 +14,37 @@ Each answer is "yes", "no" or "unsure", with a plain-language reason and the lin
 from __future__ import annotations
 
 YES, NO, UNSURE = "yes", "no", "unsure"
+
+# Meta's scope page (bugbounty.meta.com/scope, read 2026-12-15) lists only github.com/facebook and
+# github.com/facebookincubator as eligible open-source code. "meta" is where Meta moved the facebook
+# org's repos in 2026 (github.com/facebook/folly now opens github.com/meta/folly). Other Meta orgs
+# (facebookresearch, meta-llama) are scanned but not listed: their leads need Meta's say first.
+DEFAULT_LISTED = ("facebook", "facebookincubator", "meta")
+_LISTED_CACHE: set | None = None
+
+
+def listed_orgs() -> set:
+    """[scope].listed_orgs from config.toml next to the scanner, or the default above."""
+    global _LISTED_CACHE
+    if _LISTED_CACHE is None:
+        orgs = None
+        try:
+            import tomllib
+            from pathlib import Path
+            cfg = tomllib.loads((Path(__file__).resolve().parent.parent / "config.toml").read_text())
+            orgs = (cfg.get("scope") or {}).get("listed_orgs")
+        except Exception:
+            orgs = None
+        if not isinstance(orgs, list) or not all(isinstance(o, str) for o in orgs) or not orgs:
+            orgs = list(DEFAULT_LISTED)
+        _LISTED_CACHE = {o.strip().lower() for o in orgs if o.strip()}
+    return _LISTED_CACHE
 QUESTIONS = {
     "q1": "Can an outsider trigger it?",
     "q2": "Does something bad happen?",
     "q3": "Is it new and in scope?",
 }
-VERSION = "checklist-v1"
+VERSION = "checklist-v2"   # v2: in-scope needs an org on Meta's scope page
 
 
 def _get(f, name, default=None):
@@ -126,9 +151,15 @@ def _q3(f) -> tuple[str, str]:
     if dup.get("likely"):
         return NO, "Looks like an existing public report: " + ", ".join((dup.get("matches") or [])[:2])
     # the GitHub advisory lookup must have worked (older records have no github_checked field)
+    org = str(_get(f, "repo", "") or "").split("/")[0].lower()
+    if org not in listed_orgs():
+        return UNSURE, (f"{org or 'This org'} is a Meta org, but Meta's scope page lists only "
+                        "github.com/facebook and github.com/facebookincubator: ask Meta before submitting.")
+    where = ("In github.com/meta, where Meta moved the repos of github.com/facebook (listed in scope)"
+             if org == "meta" else "In an org Meta's scope page lists")
     if kb.get("checked") and kb.get("github_checked", True):
-        return YES, "In a listed Meta org, and no public advisory names this file."
-    return UNSURE, "In a listed Meta org, but public advisories could not be checked yet."
+        return YES, f"{where}, and no public advisory names this file."
+    return UNSURE, f"{where}, but public advisories could not be checked yet."
 
 
 def answer(f, reject_confidence: float = 0.6) -> dict:

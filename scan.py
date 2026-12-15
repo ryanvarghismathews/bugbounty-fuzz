@@ -462,7 +462,10 @@ def backlog_candidates(state: dict, cfg: dict, targets, new_repos) -> list[str]:
     # rank by impact score from the crawl (popularity+activity+keywords); fall back to the
     # name-keyword value for repos not yet scored. Concentrates effort on repos that can pay.
     rv = state.get("repo_value", {})
-    rest.sort(key=lambda r: rv.get(r, _repo_value(r)), reverse=True)
+    # orgs on Meta's scope page first (only their leads can become Issues), then by value
+    from scanner.checklist import listed_orgs
+    listed = listed_orgs()
+    rest.sort(key=lambda r: (r.split("/")[0].lower() in listed, rv.get(r, _repo_value(r))), reverse=True)
     cand += rest
     cand += [r for r in new_repos if r not in dr_done and r not in cand]
     return cand

@@ -50,7 +50,7 @@ class FakeGH:
 
 def pwn():
     return H.wf_finding(H.PWN_REQUEST, "npm install", "ci.pwn-request", {"loot": ["secrets: NPM_TOKEN"]},
-                        path=".github/workflows/pwn.yml", repo="o/r", score=85)
+                        path=".github/workflows/pwn.yml", repo="facebook/r", score=85)
 
 
 def no_osv(url, body):
