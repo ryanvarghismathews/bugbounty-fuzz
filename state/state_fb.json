@@ -813,7 +813,9 @@
     "facebookresearch/fairchem",
     "facebookresearch/project_superdex",
     "facebookresearch/momentum",
-    "facebookresearch/atlas-lean"
+    "facebookresearch/atlas-lean",
+    "facebookresearch/ArtRL",
+    "facebookresearch/agentbox"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -1703,7 +1705,7 @@
     "facebookresearch/AnimalAvatar": "a28e90567f263280473628f03c93aefa8a0c70b4",
     "facebookresearch/AnimatedDrawings": "b859684857519c7424da51a0b0862fbd1fd258f4",
     "facebookresearch/Aria_data_tools": "4d89df8dc552565341c05b89fa9dff8dd04e5912",
-    "facebookresearch/ArtRL": "8235d2a7db0dea93039d3a3e56ed8cbd0f2cc99b",
+    "facebookresearch/ArtRL": "633e327d90d6ade050e3ad4e0af1309679e397f2",
     "facebookresearch/AssoMem": "e3d38f2d9dd4b26917e22d9773b535de0652573f",
     "facebookresearch/AudioDec": "e451e62580a66fe74426db51d92a6d0d468b70b3",
     "facebookresearch/AudioMAE": "bd60e29651285f80d32a6405082835ad26e6f19f",
@@ -2508,8 +2510,8 @@
     "rule_files_failed": [],
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
-    "semgrep_runs": 3,
-    "time": "2026-12-15T06:48:35+00:00",
+    "semgrep_runs": 1,
+    "time": "2026-12-15T06:51:39+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -2875,7 +2877,7 @@
     "ffda0f6e85a938e2": "reports/2026-12-13/F25_sapiens_py.unsafe-deserialization_ffda0f"
   },
   "last_push_seen": "2026-12-15T06:26:52Z",
-  "last_run": "2026-12-15T06:48:35.803762+00:00",
+  "last_run": "2026-12-15T06:51:39.610969+00:00",
   "org_list": {
     "facebookresearch": {
       "date": "2026-12-15",
