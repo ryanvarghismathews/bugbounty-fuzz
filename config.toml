@@ -248,5 +248,6 @@ urgent_push_tiers = []     # e.g. ["high"] to still get an instant push for high
 scan_stale_hours = 26        # each pipeline runs twice a day: alert after two missed runs
 import_stale_hours = 14       # imports run 4 times a day; alert when the private import has not run (or drops wait) this long
 heartbeat_stale_hours = 26
+unjudged_alert_hours = 48     # alert when a lead has waited this long for an AI verdict (0 = off)
 failed_runs_in_a_row = 3
 groq_alert_fraction = 0.95

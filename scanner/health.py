@@ -181,6 +181,27 @@ def import_problems(public_dir: Path, own_state: dict, cfg: dict, now: dt.dateti
     return out
 
 
+def unjudged_problems(own_state: dict, cfg: dict, now: dt.datetime) -> list[str]:
+    """Leads the AI judge couldn't rule on (Groq out of tokens or down) wait in state["unjudged"] and are
+    retried every import. Say so when one has waited longer than [health] unjudged_alert_hours: the
+    retries aren't getting through. Counts and a date only, no lead details."""
+    limit_h = float(cfg.get("unjudged_alert_hours", 48))
+    q = own_state.get("unjudged")
+    if limit_h <= 0 or not isinstance(q, dict):
+        return []
+    ages = []
+    for rec in q.values():
+        a = _age_h(rec.get("since", "") if isinstance(rec, dict) else "", now)
+        if a is not None and a > limit_h:
+            ages.append(a)
+    if not ages:
+        return []
+    oldest = (now - dt.timedelta(hours=max(ages))).strftime("%Y-%m-%d")
+    n = len(ages)
+    return [f"AI judge: {n} lead{'s' if n > 1 else ''} waiting more than {limit_h:.0f}h for a verdict "
+            f"(oldest since {oldest}, {len(q)} waiting in all); check the Groq keys and the token ledger"]
+
+
 def last_import_run(gh, own_repo: str) -> str | None:
     """created_at of the newest import-drops run of any kind, "" if none, None if unknown."""
     if gh is None or not own_repo:
@@ -214,8 +235,9 @@ def collect(public_dir: Path, gh=None, public_repo: str = "", own_repo: str = ""
         probs += [f"private repo: {p}" for p in parse_problems(ROOT)]
     probs += eval_problems(ROOT)
     if public_dir.resolve() != ROOT.resolve():   # only the private repo imports drops
-        probs += import_problems(public_dir, load_json(ROOT / "state" / "state.json", {}), cfg, now,
-                                 last_import_run(gh, own_repo))
+        own = load_json(ROOT / "state" / "state.json", {})
+        probs += import_problems(public_dir, own, cfg, now, last_import_run(gh, own_repo))
+        probs += unjudged_problems(own, cfg, now)
     if gh is not None:
         probs += run_problems(gh, public_repo, own_repo, cfg)
     return probs
