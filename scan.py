@@ -561,6 +561,9 @@ def post_weekly_digest(own: GitHub, own_repo: str, watch: list, meta: dict, stat
     lines.append("\n<!-- weekly-digest -->")
     res = own.create_issue(own_repo, f"Weekly digest — {wk}", "\n".join(lines), ["digest"])
     if res and res.get("html_url"):
+        from scanner.tidy import close_matching
+        close_matching(own, own_repo, "digest", lambda it: "<!-- weekly-digest -->" in (it.get("body") or ""),
+                       keep=res.get("number"), note=f"A newer weekly digest replaces this one: {res['html_url']}")
         state["last_digest"] = wk
         log(f"posted weekly digest {wk}")
 

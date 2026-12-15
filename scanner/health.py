@@ -222,11 +222,14 @@ def collect(public_dir: Path, gh=None, public_repo: str = "", own_repo: str = ""
 
 
 def report(gh, own_repo: str, problems: list[str], now: dt.datetime) -> str:
-    if not problems:
-        return "healthy"
     today = now.strftime("%Y-%m-%d")
-    body = "\n".join(f"- {p}" for p in problems)
     marker = "<!-- health-alert -->"
+    if not problems:
+        from scanner.tidy import close_matching
+        closed = close_matching(gh, own_repo, "monitor", lambda it: marker in (it.get("body") or ""),
+                                note=f"The daily self-check found no problems on {today}, so this alert is closed.")
+        return "healthy" + (f" (closed {', '.join(f'#{n}' for n in closed)})" if closed else "")
+    body = "\n".join(f"- {p}" for p in problems)
     gh.ensure_label(own_repo, "monitor", "b60205")
     for it in gh.labeled_issues(own_repo, "monitor"):
         if it.get("state") == "open" and marker in (it.get("body") or ""):

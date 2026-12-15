@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scanner.common import load_json, load_toml, log  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
+from scanner.tidy import close_matching  # noqa: E402
 
 
 def main() -> int:
@@ -52,8 +53,11 @@ def main() -> int:
             f"- In progress (resuming): {len(cursor)}\n\n"
             f"Scanner is running. Findings, if any, arrive as separate `lead` Issues.\n\n"
             f"cc @{repo.split('/')[0]}\n\n{marker}")
-    gh.create_issue(repo, f"Scanner progress {week}: {done}/{total} repos deep-read",
-                    body, ["progress"])
+    res = gh.create_issue(repo, f"Scanner progress {week}: {done}/{total} repos deep-read",
+                          body, ["progress"])
+    if res and res.get("html_url"):
+        close_matching(gh, repo, "progress", lambda it: "<!-- progress " in (it.get("body") or ""),
+                       keep=res.get("number"), note=f"This week's note replaces this one: {res['html_url']}")
     log(f"progress note posted: {done}/{total}")
     return 0
 

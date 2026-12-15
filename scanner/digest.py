@@ -11,6 +11,13 @@ import datetime as dt
 
 from .common import log
 
+DAILY_MARKER = "<!-- daily-digest -->"
+
+
+def is_daily_digest(it: dict) -> bool:
+    """A daily digest Issue (older ones have no marker, only the title)."""
+    return DAILY_MARKER in (it.get("body") or "") or str(it.get("title") or "").startswith("Daily digest ")
+
 TIER_RANK = {"high": 0, "medium": 1, "low": 2}
 STAT_KEYS = ("facts_rejected", "low_value", "judge_rejected", "known", "deferred", "learned",
              "checklist_no", "noisy")
@@ -116,7 +123,7 @@ def maybe_post(gh, own_repo: str, state: dict, cfg: dict, now: dt.datetime | Non
     title, body = render(state, now, health_lines)
     if not (gh and own_repo):
         return ""
-    body += f"\n\ncc @{own_repo.split('/')[0]}"
+    body += f"\n\ncc @{own_repo.split('/')[0]}\n\n{DAILY_MARKER}"
     try:
         gh.ensure_label(own_repo, "digest", "1d76db")
         res = gh.create_issue(own_repo, title, body, ["digest"])
@@ -124,6 +131,9 @@ def maybe_post(gh, own_repo: str, state: dict, cfg: dict, now: dt.datetime | Non
         log(f"digest not posted: {e}")
         return ""
     if res and res.get("html_url"):
+        from .tidy import close_matching
+        close_matching(gh, own_repo, "digest", is_daily_digest, keep=res.get("number"),
+                       note=f"A newer daily digest replaces this one: {res['html_url']}")
         state["digest_last"] = now.strftime("%Y-%m-%d")
         state["digest_queue"] = []
         state["digest_stats"] = {}

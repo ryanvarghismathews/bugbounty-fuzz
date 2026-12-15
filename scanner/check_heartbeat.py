@@ -18,6 +18,7 @@ from pathlib import Path
 sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 from scanner.common import log  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
+from scanner.tidy import close_issue  # noqa: E402
 
 
 def _stale_reason(hb: Path, max_age_h: float, now: dt.datetime) -> str:
@@ -48,7 +49,7 @@ def main() -> int:
     token = os.environ.get("GITHUB_TOKEN")
     repo = os.environ.get("GITHUB_REPOSITORY")
     gh = GitHub(token=token) if (token and repo) else None
-    open_markers = set()
+    open_markers: dict[str, int] = {}
     if gh:
         listed = gh.labeled_issues(repo, "monitor")
         if getattr(gh, "last_status", 200) != 200:
@@ -60,13 +61,16 @@ def main() -> int:
             body = it.get("body") or ""
             for line in body.splitlines():
                 if line.startswith("<!-- heartbeat-alert:") and line.endswith("-->"):
-                    open_markers.add(line.strip())
+                    open_markers[line.strip()] = it.get("number")
 
     any_stale = False
     for hb in hbs:
         reason = _stale_reason(hb, max_age_h, now)
         if not reason:
             log(f"{hb.name} ok")
+            num = open_markers.get(f"<!-- heartbeat-alert:{hb.name} -->")
+            if gh and isinstance(num, int):
+                close_issue(gh, repo, num, f"`{hb.name}` is fresh again, so this alert is closed.")
             continue
         any_stale = True
         log(f"{hb.name} STALE: {reason}")
