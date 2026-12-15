@@ -31,15 +31,15 @@ repo = "facebookincubator/fizz"
 priority = "high"
 
 [[target]]
-repo = "facebook/proxygen"
+repo = "meta/proxygen"
 priority = "high"
 
 [[target]]
-repo = "facebook/wangle"
+repo = "meta/wangle"
 priority = "medium"
 
 [[target]]
-repo = "facebook/folly"
+repo = "meta/folly"
 priority = "medium"
 
 [[target]]

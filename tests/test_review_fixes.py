@@ -755,3 +755,41 @@ class CondaListNotPip(unittest.TestCase):
         (d / "requirements.txt").write_text("hydra-core==1.3.2\ninstall==1.3.5\n")
         names = [n for n, _ in _python_deps(d, "requirements.txt")[0]]
         self.assertIn("install", names)
+
+
+class OrgCoverage(unittest.TestCase):
+    """Every org in scope is worked by exactly one scan pipeline, and every fixed target is in scope."""
+    ROOT = Path(__file__).resolve().parent.parent
+
+    def _orgs(self, wf):
+        p = self.ROOT / ".github" / "workflows" / wf
+        if not p.exists():
+            self.skipTest("workflows live in the public repo")
+        import re
+        m = re.search(r'^\s*ORGS:\s*"([^"]*)"', p.read_text(), re.M)
+        self.assertIsNotNone(m, wf)
+        return {o.strip().lower() for o in m.group(1).split(",") if o.strip()}
+
+    def test_pipelines_split_scope_exactly(self):
+        import tomllib
+        cfg = tomllib.loads((self.ROOT / "config.toml").read_text())
+        elig = {o.lower() for o in cfg["scope"]["eligible_orgs"]}
+        watch = {o.lower() for o in cfg["orgs"]["watch"]}
+        main, fb = self._orgs("code-scan.yml"), self._orgs("code-scan-facebook.yml")
+        self.assertFalse(main & fb, "an org is scanned by both pipelines")
+        self.assertEqual(main | fb, elig)
+        self.assertEqual(watch, elig)
+        self.assertIn("meta", main)          # where Meta moved the facebook org's repos in 2026
+        self.assertNotIn("react", elig)      # React moved to the React Foundation, not Meta
+        self.assertEqual(set(cfg["orgs"]["weight"]), elig)
+
+    def test_targets_in_scope_and_not_old_facebook_names(self):
+        import tomllib
+        cfg = tomllib.loads((self.ROOT / "config.toml").read_text())
+        elig = {o.lower() for o in cfg["scope"]["eligible_orgs"]}
+        tg = tomllib.loads((self.ROOT / "targets.toml").read_text())["target"]
+        for t in tg:
+            self.assertIn(t["repo"].split("/")[0].lower(), elig, t["repo"])
+        names = {t["repo"] for t in tg}
+        for moved in ("facebook/folly", "facebook/proxygen", "facebook/wangle"):
+            self.assertNotIn(moved, names)

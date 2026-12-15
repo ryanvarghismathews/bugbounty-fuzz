@@ -49,11 +49,14 @@ sleep_seconds = 6.5
 # (cheap: only workflow files are downloaded, nothing is cloned).
 # Check bugbounty.meta.com scope before adding orgs here.
 # Full in-scope list for a manual run. The two workflows each scan a slice via the ORGS env:
-# facebook pipeline -> "facebook,facebookresearch"; main pipeline -> "facebookincubator,meta-llama".
-watch = ["facebook", "facebookincubator", "meta-llama", "facebookresearch"]
+# facebook pipeline -> "facebookresearch"; main pipeline -> "facebookincubator,meta-llama,facebook,meta".
+# "meta" is where Meta moved the old facebook org repos in 2026 (folly, rocksdb, zstd, hhvm...);
+# facebook/react moved to the React Foundation (not Meta) and is left out.
+watch = ["facebook", "meta", "facebookincubator", "meta-llama", "facebookresearch"]
 # Org weight used in scoring (core products tend to be judged more favourably).
 [orgs.weight]
 "facebook" = 10
+"meta" = 10
 "facebookincubator" = 8
 "meta-llama" = 5
 "facebookresearch" = 5
@@ -61,7 +64,7 @@ watch = ["facebook", "facebookincubator", "meta-llama", "facebookresearch"]
 [scope]
 # Meta-owned GitHub orgs in the open-source bounty scope (facebookarchive is ineligible).
 # NOTE: Instagram/WhatsApp/fbsamples not added - not yet confirmed in the listed scope.
-eligible_orgs = ["facebook", "facebookincubator", "meta-llama", "facebookresearch"]
+eligible_orgs = ["facebook", "meta", "facebookincubator", "meta-llama", "facebookresearch"]
 # Findings in other orgs are kept on the watch list but never open Issues.
 # Ask Meta before reporting them.
 unlisted_org_cap = 60
