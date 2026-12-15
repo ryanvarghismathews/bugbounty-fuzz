@@ -429,7 +429,12 @@
     "meta/openapi",
     "meta/FBAudienceNetwork",
     "meta/GoogleTagManager-WebTemplate-For-FacebookPixel",
-    "meta/fbnic-mock-fw"
+    "meta/fbnic-mock-fw",
+    "meta/mbt",
+    "meta/meta-encoder-eval",
+    "meta/open-graph-protocol",
+    "meta/openbmc-linux",
+    "meta/openbmc-uboot"
   ],
   "depconf_done": [
     "meta-llama/llama-stack",
@@ -861,7 +866,12 @@
     "meta/openapi",
     "meta/FBAudienceNetwork",
     "meta/GoogleTagManager-WebTemplate-For-FacebookPixel",
-    "meta/fbnic-mock-fw"
+    "meta/fbnic-mock-fw",
+    "meta/mbt",
+    "meta/meta-encoder-eval",
+    "meta/open-graph-protocol",
+    "meta/openbmc-linux",
+    "meta/openbmc-uboot"
   ],
   "dr_cursor": {
     "facebook/facebook.github.io": {
@@ -982,7 +992,8 @@
     "ddedcbc5814dfdb96d12afd8fe4bd7efb05f9b3d",
     "007f680787ac58802dedf9efb57e5616d9eda6aa",
     "ca7b70676c646ae4d45d3d14b8ced7478cd9555b",
-    "6a3df9dd56484e38a14f81a2f877c45b47bc6f4f"
+    "6a3df9dd56484e38a14f81a2f877c45b47bc6f4f",
+    "3f05ad07b110b685c6bbfff8e656d1798d1ab5cb"
   ],
   "heads": {
     "facebook/facebook.github.io": "9edb7118e7a371fe1a753de4cdbf4ccd28e26242",
@@ -1374,10 +1385,12 @@
     "meta/litho": "d6630661ccc2fdca5d4559d2725f52d0f13e088a",
     "meta/mariana-trench": "3ea1a3941476a4cfe8e2eb83f6733ee1457839a9",
     "meta/mathchamp": "4e498859def6b5e7fbf13b0268ce149b5f42855f",
+    "meta/mbt": "354a749fb50f8db4926a1a3f72b11586f5b642d2",
     "meta/mcpguard-dynamic": "d91e9d787a7a727792e418fb20862fddf41dc72b",
     "meta/mcrouter": "4874e75809ded4365faae3dbc0581807ce6da81b",
     "meta/memlab": "53156836d2150632d905d2b2fe4ec22890c1c324",
     "meta/meta-embeds-for-wordpress": "5ab73ddc69af4315d9adc8bf47344a05d780f836",
+    "meta/meta-encoder-eval": "ecc7792287415e68707f4c539745e49620ce28ec",
     "meta/meta-for-magento2": "974338b51fbaa094e6da4aaa9ee6472a1de2e5e1",
     "meta/meta-haptics-sdk": "7830bf2ae941adb6252ff943a77aa4f6ebf9e9a6",
     "meta/meta-ray-ban-display-ui-toolkit-web": "6a3df9dd56484e38a14f81a2f877c45b47bc6f4f",
@@ -1388,8 +1401,11 @@
     "meta/mvfst": "253e3c86911ee6fbfa4a668d6c26b14f33ad5682",
     "meta/ocamlrep": "4f114395063b628d4168b33b79f2507ec9cd3903",
     "meta/opaque-ke": "309c28c858a388133b960e54ec236fc73cea86fb",
+    "meta/open-graph-protocol": "718f79b0806ec0270d19d6943a01fa733fe9b898",
     "meta/openapi": "e96a1c9dbf240c2937b6a95920685230458e346b",
     "meta/openbmc": "924f18e3098c84b3cd35d1461b0b2858509dac78",
+    "meta/openbmc-linux": "367cbba15e1a2e703e2784a194449be546181371",
+    "meta/openbmc-uboot": "114a4d2b10e6cea65d25a58ae2870824a3f37817",
     "meta/openr": "742b9300c84ce3ab899563147c0bd89367434632",
     "meta/openzl": "b02b00edac2de036d671a5d9410cf76f35221c8b",
     "meta/prophecy": "93cdb06d69fab6ffd9a602eebe144bde1d626f0f",
@@ -1436,7 +1452,7 @@
     "semgrep_local_failures": 0,
     "semgrep_pack_failures": 0,
     "semgrep_runs": 5,
-    "time": "2026-12-15T03:37:24+00:00",
+    "time": "2026-12-15T03:58:13+00:00",
     "tokens": {
       "cap_per_key": 70000,
       "date": "2026-12-15",
@@ -1444,7 +1460,7 @@
       "dry": [],
       "pool": "code-scan",
       "used": {
-        "groq": 32058
+        "groq": 43773
       }
     },
     "tools_missing": []
@@ -1605,7 +1621,7 @@
     "f964575dee9d79e6": "reports/2026-12-13/F56_PurpleLlama_secret.gitleaks-private-key_f96457"
   },
   "last_push_seen": "2026-12-15T01:25:00Z",
-  "last_run": "2026-12-15T03:37:24.463615+00:00",
+  "last_run": "2026-12-15T03:58:13.397988+00:00",
   "org_list": {
     "facebook": {
       "date": "2026-12-15",
@@ -5395,6 +5411,7 @@
     "pypi:daytona-toolbox-api-client-async": true,
     "pypi:debugpy": true,
     "pypi:decorator": true,
+    "pypi:decord": true,
     "pypi:defusedxml": true,
     "pypi:deprecated": true,
     "pypi:deprecation": true,
@@ -5415,6 +5432,7 @@
     "pypi:docling-slim": true,
     "pypi:docopt": true,
     "pypi:docstring-parser": true,
+    "pypi:docutils": true,
     "pypi:dotenv": true,
     "pypi:dragonfly-opt": true,
     "pypi:dspy": true,
@@ -6716,7 +6734,7 @@
     "denied": 0,
     "dry": [],
     "used": {
-      "groq": 32058
+      "groq": 43773
     }
   },
   "wf_backfilled": [],
