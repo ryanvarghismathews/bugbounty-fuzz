@@ -9,6 +9,7 @@ BB="$HOME/.bugbounty"
 OWNER="${OWNER:-ryanvarghismathews}"
 SKIP_APT="${SKIP_APT:-0}" SKIP_TOOLS="${SKIP_TOOLS:-0}" SKIP_WINDOWS="${SKIP_WINDOWS:-0}"
 GITLEAKS_VERSION="8.21.2"
+TRUFFLEHOG_VERSION="3.92.0"   # backup download when trufflehog's own installer fails
 AGE_VERSION="1.2.1"
 
 say() { printf '\n== %s\n' "$*"; }
@@ -77,8 +78,14 @@ if [ "$SKIP_TOOLS" != 1 ]; then
     curl -sSfL "https://github.com/FiloSottile/age/releases/download/v${AGE_VERSION}/age-v${AGE_VERSION}-linux-amd64.tar.gz" | tar -xz
     mv -f age/age age/age-keygen "$BB/bin/"; rm -rf "${BB:?}/tmp/age"
     # a tool that fails to download is skipped (the scanner runs without it); run setup again later
-    curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh | sh -s -- -b "$BB/bin" >/dev/null 2>&1 \
-        || echo "trufflehog download failed; skipped for now (run setup again later)"
+    if ! curl -sSfL https://raw.githubusercontent.com/trufflesecurity/trufflehog/main/scripts/install.sh \
+            | sh -s -- -b "$BB/bin" >/dev/null 2>&1 || [ ! -x "$BB/bin/trufflehog" ]; then
+        # backup: a pinned release straight from GitHub (the installer needs GitHub's API, which can refuse)
+        curl -sSfL "https://github.com/trufflesecurity/trufflehog/releases/download/v${TRUFFLEHOG_VERSION}/trufflehog_${TRUFFLEHOG_VERSION}_linux_amd64.tar.gz" \
+            | tar -xz -C "$BB/bin" trufflehog 2>/dev/null \
+            && echo "trufflehog installed from the backup download" \
+            || echo "trufflehog download failed; skipped for now (run setup again later)"
+    fi
     curl -sSfL -o "$BB/bin/osv-scanner" https://github.com/google/osv-scanner/releases/latest/download/osv-scanner_linux_amd64 \
         && chmod +x "$BB/bin/osv-scanner" || { rm -f "$BB/bin/osv-scanner"; echo "osv-scanner download failed; skipped for now"; }
     if [ ! -x "$BB/codeql/codeql" ] || [ "${UPDATE_CODEQL:-0}" = 1 ]; then
@@ -140,7 +147,10 @@ PY
     echo "Tray icon added to Windows startup. WSL limited to 2 GB RAM and 2 CPU cores."
 fi
 
+say "Self-check"
+if [ "${SKIP_SELFCHECK:-0}" != 1 ]; then "$BB/laptop/selfcheck.sh" || true; fi
+
 say "Done"
-echo "Next: in Windows PowerShell run   wsl --shutdown   (applies the 2 GB limit),"
-echo "then double-click BugBountyScanner.vbs in your Startup folder, or just restart Windows."
-echo "The icon by the clock: green = running, blue = frozen, grey = stopped."
+echo "Next: in Windows PowerShell run   wsl --shutdown   (applies the 2 GB limit), then restart Windows."
+echo "The icon by the clock: green = running, blue = frozen, grey = stopped, red = needs you."
+echo "Run the self-check again any time from the icon's menu."

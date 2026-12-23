@@ -13,7 +13,9 @@ keeps working as before.
   Each copy is deleted when its repo is done. Repos over 1 GB are skipped.
 - **Internet:** it downloads each repo it scans. Fine on Wi-Fi; heavy on a capped plan.
 
-CodeQL only runs on repos small enough for its 1.2 GB share. Everything else runs on every repo.
+It works in **20-minute batches**. The 20 minutes count only while it is running, so a freeze or a
+sleeping laptop doesn't use them up. CodeQL only runs on repos small enough for its 1.2 GB and
+7-minute share. Everything else runs on every repo.
 
 ## One-time setup (about 20 minutes)
 
@@ -33,22 +35,32 @@ CodeQL only runs on repos small enough for its 1.2 GB share. Everything else run
    ```
 
    Paste the GitHub token and Groq keys when asked (nothing shows while you type).
-   It asks for your Ubuntu password once, to install Python and git.
+   It asks for your Ubuntu password once, to install Python and git. At the end it runs a
+   **self-check**: a PASS / FAIL line for the token, each Groq key, every tool and a test push.
+   Fix any FAIL line it shows, then run the check again from the tray icon.
 5. **Apply the 2 GB limit:** in PowerShell run `wsl --shutdown`, then restart Windows.
 
 After the restart a small dot appears by the clock (click the `^` arrow if it is hidden).
 
 ## The tray icon
 
-- **Green:** running. **Blue:** frozen. **Grey:** stopped.
+- **Green:** running. **Blue:** frozen. **Grey:** stopped. **Red:** needs you. A Windows pop-up
+  says why, for example your GitHub token expired or Groq refused a key. It turns green again by
+  itself once the problem is fixed.
 - **Double-click:** freeze or resume.
 - **Freeze:** stops on the spot. No CPU, no internet. It keeps its RAM so it resumes instantly.
 - **Resume:** carries on from exactly where it froze.
 - **Stop:** ends it and frees the RAM. It stays stopped after a restart until you press Start.
 - **Freeze on battery** (on by default): freezes while unplugged, resumes when plugged in.
+- **Freeze on mobile data** (on by default): freezes on a phone hotspot or any network Windows marks
+  as metered, resumes when you're back on normal Wi-Fi. If a hotspot isn't caught, open Settings >
+  Network > that Wi-Fi > turn on **Metered connection**.
+- If you press **Resume** while on battery or mobile data, it stays running until that ends.
+- **Run self-check:** the same PASS / FAIL list as at setup.
 - **Show recent log:** the last 40 lines of what it did.
 
-Shutting the laptop down mid-scan is fine: it carries on from the last finished repo.
+Shutting the laptop down mid-scan is fine: it carries on from the last finished repo. Freezing
+or sleeping continues from the exact spot.
 
 ## Changing keys or updating tools
 

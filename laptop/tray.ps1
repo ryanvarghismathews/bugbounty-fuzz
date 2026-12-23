@@ -1,8 +1,9 @@
 # Bug bounty scanner: tray icon for Windows (Dec 23).
 # Starts the scanner inside WSL when you log in (unless you pressed Stop last time) and puts a
-# small icon by the clock. Green = running, blue = frozen, grey = stopped.
+# small icon by the clock. Green = running, blue = frozen, grey = stopped, red = needs you.
 # Click the icon for Freeze / Resume / Stop / Start. Double-click = freeze or resume.
-# "Freeze on battery" (on by default) freezes it while unplugged and resumes when plugged in.
+# "Freeze on battery" and "Freeze on mobile data" (both on by default) freeze it while unplugged or
+# on a metered connection (phone hotspot), and resume it when that ends.
 param([string]$Distro = "Ubuntu")
 $ErrorActionPreference = "SilentlyContinue"
 Add-Type -AssemblyName System.Windows.Forms
@@ -12,9 +13,11 @@ $Ctl = '~/.bugbounty/laptop/ctl.sh'
 $SettingsDir = Join-Path $env:APPDATA "BugBountyScanner"
 New-Item -ItemType Directory -Force -Path $SettingsDir | Out-Null
 $BatteryFlag = Join-Path $SettingsDir "freeze_on_battery"
+$MeteredFlag = Join-Path $SettingsDir "freeze_on_metered"
 if (-not (Test-Path (Join-Path $SettingsDir "configured"))) {
     Set-Content -Path $BatteryFlag -Value "1"; Set-Content -Path (Join-Path $SettingsDir "configured") -Value "1"
 }
+if (-not (Test-Path $MeteredFlag)) { Set-Content -Path $MeteredFlag -Value "1" }
 
 function Invoke-Ctl([string]$cmd) {
     $out = & wsl.exe -d $Distro -- bash -lc "$Ctl $cmd" 2>$null
@@ -29,11 +32,15 @@ function New-Dot([System.Drawing.Color]$c) {
     $g.Dispose()
     return [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
 }
-$Icons = @{ running = (New-Dot ([System.Drawing.Color]::SeaGreen)); frozen = (New-Dot ([System.Drawing.Color]::SteelBlue)); stopped = (New-Dot ([System.Drawing.Color]::Gray)) }
+$Icons = @{ running = (New-Dot ([System.Drawing.Color]::SeaGreen)); frozen = (New-Dot ([System.Drawing.Color]::SteelBlue));
+           stopped = (New-Dot ([System.Drawing.Color]::Gray)); alert = (New-Dot ([System.Drawing.Color]::Firebrick)) }
 
 $script:Runner = $null
 $script:AutoFrozen = $false
+$script:AutoReason = ""
+$script:UserOverride = $false   # you pressed Resume while on battery / mobile data: leave it running
 $script:State = "stopped"
+$script:LastAlert = ""
 
 function Start-Runner([string]$how = "run") {
     # a hidden wsl.exe keeps the Linux side alive for as long as the scanner runs
@@ -55,6 +62,11 @@ $ItemBattery = New-Object System.Windows.Forms.ToolStripMenuItem "Freeze on batt
 $ItemBattery.CheckOnClick = $true
 $ItemBattery.Checked = ((Get-Content $BatteryFlag) -eq "1")
 [void]$Menu.Items.Add($ItemBattery)
+$ItemMetered = New-Object System.Windows.Forms.ToolStripMenuItem "Freeze on mobile data"
+$ItemMetered.CheckOnClick = $true
+$ItemMetered.Checked = ((Get-Content $MeteredFlag) -eq "1")
+[void]$Menu.Items.Add($ItemMetered)
+$ItemCheck = $Menu.Items.Add("Run self-check")
 $ItemLog = $Menu.Items.Add("Show recent log")
 $ItemQuit = $Menu.Items.Add("Close this icon (scanner keeps its state)")
 $Tray.ContextMenuStrip = $Menu
@@ -64,14 +76,43 @@ function Update-View {
     if ($s -notin @("running", "frozen", "stopped")) { $s = "stopped" }
     $script:State = $s
     $label = @{ running = "Running"; frozen = "Frozen"; stopped = "Stopped" }[$s]
-    if ($s -eq "frozen" -and $script:AutoFrozen) { $label = "Frozen (on battery)" }
-    $Tray.Icon = $Icons[$s]
+    if ($s -eq "frozen" -and $script:AutoFrozen) { $label = "Frozen ($script:AutoReason)" }
+    $alert = Invoke-Ctl "alert"
+    if ($alert -and $s -ne "stopped") {
+        $Tray.Icon = $Icons["alert"]
+        $label = "$label, needs you"
+        if ($alert -ne $script:LastAlert) {
+            $Tray.ShowBalloonTip(15000, "Bug bounty scanner needs you", $alert, [System.Windows.Forms.ToolTipIcon]::Warning)
+        }
+    } else {
+        $Tray.Icon = $Icons[$s]
+    }
+    $script:LastAlert = $alert
     $Tray.Text = "Bug bounty scanner: $label"
     $ItemState.Text = "Scanner: $label"
     $ItemFreeze.Enabled = ($s -eq "running")
     $ItemResume.Enabled = ($s -eq "frozen")
     $ItemStop.Enabled = ($s -ne "stopped")
     $ItemStart.Enabled = ($s -eq "stopped")
+}
+
+# What the 30-second check does: "freeze", "resume" or "none". Kept apart from the UI so it can be tested.
+function Get-AutoAction([int]$reasons, [string]$state, [bool]$autoFrozen, [bool]$override) {
+    if ($reasons -gt 0 -and $state -eq "running" -and -not $override) { return "freeze" }
+    if ($reasons -eq 0 -and $autoFrozen -and $state -eq "frozen") { return "resume" }
+    return "none"
+}
+
+function On-Metered {
+    # Windows marks phone hotspots and data plans as metered (Settings > Network > the Wi-Fi >
+    # Metered connection lets you set it by hand)
+    try {
+        [void][Windows.Networking.Connectivity.NetworkInformation, Windows.Networking.Connectivity, ContentType = WindowsRuntime]
+        $p = [Windows.Networking.Connectivity.NetworkInformation]::GetInternetConnectionProfile()
+        if (-not $p) { return $false }
+        $c = $p.GetConnectionCost()
+        return ($c.NetworkCostType -ne "Unrestricted" -and $c.NetworkCostType -ne "Unknown") -or $c.Roaming -or $c.OverDataLimit
+    } catch { return $false }
 }
 
 function On-Battery {
@@ -81,28 +122,38 @@ function On-Battery {
 }
 
 $ItemFreeze.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "freeze"); Update-View })
-$ItemResume.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "resume"); Update-View })
+$ItemResume.Add_Click({ $script:AutoFrozen = $false; $script:UserOverride = $true; [void](Invoke-Ctl "resume"); Update-View })
 $ItemStop.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "stop"); Update-View })
 $ItemStart.Add_Click({ $script:AutoFrozen = $false; Start-Runner "run"; Start-Sleep -Seconds 3; Update-View })
 $ItemBattery.Add_Click({ Set-Content -Path $BatteryFlag -Value ($(if ($ItemBattery.Checked) { "1" } else { "0" })) })
+$ItemMetered.Add_Click({ Set-Content -Path $MeteredFlag -Value ($(if ($ItemMetered.Checked) { "1" } else { "0" })) })
+$ItemCheck.Add_Click({
+    $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl check" 2>$null) -join "`r`n"
+    [System.Windows.Forms.MessageBox]::Show($text, "Scanner self-check") | Out-Null
+})
 $ItemLog.Add_Click({
     $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl log 40" 2>$null) -join "`r`n"
     [System.Windows.Forms.MessageBox]::Show($text, "Scanner log (last 40 lines)") | Out-Null
 })
 $ItemQuit.Add_Click({ $Tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })
 $Tray.Add_MouseDoubleClick({
-    if ($script:State -eq "running") { [void](Invoke-Ctl "freeze") } elseif ($script:State -eq "frozen") { [void](Invoke-Ctl "resume") }
+    if ($script:State -eq "running") { [void](Invoke-Ctl "freeze") }
+    elseif ($script:State -eq "frozen") { $script:UserOverride = $true; [void](Invoke-Ctl "resume") }
     $script:AutoFrozen = $false; Update-View
 })
 
 $Timer = New-Object System.Windows.Forms.Timer
 $Timer.Interval = 30000
 $Timer.Add_Tick({
-    if ($ItemBattery.Checked) {
-        $onBat = On-Battery
-        if ($onBat -and $script:State -eq "running") { [void](Invoke-Ctl "freeze"); $script:AutoFrozen = $true }
-        elseif ((-not $onBat) -and $script:AutoFrozen -and $script:State -eq "frozen") { [void](Invoke-Ctl "resume"); $script:AutoFrozen = $false }
+    $why = @()
+    if ($ItemBattery.Checked -and (On-Battery)) { $why += "on battery" }
+    if ($ItemMetered.Checked -and (On-Metered)) { $why += "on mobile data" }
+    if ($why.Count -eq 0) { $script:UserOverride = $false }
+    switch (Get-AutoAction $why.Count $script:State $script:AutoFrozen $script:UserOverride) {
+        "freeze" { [void](Invoke-Ctl "freeze"); $script:AutoFrozen = $true }
+        "resume" { [void](Invoke-Ctl "resume"); $script:AutoFrozen = $false }
     }
+    $script:AutoReason = ($why -join ", ")
     Update-View
 })
 

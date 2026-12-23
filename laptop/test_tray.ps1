@@ -1,0 +1,26 @@
+# Tests for the tray's auto-freeze decision (run: pwsh -File laptop/test_tray.ps1). Exit 1 on failure.
+$src = Get-Content -Raw (Join-Path $PSScriptRoot "tray.ps1")
+$m = [regex]::Match($src, '(?s)function Get-AutoAction.*?\n}\n')
+if (-not $m.Success) { Write-Output "FAIL Get-AutoAction not found"; exit 1 }
+Invoke-Expression $m.Value
+$cases = @(
+    # reasons, state, autoFrozen, override, expected
+    @(1, "running", $false, $false, "freeze"),   # unplugged while running -> freeze
+    @(2, "running", $false, $false, "freeze"),   # battery and hotspot
+    @(1, "running", $false, $true,  "none"),     # you pressed Resume on battery -> leave it
+    @(1, "frozen",  $true,  $false, "none"),     # still on battery -> stay frozen
+    @(0, "frozen",  $true,  $false, "resume"),   # plugged back in -> resume
+    @(0, "frozen",  $false, $false, "none"),     # you froze it yourself -> never auto-resume
+    @(0, "running", $false, $false, "none"),
+    @(1, "stopped", $false, $false, "none"),     # stopped stays stopped
+    @(0, "stopped", $true,  $false, "none")
+)
+$bad = 0
+foreach ($c in $cases) {
+    $got = Get-AutoAction $c[0] $c[1] $c[2] $c[3]
+    if ($got -ne $c[4]) { Write-Output "FAIL $($c -join ',') -> $got"; $bad++ }
+}
+$t = $null; $e = $null
+[void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot "tray.ps1"), [ref]$t, [ref]$e)
+if ($e.Count) { $e | ForEach-Object { Write-Output "FAIL parse $($_.Extent.StartLineNumber): $($_.Message)" }; $bad++ }
+if ($bad) { exit 1 } else { Write-Output "tray tests: $($cases.Count) cases ok, script parses"; exit 0 }

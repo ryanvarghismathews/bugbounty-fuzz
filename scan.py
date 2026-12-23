@@ -1221,7 +1221,8 @@ def main() -> int:
 
         # full-git-history secret scan: heavy (full clone), so first batch of a job only, and only
         # with time left (a full clone + trufflehog can take 20 min; past the kill, nothing is saved)
-        hist_latest = int(gen.get("history_latest_start_s", 1000))   # batch is killed at 2400 s
+        # batch is killed at 2400 s on Actions; the laptop's 20-minute batches set HISTORY_LATEST_START_S
+        hist_latest = int(os.environ.get("HISTORY_LATEST_START_S") or gen.get("history_latest_start_s", 1000))
         if args.backlog and not args.offline and not args.skip_orgs \
                 and time.time() - RUN_START > hist_latest:
             log("history secret scan skipped this batch: not enough time left")

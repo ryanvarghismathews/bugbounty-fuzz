@@ -14,7 +14,12 @@ PRIV="$BB/priv"
 LOG="$BB/runner.log"
 PASS_SLEEP="${PASS_SLEEP:-120}"       # pause between passes
 IDLE_SLEEP="${IDLE_SLEEP:-1800}"      # pause when a pass found nothing new to scan
-BATCH_SECONDS="${BATCH_SECONDS:-2400}"
+# 20-minute batches (owner's choice, Dec 23). The limit counts only time spent running: a freeze
+# or a sleeping laptop doesn't use it up (see run_limited).
+BATCH_LIMIT="${BATCH_LIMIT:-1200}"
+# scan.py stops STARTING new repos after this, so a batch usually ends on its own before the limit
+SCAN_BUDGET="${SCAN_BUDGET:-900}"
+ALERT_AFTER="${ALERT_AFTER:-3}"       # same failure this many passes in a row -> tray turns red
 PY="${PY:-$BB/venv/bin/python3}"
 [ -x "$PY" ] || PY=python3
 
@@ -24,7 +29,8 @@ export PATH="$BB/bin:$BB/codeql:$PATH"
 # laptop limits (see the owner's guide): one repo on disk at a time, small CodeQL budget
 export MAX_REPO_MB="${MAX_REPO_MB:-1000}" MIN_FREE_GB_CLONE="${MIN_FREE_GB_CLONE:-3}"
 export MIN_FREE_GB_FULLCLONE="${MIN_FREE_GB_FULLCLONE:-5}" CODEQL_ENABLED="${CODEQL_ENABLED:-1}"
-export CODEQL_RAM_MB="${CODEQL_RAM_MB:-1200}" CODEQL_MAX_SOURCE_MB="${CODEQL_MAX_SOURCE_MB:-40}"
+export CODEQL_RAM_MB="${CODEQL_RAM_MB:-1200}" CODEQL_MAX_SOURCE_MB="${CODEQL_MAX_SOURCE_MB:-15}"
+export CODEQL_TIMEOUT_S="${CODEQL_TIMEOUT_S:-420}" HISTORY_LATEST_START_S="${HISTORY_LATEST_START_S:-120}"
 
 echo $$ > "$BB/runner.pid"
 trap 'echo "[runner] $(date -u +%FT%TZ) stopping" >> "$LOG"; rm -f "$BB/runner.pid"; exit 0' TERM INT
@@ -35,6 +41,55 @@ rotate_log() {
     if [ -f "$LOG" ] && [ "$(stat -c %s "$LOG" 2>/dev/null || echo 0)" -gt 20000000 ]; then
         mv -f "$LOG" "$LOG.1"
     fi
+}
+
+# ---- alerts: a problem that repeats ALERT_AFTER passes in a row is written to $BB/ALERT, which the
+# tray shows as a red icon and a Windows pop-up. It clears by itself once that step works again.
+note_fail() {   # $1 = key, $2 = message for the owner
+    local n
+    n=$(( $(cat "$BB/.fail-$1" 2>/dev/null || echo 0) + 1 ))
+    echo "$n" > "$BB/.fail-$1"
+    if [ "$n" -ge "$ALERT_AFTER" ]; then
+        grep -qxF "$2" "$BB/ALERT" 2>/dev/null || echo "$2" >> "$BB/ALERT"
+        say "ALERT: $2"
+    fi
+}
+note_ok() {     # $1 = key, $2 = the message it raised
+    rm -f "$BB/.fail-$1"
+    if [ -f "$BB/ALERT" ]; then
+        grep -vxF "$2" "$BB/ALERT" > "$BB/ALERT.tmp" || true
+        if [ -s "$BB/ALERT.tmp" ]; then mv -f "$BB/ALERT.tmp" "$BB/ALERT"; else rm -f "$BB/ALERT" "$BB/ALERT.tmp"; fi
+    fi
+}
+MSG_PUSH="Can't save results to GitHub. Your GitHub token may have expired: make a new one and run the setup again."
+MSG_IMPORT="Can't open lead Issues on GitHub. Your GitHub token may have expired or lost the Issues permission."
+MSG_GROQ="Groq keeps refusing your keys. Check them at console.groq.com and run the setup again with ASK_KEYS=1."
+
+# ---- run a command with a limit that counts only running time. This watchdog is in the same
+# process group, so a freeze or a sleeping laptop stops its clock too.
+kill_tree() {
+    local c
+    for c in $(pgrep -P "$1" 2>/dev/null); do kill_tree "$c" "$2"; done
+    kill "-$2" "$1" 2>/dev/null
+}
+run_limited() {   # $1 = seconds of running time; the rest = command. Returns its exit code (124 = limit hit)
+    local limit="$1" pid used=0 step=5
+    shift
+    "$@" &
+    pid=$!
+    while kill -0 "$pid" 2>/dev/null; do
+        sleep "$step"
+        used=$((used + step))
+        if [ "$used" -ge "$limit" ]; then
+            say "batch limit reached after ${used}s of running time; ending it"
+            kill_tree "$pid" TERM
+            for _ in $(seq 1 30); do kill -0 "$pid" 2>/dev/null || break; sleep 2; done
+            kill_tree "$pid" KILL
+            wait "$pid" 2>/dev/null
+            return 124
+        fi
+    done
+    wait "$pid"
 }
 
 wait_if_frozen() {
@@ -68,15 +123,24 @@ scan_batch() {   # $1 = pipeline name: main | fb
     rm -rf "${BB:?}/tmp/scanbatch" "${SCAN:?}/.work" "${SCAN:?}/reports"
     mkdir -p "$bt"
     state_before=$(md5sum "$SCAN/state/$STATE_FILE" 2>/dev/null | cut -c1-32)
+    # snapshot, so a failed encrypt can undo just this batch (the laptop never commits scan state)
+    cp -f "$SCAN/state/$STATE_FILE" "$BB/tmp/$STATE_FILE.before" 2>/dev/null || rm -f "$BB/tmp/$STATE_FILE.before"
     say "scan $p start${extra:+ (backlog only)}"
-    ( cd "$SCAN" && env -u GITHUB_TOKEN GITHUB_STEP_SUMMARY=/dev/null TMPDIR="$bt" \
-        nice -n 19 ionice -c3 timeout --kill-after=60 "$BATCH_SECONDS" \
-        "$PY" scan.py --backlog --no-issues --skip-variants $extra --date "$d" > "$blog" 2>&1 )
+    run_limited "$BATCH_LIMIT" bash -c 'cd "$1" && shift && exec "$@"' _ "$SCAN" \
+        env -u GITHUB_TOKEN GITHUB_STEP_SUMMARY=/dev/null TMPDIR="$bt" BATCH_SECONDS="$SCAN_BUDGET" \
+        nice -n 19 ionice -c3 "$PY" scan.py --backlog --no-issues --skip-variants $extra --date "$d" > "$blog" 2>&1
+    # Groq refusing a key (401 = bad or revoked key; a 429 rate limit is normal and not an alert)
+    if grep -qE "AI HTTP 401|exhausted \(401\)|unusable \(HTTP 401\)|invalid_api_key" "$blog"; then
+        note_fail groq "$MSG_GROQ"
+    elif grep -qE "deep-read|AI " "$blog"; then
+        note_ok groq "$MSG_GROQ"
+    fi
     [ -z "$extra" ] && echo "$d" > "$BB/.orgs-$p"
     if ls "$SCAN/reports/$d"/F*/ >/dev/null 2>&1; then
         if ! ( cd "$SCAN" && "$PY" scanner/encrypt_out.py "reports/$d" "$BB/age.pub" "$BB/drops" "$blog" >> "$LOG" 2>&1 ); then
             say "encrypt failed; putting $p progress back so these findings are found again"
-            git -C "$SCAN" checkout -- "state/$STATE_FILE" 2>/dev/null || true
+            if [ -f "$BB/tmp/$STATE_FILE.before" ]; then cp -f "$BB/tmp/$STATE_FILE.before" "$SCAN/state/$STATE_FILE"
+            else rm -f "$SCAN/state/$STATE_FILE"; fi
         fi
     fi
     rm -rf "${SCAN:?}/reports" "${SCAN:?}/.work" "${BB:?}/tmp/scanbatch"
@@ -90,18 +154,31 @@ import_and_push() {
     local repo
     repo=$(git -C "$PRIV" remote get-url origin | sed -E 's#^https://([^@]*@)?github.com/##; s#\.git$##')
     say "import start"
-    ( cd "$PRIV" && GITHUB_TOKEN="${GH_TOKEN:-}" GITHUB_REPOSITORY="$repo" TOKEN_POOL="private" \
-        AGE_PRIVATE_KEY="$(cat "$BB/age.key")" nice -n 19 "$PY" scanner/import_drops.py "$BB" >> "$LOG" 2>&1 ) || say "import step failed (it tries again next pass)"
+    local ilog="$BB/tmp/import.log"
+    if ( cd "$PRIV" && GITHUB_TOKEN="${GH_TOKEN:-}" GITHUB_REPOSITORY="$repo" TOKEN_POOL="private" \
+        AGE_PRIVATE_KEY="$(cat "$BB/age.key")" nice -n 19 "$PY" scanner/import_drops.py "$BB" > "$ilog" 2>&1 ) \
+        && ! grep -qE "HTTP (401|403)" "$ilog"; then
+        note_ok import "$MSG_IMPORT"
+    else
+        say "import step failed or GitHub refused it (it tries again next pass)"
+        note_fail import "$MSG_IMPORT"
+    fi
+    cat "$ilog" >> "$LOG"
     ( cd "$PRIV" && GITHUB_TOKEN="${GH_TOKEN:-}" GITHUB_REPOSITORY="$repo" "$PY" scanner/progress_note.py "$SCAN" >> "$LOG" 2>&1 ) || true
     ( cd "$PRIV" && GITHUB_TOKEN="${GH_TOKEN:-}" GITHUB_REPOSITORY="$repo" "$PY" scanner/review_pack.py >> "$LOG" 2>&1 ) || true
     # back up scan progress into the private repo, so a laptop wipe loses nothing
     mkdir -p "$PRIV/state/laptop"
     cp -f "$SCAN"/state/state*.json "$PRIV/state/laptop/" 2>/dev/null || true
-    (
+    if (
         cd "$PRIV" || exit 0
         git add reports state review 2>/dev/null
         git add learned_rules.toml 2>/dev/null
-        git diff --cached --quiet && exit 0
+        if git diff --cached --quiet; then
+            # nothing new to save: still check that GitHub accepts the token, or a dead token
+            # would only show up on the next lead
+            git ls-remote -q origin HEAD >/dev/null 2>&1 && exit 0
+            exit 1
+        fi
         git -c user.name="laptop-runner" -c user.email="laptop-runner@users.noreply.github.com" \
             commit -q -m "laptop import $(TZ=Asia/Kolkata date +%F)"
         for _ in 1 2 3; do
@@ -110,7 +187,12 @@ import_and_push() {
             sleep 5
         done
         echo "[runner] push failed 3 times; it goes with the next pass"
-    ) >> "$LOG" 2>&1
+        exit 1
+    ) >> "$LOG" 2>&1; then
+        note_ok push "$MSG_PUSH"
+    else
+        note_fail push "$MSG_PUSH"
+    fi
 }
 
 say "runner started (pid $$)"

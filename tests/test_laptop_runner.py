@@ -44,18 +44,23 @@ class Runner(unittest.TestCase):
                     time.sleep(float(os.environ.get("STUB_SLEEP", "0.2")))
                     if os.environ.get("STUB_FAIL"):
                         sys.exit(3)
+                    if os.environ.get("STUB_401"):
+                        print("[scan] AI HTTP 401: invalid_api_key", file=sys.stderr)
                     sf = pathlib.Path("state") / os.environ["STATE_FILE"]
                     n = json.loads(sf.read_text())["n"] + 1 if sf.exists() else 1
                     sf.write_text(json.dumps({"n": n, "orgs": os.environ["ORGS"],
                                               "skip_orgs": "--skip-orgs" in sys.argv,
-                                              "token": os.environ.get("GITHUB_TOKEN", "")}))
+                                              "token": os.environ.get("GITHUB_TOKEN", ""),
+                                              "budget": os.environ.get("BATCH_SECONDS", "")}))
                     f = pathlib.Path("reports") / d / "F1"
                     f.mkdir(parents=True)
                     (f / "x.md").write_text("lead")
                     print("stub scan done")
                     """)
                 stub(work / "scanner/encrypt_out.py", """
-                    import sys, pathlib, time
+                    import os, sys, pathlib, time
+                    if os.environ.get("STUB_ENC_FAIL"):
+                        sys.exit(1)
                     out = pathlib.Path(sys.argv[3]); out.mkdir(parents=True, exist_ok=True)
                     (out / f"drop-{time.time_ns()}.age").write_text(pathlib.Path(sys.argv[2]).read_text())
                     """)
@@ -67,6 +72,8 @@ class Runner(unittest.TestCase):
                     import os, sys, pathlib
                     assert os.environ["AGE_PRIVATE_KEY"].startswith("AGE-SECRET-KEY"), "key not passed"
                     assert os.environ["GITHUB_TOKEN"] == "tok", "token not passed"
+                    if os.environ.get("STUB_IMPORT_401"):
+                        print("[scan] GitHub API POST /issues -> HTTP 401")
                     drops = sorted(p.name for p in (pathlib.Path(sys.argv[1]) / "drops").glob("*.age"))
                     out = pathlib.Path("reports/imported"); out.mkdir(parents=True, exist_ok=True)
                     (out / "seen.txt").write_text("\\n".join(drops))
@@ -85,7 +92,7 @@ class Runner(unittest.TestCase):
         (self.bb / "age.key").write_text("AGE-SECRET-KEY-1TEST\n")
         (self.bb / "age.pub").write_text("age1test\n")
         self.env = {**os.environ, "BB": str(self.bb), "PY": shutil.which("python3"), "PASS_SLEEP": "1",
-                    "IDLE_SLEEP": "1", "BATCH_SECONDS": "30", "STUB_SLEEP": "0.2"}
+                    "IDLE_SLEEP": "1", "BATCH_LIMIT": "30", "STUB_SLEEP": "0.2"}
 
     def tearDown(self):
         self.ctl("stop")
@@ -186,6 +193,92 @@ class Runner(unittest.TestCase):
         self.assertIn('"skip_orgs": true', (self.bb / "scan/state/state.json").read_text())
         self.assertEqual(self.log().count("scan main start\n"), 1)
 
+    def test_scan_gets_20_minute_budget(self):
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "import start" in self.log()), self.log())
+        self.ctl("stop")
+        self.assertIn('"budget": "900"', (self.bb / "scan/state/state.json").read_text())
+        self.assertIn('BATCH_LIMIT="${BATCH_LIMIT:-1200}"', (HERE / "runner.sh").read_text())
+
+    def test_limit_ends_a_batch_that_runs_too_long(self):
+        self.env.update(BATCH_LIMIT="5", STUB_SLEEP="60")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "batch limit reached" in self.log(), 40), self.log())
+        self.assertTrue(self.wait_for(lambda: "scan fb start" in self.log(), 40), self.log())  # carries on
+        self.assertEqual(self.ctl("status"), "running")
+        # the ended batch left nothing behind: only the current (fb) scan runs in the group
+        pid = int((self.bb / "runner.pid").read_text())
+        scans = []
+        for d in Path("/proc").iterdir():
+            if d.name.isdigit():
+                try:
+                    pgrp = int((d / "stat").read_text().rsplit(")", 1)[1].split()[2])
+                    cmd = (d / "cmdline").read_bytes().replace(b"\0", b" ").decode()
+                except (OSError, IndexError, ValueError):
+                    continue
+                if pgrp == pid and " scan.py " in cmd and "bash -c" not in cmd:
+                    scans.append(cmd)
+        self.assertEqual(len(scans), 1, scans)
+
+    def test_frozen_time_does_not_count(self):
+        # a batch needs ~6 s of running time and has a 15 s limit; a 25 s freeze in the middle
+        # must not end it (it would have with a wall-clock limit)
+        self.env.update(BATCH_LIMIT="15", STUB_SLEEP="6")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "scan main start" in self.log()))
+        time.sleep(2)
+        self.ctl("freeze")
+        time.sleep(25)
+        self.ctl("resume")
+        self.assertTrue(self.wait_for(lambda: "scan fb start" in self.log(), 40), self.log())
+        self.assertNotIn("batch limit reached", self.log())
+        self.assertIn('"n": 1', (self.bb / "scan/state/state.json").read_text())
+
+    def alert(self) -> str:
+        return self.ctl("alert")
+
+    def test_push_failure_raises_and_clears_alert(self):
+        good = sh("git", "remote", "get-url", "origin", cwd=self.bb / "priv").stdout.strip()
+        sh("git", "remote", "set-url", "origin", str(self.root / "missing.git"), cwd=self.bb / "priv")
+        self.env.update(ALERT_AFTER="2")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "save results to GitHub" in self.alert(), 120), self.log())
+        self.assertTrue(self.wait_for(lambda: self.log().count("ALERT: Can't save") >= 2, 120))
+        self.assertEqual(len(self.alert().splitlines()), 1)      # repeated, but listed once
+        sh("git", "remote", "set-url", "origin", good, cwd=self.bb / "priv")
+        self.assertTrue(self.wait_for(lambda: self.alert() == "", 120), self.log())
+        self.assertFalse((self.bb / "ALERT").exists())
+
+    def test_one_failure_is_not_an_alert(self):
+        self.env.update(ALERT_AFTER="3")
+        (self.bb / ".fail-push").write_text("1")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "import start" in self.log()))
+        self.assertTrue(self.wait_for(lambda: not (self.bb / ".fail-push").exists(), 30))
+        self.assertEqual(self.alert(), "")
+
+    def test_import_refused_alert(self):
+        self.env.update(STUB_IMPORT_401="1")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "open lead Issues" in self.alert(), 120), self.log())
+
+    def test_groq_refused_alert(self):
+        self.env.update(STUB_401="1")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "Groq keeps refusing" in self.alert(), 120), self.log())
+        self.assertNotIn("save results", self.alert())     # one alert per problem
+
+    def test_encrypt_failure_undoes_only_this_batch(self):
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "import start" in self.log()))
+        self.ctl("stop")
+        before = (self.bb / "scan/state/state.json").read_text()
+        self.env.update(STUB_ENC_FAIL="1")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "encrypt failed" in self.log()), self.log())
+        self.ctl("stop")
+        self.assertEqual((self.bb / "scan/state/state.json").read_text(), before)
+
     def test_double_start_and_unknown_command(self):
         self.ctl("start")
         self.assertEqual(self.ctl("start"), "already running")
@@ -231,3 +324,133 @@ class WslConfigMerge(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class _FakeAPI:
+    """Local stand-in for Groq's /models and GitHub's /issues: 'good' tokens pass."""
+
+    def __init__(self):
+        import http.server
+        import threading
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def do_GET(self):
+                auth = self.headers.get("Authorization", "")
+                if self.path.startswith("/groq"):
+                    code = 200 if auth == "Bearer gk-good" else 429 if auth == "Bearer gk-busy" else 401
+                elif self.path.endswith("/issues?per_page=1"):
+                    code = 200 if auth == "Bearer tok-good" else 403
+                else:
+                    code = 404
+                self.send_response(code)
+                self.end_headers()
+                self.wfile.write(b"[]")
+
+            def log_message(self, *a):
+                pass
+
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.port = self.srv.server_address[1]
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.srv.shutdown()
+
+
+@unittest.skipUnless(HERE.is_dir() and shutil.which("git") and shutil.which("curl"), "needs laptop/, git, curl")
+class SelfCheck(unittest.TestCase):
+    def setUp(self):
+        self.api = _FakeAPI()
+        self.root = Path(tempfile.mkdtemp())
+        self.bb = self.root / "bb"
+        (self.bb / "bin").mkdir(parents=True)
+        bare = self.root / "priv.git"
+        sh("git", "init", "-q", "--bare", "-b", "main", str(bare))
+        seed = self.root / "seed"
+        sh("git", "clone", "-q", str(bare), str(seed))
+        (seed / "a").write_text("x")
+        env = {**os.environ, "GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t",
+               "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
+        sh("git", "add", "a", cwd=seed)
+        sh("git", "commit", "-qm", "seed", cwd=seed, env=env)
+        sh("git", "push", "-q", "origin", "HEAD:main", cwd=seed)
+        sh("git", "clone", "-q", str(bare), str(self.bb / "priv"))
+        self.bare = bare
+        for t in ("age", "gitleaks", "osv-scanner"):
+            p = self.bb / "bin" / t
+            p.write_text("#!/bin/sh\nexit 0\n")
+            p.chmod(0o755)
+        (self.bb / "age.key").write_text("AGE-SECRET-KEY-1X\n")
+        (self.bb / "age.pub").write_text("age1x\n")
+        self.write_env(gh="tok-good", keys=["gk-good", "", "gk-busy", ""])
+
+    def tearDown(self):
+        self.api.close()
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def write_env(self, gh="tok-good", keys=("gk-good", "", "", ""), mode=0o600):
+        lines = [f"export GH_TOKEN={gh}"] + [f"export GROQ_API_KEY{'' if i == 0 else i + 1}={k}"
+                                              for i, k in enumerate(keys)]
+        p = self.bb / "env"
+        p.write_text("\n".join(lines) + "\n")
+        p.chmod(mode)
+
+    def run_check(self):
+        env = {**os.environ, "BB": str(self.bb), "GROQ_URL": f"http://127.0.0.1:{self.api.port}/groq",
+               "GH_API": f"http://127.0.0.1:{self.api.port}", "PATH": f"{self.bb / 'bin'}:/usr/bin:/bin",
+               "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
+        r = sh("bash", str(HERE / "selfcheck.sh"), env=env, check=False)
+        return r.returncode, r.stdout
+
+    def test_all_good(self):
+        code, out = self.run_check()
+        self.assertEqual(code, 0, out)
+        for want in ("PASS  keys file is private", "PASS  GitHub token can read your private repo",
+                     "PASS  test push worked", "PASS  GitHub token can read Issues", "PASS  Groq key 1 works",
+                     "PASS  Groq key 3 works (busy right now)", "PASS  age installed", "All needed checks passed."):
+            self.assertIn(want, out)
+        self.assertNotIn("laptop-selfcheck", sh("git", "branch", "-a", cwd=self.bare).stdout)
+
+    def test_bad_groq_key(self):
+        self.write_env(keys=["gk-good", "gk-revoked", "", ""])
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  Groq key 2 is refused", out)
+
+    def test_no_groq_keys(self):
+        self.write_env(keys=["", "", "", ""])
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  no Groq keys saved", out)
+
+    def test_keys_file_readable_by_others(self):
+        self.write_env(mode=0o644)
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  keys file can be read by others", out)
+
+    def test_issues_refused(self):
+        self.write_env(gh="tok-no-issues")
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  GitHub token can't use Issues (HTTP 403)", out)
+
+    def test_repo_unreachable(self):
+        sh("git", "remote", "set-url", "origin", str(self.root / "gone.git"), cwd=self.bb / "priv")
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  GitHub token can't read your private repo", out)
+
+    def test_missing_required_tool_fails_optional_warns(self):
+        (self.bb / "bin" / "gitleaks").unlink()
+        code, out = self.run_check()
+        self.assertEqual(code, 1)
+        self.assertIn("FAIL  gitleaks missing", out)
+        if not shutil.which("codeql"):
+            self.assertIn("WARN  codeql missing", out)
+
+    def test_ctl_check_runs_it(self):
+        env = {**os.environ, "BB": str(self.bb), "GROQ_URL": f"http://127.0.0.1:{self.api.port}/groq",
+               "GH_API": f"http://127.0.0.1:{self.api.port}", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
+        r = sh("bash", str(HERE / "ctl.sh"), "check", env=env, check=False)
+        self.assertIn("PASS  keys file is private", r.stdout)

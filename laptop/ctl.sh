@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Control the laptop runner: run | start | freeze | resume | stop | status | log
+# Control the laptop runner: run | start | freeze | resume | stop | status | log | alert | check
 #  freeze  = pause everything on the spot (no CPU, no network); RAM stays held for an instant resume
 #  resume  = carry on from exactly where it froze
 #  stop    = end it and free its RAM; the next start picks up from the last finished repo
@@ -64,5 +64,7 @@ case "${1:-status}" in
         exec "$0" run
         ;;
     log) tail -n "${2:-40}" "$BB/runner.log" 2>/dev/null ;;
-    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log"; exit 2 ;;
+    alert) cat "$BB/ALERT" 2>/dev/null ;;          # empty = nothing needs you
+    check) exec "$HERE/selfcheck.sh" ;;
+    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check"; exit 2 ;;
 esac
