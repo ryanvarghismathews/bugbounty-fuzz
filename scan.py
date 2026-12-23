@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scanner import ai as ai_mod  # noqa: E402
 from scanner import checklist  # noqa: E402
-from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_mod, budget as budget_mod, dupcheck, health as health_mod, judgeflow, feedback, fixdiff, ledger, patternsweep, report, scoring, tools, variants  # noqa: E402
+from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_mod, budget as budget_mod, dupcheck, health as health_mod, judgeflow, feedback, fixdiff, ledger, patternsweep, report, scoring, supplyext, tools, variants  # noqa: E402
 from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
@@ -212,9 +212,41 @@ def _disk_ok(dest: Path, need_gb: float, full: str) -> bool:
     return True
 
 
+def _repo_size_mb(full: str) -> float | None:
+    """GitHub's size for the repo (whole history, so an upper bound for a --depth 1 copy)."""
+    import urllib.request
+    tok = os.environ.get("SCAN_PAT") or os.environ.get("GITHUB_TOKEN") or ""
+    req = urllib.request.Request(f"https://api.github.com/repos/{full}",
+                                 headers={"Accept": "application/vnd.github+json", "User-Agent": "bugbounty-scan",
+                                          **({"Authorization": f"Bearer {tok}"} if tok else {})})
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            return float(json.loads(r.read()).get("size") or 0) / 1024
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def _dir_mb(p: Path) -> float:
+    total = 0
+    for f in p.rglob("*"):
+        try:
+            if f.is_file() and not f.is_symlink():
+                total += f.stat().st_size
+        except OSError:
+            pass
+    return total / 2**20
+
+
 def clone_repo(full: str, dest: Path) -> bool:
     if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_CLONE") or 3), full):
         return False
+    # laptop runs (Dec 23): MAX_REPO_MB skips huge repos so one can't fill the disk
+    max_mb = float(os.environ.get("MAX_REPO_MB") or 0)
+    if max_mb:
+        size = _repo_size_mb(full)
+        if size is not None and size > max_mb * 3:   # history inflates it; the checkout is much smaller
+            log(f"skipped clone of {full}: {size:.0f} MB on GitHub, over the {max_mb:g} MB limit")
+            return False
     # --depth 1: download the tree+blobs at HEAD once, so file reads (semgrep + deep-read) are
     # local. blob:none made every file read a separate network fetch -> very slow for this workload.
     p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
@@ -223,13 +255,24 @@ def clone_repo(full: str, dest: Path) -> bool:
              f"https://github.com/{full}.git", str(dest)], timeout=400)
     if p.returncode != 0:
         log(f"clone failed {full}: {p.stderr.strip()[-200:]}")
-    return p.returncode == 0
+        return False
+    if max_mb and dest.exists() and _dir_mb(dest) > max_mb:
+        log(f"skipped {full}: checkout over the {max_mb:g} MB limit; copy deleted")
+        shutil.rmtree(dest, ignore_errors=True)
+        return False
+    return True
 
 
 def clone_repo_full(full: str, dest: Path, timeout: int = 600) -> bool:
     """Full-history clone of the default branch (no --depth), for git-history secret scanning."""
     if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_FULLCLONE") or 8), full):
         return False
+    max_mb = float(os.environ.get("MAX_REPO_MB") or 0)
+    if max_mb:
+        size = _repo_size_mb(full)
+        if size is not None and size > max_mb:
+            log(f"skipped history scan of {full}: {size:.0f} MB with history, over the {max_mb:g} MB limit")
+            return False
     p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
              "-c", "core.symlinks=false",
              "clone", "--no-tags", "--single-branch", "--quiet",
@@ -349,6 +392,9 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
         all_files = [f for f in run(["git", "ls-files"], cwd=path).stdout.splitlines() if (path / f).is_file()]
         res += depconf.check(full, path, all_files, all_files, head, state.setdefault("pkg_exists", {}),
                              meta.setdefault("_dep_budget", [400]))
+        if not meta.get("_offline"):     # every check here is a network lookup
+            res += supplyext.check(full, path, all_files, all_files, head, state.setdefault("pkg_exists", {}),
+                                   meta["_dep_budget"])
         if meta["_dep_budget"][0] > 0:
             dep_done.append(full)
         for f in res:
@@ -379,6 +425,9 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
     all_files = files if baseline else run(["git", "ls-files"], cwd=path).stdout.splitlines()
     out += depconf.check(full, path, all_files, files, head, state.setdefault("pkg_exists", {}),
                          meta.setdefault("_dep_budget", [400]))
+    if not meta.get("_offline"):         # every check here is a network lookup
+        out += supplyext.check(full, path, all_files, files, head, state.setdefault("pkg_exists", {}),
+                               meta["_dep_budget"])
     out += tools.run_semgrep(full, path, head, None if baseline else files)
     out += tools.run_codeql(full, path, head)      # gated on CODEQL_ENABLED=1 (weekly only)
     out += tools.run_gitleaks(full, path, head, old)

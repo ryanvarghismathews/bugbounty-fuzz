@@ -258,7 +258,12 @@ def _registry(f: Finding) -> str:
     ev = f.evidence or {}
     r = str(ev.get("registry") or "")
     if r:
-        return "npm" if r.lower().startswith("npm") else "pypi"
+        rl = r.lower()
+        if rl.startswith("npm"):
+            return "npm"
+        if rl in ("crates.io", "crates", "rubygems", "gem", "go", "domain", "s3", "gcs"):
+            return rl
+        return "pypi"
     if "npm" in f.rule or f.path.endswith("package.json"):
         return "npm"
     return "pypi"
@@ -307,7 +312,12 @@ def dep_reject(f: Finding, c: dict) -> str:
 def registry_lookup(reg: str, name: str):
     """Real read-only registry check (GET). True=exists, False=404, None=unknown."""
     from . import depconf
-    return depconf.npm_exists(name) if reg == "npm" else depconf.pypi_exists(name)
+    if reg == "npm":
+        return depconf.npm_exists(name)
+    if reg == "pypi":
+        return depconf.pypi_exists(name)
+    from . import supplyext   # crates.io, RubyGems, Go owners, domains, buckets (Dec 23)
+    return supplyext.lookup(reg, name)
 
 
 # ---------------------------------------------------------------- secrets

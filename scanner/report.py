@@ -151,6 +151,17 @@ IMPACT_T = {
         "A dependency name used by {repo} is not registered on the public package registry. An attacker can "
         "register it with malicious code; any install that resolves against the public registry (developer "
         "machines, CI, or users following the install instructions) would execute it."),
+    "dep.confusion-go": (
+        "A Go module that {repo} requires lives under a GitHub account that no longer exists. An attacker can "
+        "register that account name and publish a repository at the same path; any build that fetches the "
+        "module without a cached copy would compile and run the attacker's code."),
+    "dep.confusion-domain": (
+        "{repo} downloads code or packages from a domain that is no longer registered. An attacker can buy the "
+        "domain and serve their own files; everyone who runs the install step (developers, CI, users following "
+        "the instructions) would download and run them."),
+    "dep.confusion-bucket": (
+        "{repo} points at a cloud storage bucket that does not exist. An attacker can create a bucket with that "
+        "name and serve files (models, data, installers) in its place, or collect data written to it."),
     "ci.token-in-git-url": (
         "The workflow writes a credential into .git/config. Any code that later runs in the same job, "
         "including code from the checked-out repository, can read it and act as the token's owner "
@@ -214,6 +225,21 @@ REPRO_T = {
         "Open {permalink} and note the dependency `{package}`.",
         "Look it up on the public registry ({registry}): it returns 404 / not found.",
         "Do NOT publish a package under that name. Explain that anyone could, and that installs using the public registry would fetch it.",
+    ],
+    "dep-go": [
+        "Open {permalink} and note the required module ({package}).",
+        "Open https://{package}: GitHub shows 404, the account does not exist.",
+        "Do NOT register the account. Explain that anyone could claim it and publish a repository at that module path.",
+    ],
+    "dep-domain": [
+        "Open {permalink} and note the download from `{package}`.",
+        "Look the domain up with any WHOIS / RDAP service (e.g. https://rdap.org/domain/{package}): it is not registered.",
+        "Do NOT buy the domain. Explain that anyone could, and serve their own files to everyone who runs this step.",
+    ],
+    "dep-bucket": [
+        "Open {permalink} and note the bucket `{package}`.",
+        "Request the bucket ({registry}): the cloud provider answers NoSuchBucket, so the name is free.",
+        "Do NOT create the bucket. Explain that anyone could, and serve or collect data in its place.",
     ],
     "variant": [
         "Review Meta's security fix {fix}.",
@@ -327,7 +353,8 @@ def write_folder(day_dir: Path, idx: int, f: Finding, file_text: str | None) -> 
     steps = ai.get("repro_steps") if isinstance(ai.get("repro_steps"), list) and ai.get("repro_steps") else None
     if not steps:
         key = ("repojacking" if f.rule == "ci.repojacking" else "ci" if f.rule.startswith("ci.")
-               else "dep" if f.rule.startswith("dep.") else "py" if f.rule.startswith("py.")
+               else {"dep.confusion-go": "dep-go", "dep.confusion-domain": "dep-domain",
+                     "dep.confusion-bucket": "dep-bucket"}.get(f.rule, "dep") if f.rule.startswith("dep.") else "py" if f.rule.startswith("py.")
                else fam if fam in REPRO_T else "default")
         steps = [s.format(**ctx) for s in REPRO_T[key]]
     (folder / "repro_steps.md").write_text(_numbered("\n".join(str(s) for s in steps)) + "\n",
@@ -590,6 +617,12 @@ def _fix_hint(f: Finding) -> str:
         return "Check the commenter's permission (e.g. getCollaboratorPermissionLevel or author_association) before checking out PR code, or require a maintainer-applied label."
     if r == "ci.repojacking":
         return "Replace the action with a maintained one (or vendor it), and pin every third-party action to a full commit SHA."
+    if r == "dep.confusion-go":
+        return "Replace the module with its maintained fork or vendor it, and keep go.sum checked in so a changed module fails verification."
+    if r == "dep.confusion-domain":
+        return "Re-register the domain, or switch the download to a host Meta controls and verify a checksum of what is downloaded."
+    if r == "dep.confusion-bucket":
+        return "Create the bucket under Meta's account to reserve the name, or remove the reference and use a bucket Meta owns."
     if r == "dep.confusion":
         return "Register/reserve the name on the public registry, or use a scoped/namespaced name and configure the installer to use only the private index for it."
     if r == "ci.pwn-request":

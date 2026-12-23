@@ -46,8 +46,12 @@ def check(gh: GitHub, f: Finding, advisory_cache: dict) -> dict:
     time.sleep(2.2)
     # 3) published repo advisories: match on the file name OR the bug class
     if f.repo not in advisory_cache:
-        advisory_cache[f.repo] = gh.repo_advisories(f.repo)
-    for adv in advisory_cache[f.repo]:
+        advs = gh.repo_advisories(f.repo)
+        if advs is not None:        # None = the API refused (403 / rate limit): not cached, retried later
+            advisory_cache[f.repo] = advs
+    else:
+        advs = advisory_cache[f.repo]
+    for adv in advs or []:          # (a refused lookup used to crash the whole run here)
         blob = f"{adv.get('summary', '')} {adv.get('description', '')}".lower()
         if name.lower() in blob or (kw and len(kw) >= 3 and kw in blob):
             res["matches"].append(adv.get("html_url"))

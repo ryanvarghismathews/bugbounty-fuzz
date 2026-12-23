@@ -1,0 +1,113 @@
+# Bug bounty scanner: tray icon for Windows (Dec 23).
+# Starts the scanner inside WSL when you log in (unless you pressed Stop last time) and puts a
+# small icon by the clock. Green = running, blue = frozen, grey = stopped.
+# Click the icon for Freeze / Resume / Stop / Start. Double-click = freeze or resume.
+# "Freeze on battery" (on by default) freezes it while unplugged and resumes when plugged in.
+param([string]$Distro = "Ubuntu")
+$ErrorActionPreference = "SilentlyContinue"
+Add-Type -AssemblyName System.Windows.Forms
+Add-Type -AssemblyName System.Drawing
+
+$Ctl = '~/.bugbounty/laptop/ctl.sh'
+$SettingsDir = Join-Path $env:APPDATA "BugBountyScanner"
+New-Item -ItemType Directory -Force -Path $SettingsDir | Out-Null
+$BatteryFlag = Join-Path $SettingsDir "freeze_on_battery"
+if (-not (Test-Path (Join-Path $SettingsDir "configured"))) {
+    Set-Content -Path $BatteryFlag -Value "1"; Set-Content -Path (Join-Path $SettingsDir "configured") -Value "1"
+}
+
+function Invoke-Ctl([string]$cmd) {
+    $out = & wsl.exe -d $Distro -- bash -lc "$Ctl $cmd" 2>$null
+    if ($out) { return ($out | Select-Object -Last 1).ToString().Trim() } else { return "" }
+}
+
+function New-Dot([System.Drawing.Color]$c) {
+    $bmp = New-Object System.Drawing.Bitmap 16, 16
+    $g = [System.Drawing.Graphics]::FromImage($bmp)
+    $g.SmoothingMode = "AntiAlias"
+    $g.FillEllipse((New-Object System.Drawing.SolidBrush $c), 2, 2, 12, 12)
+    $g.Dispose()
+    return [System.Drawing.Icon]::FromHandle($bmp.GetHicon())
+}
+$Icons = @{ running = (New-Dot ([System.Drawing.Color]::SeaGreen)); frozen = (New-Dot ([System.Drawing.Color]::SteelBlue)); stopped = (New-Dot ([System.Drawing.Color]::Gray)) }
+
+$script:Runner = $null
+$script:AutoFrozen = $false
+$script:State = "stopped"
+
+function Start-Runner([string]$how = "run") {
+    # a hidden wsl.exe keeps the Linux side alive for as long as the scanner runs
+    $script:Runner = Start-Process -FilePath "wsl.exe" -ArgumentList @("-d", $Distro, "--", "bash", "-lc", "$Ctl $how") -WindowStyle Hidden -PassThru
+}
+
+$Tray = New-Object System.Windows.Forms.NotifyIcon
+$Tray.Visible = $true
+$Menu = New-Object System.Windows.Forms.ContextMenuStrip
+$ItemState = $Menu.Items.Add("Scanner: checking...")
+$ItemState.Enabled = $false
+[void]$Menu.Items.Add("-")
+$ItemFreeze = $Menu.Items.Add("Freeze")
+$ItemResume = $Menu.Items.Add("Resume")
+$ItemStop = $Menu.Items.Add("Stop (frees memory)")
+$ItemStart = $Menu.Items.Add("Start")
+[void]$Menu.Items.Add("-")
+$ItemBattery = New-Object System.Windows.Forms.ToolStripMenuItem "Freeze on battery"
+$ItemBattery.CheckOnClick = $true
+$ItemBattery.Checked = ((Get-Content $BatteryFlag) -eq "1")
+[void]$Menu.Items.Add($ItemBattery)
+$ItemLog = $Menu.Items.Add("Show recent log")
+$ItemQuit = $Menu.Items.Add("Close this icon (scanner keeps its state)")
+$Tray.ContextMenuStrip = $Menu
+
+function Update-View {
+    $s = Invoke-Ctl "status"
+    if ($s -notin @("running", "frozen", "stopped")) { $s = "stopped" }
+    $script:State = $s
+    $label = @{ running = "Running"; frozen = "Frozen"; stopped = "Stopped" }[$s]
+    if ($s -eq "frozen" -and $script:AutoFrozen) { $label = "Frozen (on battery)" }
+    $Tray.Icon = $Icons[$s]
+    $Tray.Text = "Bug bounty scanner: $label"
+    $ItemState.Text = "Scanner: $label"
+    $ItemFreeze.Enabled = ($s -eq "running")
+    $ItemResume.Enabled = ($s -eq "frozen")
+    $ItemStop.Enabled = ($s -ne "stopped")
+    $ItemStart.Enabled = ($s -eq "stopped")
+}
+
+function On-Battery {
+    $b = Get-CimInstance -ClassName Win32_Battery | Select-Object -First 1
+    if (-not $b) { return $false }          # desktop PC: no battery
+    return ($b.BatteryStatus -eq 1)         # 1 = discharging
+}
+
+$ItemFreeze.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "freeze"); Update-View })
+$ItemResume.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "resume"); Update-View })
+$ItemStop.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "stop"); Update-View })
+$ItemStart.Add_Click({ $script:AutoFrozen = $false; Start-Runner "run"; Start-Sleep -Seconds 3; Update-View })
+$ItemBattery.Add_Click({ Set-Content -Path $BatteryFlag -Value ($(if ($ItemBattery.Checked) { "1" } else { "0" })) })
+$ItemLog.Add_Click({
+    $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl log 40" 2>$null) -join "`r`n"
+    [System.Windows.Forms.MessageBox]::Show($text, "Scanner log (last 40 lines)") | Out-Null
+})
+$ItemQuit.Add_Click({ $Tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })
+$Tray.Add_MouseDoubleClick({
+    if ($script:State -eq "running") { [void](Invoke-Ctl "freeze") } elseif ($script:State -eq "frozen") { [void](Invoke-Ctl "resume") }
+    $script:AutoFrozen = $false; Update-View
+})
+
+$Timer = New-Object System.Windows.Forms.Timer
+$Timer.Interval = 30000
+$Timer.Add_Tick({
+    if ($ItemBattery.Checked) {
+        $onBat = On-Battery
+        if ($onBat -and $script:State -eq "running") { [void](Invoke-Ctl "freeze"); $script:AutoFrozen = $true }
+        elseif ((-not $onBat) -and $script:AutoFrozen -and $script:State -eq "frozen") { [void](Invoke-Ctl "resume"); $script:AutoFrozen = $false }
+    }
+    Update-View
+})
+
+Start-Runner "autostart"
+Start-Sleep -Seconds 3
+Update-View
+$Timer.Start()
+[System.Windows.Forms.Application]::Run()

@@ -179,18 +179,30 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
     if not present:
         return []
     out: list[Finding] = []
+    # laptop runs (Dec 23) give CodeQL a small memory budget: CODEQL_RAM_MB caps it, and repos with
+    # more source than CODEQL_MAX_SOURCE_MB are skipped instead of running out of memory
+    ram = int(os.environ.get("CODEQL_RAM_MB") or 4000)
+    max_src = float(os.environ.get("CODEQL_MAX_SOURCE_MB") or 0)
     for lang in sorted(present)[:2]:   # at most 2 languages per repo to bound time
+        if max_src:
+            size = sum(f.stat().st_size for ext in CODEQL_LANGS[lang] for f in clone.rglob(f"*{ext}")
+                       if f.is_file() and not f.is_symlink())
+            if size / 2**20 > max_src:
+                log(f"codeql skipped ({lang}) on {repo}: {size / 2**20:.0f} MB of source > {max_src:g} MB limit")
+                HEALTH["codeql_skipped_size"] = HEALTH.get("codeql_skipped_size", 0) + 1
+                continue
         with tempfile.TemporaryDirectory() as td:
             db = Path(td) / "db"
             c = run(["codeql", "database", "create", str(db), f"--language={lang}",
-                     "--build-mode=none", f"--source-root={clone}", "--overwrite"], timeout=1200)
+                     "--build-mode=none", f"--source-root={clone}", "--overwrite",
+                     f"--ram={ram}", "--threads=2"], timeout=1200)
             if not db.exists():
                 log(f"codeql db create failed ({lang}) on {repo}: {c.stderr.strip()[-200:]}")
                 continue
             sarif = Path(td) / f"{lang}.sarif"
             run(["codeql", "database", "analyze", str(db), f"codeql/{lang}-queries",
                  "--format=sarif-latest", f"--output={sarif}", "--threads=2",
-                 "--ram=4000"], timeout=1800)
+                 f"--ram={ram}"], timeout=1800)
             if sarif.exists():
                 out += parse_sarif(sarif, repo, clone, "codeql", commit)
     return out

@@ -1,0 +1,63 @@
+# Running the scanner on your laptop
+
+Since Dec 23 the scanner runs on your Windows laptop instead of GitHub Actions (GitHub asked for
+the automation to come off Actions). It works the same way: it scans Meta's repos, judges leads
+with free Groq, and opens lead Issues in your private `bugbounty` repo. Your free Claude reviewer
+keeps working as before.
+
+## What it uses
+
+- **RAM:** at most 2 GB (a hard limit on WSL), usually about 1 GB.
+- **CPU:** at most 2 cores, at the lowest priority.
+- **Disk:** about 5 GB for Linux and the tools, plus one repo at a time while it is scanned.
+  Each copy is deleted when its repo is done. Repos over 1 GB are skipped.
+- **Internet:** it downloads each repo it scans. Fine on Wi-Fi; heavy on a capped plan.
+
+CodeQL only runs on repos small enough for its 1.2 GB share. Everything else runs on every repo.
+
+## One-time setup (about 20 minutes)
+
+1. **Make a GitHub token.** github.com > your picture > Settings > Developer settings >
+   Personal access tokens > Fine-grained tokens > Generate new token.
+   - Expiration: 90 days. Repository access: only `bugbounty` and `bugbounty-fuzz`.
+   - Permissions: Contents **Read and write**, Issues **Read and write**.
+   - Copy the token. You paste it in step 4.
+2. **Turn on WSL.** Open PowerShell as administrator and run `wsl --install`. Restart Windows.
+   Ubuntu opens by itself after the restart: pick a username and password.
+   (If it says virtualization is off, turn it on in your laptop's BIOS first.)
+3. **Have your Groq keys ready** (console.groq.com > API Keys). Up to 4; empty is fine for the rest.
+4. **Run the setup** in the Ubuntu window:
+
+   ```
+   bash <(curl -fsSL https://raw.githubusercontent.com/ryanvarghismathews/bugbounty-fuzz/main/laptop/bootstrap.sh)
+   ```
+
+   Paste the GitHub token and Groq keys when asked (nothing shows while you type).
+   It asks for your Ubuntu password once, to install Python and git.
+5. **Apply the 2 GB limit:** in PowerShell run `wsl --shutdown`, then restart Windows.
+
+After the restart a small dot appears by the clock (click the `^` arrow if it is hidden).
+
+## The tray icon
+
+- **Green:** running. **Blue:** frozen. **Grey:** stopped.
+- **Double-click:** freeze or resume.
+- **Freeze:** stops on the spot. No CPU, no internet. It keeps its RAM so it resumes instantly.
+- **Resume:** carries on from exactly where it froze.
+- **Stop:** ends it and frees the RAM. It stays stopped after a restart until you press Start.
+- **Freeze on battery** (on by default): freezes while unplugged, resumes when plugged in.
+- **Show recent log:** the last 40 lines of what it did.
+
+Shutting the laptop down mid-scan is fine: it carries on from the last finished repo.
+
+## Changing keys or updating tools
+
+Run the setup command again. To change keys: `ASK_KEYS=1 bash <(curl ...)` (same command with
+`ASK_KEYS=1 ` in front). Your scan progress is kept, and it is also backed up into the private
+repo (`state/laptop/`) after every pass.
+
+## Removing it
+
+In PowerShell: `wsl --unregister Ubuntu` (deletes the Linux side and everything in it). Then delete
+`BugBountyScanner.vbs` from your Startup folder (`Win + R`, type `shell:startup`) and the
+`BugBountyScanner` folder in `%APPDATA%`. Delete the GitHub token on GitHub too.

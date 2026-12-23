@@ -81,6 +81,7 @@ enabled = true
 # 2. one of these rule families (full exploit chains, not generic tool hits)
 rules = ["ci.pwn-request", "ci.comment-command", "ci.expression-injection", "ci.token-in-git-url",
          "ci.repojacking", "ci.self-hosted-fork-pr", "secret.", "dep.confusion",
+         "dep.confusion-go", "dep.confusion-domain", "dep.confusion-bucket",
          "py.command-injection", "py.code-injection", "py.ssrf", "py.path-traversal",
          "py.unsafe-deserialization", "variant.unfixed-copy"]
 # 3. severity high or critical
