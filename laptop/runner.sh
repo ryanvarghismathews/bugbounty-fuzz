@@ -14,11 +14,14 @@ PRIV="$BB/priv"
 LOG="$BB/runner.log"
 PASS_SLEEP="${PASS_SLEEP:-120}"       # pause between passes
 IDLE_SLEEP="${IDLE_SLEEP:-1800}"      # pause when a pass found nothing new to scan
-# 20-minute batches (owner's choice, Dec 23). The limit counts only time spent running: a freeze
-# or a sleeping laptop doesn't use it up (see run_limited).
-BATCH_LIMIT="${BATCH_LIMIT:-1200}"
-# scan.py stops STARTING new repos after this, so a batch usually ends on its own before the limit
-SCAN_BUDGET="${SCAN_BUDGET:-900}"
+# Batches (owner's choices, Dec 23-24). All times count only running time: a freeze or a sleeping
+# laptop doesn't use them up (see run_limited).
+#  normal: after 20 min no new repo starts, but the one it's on may finish (safety cap: 60 more min)
+#  deep:   once a day, 90 min for the heavy checks (full-history secret scan, CodeQL on medium repos)
+SCAN_BUDGET="${SCAN_BUDGET:-1200}"
+BATCH_LIMIT="${BATCH_LIMIT:-$((SCAN_BUDGET + 3600))}"
+DEEP_BUDGET="${DEEP_BUDGET:-3600}"
+DEEP_LIMIT="${DEEP_LIMIT:-5400}"
 ALERT_AFTER="${ALERT_AFTER:-3}"       # same failure this many passes in a row -> tray turns red
 PY="${PY:-$BB/venv/bin/python3}"
 [ -x "$PY" ] || PY=python3
@@ -29,8 +32,7 @@ export PATH="$BB/bin:$BB/codeql:$PATH"
 # laptop limits (see the owner's guide): one repo on disk at a time, small CodeQL budget
 export MAX_REPO_MB="${MAX_REPO_MB:-1000}" MIN_FREE_GB_CLONE="${MIN_FREE_GB_CLONE:-3}"
 export MIN_FREE_GB_FULLCLONE="${MIN_FREE_GB_FULLCLONE:-5}" CODEQL_ENABLED="${CODEQL_ENABLED:-1}"
-export CODEQL_RAM_MB="${CODEQL_RAM_MB:-1200}" CODEQL_MAX_SOURCE_MB="${CODEQL_MAX_SOURCE_MB:-15}"
-export CODEQL_TIMEOUT_S="${CODEQL_TIMEOUT_S:-420}" HISTORY_LATEST_START_S="${HISTORY_LATEST_START_S:-120}"
+export CODEQL_RAM_MB="${CODEQL_RAM_MB:-1300}"
 
 echo $$ > "$BB/runner.pid"
 trap 'echo "[runner] $(date -u +%FT%TZ) stopping" >> "$LOG"; rm -f "$BB/runner.pid"; exit 0' TERM INT
@@ -118,6 +120,13 @@ scan_batch() {   # $1 = pipeline name: main | fb
     d=$(date -u +%F)
     # the org crawl (repo list refresh) once a day per pipeline; other batches are backlog-only
     if [ "$(cat "$BB/.orgs-$p" 2>/dev/null)" = "$d" ]; then extra="--skip-orgs"; else extra=""; fi
+    # the day's one deep batch: main on even days, facebookresearch on odd days, first batch of the
+    # day for that pipeline (it needs the org crawl: the history scan only runs then)
+    local kind=normal budget="$SCAN_BUDGET" limit="$BATCH_LIMIT" hist=0 cq_src=15 cq_t=420
+    if [ -z "$extra" ] && [ "$(cat "$BB/.deep" 2>/dev/null)" != "$d" ] \
+            && [ $(( 10#$(date -u +%j) % 2 )) -eq "$([ "$p" = main ] && echo 0 || echo 1)" ]; then
+        kind=deep budget="$DEEP_BUDGET" limit="$DEEP_LIMIT" hist=1800 cq_src=60 cq_t=1500
+    fi
     bt="$BB/tmp/scanbatch"
     blog="$BB/tmp/batch-$p.log"
     rm -rf "${BB:?}/tmp/scanbatch" "${SCAN:?}/.work" "${SCAN:?}/reports"
@@ -125,9 +134,11 @@ scan_batch() {   # $1 = pipeline name: main | fb
     state_before=$(md5sum "$SCAN/state/$STATE_FILE" 2>/dev/null | cut -c1-32)
     # snapshot, so a failed encrypt can undo just this batch (the laptop never commits scan state)
     cp -f "$SCAN/state/$STATE_FILE" "$BB/tmp/$STATE_FILE.before" 2>/dev/null || rm -f "$BB/tmp/$STATE_FILE.before"
-    say "scan $p start${extra:+ (backlog only)}"
-    run_limited "$BATCH_LIMIT" bash -c 'cd "$1" && shift && exec "$@"' _ "$SCAN" \
-        env -u GITHUB_TOKEN GITHUB_STEP_SUMMARY=/dev/null TMPDIR="$bt" BATCH_SECONDS="$SCAN_BUDGET" \
+    say "scan $p start${extra:+ (backlog only)}$([ "$kind" = deep ] && echo " (deep batch)")"
+    run_limited "$limit" bash -c 'cd "$1" && shift && exec "$@"' _ "$SCAN" \
+        env -u GITHUB_TOKEN GITHUB_STEP_SUMMARY=/dev/null TMPDIR="$bt" BATCH_SECONDS="$budget" \
+        HISTORY_LATEST_START_S="$hist" CODEQL_MAX_SOURCE_MB="${CODEQL_MAX_SOURCE_MB:-$cq_src}" \
+        CODEQL_TIMEOUT_S="${CODEQL_TIMEOUT_S:-$cq_t}" \
         nice -n 19 ionice -c3 "$PY" scan.py --backlog --no-issues --skip-variants $extra --date "$d" > "$blog" 2>&1
     # Groq refusing a key (401 = bad or revoked key; a 429 rate limit is normal and not an alert)
     if grep -qE "AI HTTP 401|exhausted \(401\)|unusable \(HTTP 401\)|invalid_api_key" "$blog"; then
@@ -136,6 +147,7 @@ scan_batch() {   # $1 = pipeline name: main | fb
         note_ok groq "$MSG_GROQ"
     fi
     [ -z "$extra" ] && echo "$d" > "$BB/.orgs-$p"
+    [ "$kind" = deep ] && echo "$d" > "$BB/.deep"
     if ls "$SCAN/reports/$d"/F*/ >/dev/null 2>&1; then
         if ! ( cd "$SCAN" && "$PY" scanner/encrypt_out.py "reports/$d" "$BB/age.pub" "$BB/drops" "$blog" >> "$LOG" 2>&1 ); then
             say "encrypt failed; putting $p progress back so these findings are found again"

@@ -52,6 +52,10 @@ class Runner(unittest.TestCase):
                                               "skip_orgs": "--skip-orgs" in sys.argv,
                                               "token": os.environ.get("GITHUB_TOKEN", ""),
                                               "budget": os.environ.get("BATCH_SECONDS", "")}))
+                    with open(pathlib.Path("state") / "calls.jsonl", "a") as c:
+                        c.write(json.dumps({k: os.environ.get(k, "") for k in (
+                            "STATE_FILE", "BATCH_SECONDS", "HISTORY_LATEST_START_S", "CODEQL_MAX_SOURCE_MB",
+                            "CODEQL_TIMEOUT_S")} | {"skip_orgs": "--skip-orgs" in sys.argv}) + "\\n")
                     f = pathlib.Path("reports") / d / "F1"
                     f.mkdir(parents=True)
                     (f / "x.md").write_text("lead")
@@ -191,17 +195,81 @@ class Runner(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: self.log().count("import start") >= 2), self.log())
         self.ctl("stop")
         self.assertIn('"skip_orgs": true', (self.bb / "scan/state/state.json").read_text())
-        self.assertEqual(self.log().count("scan main start\n"), 1)
+        starts = [l for l in self.log().splitlines() if "scan main start" in l]
+        self.assertEqual(len([l for l in starts if "backlog only" not in l]), 1, starts)
 
     def test_scan_gets_20_minute_budget(self):
         self.ctl("start")
         self.assertTrue(self.wait_for(lambda: "import start" in self.log()), self.log())
         self.ctl("stop")
-        self.assertIn('"budget": "900"', (self.bb / "scan/state/state.json").read_text())
-        self.assertIn('BATCH_LIMIT="${BATCH_LIMIT:-1200}"', (HERE / "runner.sh").read_text())
+        normal = [c for c in self.calls() if c["BATCH_SECONDS"] != "3600"]
+        self.assertTrue(normal and all(c["BATCH_SECONDS"] == "1200" for c in normal), self.calls())
+        self.assertIn('BATCH_LIMIT="${BATCH_LIMIT:-$((SCAN_BUDGET + 3600))}"', (HERE / "runner.sh").read_text())
+
+    def calls(self):
+        import json
+        p = self.bb / "scan/state/calls.jsonl"
+        return [json.loads(l) for l in p.read_text().splitlines()] if p.exists() else []
+
+    def test_one_deep_batch_a_day(self):
+        import datetime
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 6, 90), self.log())
+        self.ctl("stop")
+        calls = self.calls()
+        deep = [c for c in calls if c["BATCH_SECONDS"] == "3600"]
+        self.assertEqual(len(deep), 1, calls)
+        d = deep[0]
+        want = "state.json" if int(datetime.datetime.now(datetime.timezone.utc).strftime("%j")) % 2 == 0 else "state_fb.json"
+        self.assertEqual(d["STATE_FILE"], want)
+        self.assertFalse(d["skip_orgs"])
+        self.assertEqual((d["HISTORY_LATEST_START_S"], d["CODEQL_MAX_SOURCE_MB"], d["CODEQL_TIMEOUT_S"]),
+                         ("1800", "60", "1500"))
+        for c in calls:
+            if c is not d:
+                self.assertEqual((c["BATCH_SECONDS"], c["HISTORY_LATEST_START_S"], c["CODEQL_MAX_SOURCE_MB"]),
+                                 ("1200", "0", "15"), c)
+        self.assertEqual(self.log().count("(deep batch)"), 1)
+        # a restart the same day doesn't make a second deep batch
+        self.ctl("start")
+        n = len(self.calls())
+        self.assertTrue(self.wait_for(lambda: len(self.calls()) >= n + 2, 60))
+        self.assertEqual(len([c for c in self.calls() if c["BATCH_SECONDS"] == "3600"]), 1)
+
+    def test_deep_batch_alternates_by_day(self):
+        # pretend it's an odd / even day of the year: the deep batch goes to the other pipeline
+        for day, want in (("359", "state_fb.json"), ("358", "state.json")):
+            shim = self.root / f"bin-{day}"
+            shim.mkdir()
+            (shim / "date").write_text(f'#!/bin/sh\nfor a; do [ "$a" = "+%j" ] && {{ echo {day}; exit 0; }}; done\n'
+                                       f'exec /bin/date "$@"\n')
+            (shim / "date").chmod(0o755)
+            for f in (self.bb / "scan/state/calls.jsonl", self.bb / ".deep", self.bb / ".orgs-main", self.bb / ".orgs-fb"):
+                f.unlink(missing_ok=True)
+            env = {**self.env, "PATH": f"{shim}:{os.environ['PATH']}"}
+            self.ctl("start", env=env)
+            self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 2, 60), self.log())
+            self.ctl("stop")
+            deep = [c["STATE_FILE"] for c in self.calls() if c["BATCH_SECONDS"] == "3600"]
+            self.assertEqual(deep, [want], (day, self.calls()))
+
+    def test_repo_may_run_past_the_20_minutes(self):
+        # budget (stop starting new repos) is tiny, but the hard limit is budget + 60 min, so a
+        # batch still busy after the budget is not cut off
+        self.env.update(SCAN_BUDGET="2", STUB_SLEEP="8")
+        self.env.pop("BATCH_LIMIT", None)
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "scan fb start" in self.log(), 60), self.log())
+        self.assertNotIn("batch limit reached", self.log())
+
+    def test_deep_batch_has_its_own_cap(self):
+        self.env.update(DEEP_LIMIT="5", STUB_SLEEP="40", BATCH_LIMIT="5")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "batch limit reached" in self.log(), 40), self.log())
+        self.assertIn("(deep batch)", self.log())
 
     def test_limit_ends_a_batch_that_runs_too_long(self):
-        self.env.update(BATCH_LIMIT="5", STUB_SLEEP="60")
+        self.env.update(BATCH_LIMIT="5", DEEP_LIMIT="5", STUB_SLEEP="60")
         self.ctl("start")
         self.assertTrue(self.wait_for(lambda: "batch limit reached" in self.log(), 40), self.log())
         self.assertTrue(self.wait_for(lambda: "scan fb start" in self.log(), 40), self.log())  # carries on

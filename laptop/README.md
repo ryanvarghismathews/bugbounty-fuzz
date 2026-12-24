@@ -13,9 +13,10 @@ keeps working as before.
   Each copy is deleted when its repo is done. Repos over 1 GB are skipped.
 - **Internet:** it downloads each repo it scans. Fine on Wi-Fi; heavy on a capped plan.
 
-It works in **20-minute batches**. The 20 minutes count only while it is running, so a freeze or a
-sleeping laptop doesn't use them up. CodeQL only runs on repos small enough for its 1.2 GB and
-7-minute share. Everything else runs on every repo.
+It works in **20-minute batches**: after 20 minutes it starts no new repo, but the repo it is on
+gets to finish (with a safety cap of 60 more minutes). Once a day one **90-minute deep batch** runs
+the heavy checks: the full-history secret scan and CodeQL on medium-sized repos. All these times
+count only while it is running, so a freeze or a sleeping laptop doesn't use them up.
 
 ## One-time setup (about 20 minutes)
 
