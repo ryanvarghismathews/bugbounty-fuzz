@@ -169,19 +169,27 @@ class Runner(unittest.TestCase):
         self.assertFalse(Path(f"/proc/{pid}").exists())
         self.assertFalse((self.bb / "runner.pid").exists())
         self.assertTrue((self.bb / "STOPPED").exists())
-        self.assertEqual(self.ctl("autostart"), "stopped")
+        self.assertEqual(self.ctl("status"), "stopped")
+        r = sh("bash", str(HERE / "ctl.sh"), "autostart", env=self.env, check=False)
+        self.assertEqual(r.returncode, 2)          # there is no auto-start any more
         self.assertEqual(self.ctl("status"), "stopped")
 
-    def test_freeze_while_stopped_holds_on_next_start(self):
+    def test_start_after_a_freeze_scans_right_away(self):
+        # frozen, then the laptop restarted: nothing runs until Start, and Start means scan now
         self.ctl("freeze")
         self.assertEqual(self.ctl("status"), "stopped")
+        time.sleep(1)
+        self.assertNotIn("runner started", self.log())
         self.ctl("start")
-        self.assertEqual(self.ctl("status"), "frozen")
-        time.sleep(2)
-        self.assertIn("runner started", self.log())
-        self.assertNotIn("scan main start", self.log())
-        self.ctl("resume")
+        self.assertEqual(self.ctl("status"), "running")
         self.assertTrue(self.wait_for(lambda: "scan main start" in self.log()))
+
+    def test_tray_never_starts_a_scan_by_itself(self):
+        tray = (HERE / "tray.ps1").read_text()
+        calls = [l.strip() for l in tray.splitlines() if "Start-Runner" in l and not l.strip().startswith(("#", "function"))]
+        self.assertEqual(len(calls), 1, calls)
+        self.assertIn("$ItemStart.Add_Click", calls[0])
+        self.assertNotIn("autostart", tray)
 
     def test_scan_failure_keeps_running(self):
         self.env["STUB_FAIL"] = "1"

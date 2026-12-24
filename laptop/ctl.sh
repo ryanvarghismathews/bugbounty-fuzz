@@ -4,6 +4,7 @@
 #  resume  = carry on from exactly where it froze
 #  stop    = end it and free its RAM; the next start picks up from the last finished repo
 #  run     = start in the foreground (the Windows tray keeps this running, hidden)
+# Nothing ever starts a scan by itself: only Start in the tray (or run/start here) does.
 set -u
 BB="${BB:-$HOME/.bugbounty}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
@@ -25,13 +26,13 @@ state() {
 case "${1:-status}" in
     run)
         if pid >/dev/null; then echo "already running"; exit 0; fi
-        rm -f "$BB/STOPPED"
+        rm -f "$BB/STOPPED" "$BB/FROZEN"      # pressing Start means scan now
         mkdir -p "$BB/tmp"
         exec setsid --wait "$HERE/runner.sh"
         ;;
     start)
         if pid >/dev/null; then echo "already running"; exit 0; fi
-        rm -f "$BB/STOPPED"
+        rm -f "$BB/STOPPED" "$BB/FROZEN"
         mkdir -p "$BB/tmp"
         setsid "$HERE/runner.sh" >/dev/null 2>&1 < /dev/null &
         sleep 1; state
@@ -59,10 +60,6 @@ case "${1:-status}" in
         echo stopped
         ;;
     status) state ;;
-    autostart)   # used by the tray at login: start unless the owner pressed Stop
-        if [ -f "$BB/STOPPED" ]; then echo stopped; exit 0; fi
-        exec "$0" run
-        ;;
     log) tail -n "${2:-40}" "$BB/runner.log" 2>/dev/null ;;
     alert) cat "$BB/ALERT" 2>/dev/null ;;          # empty = nothing needs you
     check) exec "$HERE/selfcheck.sh" ;;

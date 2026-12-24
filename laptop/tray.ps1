@@ -1,6 +1,6 @@
 # Bug bounty scanner: tray icon for Windows (Dec 23).
-# Starts the scanner inside WSL when you log in (unless you pressed Stop last time) and puts a
-# small icon by the clock. Green = running, blue = frozen, grey = stopped, red = needs you.
+# Puts a small icon by the clock when you log in. It never starts a scan by itself (owner's choice,
+# Dec 24): the scanner runs only after you click Start, until you click Stop or Freeze. Green = running, blue = frozen, grey = stopped, red = needs you.
 # Click the icon for Freeze / Resume / Stop / Start. Double-click = freeze or resume.
 # "Freeze on battery" and "Freeze on mobile data" (both on by default) freeze it while unplugged or
 # on a metered connection (phone hotspot), and resume it when that ends.
@@ -157,8 +157,7 @@ $Timer.Add_Tick({
     Update-View
 })
 
-Start-Runner "autostart"
-Start-Sleep -Seconds 3
+# no scan at login: the icon starts grey (stopped) until you click Start
 Update-View
 $Timer.Start()
 [System.Windows.Forms.Application]::Run()

@@ -41,7 +41,16 @@ count only while it is running, so a freeze or a sleeping laptop doesn't use the
    Fix any FAIL line it shows, then run the check again from the tray icon.
 5. **Apply the 2 GB limit:** in PowerShell run `wsl --shutdown`, then restart Windows.
 
-After the restart a small dot appears by the clock (click the `^` arrow if it is hidden).
+After the restart a small grey dot appears by the clock (click the `^` arrow if it is hidden).
+**Nothing scans until you click it and choose Start.** After every restart it is off again.
+
+## When it finds a bug
+
+Each lead that passes every check opens an Issue in your private `bugbounty` repo and tags you.
+The laptop posts as you (with your token), and GitHub doesn't tell you about your own activity
+unless you ask it to. So turn this on once: github.com > your picture > **Settings** >
+**Notifications** > under Email, tick **Include your own updates**. Then every new lead Issue
+reaches your email.
 
 ## The tray icon
 
@@ -51,7 +60,8 @@ After the restart a small dot appears by the clock (click the `^` arrow if it is
 - **Double-click:** freeze or resume.
 - **Freeze:** stops on the spot. No CPU, no internet. It keeps its RAM so it resumes instantly.
 - **Resume:** carries on from exactly where it froze.
-- **Stop:** ends it and frees the RAM. It stays stopped after a restart until you press Start.
+- **Start:** the only way a scan begins. It runs until you click Freeze or Stop.
+- **Stop:** ends it and frees the RAM. It stays off, also after a restart, until you click Start.
 - **Freeze on battery** (on by default): freezes while unplugged, resumes when plugged in.
 - **Freeze on mobile data** (on by default): freezes on a phone hotspot or any network Windows marks
   as metered, resumes when you're back on normal Wi-Fi. If a hotspot isn't caught, open Settings >
