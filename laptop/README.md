@@ -52,6 +52,12 @@ unless you ask it to. So turn this on once: github.com > your picture > **Settin
 **Notifications** > under Email, tick **Include your own updates**. Then every new lead Issue
 reaches your email.
 
+To get a phone alert too (tested Dec 24): in Gmail on the web, make a filter for
+`from:notifications@github.com subject:ryanvarghismathews/bugbounty` that applies the label
+**Bug leads**, never sends it to Spam, and categorizes it as **Primary** (in the Updates tab it
+doesn't ping). Then in the Gmail phone app: Settings > your account > Manage labels > Bug leads >
+Label notifications on, Notify for every message.
+
 ## The tray icon
 
 - **Green:** running. **Blue:** frozen. **Grey:** stopped. **Red:** needs you. A Windows pop-up
