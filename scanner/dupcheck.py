@@ -27,23 +27,20 @@ def check(gh: GitHub, f: Finding, advisory_cache: dict) -> dict:
         return res
     name = PurePosixPath(f.path).name
     kw = _class_kw(f)
-    # 1) open/closed issues AND PRs (GitHub /search/issues returns both) that reference this file in
-    #    a security context — a prior report or a merged fix PR means it is already known.
+    # 1) issues and PRs that reference this file in a security context: a prior report or a fix PR
+    #    means it is already known. Since Dec 2026 GitHub's /search/issues needs is:issue or
+    #    is:pull-request in the query (HTTP 422 otherwise) and "is:issue OR is:pull-request" finds
+    #    nothing, so each kind is its own search.
     terms = [f'"{name}"']
     if f.rule.startswith("ci."):
         terms.append("workflow security")
     for t in terms:
-        for it in gh.search_issues(f"repo:{f.repo} {t}", limit=10):
-            text = f"{it.get('title', '')} {it.get('body') or ''}"
-            if SEC_WORDS.search(text) and (name in text or f.rule.startswith("ci.")):
-                res["matches"].append(it.get("html_url"))
-        time.sleep(2.2)
-    # 2) merged security PRs touching this file (an existing fix = already known/patched)
-    for it in gh.search_issues(f'repo:{f.repo} is:pr "{name}"', limit=10):
-        text = f"{it.get('title', '')} {it.get('body') or ''}"
-        if SEC_WORDS.search(text) and name in text:
-            res["matches"].append(it.get("html_url"))
-    time.sleep(2.2)
+        for kind in ("is:issue", "is:pull-request"):
+            for it in gh.search_issues(f"repo:{f.repo} {kind} {t}", limit=10):
+                text = f"{it.get('title', '')} {it.get('body') or ''}"
+                if SEC_WORDS.search(text) and (name in text or f.rule.startswith("ci.")):
+                    res["matches"].append(it.get("html_url"))
+            time.sleep(2.2)
     # 3) published repo advisories: match on the file name OR the bug class
     if f.repo not in advisory_cache:
         advs = gh.repo_advisories(f.repo)
