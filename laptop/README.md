@@ -14,9 +14,10 @@ keeps working as before.
 - **Internet:** it downloads each repo it scans. Fine on Wi-Fi; heavy on a capped plan.
 
 It works in **20-minute batches**: after 20 minutes it starts no new repo, but the repo it is on
-gets to finish (with a safety cap of 60 more minutes). Once a day one **90-minute deep batch** runs
-the heavy checks: the full-history secret scan and CodeQL on medium-sized repos. All these times
-count only while it is running, so a freeze or a sleeping laptop doesn't use them up.
+gets to finish (with a safety cap of 60 more minutes). The **big scan** runs only when you right-click the dot and choose **Run big scan now**: up to
+90 minutes for Meta's main repos, then up to 90 for Facebook Research, with the heavy checks (the
+full-history secret scan and CodeQL on medium-sized repos). Pick a time the laptop is free. All these
+times count only while it is running, so a freeze or a sleeping laptop doesn't use them up.
 
 ## One-time setup (about 20 minutes)
 
@@ -74,6 +75,8 @@ Label notifications on, Notify for every message.
   Network > that Wi-Fi > turn on **Metered connection**.
 - If you press **Resume** while on battery or mobile data, it stays running until that ends.
 - **Run self-check:** the same PASS / FAIL list as at setup.
+- **Run big scan now:** queues the big scan; it starts after the batch it's on (or right away if
+  stopped). Stop keeps it queued for the next Start.
 - **Send test alert:** opens a test lead on GitHub, so your phone should ping within a minute or
   two; it closes itself a minute later. Use it after any Gmail or GitHub setting change.
 - **Show recent log:** the last 40 lines of what it did.

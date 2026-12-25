@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Control the laptop runner: run | start | freeze | resume | stop | status | log | alert | check | testalert
+# Control the laptop runner: run | start | freeze | resume | stop | status | log | alert | check | testalert | bigscan
 #  freeze  = pause everything on the spot (no CPU, no network); RAM stays held for an instant resume
 #  resume  = carry on from exactly where it froze
 #  stop    = end it and free its RAM; the next start picks up from the last finished repo
@@ -64,6 +64,16 @@ case "${1:-status}" in
     alert) cat "$BB/ALERT" 2>/dev/null ;;          # empty = nothing needs you
     check) exec "$HERE/selfcheck.sh" ;;
     testalert) shift; exec "$HERE/testalert.sh" "$@" ;;   # works whether the scanner runs or not
+    bigscan)   # "Run big scan now": queue a big (deep) batch for both pipelines
+        if [ "${2:-}" = status ]; then [ -s "$BB/DEEP_NOW" ] && echo queued; exit 0; fi
+        if [ -s "$BB/DEEP_NOW" ]; then echo "big scan already queued"; exit 0; fi
+        printf 'main\nfb\n' > "$BB/DEEP_NOW"
+        case "$(state)" in
+            running) echo "big scan queued: it starts after the current batch" ;;
+            frozen)  echo "big scan queued: press Resume to begin" ;;
+            *)       echo "big scan queued: starting" ;;
+        esac
+        ;;
     sync-tray)   # copy the newest tray.ps1 to Windows (used after code updates; takes effect at next login)
         command -v cmd.exe >/dev/null 2>&1 || { echo "not on Windows"; exit 0; }
         appdata=$(cmd.exe /c "echo %APPDATA%" 2>/dev/null | tr -d '\r')
@@ -73,5 +83,5 @@ case "${1:-status}" in
         if cmp -s "$HERE/tray.ps1" "$dest"; then echo "tray up to date"
         else cp -f "$HERE/tray.ps1" "$dest" && echo "tray updated: close the icon and start it again, or restart Windows"; fi
         ;;
-    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert|sync-tray"; exit 2 ;;
+    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert|sync-tray|bigscan"; exit 2 ;;
 esac

@@ -186,10 +186,23 @@ class Runner(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: "scan main start" in self.log()))
 
     def test_tray_never_starts_a_scan_by_itself(self):
+        # Start-Runner may only run from a click: Start, or Run big scan now (Dec 25)
+        import re
         tray = (HERE / "tray.ps1").read_text()
-        calls = [l.strip() for l in tray.splitlines() if "Start-Runner" in l and not l.strip().startswith(("#", "function"))]
-        self.assertEqual(len(calls), 1, calls)
-        self.assertIn("$ItemStart.Add_Click", calls[0])
+        owner, where = None, {}
+        for line in tray.splitlines():
+            m = re.match(r"\$(\w+)\.Add_Click\(\{", line)
+            if m:
+                owner = m.group(1)
+            elif line.startswith(("function ", "})", "}")) or not line.startswith((" ", "\t")):
+                if not line.startswith(" "):
+                    owner = None if not m else owner
+            if "Start-Runner" in line and not line.strip().startswith(("#", "function")):
+                where.setdefault(owner, 0)
+                where[owner] += 1
+            if m and line.rstrip().endswith("})"):
+                owner = None
+        self.assertEqual(sorted(map(str, where)), ["ItemBig", "ItemStart"], where)
         self.assertNotIn("autostart", tray)
 
     def test_scan_failure_keeps_running(self):
@@ -220,47 +233,70 @@ class Runner(unittest.TestCase):
         p = self.bb / "scan/state/calls.jsonl"
         return [json.loads(l) for l in p.read_text().splitlines()] if p.exists() else []
 
-    def test_one_deep_batch_a_day(self):
-        import datetime
+    DEEP = ("3600", "1800", "60", "1500")     # BATCH_SECONDS, history, CodeQL MB, CodeQL seconds
+
+    def kind(self, c):
+        return "deep" if (c["BATCH_SECONDS"], c["HISTORY_LATEST_START_S"], c["CODEQL_MAX_SOURCE_MB"],
+                          c["CODEQL_TIMEOUT_S"]) == self.DEEP else "normal"
+
+    def test_no_big_scan_unless_asked(self):
+        # manual only (owner's choice, Dec 25): even the first batch of a new day is normal
         self.ctl("start")
         self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 6, 90), self.log())
         self.ctl("stop")
-        calls = self.calls()
-        deep = [c for c in calls if c["BATCH_SECONDS"] == "3600"]
-        self.assertEqual(len(deep), 1, calls)
-        d = deep[0]
-        want = "state.json" if int(datetime.datetime.now(datetime.timezone.utc).strftime("%j")) % 2 == 0 else "state_fb.json"
-        self.assertEqual(d["STATE_FILE"], want)
-        self.assertFalse(d["skip_orgs"])
-        self.assertEqual((d["HISTORY_LATEST_START_S"], d["CODEQL_MAX_SOURCE_MB"], d["CODEQL_TIMEOUT_S"]),
-                         ("1800", "60", "1500"))
-        for c in calls:
-            if c is not d:
-                self.assertEqual((c["BATCH_SECONDS"], c["HISTORY_LATEST_START_S"], c["CODEQL_MAX_SOURCE_MB"]),
-                                 ("1200", "0", "15"), c)
-        self.assertEqual(self.log().count("(deep batch)"), 1)
-        # a restart the same day doesn't make a second deep batch
-        self.ctl("start")
-        n = len(self.calls())
-        self.assertTrue(self.wait_for(lambda: len(self.calls()) >= n + 2, 60))
-        self.assertEqual(len([c for c in self.calls() if c["BATCH_SECONDS"] == "3600"]), 1)
+        self.assertEqual({self.kind(c) for c in self.calls()}, {"normal"}, self.calls())
+        self.assertNotIn("(deep batch)", self.log())
 
-    def test_deep_batch_alternates_by_day(self):
-        # pretend it's an odd / even day of the year: the deep batch goes to the other pipeline
-        for day, want in (("359", "state_fb.json"), ("358", "state.json")):
-            shim = self.root / f"bin-{day}"
-            shim.mkdir()
-            (shim / "date").write_text(f'#!/bin/sh\nfor a; do [ "$a" = "+%j" ] && {{ echo {day}; exit 0; }}; done\n'
-                                       f'exec /bin/date "$@"\n')
-            (shim / "date").chmod(0o755)
-            for f in (self.bb / "scan/state/calls.jsonl", self.bb / ".deep", self.bb / ".orgs-main", self.bb / ".orgs-fb"):
-                f.unlink(missing_ok=True)
-            env = {**self.env, "PATH": f"{shim}:{os.environ['PATH']}"}
-            self.ctl("start", env=env)
-            self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 2, 60), self.log())
-            self.ctl("stop")
-            deep = [c["STATE_FILE"] for c in self.calls() if c["BATCH_SECONDS"] == "3600"]
-            self.assertEqual(deep, [want], (day, self.calls()))
+    def test_big_scan_while_stopped(self):
+        self.assertEqual(self.ctl("bigscan"), "big scan queued: starting")
+        self.assertEqual(self.ctl("bigscan", "status"), "queued")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 4, 90), self.log())
+        self.ctl("stop")
+        calls = self.calls()
+        self.assertEqual([(c["STATE_FILE"], self.kind(c)) for c in calls[:2]],
+                         [("state.json", "deep"), ("state_fb.json", "deep")], calls)
+        self.assertTrue(all(not c["skip_orgs"] for c in calls[:2]))     # the history scan needs the org crawl
+        self.assertEqual({self.kind(c) for c in calls[2:]}, {"normal"}, calls)
+        self.assertFalse((self.bb / "DEEP_NOW").exists())
+        self.assertEqual(self.ctl("bigscan", "status"), "")
+        self.assertEqual(self.log().count("(deep batch)"), 2)
+        self.assertIn("big scan finished", self.log())
+
+    def test_big_scan_while_running_waits_for_the_batch(self):
+        self.env.update(STUB_SLEEP="3")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "scan main start" in self.log(), 30), self.log())
+        self.assertEqual(self.ctl("bigscan"), "big scan queued: it starts after the current batch")
+        self.assertTrue(self.wait_for(lambda: "big scan finished" in self.log(), 90), self.log())
+        self.ctl("stop")
+        kinds = [(c["STATE_FILE"], self.kind(c)) for c in self.calls()]
+        self.assertEqual(kinds[0], ("state.json", "normal"))         # the running batch was not cut off
+        self.assertEqual(sorted(k for k in kinds if k[1] == "deep"),
+                         [("state.json", "deep"), ("state_fb.json", "deep")], kinds)
+
+    def test_second_click_does_not_queue_twice(self):
+        self.ctl("bigscan")
+        self.assertEqual(self.ctl("bigscan"), "big scan already queued")
+        self.assertEqual((self.bb / "DEEP_NOW").read_text().split(), ["main", "fb"])
+
+    def test_big_scan_when_frozen(self):
+        self.ctl("freeze")
+        self.ctl("start")
+        self.ctl("freeze")
+        self.assertEqual(self.ctl("bigscan"), "big scan queued: press Resume to begin")
+
+    def test_stop_during_big_scan_keeps_it_queued(self):
+        self.env.update(STUB_SLEEP="30")
+        self.ctl("bigscan")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "(deep batch)" in self.log(), 30), self.log())
+        self.ctl("stop")
+        self.assertEqual((self.bb / "DEEP_NOW").read_text().split(), ["main", "fb"])
+        self.env.update(STUB_SLEEP="0")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "big scan finished" in self.log(), 60), self.log())
+        self.ctl("stop")
 
     def test_repo_may_run_past_the_20_minutes(self):
         # budget (stop starting new repos) is tiny, but the hard limit is budget + 60 min, so a
@@ -273,6 +309,7 @@ class Runner(unittest.TestCase):
 
     def test_deep_batch_has_its_own_cap(self):
         self.env.update(DEEP_LIMIT="5", STUB_SLEEP="40", BATCH_LIMIT="5")
+        self.ctl("bigscan")
         self.ctl("start")
         self.assertTrue(self.wait_for(lambda: "batch limit reached" in self.log(), 40), self.log())
         self.assertIn("(deep batch)", self.log())
@@ -750,6 +787,14 @@ class TraySync(unittest.TestCase):
         self.assertIn("[uint32]2147483649", tray)                 # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
         self.assertIn("[uint32]2147483648", tray)                 # ES_CONTINUOUS only (release)
         self.assertNotIn("2147483651", tray)                      # never ES_DISPLAY_REQUIRED: the screen may go off
+
+    def test_big_scan_menu_item(self):
+        tray = (HERE / "tray.ps1").read_text()
+        self.assertIn('$Menu.Items.Add("Run big scan now (up to 3 hours)")', tray)
+        body = tray.split("$ItemBig.Add_Click({", 1)[1].split("\n})", 1)[0]
+        self.assertIn('Invoke-Ctl "bigscan"', body)
+        self.assertIn('if ($out -match "starting$")', body)        # only starts when it was stopped
+        self.assertIn('(Invoke-Ctl "bigscan status") -eq "queued"', tray)  # label shows "(big scan)"
 
     def test_close_command_is_one_quoted_string(self):
         tray = (HERE / "tray.ps1").read_text()

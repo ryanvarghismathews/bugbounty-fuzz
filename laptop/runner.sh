@@ -17,7 +17,9 @@ IDLE_SLEEP="${IDLE_SLEEP:-1800}"      # pause when a pass found nothing new to s
 # Batches (owner's choices, Dec 23-24). All times count only running time: a freeze or a sleeping
 # laptop doesn't use them up (see run_limited).
 #  normal: after 20 min no new repo starts, but the one it's on may finish (safety cap: 60 more min)
-#  deep:   once a day, 90 min for the heavy checks (full-history secret scan, CodeQL on medium repos)
+#  deep:   only when you choose "Run big scan now" in the tray (Dec 25: manual only): 90 min per
+#          pipeline for the heavy checks (full-history secret scan, CodeQL on medium repos).
+#          The request is $BB/DEEP_NOW, one pipeline per line; each line goes once its batch ends.
 SCAN_BUDGET="${SCAN_BUDGET:-1200}"
 BATCH_LIMIT="${BATCH_LIMIT:-$((SCAN_BUDGET + 3600))}"
 DEEP_BUDGET="${DEEP_BUDGET:-3600}"
@@ -121,12 +123,11 @@ scan_batch() {   # $1 = pipeline name: main | fb
     d=$(date -u +%F)
     # the org crawl (repo list refresh) once a day per pipeline; other batches are backlog-only
     if [ "$(cat "$BB/.orgs-$p" 2>/dev/null)" = "$d" ]; then extra="--skip-orgs"; else extra=""; fi
-    # the day's one deep batch: main on even days, facebookresearch on odd days, first batch of the
-    # day for that pipeline (it needs the org crawl: the history scan only runs then)
+    # a big scan you asked for (tray: "Run big scan now"). It always includes the org crawl,
+    # because the history scan only runs then.
     local kind=normal budget="$SCAN_BUDGET" limit="$BATCH_LIMIT" hist=0 cq_src=15 cq_t=420
-    if [ -z "$extra" ] && [ "$(cat "$BB/.deep" 2>/dev/null)" != "$d" ] \
-            && [ $(( 10#$(date -u +%j) % 2 )) -eq "$([ "$p" = main ] && echo 0 || echo 1)" ]; then
-        kind=deep budget="$DEEP_BUDGET" limit="$DEEP_LIMIT" hist=1800 cq_src=60 cq_t=1500
+    if grep -qx "$p" "$BB/DEEP_NOW" 2>/dev/null; then
+        kind=deep budget="$DEEP_BUDGET" limit="$DEEP_LIMIT" hist=1800 cq_src=60 cq_t=1500 extra=""
     fi
     bt="$BB/tmp/scanbatch"
     blog="$BB/tmp/batch-$p.log"
@@ -148,7 +149,11 @@ scan_batch() {   # $1 = pipeline name: main | fb
         note_ok groq "$MSG_GROQ"
     fi
     [ -z "$extra" ] && echo "$d" > "$BB/.orgs-$p"
-    [ "$kind" = deep ] && echo "$d" > "$BB/.deep"
+    if [ "$kind" = deep ]; then   # done with this pipeline's big scan (a Stop exits before here, so it stays queued)
+        grep -vx "$p" "$BB/DEEP_NOW" > "$BB/DEEP_NOW.tmp" 2>/dev/null || true
+        if [ -s "$BB/DEEP_NOW.tmp" ]; then mv -f "$BB/DEEP_NOW.tmp" "$BB/DEEP_NOW"
+        else rm -f "$BB/DEEP_NOW" "$BB/DEEP_NOW.tmp"; say "big scan finished"; fi
+    fi
     if ls "$SCAN/reports/$d"/F*/ >/dev/null 2>&1; then
         if ! ( cd "$SCAN" && "$PY" scanner/encrypt_out.py "reports/$d" "$BB/age.pub" "$BB/drops" "$blog" >> "$LOG" 2>&1 ); then
             say "encrypt failed; putting $p progress back so these findings are found again"

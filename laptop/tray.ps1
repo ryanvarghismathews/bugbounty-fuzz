@@ -76,6 +76,7 @@ $ItemMetered.Checked = ((Get-Content $MeteredFlag) -eq "1")
 [void]$Menu.Items.Add($ItemMetered)
 $ItemCheck = $Menu.Items.Add("Run self-check")
 $ItemTest = $Menu.Items.Add("Send test alert")
+$ItemBig = $Menu.Items.Add("Run big scan now (up to 3 hours)")
 $ItemLog = $Menu.Items.Add("Show recent log")
 $ItemQuit = $Menu.Items.Add("Close this icon (scanner keeps its state)")
 $Tray.ContextMenuStrip = $Menu
@@ -117,6 +118,7 @@ function Update-View {
     $label = @{ running = "Running"; frozen = "Frozen"; stopped = "Stopped" }[$s]
     if ($s -eq "frozen" -and $script:AutoFrozen) { $label = "Frozen ($script:AutoReason)" }
     $alert = if ($s -ne "stopped") { Invoke-Ctl "alert" } else { "" }
+    if ($s -ne "stopped" -and (Invoke-Ctl "bigscan status") -eq "queued") { $label = "$label (big scan)" }
     if ($alert -and $s -ne "stopped") {
         $Tray.Icon = $Icons["alert"]
         $label = "$label, needs you"
@@ -185,6 +187,15 @@ $ItemTest.Add_Click({
         if (-not $out) { $out = "no answer from Ubuntu (is WSL installed?)" }
         [System.Windows.Forms.MessageBox]::Show("Test alert didn't send: $out", "Scanner test alert") | Out-Null
     }
+})
+$ItemBig.Add_Click({
+    $out = Invoke-Ctl "bigscan"
+    if (-not $out) { $out = "no answer from Ubuntu (is WSL installed?)" }
+    $Tray.ShowBalloonTip(10000, "Big scan", $out, [System.Windows.Forms.ToolTipIcon]::Info)
+    if ($out -match "starting$") {
+        $script:AutoFrozen = $false; Start-Runner "run"
+        for ($i = 0; $i -lt 10; $i++) { Start-Sleep -Seconds 3; Update-View; if ($script:State -ne "stopped") { break } }
+    } else { Update-View }
 })
 $ItemLog.Add_Click({
     $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl log 40" 2>$null) -join "`r`n"
