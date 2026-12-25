@@ -689,3 +689,60 @@ class TestAlert(unittest.TestCase):
         self.assertIn('$Menu.Items.Add("Send test alert")', tray)
         self.assertIn('Invoke-Ctl "testalert send"', tray)
         self.assertIn("testalert close $n 60", tray)
+
+
+@unittest.skipUnless(HERE.is_dir() and shutil.which("git"), "needs laptop/")
+class TraySync(unittest.TestCase):
+    """ctl.sh sync-tray copies a changed tray.ps1 to Windows; Start-Process gets one quoted string."""
+
+    def setUp(self):
+        self.root = Path(tempfile.mkdtemp())
+        self.bin = self.root / "bin"
+        self.bin.mkdir()
+        self.appdata = self.root / "AppData"
+        (self.bin / "cmd.exe").write_text(f'#!/bin/sh\necho "{self.appdata}\\r"\n')
+        (self.bin / "wslpath").write_text('#!/bin/sh\necho "$1"\n')
+        for f in ("cmd.exe", "wslpath"):
+            (self.bin / f).chmod(0o755)
+
+    def tearDown(self):
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def sync(self, with_cmd=True):
+        path = f"{self.bin}:/usr/bin:/bin" if with_cmd else "/usr/bin:/bin"
+        r = sh("bash", str(HERE / "ctl.sh"), "sync-tray", env={**os.environ, "PATH": path}, check=False)
+        return r.returncode, r.stdout.strip()
+
+    def test_not_installed(self):
+        code, out = self.sync()
+        self.assertEqual(code, 1)
+        self.assertIn("tray not installed", out)
+
+    def test_copies_when_changed_then_up_to_date(self):
+        d = self.appdata / "BugBountyScanner"
+        d.mkdir(parents=True)
+        (d / "tray.ps1").write_text("old")
+        self.assertIn("tray updated", self.sync()[1])
+        self.assertEqual((d / "tray.ps1").read_text(), (HERE / "tray.ps1").read_text())
+        self.assertEqual(self.sync(), (0, "tray up to date"))
+
+    def test_off_windows_is_a_no_op(self):
+        self.assertEqual(self.sync(with_cmd=False), (0, "not on Windows"))
+
+    def test_runner_syncs_after_pulling_code(self):
+        body = (HERE / "runner.sh").read_text().split("update_code() {", 1)[1].split("\n}", 1)[0]
+        self.assertIn('"$SCAN/laptop/ctl.sh" sync-tray', body)
+
+    def test_no_start_process_gets_an_array(self):
+        tray = (HERE / "tray.ps1").read_text()
+        lines = [l for l in tray.splitlines() if "Start-Process" in l and not l.strip().startswith("#")]
+        self.assertEqual(len(lines), 2, lines)          # Start and the test-alert close
+        for l in lines:
+            self.assertNotIn("-ArgumentList @(", l)
+        self.assertTrue(any('bash -lc `"$Ctl $how`"' in l for l in lines))
+
+    def test_close_command_is_one_quoted_string(self):
+        tray = (HERE / "tray.ps1").read_text()
+        line = [l for l in tray.splitlines() if "testalert close" in l and "Start-Process" in l][0]
+        self.assertNotIn("@(", line)   # an array would be joined with bare spaces and split the command
+        self.assertIn('bash -lc `"$Ctl testalert close $n 60`"', line)

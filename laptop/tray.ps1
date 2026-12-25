@@ -44,7 +44,8 @@ $script:LastAlert = ""
 
 function Start-Runner([string]$how = "run") {
     # a hidden wsl.exe keeps the Linux side alive for as long as the scanner runs
-    $script:Runner = Start-Process -FilePath "wsl.exe" -ArgumentList @("-d", $Distro, "--", "bash", "-lc", "$Ctl $how") -WindowStyle Hidden -PassThru
+    # one quoted string: an array is joined with bare spaces and bash would get only "ctl.sh" (Dec 25 bug)
+    $script:Runner = Start-Process -FilePath "wsl.exe" -ArgumentList "-d $Distro -- bash -lc `"$Ctl $how`"" -WindowStyle Hidden -PassThru
 }
 
 $Tray = New-Object System.Windows.Forms.NotifyIcon
@@ -137,7 +138,8 @@ $ItemTest.Add_Click({
     if ($out -match '^sent #(\d+)$') {
         $n = $Matches[1]
         # close it in a minute, in its own hidden window so this menu doesn't wait
-        Start-Process -WindowStyle Hidden -FilePath "wsl.exe" -ArgumentList @("-d", $Distro, "--", "bash", "-lc", "$Ctl testalert close $n 60")
+        # one quoted string: Start-Process joins an array with bare spaces, which split the bash command (Dec 25)
+        Start-Process -WindowStyle Hidden -FilePath "wsl.exe" -ArgumentList "-d $Distro -- bash -lc `"$Ctl testalert close $n 60`""
         $Tray.ShowBalloonTip(10000, "Test alert sent", "Test lead #$n is open on GitHub. Your phone should ping within a minute or two. It closes itself in a minute.", [System.Windows.Forms.ToolTipIcon]::Info)
     } else {
         if (-not $out) { $out = "no answer from Ubuntu (is WSL installed?)" }

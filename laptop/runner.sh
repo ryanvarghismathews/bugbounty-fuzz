@@ -107,6 +107,7 @@ update_code() {
         git -C "$SCAN" pull -q --rebase --autostash >> "$LOG" 2>&1 || { git -C "$SCAN" rebase --abort >/dev/null 2>&1; say "scan repo pull failed; using current code"; }
         git -C "$PRIV" pull -q --rebase --autostash >> "$LOG" 2>&1 || { git -C "$PRIV" rebase --abort >/dev/null 2>&1; say "private repo pull failed; using current copy"; }
         echo "$now" > "$stamp"
+        "$SCAN/laptop/ctl.sh" sync-tray >> "$LOG" 2>&1 || true    # tray fixes reach Windows too (next login)
     fi
 }
 

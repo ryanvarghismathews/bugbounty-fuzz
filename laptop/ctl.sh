@@ -64,5 +64,14 @@ case "${1:-status}" in
     alert) cat "$BB/ALERT" 2>/dev/null ;;          # empty = nothing needs you
     check) exec "$HERE/selfcheck.sh" ;;
     testalert) shift; exec "$HERE/testalert.sh" "$@" ;;   # works whether the scanner runs or not
-    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert"; exit 2 ;;
+    sync-tray)   # copy the newest tray.ps1 to Windows (used after code updates; takes effect at next login)
+        command -v cmd.exe >/dev/null 2>&1 || { echo "not on Windows"; exit 0; }
+        appdata=$(cmd.exe /c "echo %APPDATA%" 2>/dev/null | tr -d '\r')
+        [ -n "$appdata" ] || { echo "can't find Windows AppData"; exit 1; }
+        dest="$(wslpath "$appdata")/BugBountyScanner/tray.ps1"
+        [ -d "$(dirname "$dest")" ] || { echo "tray not installed (run the setup)"; exit 1; }
+        if cmp -s "$HERE/tray.ps1" "$dest"; then echo "tray up to date"
+        else cp -f "$HERE/tray.ps1" "$dest" && echo "tray updated: close the icon and start it again, or restart Windows"; fi
+        ;;
+    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert|sync-tray"; exit 2 ;;
 esac
