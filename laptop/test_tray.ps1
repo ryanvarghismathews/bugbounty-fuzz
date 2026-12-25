@@ -20,7 +20,23 @@ foreach ($c in $cases) {
     $got = Get-AutoAction $c[0] $c[1] $c[2] $c[3]
     if ($got -ne $c[4]) { Write-Output "FAIL $($c -join ',') -> $got"; $bad++ }
 }
+$m2 = [regex]::Match($src, '(?s)function Get-NeedPoll.*?\n}\n')
+if (-not $m2.Success) { Write-Output "FAIL Get-NeedPoll not found"; exit 1 }
+Invoke-Expression $m2.Value
+$poll = @(
+    # state, checked, mine (our wsl.exe alive), expected
+    @("stopped", $false, $false, $true),    # icon just started: ask once
+    @("stopped", $true,  $false, $false),   # known stopped: let Linux sleep, free its RAM
+    @("stopped", $true,  $true,  $true),    # just pressed Start: keep asking
+    @("running", $true,  $false, $true),    # started earlier (another icon): keep asking
+    @("frozen",  $true,  $false, $true),
+    @("running", $true,  $true,  $true)
+)
+foreach ($c in $poll) {
+    $got = Get-NeedPoll $c[0] $c[1] $c[2]
+    if ($got -ne $c[3]) { Write-Output "FAIL poll $($c -join ',') -> $got"; $bad++ }
+}
 $t = $null; $e = $null
 [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot "tray.ps1"), [ref]$t, [ref]$e)
 if ($e.Count) { $e | ForEach-Object { Write-Output "FAIL parse $($_.Extent.StartLineNumber): $($_.Message)" }; $bad++ }
-if ($bad) { exit 1 } else { Write-Output "tray tests: $($cases.Count) cases ok, script parses"; exit 0 }
+if ($bad) { exit 1 } else { Write-Output "tray tests: $($cases.Count + $poll.Count) cases ok, script parses"; exit 0 }

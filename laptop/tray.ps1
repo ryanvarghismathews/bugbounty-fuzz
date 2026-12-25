@@ -41,6 +41,7 @@ $script:AutoReason = ""
 $script:UserOverride = $false   # you pressed Resume while on battery / mobile data: leave it running
 $script:State = "stopped"
 $script:LastAlert = ""
+$script:Checked = $false        # asked Ubuntu at least once since the icon started
 
 function Start-Runner([string]$how = "run") {
     # a hidden wsl.exe keeps the Linux side alive for as long as the scanner runs
@@ -73,13 +74,26 @@ $ItemLog = $Menu.Items.Add("Show recent log")
 $ItemQuit = $Menu.Items.Add("Close this icon (scanner keeps its state)")
 $Tray.ContextMenuStrip = $Menu
 
+# Whether to ask Ubuntu for the state (Dec 25): asking wakes WSL, and every 30 s that would keep
+# Linux running and holding RAM while the scanner is stopped. Once it is known to be stopped,
+# only Start (which runs our own hidden wsl.exe) makes it worth asking again.
+function Get-NeedPoll([string]$state, [bool]$checked, [bool]$mine) {
+    if (-not $checked) { return $true }
+    if ($mine) { return $true }
+    return ($state -ne "stopped")
+}
+
 function Update-View {
-    $s = Invoke-Ctl "status"
+    $mine = [bool]($script:Runner -and -not $script:Runner.HasExited)
+    if (Get-NeedPoll $script:State $script:Checked $mine) {
+        $s = Invoke-Ctl "status"
+        $script:Checked = $true
+    } else { $s = "stopped" }
     if ($s -notin @("running", "frozen", "stopped")) { $s = "stopped" }
     $script:State = $s
     $label = @{ running = "Running"; frozen = "Frozen"; stopped = "Stopped" }[$s]
     if ($s -eq "frozen" -and $script:AutoFrozen) { $label = "Frozen ($script:AutoReason)" }
-    $alert = Invoke-Ctl "alert"
+    $alert = if ($s -ne "stopped") { Invoke-Ctl "alert" } else { "" }
     if ($alert -and $s -ne "stopped") {
         $Tray.Icon = $Icons["alert"]
         $label = "$label, needs you"
@@ -126,7 +140,10 @@ function On-Battery {
 $ItemFreeze.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "freeze"); Update-View })
 $ItemResume.Add_Click({ $script:AutoFrozen = $false; $script:UserOverride = $true; [void](Invoke-Ctl "resume"); Update-View })
 $ItemStop.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "stop"); Update-View })
-$ItemStart.Add_Click({ $script:AutoFrozen = $false; Start-Runner "run"; Start-Sleep -Seconds 3; Update-View })
+$ItemStart.Add_Click({ $script:AutoFrozen = $false; Start-Runner "run"
+    # Ubuntu can take a while to wake up: look for up to 30 s before showing it as stopped
+    for ($i = 0; $i -lt 10; $i++) { Start-Sleep -Seconds 3; Update-View; if ($script:State -ne "stopped") { break } }
+})
 $ItemBattery.Add_Click({ Set-Content -Path $BatteryFlag -Value ($(if ($ItemBattery.Checked) { "1" } else { "0" })) })
 $ItemMetered.Add_Click({ Set-Content -Path $MeteredFlag -Value ($(if ($ItemMetered.Checked) { "1" } else { "0" })) })
 $ItemCheck.Add_Click({
