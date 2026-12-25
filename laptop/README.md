@@ -74,6 +74,8 @@ Label notifications on, Notify for every message.
   Network > that Wi-Fi > turn on **Metered connection**.
 - If you press **Resume** while on battery or mobile data, it stays running until that ends.
 - **Run self-check:** the same PASS / FAIL list as at setup.
+- **Send test alert:** opens a test lead on GitHub, so your phone should ping within a minute or
+  two; it closes itself a minute later. Use it after any Gmail or GitHub setting change.
 - **Show recent log:** the last 40 lines of what it did.
 
 Shutting the laptop down mid-scan is fine: it carries on from the last finished repo. Freezing

@@ -67,6 +67,7 @@ $ItemMetered.CheckOnClick = $true
 $ItemMetered.Checked = ((Get-Content $MeteredFlag) -eq "1")
 [void]$Menu.Items.Add($ItemMetered)
 $ItemCheck = $Menu.Items.Add("Run self-check")
+$ItemTest = $Menu.Items.Add("Send test alert")
 $ItemLog = $Menu.Items.Add("Show recent log")
 $ItemQuit = $Menu.Items.Add("Close this icon (scanner keeps its state)")
 $Tray.ContextMenuStrip = $Menu
@@ -130,6 +131,18 @@ $ItemMetered.Add_Click({ Set-Content -Path $MeteredFlag -Value ($(if ($ItemMeter
 $ItemCheck.Add_Click({
     $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl check" 2>$null) -join "`r`n"
     [System.Windows.Forms.MessageBox]::Show($text, "Scanner self-check") | Out-Null
+})
+$ItemTest.Add_Click({
+    $out = Invoke-Ctl "testalert send"
+    if ($out -match '^sent #(\d+)$') {
+        $n = $Matches[1]
+        # close it in a minute, in its own hidden window so this menu doesn't wait
+        Start-Process -WindowStyle Hidden -FilePath "wsl.exe" -ArgumentList @("-d", $Distro, "--", "bash", "-lc", "$Ctl testalert close $n 60")
+        $Tray.ShowBalloonTip(10000, "Test alert sent", "Test lead #$n is open on GitHub. Your phone should ping within a minute or two. It closes itself in a minute.", [System.Windows.Forms.ToolTipIcon]::Info)
+    } else {
+        if (-not $out) { $out = "no answer from Ubuntu (is WSL installed?)" }
+        [System.Windows.Forms.MessageBox]::Show("Test alert didn't send: $out", "Scanner test alert") | Out-Null
+    }
 })
 $ItemLog.Add_Click({
     $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl log 40" 2>$null) -join "`r`n"

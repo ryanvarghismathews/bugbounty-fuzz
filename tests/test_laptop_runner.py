@@ -1,5 +1,6 @@
 """Laptop runner (Dec 23): start / freeze / resume / stop, a full pass (scan -> drop -> import ->
 push) and progress backup, with stub scanner scripts in throwaway git repos. Linux only."""
+import json
 import os
 import shutil
 import subprocess
@@ -530,3 +531,161 @@ class SelfCheck(unittest.TestCase):
                "GH_API": f"http://127.0.0.1:{self.api.port}", "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1"}
         r = sh("bash", str(HERE / "ctl.sh"), "check", env=env, check=False)
         self.assertIn("PASS  keys file is private", r.stdout)
+
+
+class _FakeIssues:
+    """Local stand-in for GitHub's Issues API: records each call; 'tok-good' may open and close."""
+
+    def __init__(self, open_code=201, close_code=200):
+        import http.server
+        import threading
+        calls = self.calls = []
+        outer = self
+        outer.open_code, outer.close_code = open_code, close_code
+
+        class H(http.server.BaseHTTPRequestHandler):
+            def _reply(self, code, body=b"{}"):
+                self.send_response(code)
+                self.end_headers()
+                self.wfile.write(body)
+
+            def _read(self):
+                n = int(self.headers.get("Content-Length") or 0)
+                return json.loads(self.rfile.read(n) or b"{}")
+
+            def do_POST(self):
+                calls.append(("POST", self.path, self._read(), self.headers.get("Authorization")))
+                if self.headers.get("Content-Type") != "application/json":
+                    return self._reply(415)           # GitHub wants JSON (found in the live run)
+                if self.headers.get("Authorization") != "Bearer tok-good":
+                    return self._reply(401)
+                if outer.open_code != 201:
+                    return self._reply(outer.open_code)
+                self._reply(201, json.dumps({"number": 321, "html_url": "x"}).encode())
+
+            def do_PATCH(self):
+                calls.append(("PATCH", self.path, self._read(), self.headers.get("Authorization")))
+                if self.headers.get("Content-Type") != "application/json":
+                    return self._reply(415)
+                self._reply(outer.close_code if self.headers.get("Authorization") == "Bearer tok-good" else 401)
+
+            def log_message(self, *a):
+                pass
+
+        self.srv = http.server.ThreadingHTTPServer(("127.0.0.1", 0), H)
+        self.port = self.srv.server_address[1]
+        threading.Thread(target=self.srv.serve_forever, daemon=True).start()
+
+    def close(self):
+        self.srv.shutdown()
+
+
+@unittest.skipUnless(HERE.is_dir() and shutil.which("git") and shutil.which("curl"), "needs laptop/, git, curl")
+class TestAlert(unittest.TestCase):
+    def setUp(self):
+        self.api = _FakeIssues()
+        self.root = Path(tempfile.mkdtemp())
+        self.bb = self.root / "bb"
+        self.bb.mkdir()
+        sh("git", "init", "-q", str(self.bb / "priv"))
+        sh("git", "remote", "add", "origin", "https://github.com/someone/bugbounty.git", cwd=self.bb / "priv")
+        self.set_token("tok-good")
+
+    def tearDown(self):
+        self.api.close()
+        shutil.rmtree(self.root, ignore_errors=True)
+
+    def set_token(self, tok):
+        (self.bb / "env").write_text(f"export GH_TOKEN={tok}\n" if tok else "export GROQ_API_KEY=x\n")
+
+    def run_it(self, *args, api=None, via_ctl=False, extra=None):
+        env = {**os.environ, "BB": str(self.bb), "GH_API": api or f"http://127.0.0.1:{self.api.port}",
+               "NO_PROXY": "127.0.0.1", "no_proxy": "127.0.0.1", **(extra or {})}
+        env.pop("GH_TOKEN", None)
+        cmd = ["bash", str(HERE / "ctl.sh"), "testalert", *args] if via_ctl else ["bash", str(HERE / "testalert.sh"), *args]
+        r = sh(*cmd, env=env, check=False)
+        return r.returncode, r.stdout.strip()
+
+    def test_send_opens_a_marked_test_issue(self):
+        code, out = self.run_it("send")
+        self.assertEqual((code, out), (0, "sent #321"))
+        method, path, body, auth = self.api.calls[0]
+        self.assertEqual((method, path, auth), ("POST", "/repos/someone/bugbounty/issues", "Bearer tok-good"))
+        self.assertTrue(body["title"].startswith("[TEST] Scanner test alert"))
+        self.assertIn("not a real bug", body["body"])
+        self.assertIn("cc @someone", body["body"])
+        self.assertNotIn("labels", body)            # never looks like a real lead to the import
+        self.assertIn("test alert: opened #321", (self.bb / "runner.log").read_text())
+
+    def test_repo_from_a_remote_with_a_token_in_it(self):
+        sh("git", "remote", "set-url", "origin", "https://x-access-token:abc@github.com/me2/priv-repo", cwd=self.bb / "priv")
+        self.assertEqual(self.run_it("send")[0], 0)
+        self.assertEqual(self.api.calls[0][1], "/repos/me2/priv-repo/issues")
+
+    def test_unknown_repo_fails_cleanly(self):
+        sh("git", "remote", "set-url", "origin", "/some/local/path.git", cwd=self.bb / "priv")
+        code, out = self.run_it("send")
+        self.assertEqual(code, 1)
+        self.assertIn("can't tell which repo", out)
+        self.assertEqual(self.api.calls, [])
+
+    def test_alert_repo_override(self):
+        self.assertEqual(self.run_it("send", extra={"ALERT_REPO": "x/y"})[0], 0)
+        self.assertEqual(self.api.calls[0][1], "/repos/x/y/issues")
+
+    def test_refused_token(self):
+        self.set_token("tok-expired")
+        code, out = self.run_it("send")
+        self.assertEqual(code, 1)
+        self.assertIn("refused the token", out)
+
+    def test_token_without_issue_rights(self):
+        self.api.open_code = 403
+        code, out = self.run_it("send")
+        self.assertEqual(code, 1)
+        self.assertIn("Issues read and write", out)
+
+    def test_no_token_saved(self):
+        self.set_token("")
+        code, out = self.run_it("send")
+        self.assertEqual(code, 1)
+        self.assertIn("no GitHub token saved", out)
+        self.assertEqual(self.api.calls, [])
+
+    def test_no_internet(self):
+        code, out = self.run_it("send", api="http://127.0.0.1:9")
+        self.assertEqual(code, 1)
+        self.assertIn("can't reach GitHub", out)
+
+    def test_close_after_the_wait(self):
+        t0 = time.time()
+        code, out = self.run_it("close", "321", "1")
+        self.assertGreaterEqual(time.time() - t0, 1)
+        self.assertEqual((code, out), (0, "closed #321"))
+        method, path, body, _ = self.api.calls[0]
+        self.assertEqual((method, path, body["state"]), ("PATCH", "/repos/someone/bugbounty/issues/321", "closed"))
+
+    def test_close_failure_says_what_to_do(self):
+        self.api.close_code = 404
+        code, out = self.run_it("close", "321", "0")
+        self.assertEqual(code, 1)
+        self.assertIn("close it on GitHub", out)
+
+    def test_close_rejects_bad_numbers(self):
+        for args in (("close",), ("close", "12;rm"), ("close", "5", "1m")):
+            self.assertEqual(self.run_it(*args)[0], 2, args)
+        self.assertEqual(self.api.calls, [])
+
+    def test_bad_command(self):
+        self.assertEqual(self.run_it("blah")[0], 2)
+
+    def test_through_ctl_while_scanner_is_stopped(self):
+        code, out = self.run_it("send", via_ctl=True)
+        self.assertEqual((code, out), (0, "sent #321"))
+        self.assertFalse((self.bb / "runner.pid").exists())   # it never starts the scanner
+
+    def test_tray_has_the_menu_item(self):
+        tray = (HERE / "tray.ps1").read_text()
+        self.assertIn('$Menu.Items.Add("Send test alert")', tray)
+        self.assertIn('Invoke-Ctl "testalert send"', tray)
+        self.assertIn("testalert close $n 60", tray)
