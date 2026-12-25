@@ -741,6 +741,16 @@ class TraySync(unittest.TestCase):
             self.assertNotIn("-ArgumentList @(", l)
         self.assertTrue(any('bash -lc `"$Ctl $how`"' in l for l in lines))
 
+    def test_stay_awake_wiring(self):
+        tray = (HERE / "tray.ps1").read_text()
+        view = tray.split("function Update-View {", 1)[1].split("\n}\n", 1)[0]
+        self.assertIn("Set-Awake $s", view)                       # follows every state change
+        quit_line = [l for l in tray.splitlines() if "$ItemQuit.Add_Click" in l][0]
+        self.assertIn('Set-Awake "stopped"', quit_line)          # closing the icon lets it sleep
+        self.assertIn("[uint32]2147483649", tray)                 # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
+        self.assertIn("[uint32]2147483648", tray)                 # ES_CONTINUOUS only (release)
+        self.assertNotIn("2147483651", tray)                      # never ES_DISPLAY_REQUIRED: the screen may go off
+
     def test_close_command_is_one_quoted_string(self):
         tray = (HERE / "tray.ps1").read_text()
         line = [l for l in tray.splitlines() if "testalert close" in l and "Start-Process" in l][0]

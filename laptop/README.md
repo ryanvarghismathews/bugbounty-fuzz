@@ -78,6 +78,9 @@ Label notifications on, Notify for every message.
   two; it closes itself a minute later. Use it after any Gmail or GitHub setting change.
 - **Show recent log:** the last 40 lines of what it did.
 
+While a scan runs, the laptop doesn't go to sleep on its idle timer (the screen still turns off).
+Closing the lid, shutting down, Freeze, Stop, or the battery / mobile-data freeze let it sleep as usual.
+
 Shutting the laptop down mid-scan is fine: it carries on from the last finished repo. Freezing
 or sleeping continues from the exact spot.
 

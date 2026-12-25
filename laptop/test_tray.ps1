@@ -36,7 +36,24 @@ foreach ($c in $poll) {
     $got = Get-NeedPoll $c[0] $c[1] $c[2]
     if ($got -ne $c[3]) { Write-Output "FAIL poll $($c -join ',') -> $got"; $bad++ }
 }
+$m3 = [regex]::Match($src, '(?s)function Get-AwakeChange.*?\n}\n')
+if (-not $m3.Success) { Write-Output "FAIL Get-AwakeChange not found"; exit 1 }
+Invoke-Expression $m3.Value
+$awake = @(
+    # state, holding now, expected
+    @("running", $false, "hold"),      # Start: ask Windows not to sleep
+    @("running", $true,  "none"),      # still running: keep holding, don't ask again
+    @("frozen",  $true,  "release"),   # Freeze, or auto-freeze on battery: let it sleep
+    @("stopped", $true,  "release"),   # Stop
+    @("stopped", $false, "none"),      # stopped from the start: never asks
+    @("frozen",  $false, "none"),
+    @("",        $true,  "release")    # unknown answer: don't hold the laptop awake
+)
+foreach ($c in $awake) {
+    $got = Get-AwakeChange $c[0] $c[1]
+    if ($got -ne $c[2]) { Write-Output "FAIL awake $($c -join ',') -> $got"; $bad++ }
+}
 $t = $null; $e = $null
 [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot "tray.ps1"), [ref]$t, [ref]$e)
 if ($e.Count) { $e | ForEach-Object { Write-Output "FAIL parse $($_.Extent.StartLineNumber): $($_.Message)" }; $bad++ }
-if ($bad) { exit 1 } else { Write-Output "tray tests: $($cases.Count + $poll.Count) cases ok, script parses"; exit 0 }
+if ($bad) { exit 1 } else { Write-Output "tray tests: $($cases.Count + $poll.Count + $awake.Count) cases ok, script parses"; exit 0 }

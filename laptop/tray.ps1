@@ -10,6 +10,11 @@ Add-Type -AssemblyName System.Windows.Forms
 Add-Type -AssemblyName System.Drawing
 
 $Ctl = '~/.bugbounty/laptop/ctl.sh'
+# Keep Windows awake while a scan runs (Dec 25): idle sleep pauses WSL. The screen may still turn
+# off; closing the lid, shutting down and the battery / mobile-data freeze still work as before.
+try {
+    Add-Type -Namespace BugBounty -Name Power -MemberDefinition '[DllImport("kernel32.dll")] public static extern uint SetThreadExecutionState(uint esFlags);'
+} catch { }
 $SettingsDir = Join-Path $env:APPDATA "BugBountyScanner"
 New-Item -ItemType Directory -Force -Path $SettingsDir | Out-Null
 $BatteryFlag = Join-Path $SettingsDir "freeze_on_battery"
@@ -42,6 +47,7 @@ $script:UserOverride = $false   # you pressed Resume while on battery / mobile d
 $script:State = "stopped"
 $script:LastAlert = ""
 $script:Checked = $false        # asked Ubuntu at least once since the icon started
+$script:Awake = $false          # we hold Windows' "don't sleep" request right now
 
 function Start-Runner([string]$how = "run") {
     # a hidden wsl.exe keeps the Linux side alive for as long as the scanner runs
@@ -83,6 +89,22 @@ function Get-NeedPoll([string]$state, [bool]$checked, [bool]$mine) {
     return ($state -ne "stopped")
 }
 
+# "hold" the no-sleep request only while running, "release" it otherwise, "none" if it already matches
+function Get-AwakeChange([string]$state, [bool]$holding) {
+    $want = ($state -eq "running")
+    if ($want -and -not $holding) { return "hold" }
+    if ((-not $want) -and $holding) { return "release" }
+    return "none"
+}
+
+function Set-Awake([string]$state) {
+    switch (Get-AwakeChange $state $script:Awake) {
+        # ES_CONTINUOUS (0x80000000) | ES_SYSTEM_REQUIRED (0x1); no ES_DISPLAY_REQUIRED, so the screen can still go off
+        "hold"    { try { [void][BugBounty.Power]::SetThreadExecutionState([uint32]2147483649) } catch { }; $script:Awake = $true }
+        "release" { try { [void][BugBounty.Power]::SetThreadExecutionState([uint32]2147483648) } catch { }; $script:Awake = $false }
+    }
+}
+
 function Update-View {
     $mine = [bool]($script:Runner -and -not $script:Runner.HasExited)
     if (Get-NeedPoll $script:State $script:Checked $mine) {
@@ -91,6 +113,7 @@ function Update-View {
     } else { $s = "stopped" }
     if ($s -notin @("running", "frozen", "stopped")) { $s = "stopped" }
     $script:State = $s
+    Set-Awake $s
     $label = @{ running = "Running"; frozen = "Frozen"; stopped = "Stopped" }[$s]
     if ($s -eq "frozen" -and $script:AutoFrozen) { $label = "Frozen ($script:AutoReason)" }
     $alert = if ($s -ne "stopped") { Invoke-Ctl "alert" } else { "" }
@@ -167,7 +190,7 @@ $ItemLog.Add_Click({
     $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl log 40" 2>$null) -join "`r`n"
     [System.Windows.Forms.MessageBox]::Show($text, "Scanner log (last 40 lines)") | Out-Null
 })
-$ItemQuit.Add_Click({ $Tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })
+$ItemQuit.Add_Click({ Set-Awake "stopped"; $Tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })
 $Tray.Add_MouseDoubleClick({
     if ($script:State -eq "running") { [void](Invoke-Ctl "freeze") }
     elseif ($script:State -eq "frozen") { $script:UserOverride = $true; [void](Invoke-Ctl "resume") }
