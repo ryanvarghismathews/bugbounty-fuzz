@@ -43,8 +43,15 @@ def parse(stderr: str) -> dict:
 
 
 def one_run(pub: Path, work: Path, target: Path, repo: str, settings: dict, tag: str) -> tuple[dict, float, int]:
-    code = copy_code(pub, work / f"code-{tag}")
+    # Dec 26 on the laptop: "File exists: .../code-new" stopped run 2; each run now gets a fresh,
+    # unique folder, so a leftover (or a second copy of this test) can't collide with it
+    code = Path(tempfile.mkdtemp(prefix=f"code-{tag}-", dir=work))
+    code.rmdir()
+    copy_code(pub, code)
     env = dict(os.environ)
+    for k in ("ORGS", "PROGRESS_FILE", "BATCH_SECONDS"):
+        env.pop(k, None)
+    env["STATE_FILE"] = "state.json"
     for k, v in settings.items():
         if v is None:
             env.pop(k, None)
@@ -71,9 +78,9 @@ def main(argv=None) -> int:
     ap.add_argument("--work")
     a = ap.parse_args(argv)
     pub = Path(a.pub).resolve()
-    work = Path(a.work) if a.work else Path(tempfile.mkdtemp(prefix="bench-"))
-    shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True)
+    base = Path(a.work) if a.work else Path(tempfile.gettempdir())
+    base.mkdir(parents=True, exist_ok=True)
+    work = Path(tempfile.mkdtemp(prefix="bench-", dir=base))
     try:
         if a.offline_target:
             target = Path(a.offline_target).resolve()

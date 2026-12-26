@@ -186,7 +186,10 @@ class DeserialFacts(unittest.TestCase):
                 snippet="    5:     obj = sock.recv_pyobj()")
         fx = facts.gather(f, code)
         self.assertTrue(fx["checks"]["network_source"])
-        self.assertEqual(fx["reject"], "")
+        # Dec 26, owner's call: only this computer can reach a 127.0.0.1 socket, so it is closed here
+        self.assertIn("this computer only", fx["reject"])
+        fx = facts.gather(f, code.replace("127.0.0.1", "0.0.0.0"))
+        self.assertEqual(fx["reject"], "")              # the same code open to the network still goes on
 
     def test_test_path_rejected(self):
         f = H.F(rule="py.unsafe-deserialization", path="tests/test_io.py", line=1,

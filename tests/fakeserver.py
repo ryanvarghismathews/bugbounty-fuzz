@@ -70,6 +70,10 @@ class H(BaseHTTPRequestHandler):
                 return self._send(200, S.comments.get(int(m.group(1)), []))
             if S.advisories_down and ("security-advisories" in p or p.startswith("/advisories")):
                 return self._send(500, {"message": "down"})
+            if re.match(r"/repos/[^/]+/[^/]+/contents/", p):
+                return self._send(404, {"message": "Not Found"})     # like GitHub for a repo it doesn't have
+            if p.startswith("/search/issues"):
+                return self._send(200, {"total_count": 0, "items": []})
             if "/actions/workflows/" in p:
                 return self._send(200, {"workflow_runs": [{"conclusion": "success",
                                                            "created_at": S.last_import}] * 3})

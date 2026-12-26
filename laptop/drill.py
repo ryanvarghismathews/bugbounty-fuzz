@@ -57,6 +57,19 @@ def load_findings(code: Path, date: str) -> dict:
     return out
 
 
+def why_dropped(path: str, found: dict) -> str:
+    """The reason the strongest finding on this file was not reported, for the drill's output."""
+    sup = [f for f in found["suppressed"] if f.get("path") == path]
+    if sup:
+        return f"suppressed ({sup[0].get('suppressed_by') or '?'})"
+    w = sorted((f for f in found["watch"] if f.get("path") == path), key=lambda f: -int(f.get("score") or 0))
+    if w:
+        notes = w[0].get("score_notes") or []
+        sc = w[0].get("score")
+        return (f"score {sc}" if sc is not None else "held back") + (f", {notes[-1][:120]}" if notes else "")
+    return "not reported"
+
+
 def grade(items: list, found: dict) -> list:
     """One row per answer-key item: (item, passed, what happened)."""
     rows = []
@@ -64,20 +77,13 @@ def grade(items: list, found: dict) -> list:
         path = it["path"]
         rep = [f for f in found["reported"] if f.get("path") == path]
         seen = rep + [f for k in ("watch", "suppressed") for f in found[k] if f.get("path") == path]
-        held = [f for f in rep if (f.get("evidence") or {}).get("hold") == "local-only"]
-        leads = [f for f in rep if f not in held and SEV.get(f.get("severity", "low"), 0) >= 1]
+        leads = [f for f in rep if SEV.get(f.get("severity", "low"), 0) >= 1]
         if it["expect"] == "lead":
             ok = bool(leads)
             how = (f"caught ({leads[0].get('rule')})" if ok else
-                   f"held instead of a lead" if held else
-                   f"spotted ({seen[0].get('rule')}) but dropped by the checks" if seen else "missed")
-        elif it["expect"] == "hold":
-            ok = bool(held)
-            how = ("held for you, as it should be" if ok else
-                   f"reported as a normal lead ({leads[0].get('rule')})" if leads else
-                   f"spotted ({seen[0].get('rule')}) but dropped" if seen else "missed")
+                   f"spotted ({seen[0].get('rule')}) but dropped: {why_dropped(path, found)}" if seen else "missed")
         else:
-            bad = [f for f in rep if SEV.get(f.get("severity", "low"), 0) >= 2 and f not in held]
+            bad = [f for f in rep if SEV.get(f.get("severity", "low"), 0) >= 2]
             ok = not bad
             how = ("let go, as it should be" if ok else f"false alarm ({bad[0].get('rule')})")
         rows.append((it, ok, how))
@@ -96,9 +102,14 @@ def main(argv=None) -> int:
     pub = Path(a.pub).resolve()
     drill = pub / "laptop" / "drill"
     key = json.loads((drill / "expected.json").read_text(encoding="utf-8"))["items"]
-    work = Path(a.work) if a.work else Path(tempfile.mkdtemp(prefix="drill-"))
-    shutil.rmtree(work, ignore_errors=True)
-    work.mkdir(parents=True)
+    if a.keep and a.work:          # debugging: a fixed folder you can look into afterwards
+        work = Path(a.work)
+        shutil.rmtree(work, ignore_errors=True)
+        work.mkdir(parents=True)
+    else:                          # a fresh, unique folder, so a leftover can't get in the way
+        base = Path(a.work) if a.work else Path(tempfile.gettempdir())
+        base.mkdir(parents=True, exist_ok=True)
+        work = Path(tempfile.mkdtemp(prefix="drill-", dir=base))
     date = dt.date.today().isoformat()
     try:
         code = copy_code(pub, work / "code")
@@ -108,8 +119,11 @@ def main(argv=None) -> int:
             cfg.write_text(re.sub(r"seconds_between_calls = \d+", "seconds_between_calls = 0", t))
         target = make_target(drill / "target", work / "target")
         env = dict(os.environ)
-        env.setdefault("TOKEN_POOL", "code-scan")
-        env.pop("GITHUB_STEP_SUMMARY", None)
+        # the runner may have left a pipeline's settings exported: the drill uses its own empty state
+        for k in ("ORGS", "PROGRESS_FILE", "BATCH_SECONDS", "GITHUB_STEP_SUMMARY"):
+            env.pop(k, None)
+        env["STATE_FILE"] = "state.json"
+        env["TOKEN_POOL"] = "code-scan"
         cmd = [sys.executable, "scan.py", "--no-issues", "--skip-variants", "--skip-orgs", "--skip-clones",
                "--local-target", f"{target}={REPO_NAME}", "--date", date] + (["--offline"] if a.offline else [])
         print("Scanning the test repo with the real tools and judge (a few minutes)...", flush=True)
@@ -120,7 +134,7 @@ def main(argv=None) -> int:
             return 2
         found = load_findings(code, date)
         rows = grade(key, found)
-        bugs = [x for x in rows if x[0]["expect"] in ("lead", "hold")]
+        bugs = [x for x in rows if x[0]["expect"] == "lead"]
         safe = [x for x in rows if x[0]["expect"] == "none"]
         lines = [f"Test drill {dt.datetime.now().strftime('%Y-%m-%d %H:%M')}:",
                  f"  caught {sum(ok for _, ok, _ in bugs)} of {len(bugs)} planted bugs, "

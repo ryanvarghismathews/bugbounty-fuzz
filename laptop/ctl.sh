@@ -8,6 +8,9 @@
 set -u
 BB="${BB:-$HOME/.bugbounty}"
 HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+# The tray starts wsl.exe from a Windows folder, so commands began in /mnt/c. Nothing touched that
+# folder, but WSL saw git run there and showed its "poor performance" tip (Dec 26). Start at home.
+cd "$BB" 2>/dev/null || cd "$HOME" 2>/dev/null || true
 PIDF="$BB/runner.pid"
 
 pid() {

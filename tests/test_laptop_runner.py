@@ -131,6 +131,36 @@ class Runner(unittest.TestCase):
                     out.add(f[0])
         return out
 
+    def test_one_time_tests_run_once_and_reach_the_private_repo(self):
+        # Dec 26: the before/after test and the drill run once per id in laptop/drill/RUN_ONCE
+        lap = self.bb / "scan" / "laptop"
+        (lap / "drill").mkdir(parents=True)
+        (lap / "drill" / "RUN_ONCE").write_text("id-1\n")
+        stub(lap / "benchmark.py", "import os; print('bench ok', os.environ.get('MALLOC_ARENA_MAX'))\n")
+        stub(lap / "drill.py", """
+            import sys, pathlib
+            out = sys.argv[sys.argv.index("--out") + 1]
+            pathlib.Path(out).write_text("Test drill:\\n  caught 5 of 5\\n")
+            print("Test drill:\\n  caught 5 of 5 planted bugs")
+            """)
+        self.ctl("start")
+        bare = self.root / "priv.git"
+        pushed = lambda: "state/laptop/drill.txt" in sh("git", "ls-tree", "-r", "--name-only", "main", cwd=bare,
+                                                       check=False).stdout
+        self.assertTrue(self.wait_for(pushed, 40), self.log())
+        self.assertIn("bench ok 2", sh("git", "show", "main:state/laptop/benchmark.txt", cwd=bare).stdout)
+        self.assertIn("caught 5 of 5", sh("git", "show", "main:state/laptop/drill.txt", cwd=bare).stdout)
+        self.assertEqual((self.bb / ".tests_done").read_text().strip(), "id-1")
+        self.assertIn("one-time tests finished: caught 5 of 5 planted bugs", self.log())
+        # a later pass with the same id does not run them again
+        self.assertTrue(self.wait_for(lambda: self.log().count("scan main start") >= 2, 40), self.log())
+        self.assertEqual(self.log().count("one-time tests start"), 1)
+
+    def test_no_one_time_tests_without_an_id(self):
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "scan main start" in self.log()), self.log())
+        self.assertNotIn("one-time tests", self.log())
+
     def test_full_pass_freeze_resume_stop(self):
         self.assertEqual(self.ctl("status"), "stopped")
         self.assertIn(self.ctl("start"), ("running", "frozen"))

@@ -168,6 +168,24 @@ update_code() {
     fi
 }
 
+run_pending_tests() {
+    # Once per id in laptop/drill/RUN_ONCE (Dec 26, the owner asked for the before/after test and
+    # the drill to be run while they were out): runs between batches, so only one scan uses the RAM
+    # at a time. Results go to the private repo (state/laptop/), which the next save pushes.
+    local want have out="$PRIV/state/laptop"
+    want=$(tr -d '[:space:]' < "$SCAN/laptop/drill/RUN_ONCE" 2>/dev/null)
+    [ -n "$want" ] || return 0
+    have=$(cat "$BB/.tests_done" 2>/dev/null)
+    [ "$want" = "$have" ] && return 0
+    mkdir -p "$out" "$BB/tmp"
+    say "one-time tests start ($want): before/after test, then the test drill"
+    run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/benchmark.py" --pub "$SCAN" --work "$BB/tmp" > "$out/benchmark.txt" 2>&1
+    run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/drill.py" --pub "$SCAN" --work "$BB/tmp" \
+        --out "$BB/drill-result.txt" > "$out/drill.txt" 2>&1
+    echo "$want" > "$BB/.tests_done"
+    say "one-time tests finished: $(sed -n 2p "$out/drill.txt" 2>/dev/null | sed 's/^ *//')"
+}
+
 scan_batch() {   # $1 = pipeline name: main | fb
     local p="$1" d extra bt blog state_before state_after
     if [ "$p" = "fb" ]; then
@@ -282,6 +300,7 @@ while true; do
     rotate_log
     wait_if_frozen
     update_code
+    run_pending_tests
     progressed=0
     for p in main fb; do
         wait_if_frozen

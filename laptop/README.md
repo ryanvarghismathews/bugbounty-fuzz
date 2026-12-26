@@ -88,9 +88,9 @@ Label notifications on, Notify for every message.
   even after the log is trimmed.
 - **Show RAM and CPU use:** each tool's peak RAM and CPU use, for the last batch and the highest
   seen so far, for both scan pipelines.
-- **Run test drill (about 10 minutes):** scans a test repo with 6 planted bugs and 4 safe
-  look-alikes, with the real tools and the real AI judge, and shows "caught X of 6, false alarms Y
-  of 4". It opens nothing on GitHub and uses about 20,000 Groq tokens. Stop the scanner first.
+- **Run test drill (about 10 minutes):** scans a test repo with 5 planted bugs and 5 safe
+  look-alikes, with the real tools and the real AI judge, and shows "caught X of 5, false alarms Y
+  of 5". It opens nothing on GitHub and uses about 20,000 Groq tokens. Stop the scanner first.
 - **Run before/after test (about 20 minutes):** downloads one repo and scans it twice, with the old
   memory settings and with the new ones, and shows each tool's RAM, CPU and time side by side. It
   uses no AI tokens. Stop the scanner first.

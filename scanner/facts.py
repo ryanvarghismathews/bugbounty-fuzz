@@ -17,6 +17,7 @@ touches Meta systems.
 from __future__ import annotations
 
 import re
+from pathlib import Path
 import sys
 
 from .common import Finding, is_test_like
@@ -269,13 +270,86 @@ def _registry(f: Finding) -> str:
     return "pypi"
 
 
-def dep_facts(f: Finding, lookup=None) -> dict:
+def _pip_file_problem(f: Finding, code: str) -> str:
+    """A requirements file pip can't install on another machine: pip reads the whole file first,
+    so one bad line means nothing in it is installed (the scan's own manifest reader skips these;
+    this catches leads found before that fix, or by another tool)."""
+    name = Path(f.path).name
+    if not (name.startswith("requirements") and name.endswith((".txt", ".in"))) or not code:
+        return ""
+    from .depconf import requirements_problem
+    bad = requirements_problem(code.splitlines())
+    if not bad:
+        return ""
+    return f"pip can't install this file anywhere else (line {bad[0]}: `{bad[1][:50]}`), so nothing in it is fetched"
+
+
+def _pyproject_has_dep(code: str, name: str) -> bool | None:
+    """True/False: the package is / isn't a dependency in this pyproject.toml; None: can't tell.
+    (Dec 26: an optional-dependencies group NAME, "api", was reported as an unclaimed package.)"""
+    import tomllib
+    try:
+        data = tomllib.loads(code)
+    except (tomllib.TOMLDecodeError, ValueError):
+        return None
+    proj = data.get("project") or {}
+    raw = list(proj.get("dependencies") or [])
+    for grp in (proj.get("optional-dependencies") or {}).values():
+        raw += [x for x in grp if isinstance(x, str)]
+    for grp in (data.get("dependency-groups") or {}).values():
+        raw += [x for x in grp if isinstance(x, str)]
+    for sect in ("build-system",):
+        raw += [x for x in ((data.get(sect) or {}).get("requires") or []) if isinstance(x, str)]
+    poetry = ((data.get("tool") or {}).get("poetry") or {})
+    raw += list((poetry.get("dependencies") or {}).keys())
+    for grp in (poetry.get("group") or {}).values():
+        raw += list(((grp or {}).get("dependencies") or {}).keys())
+    if not raw and not poetry:
+        return None
+    want = re.sub(r"[-_.]+", "-", name).lower()
+    for r in raw:
+        m = re.match(r"\s*([A-Za-z0-9][A-Za-z0-9._-]*)", str(r))
+        if m and re.sub(r"[-_.]+", "-", m.group(1)).lower() == want:
+            return True
+    return False
+
+
+META_GH_ORGS = {"facebook", "facebookincubator", "facebookresearch", "facebookexperimental", "meta",
+                "meta-llama", "metaresearch", "pytorch-labs"}
+
+
+def _vendored_project(f: Finding, code: str) -> str:
+    """owner/name when this pyproject.toml is a copy of someone else's project inside the repo: it
+    sits in a subfolder and its own [project.urls] point at a GitHub org that isn't Meta's (Dec 26:
+    EleutherAI/lm-evaluation-harness inside a Meta repo, a lead Meta can't act on, #212)."""
+    import tomllib
+    if "/" not in f.path.replace("\\", "/"):
+        return ""
+    try:
+        urls = ((tomllib.loads(code).get("project") or {}).get("urls") or {})
+    except (tomllib.TOMLDecodeError, ValueError, AttributeError):
+        return ""
+    if not isinstance(urls, dict):
+        return ""
+    for k in ("Repository", "repository", "Source", "source", "Homepage", "homepage", "Source Code"):
+        m = re.match(r"https?://github\.com/([\w.-]+)/([\w.-]+)", str(urls.get(k, "")))
+        if m:
+            return "" if m.group(1).lower() in META_GH_ORGS else f"{m.group(1)}/{m.group(2)}"
+    return ""
+
+
+def dep_facts(f: Finding, lookup=None, code: str = "") -> dict:
     """lookup(registry, name) -> True/False/None (exists?). None = skip the network recheck."""
     c: dict = {}
     name = _pkg_name(f)
     reg = _registry(f)
     c["package"] = name
     c["registry"] = reg
+    if reg == "pypi" and code:
+        c["pip_cannot_install"] = _pip_file_problem(f, code)
+        if Path(f.path).name == "pyproject.toml":
+            c["listed_as_dependency"] = _pyproject_has_dep(code, name)
+            c["vendored_from"] = _vendored_project(f, code)
     norm = re.sub(r"[-_.]+", "-", name).lower()
     c["stdlib_or_nonpackage"] = reg == "pypi" and (name.lower() in PY_STOPLIST or norm in PY_STOPLIST)
     c["valid_name"] = bool(re.fullmatch(r"@?[A-Za-z0-9][A-Za-z0-9._/-]*", name or ""))
@@ -306,6 +380,13 @@ def dep_reject(f: Finding, c: dict) -> str:
         return f"`{c['package']}` is registered on {c['registry']} now (nothing to claim)"
     if c.get("defined_in_repo"):
         return f"`{c['package']}` is a package defined inside this repo (workspace), not a registry install"
+    if c.get("pip_cannot_install"):
+        return c["pip_cannot_install"]
+    if c.get("vendored_from"):
+        return (f"this file belongs to {c['vendored_from']}, a project copied into the repo, so the fix "
+                "and the report belong to that project, not Meta")
+    if c.get("listed_as_dependency") is False:
+        return f"`{c['package']}` is not a dependency in this file (it is a group or section name, not a package)"
     return ""
 
 
@@ -365,7 +446,7 @@ def deserial_facts(f: Finding, code: str) -> dict:
 
 
 # where the file's sockets / servers listen (Dec 26, CVE-2024-50050: llama-stack's pickle socket
-# was bound to 127.0.0.1, so the judge said "not exploitable" and a real bug was dropped)
+# was bound to 127.0.0.1, which only programs on the same computer can reach)
 _BIND_RE = re.compile(r"""\.bind\(\s*(?:f?["']([a-z]+)://([^:"'/]*)|\(\s*["']([^"']*)["'])""", re.I)
 _HOST_RE = re.compile(r"""\bhost\s*=\s*["']([^"']*)["']""", re.I)
 _LOOPBACK = re.compile(r"^(127\.\d+\.\d+\.\d+|localhost|::1|\[::1\])$", re.I)
@@ -399,6 +480,10 @@ def deserial_reject(f: Finding, c: dict) -> str:
         return "deserialization is in test / example code"
     if not c.get("network_source") and not c.get("network_code_in_file"):
         return "loads a local file path (model weights / own data), no network input reaches it"
+    if c.get("listen_scope") == "loopback":
+        # Dec 26, owner's call: a socket that only this computer can reach is not worth reporting,
+        # and the AI judge says no to it anyway (CVE-2024-50050), so no tokens are spent on it
+        return "the socket listens on this computer only (127.0.0.1 / localhost), so an outsider can't send to it"
     return ""
 
 
@@ -424,7 +509,7 @@ def gather(f: Finding, code: str = "", repo_workflows: dict | None = None, looku
         c = ci_facts(f, code, repo_workflows)
         rej = ci_reject(f, c)
     elif k == "dep":
-        c = dep_facts(f, lookup)
+        c = dep_facts(f, lookup, code)
         rej = dep_reject(f, c)
     elif k == "secret":
         c = secret_facts(f)

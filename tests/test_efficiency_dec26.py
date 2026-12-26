@@ -1,4 +1,4 @@
-"""Dec 26: RAM/CPU logging, memory settings, slim downloads, local-only Hold, ZeroMQ pickle check,
+"""Dec 26: RAM/CPU logging, memory settings, slim downloads, local-only sockets closed by the code check, dependency-file facts, ZeroMQ pickle check,
 the test drill and the before/after test."""
 import ast
 import importlib.util
@@ -259,46 +259,116 @@ class Judge:
                 "reason": "only reachable from the same host" if self.v == "no" else "ok"}
 
 
-class LocalOnlyHold(unittest.TestCase):
-    def flow(self, code, verdict):
+class LocalOnlyClosed(unittest.TestCase):
+    """Owner's call (Dec 26): a socket only this computer can reach is not worth reporting. The code
+    check drops it before the AI judge, so it costs no tokens."""
+
+    def flow(self, code, verdict="yes"):
         f = H.F(rule="py.unsafe-deserialization", path="srv/cache.py", repo="facebook/demo", line=4,
                 severity="critical", score=80, snippet=code)
         watch, meta = [], {}
-        out = judgeflow.run([f], watch, set(), Judge(verdict), {(f.repo, f.path): code},
+        j = Judge(verdict)
+        j.calls = 0
+        orig = j.judge
+
+        def counted(*a, **k):
+            j.calls += 1
+            return orig(*a, **k)
+        j.judge = counted
+        out = judgeflow.run([f], watch, set(), j, {(f.repo, f.path): code},
                             {"judge": {}, "value": {}, "knownbug": {"enabled": False}}, meta, offline=True, lookup=None)
-        return f, out, watch, meta
+        return f, out, watch, meta, j.calls
 
-    def test_local_only_no_is_held(self):
-        f, out, watch, meta = self.flow(SOCK_LOCAL, "no")
-        self.assertEqual(out, [f])
-        self.assertEqual(f.evidence["hold"], "local-only")
-        self.assertEqual(meta["judge_stage"]["held_local"], 1)
-        ans = checklist.answer(f)
-        self.assertEqual(ans["result"], "maybe")              # waits for the owner, not closed
-        self.assertIn("this computer only", ans["q1"]["why"])
-
-    def test_network_no_still_dropped(self):
-        f, out, watch, _ = self.flow(SOCK_ANY, "no")
+    def test_local_only_dropped_without_ai(self):
+        f, out, watch, meta, calls = self.flow(SOCK_LOCAL)
         self.assertEqual(out, [])
         self.assertIn(f, watch)
-        self.assertNotIn("hold", f.evidence)
+        self.assertEqual(calls, 0)
+        self.assertIn("this computer only", f.evidence["facts"]["reject"])
 
-    def test_local_only_yes_is_a_normal_lead(self):
-        f, out, _, _ = self.flow(SOCK_LOCAL, "yes")
-        self.assertEqual(out, [f])
-        self.assertNotIn("hold", f.evidence)
+    def test_network_socket_goes_to_the_judge(self):
+        f, out, _, _, calls = self.flow(SOCK_ANY)
+        self.assertEqual((out, calls), ([f], 1))
 
-    def test_other_kinds_never_held(self):
-        f = H.F(rule="py.ssrf", path="srv/api.py", repo="facebook/demo", score=80)
-        out = judgeflow.run([f], [], set(), Judge("no"), {(f.repo, f.path): SOCK_LOCAL + "requests.get(u)\n"},
-                            {"judge": {}, "value": {}, "knownbug": {"enabled": False}}, {}, offline=True, lookup=None)
+    def test_network_no_from_judge_dropped(self):
+        f, out, watch, _, _ = self.flow(SOCK_ANY, "no")
         self.assertEqual(out, [])
+        self.assertIn(f, watch)
+
+    def test_no_hold_left_anywhere(self):
+        for name in ("judgeflow.py", "checklist.py"):
+            self.assertNotIn("local-only", (ROOT / "scanner" / name).read_text())
+
+    def test_unknown_listen_address_still_judged(self):
+        code = "import zmq\ns = zmq.Context().socket(zmq.REP)\ns.bind(ADDR)\nobj = s.recv_pyobj()\n"
+        f, out, _, _, calls = self.flow(code)
+        self.assertEqual(calls, 1)
 
     def test_local_file_pickle_still_rejected_by_facts(self):
         code = 'import pickle\nwith open("m.pkl","rb") as fh:\n    m = pickle.load(fh)\n'
-        f, out, watch, meta = self.flow(code, "no")
+        f, out, watch, meta, _ = self.flow(code, "no")
         self.assertEqual(out, [])
         self.assertEqual(meta["judge_stage"]["facts_rejected"], 1)
+
+
+class DepFileFacts(unittest.TestCase):
+    """Dec 26: the judge's 5 wrong "yes" answers in the test set were all dependency files that can't
+    be the attack: conda syntax, a pasted pip command, a pip freeze with local paths, and a group name."""
+
+    def dep(self, path, pkg, code):
+        f = H.F(rule="dep.confusion", path=path, evidence={"registry": "PyPI", "package": pkg})
+        return facts.gather(f, code, {}, None)
+
+    def test_conda_syntax(self):
+        fx = self.dep("requirements.txt", "pytorch-cuda", "hydra-core\npytorch-cuda=12.1\nfolly==2024.02.12.00\n")
+        self.assertIn("pip can't install", fx["reject"])
+
+    def test_pasted_pip_command(self):
+        fx = self.dep("req/requirements.txt", "python-opencv", "numpy\npython-opencv\npip install --pre x[y]\n")
+        self.assertIn("line 3", fx["reject"])
+
+    def test_freeze_with_local_paths(self):
+        fx = self.dep("requirements.txt", "py-uci", "a==1\nfilelock @ file:///croot/filelock/work\npy-uci==0.1\n")
+        self.assertIn("pip can't install", fx["reject"])
+
+    def test_group_name_is_not_a_package(self):
+        code = '[project]\nname = "x"\ndependencies = ["torch"]\n[project.optional-dependencies]\napi = ["requests"]\n'
+        fx = self.dep("pyproject.toml", "api", code)
+        self.assertIn("not a dependency in this file", fx["reject"])
+
+    def test_real_dependency_still_judged(self):
+        code = '[project]\nname = "x"\ndependencies = ["acme-internal-utils>=1"]\n'
+        self.assertEqual(self.dep("pyproject.toml", "acme-internal-utils", code)["reject"], "")
+        code = '[project]\nname = "x"\n[project.optional-dependencies]\ndev = ["Acme_Internal.Utils"]\n'
+        self.assertEqual(self.dep("pyproject.toml", "acme-internal-utils", code)["reject"], "")
+
+    def test_poetry_and_build_requires(self):
+        code = '[tool.poetry.dependencies]\npython = "^3.10"\nacme-x = "1"\n[build-system]\nrequires = ["acme-build"]\n'
+        self.assertEqual(self.dep("pyproject.toml", "acme-x", code)["reject"], "")
+        self.assertEqual(self.dep("pyproject.toml", "acme-build", code)["reject"], "")
+
+    def test_good_requirements_still_judged(self):
+        code = "requests>=2\nacme-internal-utils==1.2 ; python_version > '3.8'\n-r other.txt\n"
+        self.assertEqual(self.dep("requirements.txt", "acme-internal-utils", code)["reject"], "")
+
+    def test_copied_third_party_project(self):
+        code = ('[project]\nname = "lm_eval"\n[project.urls]\nRepository = "https://github.com/EleutherAI/lm-evaluation-harness"\n'
+                '[dependency-groups]\ndev = ["api"]\n')
+        fx = self.dep("lm-evaluation-harness/pyproject.toml", "api", code)
+        self.assertIn("EleutherAI/lm-evaluation-harness", fx["reject"])
+
+    def test_meta_project_in_subfolder_still_judged(self):
+        code = ('[project]\nname = "x"\ndependencies = ["acme-x"]\n[project.urls]\n'
+                'Repository = "https://github.com/facebookresearch/x"\n')
+        self.assertEqual(self.dep("pkg/pyproject.toml", "acme-x", code)["reject"], "")
+
+    def test_root_pyproject_never_called_copied(self):
+        code = ('[project]\nname = "x"\ndependencies = ["acme-x"]\n[project.urls]\n'
+                'Repository = "https://github.com/someone/x"\n')
+        self.assertEqual(self.dep("pyproject.toml", "acme-x", code)["reject"], "")
+
+    def test_broken_toml_still_judged(self):
+        self.assertEqual(self.dep("pyproject.toml", "acme-x", "[project\n")["reject"], "")
 
 
 class ZmqPickleCheck(unittest.TestCase):
@@ -456,26 +526,20 @@ class SlimLive(unittest.TestCase):
 
 @needs_laptop
 class DrillGrading(unittest.TestCase):
-    KEY = [{"id": "a", "path": "a.py", "expect": "lead"}, {"id": "h", "path": "h.py", "expect": "hold"},
-           {"id": "n", "path": "n.py", "expect": "none"}]
+    KEY = [{"id": "a", "path": "a.py", "expect": "lead"}, {"id": "n", "path": "n.py", "expect": "none"}]
 
     def grade(self, reported=(), watch=()):
         return {r[0]["id"]: (r[1], r[2]) for r in drill.grade(self.KEY, {"reported": list(reported),
                                                                          "watch": list(watch), "suppressed": []})}
 
     def test_all_right(self):
-        g = self.grade([{"path": "a.py", "rule": "r", "severity": "high"},
-                        {"path": "h.py", "rule": "r", "severity": "critical", "evidence": {"hold": "local-only"}}])
+        g = self.grade([{"path": "a.py", "rule": "r", "severity": "high"}], [{"path": "n.py", "rule": "r"}])
         self.assertTrue(all(ok for ok, _ in g.values()))
 
     def test_missed_and_dropped(self):
-        g = self.grade(watch=[{"path": "a.py", "rule": "r"}])
-        self.assertEqual(g["a"], (False, "spotted (r) but dropped by the checks"))
-        self.assertEqual(g["h"], (False, "missed"))
-
-    def test_hold_reported_as_lead_fails(self):
-        g = self.grade([{"path": "h.py", "rule": "r", "severity": "critical"}])
-        self.assertFalse(g["h"][0])
+        self.assertEqual(self.grade(watch=[{"path": "a.py", "rule": "r"}])["a"],
+                         (False, "spotted (r) but dropped: held back"))
+        self.assertEqual(self.grade()["a"], (False, "missed"))
 
     def test_false_alarm(self):
         g = self.grade([{"path": "n.py", "rule": "r", "severity": "high"}])
@@ -483,6 +547,19 @@ class DrillGrading(unittest.TestCase):
 
     def test_low_severity_note_is_not_a_false_alarm(self):
         self.assertTrue(self.grade([{"path": "n.py", "rule": "r", "severity": "low"}])["n"][0])
+
+    def test_drop_reason_shown(self):
+        found = {"reported": [], "watch": [{"path": "a.py", "rule": "r", "score": 60,
+                                            "score_notes": ["base high 55", "strict mode: held back (no AI yes)"]}],
+                 "suppressed": []}
+        self.assertIn("score 60, strict mode: held back", drill.why_dropped("a.py", found))
+        found = {"reported": [], "watch": [], "suppressed": [{"path": "a.py", "suppressed_by": "fixed-upstream"}]}
+        self.assertEqual(drill.why_dropped("a.py", found), "suppressed (fixed-upstream)")
+
+    def test_key_has_no_hold(self):
+        key = json.loads((LAPTOP / "drill" / "expected.json").read_text())["items"]
+        self.assertEqual({k["expect"] for k in key}, {"lead", "none"})
+        self.assertEqual(sum(k["expect"] == "lead" for k in key), 5)
 
     def test_answer_key_not_in_the_scanned_copy(self):
         d = Path(tempfile.mkdtemp())
@@ -499,7 +576,7 @@ class DrillGrading(unittest.TestCase):
 
 @needs_laptop
 class DrillWholeRun(unittest.TestCase):
-    """The whole drill with the fake judge: every planted bug caught, the local one held, no false alarm."""
+    """The whole drill with the fake judge: every planted bug caught, the local-only socket let go, no false alarm."""
 
     def test_drill_passes(self):
         from tests import fakeserver
@@ -516,8 +593,8 @@ class DrillWholeRun(unittest.TestCase):
         finally:
             srv.shutdown()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-800:])
-        self.assertIn("caught 6 of 6 planted bugs, false alarms 0 of 4", r.stdout)
-        self.assertIn("held for you", out.read_text())
+        self.assertIn("caught 5 of 5 planted bugs, false alarms 0 of 5", r.stdout)
+        self.assertIn("ok   local-pickle-socket: let go", out.read_text())
         self.assertGreater(fakeserver.S.groq_tokens, 0)
         self.assertEqual(fakeserver.S.issues, [])                 # nothing opened
 
@@ -531,6 +608,27 @@ class Benchmark(unittest.TestCase):
         p = bench.parse(err)
         self.assertEqual(p["semgrep"], [412, 82.0, 62.0])
         self.assertEqual(p["scan.py"], [90, 12.0, 100.0])
+
+    def test_leftover_folder_does_not_stop_it(self):
+        # Dec 26 on the laptop: "File exists: .../code-new" ended run 2
+        work = Path(tempfile.mkdtemp())
+        (work / "code-new").mkdir()
+        (work / "bench-x").mkdir()
+        t = Path(tempfile.mkdtemp()) / "t"
+        t.mkdir()
+        (t / "a.py").write_text("x = 1\n")
+        g = ["git", "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run(["git", "init", "-q"], cwd=t, check=True)
+        subprocess.run(g + ["add", "-A"], cwd=t, check=True)
+        subprocess.run(g + ["commit", "-qm", "i"], cwd=t, check=True)
+        env = {k: v for k, v in os.environ.items() if not k.startswith(("GROQ", "GITHUB", "GH_"))}
+        env.update(GITHUB_API_URL="http://127.0.0.1:9", ORGS="facebookresearch", STATE_FILE="state_fb.json")
+        r = subprocess.run([sys.executable, str(LAPTOP / "benchmark.py"), "--pub", str(ROOT), "--offline-target",
+                            str(t), "--repo", "facebookincubator/x", "--work", str(work)],
+                           env=env, capture_output=True, text=True, timeout=600)
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-500:])
+        self.assertIn("whole scan:", r.stdout)
+        self.assertEqual(sorted(p.name for p in work.iterdir()), ["bench-x", "code-new"])   # its own folder is gone
 
     def test_settings_differ_only_in_memory_knobs(self):
         self.assertEqual(set(bench.OLD), set(bench.NEW))
@@ -551,6 +649,38 @@ class Benchmark(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-500:])
         self.assertIn("Before/after on facebookincubator/x", r.stdout)
         self.assertIn("scan.py", r.stdout)
+
+
+class LocalTargetNotOnGitHub(unittest.TestCase):
+    def test_local_target_skips_the_github_recheck(self):
+        # Dec 26: the drill's 5 caught bugs were all dropped as "fixed upstream" on the laptop,
+        # because GitHub has no copy of a local test repo (404)
+        src = (ROOT / "scan.py").read_text()
+        self.assertIn("if f.repo in local or still_present(api, f, file_texts):", src)
+        self.assertIn('local = {(sp.partition("=")[2] or Path(sp.partition("=")[0]).name) for sp in args.local_target}',
+                      src)
+
+
+@needs_laptop
+class DrillOnline(unittest.TestCase):
+    """The drill without --offline, as on the laptop: GitHub answers 404 for the test repo."""
+
+    def test_drill_passes_online(self):
+        from tests import fakeserver
+        fakeserver.S.__init__()
+        srv = fakeserver.serve(0)
+        try:
+            base = f"http://127.0.0.1:{srv.server_address[1]}"
+            env = {k: v for k, v in os.environ.items() if not k.startswith(("GROQ", "GITHUB", "GH_"))}
+            env.update(GROQ_API_KEY="k1", GROQ_API_KEY2="k2", GITHUB_API_URL=base, SCAN_PAT="fake",
+                       ORGS="facebookresearch", STATE_FILE="state_fb.json")
+            r = subprocess.run([sys.executable, str(LAPTOP / "drill.py"), "--pub", str(ROOT),
+                                "--ai-url", f"{base}/openai/v1/chat/completions"],
+                               env=env, capture_output=True, text=True, timeout=900)
+        finally:
+            srv.shutdown()
+        self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-800:])
+        self.assertIn("caught 5 of 5 planted bugs, false alarms 0 of 5", r.stdout)
 
 
 @needs_laptop
@@ -583,6 +713,15 @@ class LaptopWiring(unittest.TestCase):
             r = subprocess.run(["bash", str(lap / n)], env=dict(os.environ, BB=str(bb)), capture_output=True, text=True)
             self.assertEqual(r.returncode, 1)
             self.assertIn("Stop it first", r.stdout)
+
+    def test_commands_start_in_the_linux_home(self):
+        s = (LAPTOP / "ctl.sh").read_text()
+        self.assertIn('cd "$BB" 2>/dev/null || cd "$HOME"', s)
+        bb = Path(tempfile.mkdtemp())
+        out = subprocess.run(["bash", "-c", f'cd /tmp && BB={bb} bash {LAPTOP / "ctl.sh"} status >/dev/null; '
+                              f'BB={bb} bash -c "source <(sed -n 1,14p {LAPTOP / "ctl.sh"}); pwd"'],
+                             capture_output=True, text=True)
+        self.assertEqual(out.stdout.strip().splitlines()[-1], str(bb))
 
     def test_tray_items(self):
         s = (LAPTOP / "tray.ps1").read_text()

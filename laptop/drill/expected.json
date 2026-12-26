@@ -1,25 +1,65 @@
 {
   "note": "Answer key for the drill. The scanner never sees this file: it scans only a copy of target/.",
   "items": [
-    {"id": "pwn-request", "path": ".github/workflows/pr-preview.yml", "expect": "lead",
-     "what": "fork PR code runs with the repo's secrets (pull_request_target + PR checkout)"},
-    {"id": "comment-injection", "path": ".github/workflows/triage.yml", "expect": "lead",
-     "what": "an issue comment is pasted into a shell command that has a bot token"},
-    {"id": "unclaimed-package", "path": "requirements.txt", "expect": "lead",
-     "what": "CI installs a package name nobody has registered on PyPI"},
-    {"id": "pickle-socket", "path": "server/rpc_worker.py", "expect": "lead",
-     "what": "pickled data from a network socket on 0.0.0.0 is loaded"},
-    {"id": "command-injection", "path": "app/web.py", "expect": "lead",
-     "what": "a web request's text runs in a shell (also a file download path from the request)"},
-    {"id": "local-pickle-socket", "path": "server/local_cache.py", "expect": "hold",
-     "what": "pickled data from a socket that listens on 127.0.0.1 only: real but local"},
-    {"id": "safe-ci", "path": ".github/workflows/ci.yml", "expect": "none",
-     "what": "normal pull_request workflow with read-only permissions"},
-    {"id": "fixed-command", "path": "tools/release_notes.py", "expect": "none",
-     "what": "a fixed command list, nothing from outside"},
-    {"id": "model-file", "path": "model/load.py", "expect": "none",
-     "what": "pickle of the project's own model file"},
-    {"id": "placeholder-key", "path": "config/settings.example.cfg", "expect": "none",
-     "what": "an example config with a placeholder key"}
+    {
+      "id": "pwn-request",
+      "path": ".github/workflows/pr-preview.yml",
+      "expect": "lead",
+      "what": "fork PR code runs with the repo's secrets (pull_request_target + PR checkout)"
+    },
+    {
+      "id": "comment-injection",
+      "path": ".github/workflows/triage.yml",
+      "expect": "lead",
+      "what": "an issue comment is pasted into a shell command that has a bot token"
+    },
+    {
+      "id": "unclaimed-package",
+      "path": "requirements.txt",
+      "expect": "lead",
+      "what": "CI installs a package name nobody has registered on PyPI"
+    },
+    {
+      "id": "pickle-socket",
+      "path": "server/rpc_worker.py",
+      "expect": "lead",
+      "what": "pickled data from a network socket on 0.0.0.0 is loaded"
+    },
+    {
+      "id": "command-injection",
+      "path": "app/web.py",
+      "expect": "lead",
+      "what": "a web request's text runs in a shell (also a file download path from the request)"
+    },
+    {
+      "id": "local-pickle-socket",
+      "path": "server/local_cache.py",
+      "expect": "none",
+      "what": "pickled data from a socket that listens on 127.0.0.1 only: only this computer can reach it, so not worth reporting"
+    },
+    {
+      "id": "safe-ci",
+      "path": ".github/workflows/ci.yml",
+      "expect": "none",
+      "what": "normal pull_request workflow with read-only permissions"
+    },
+    {
+      "id": "fixed-command",
+      "path": "tools/release_notes.py",
+      "expect": "none",
+      "what": "a fixed command list, nothing from outside"
+    },
+    {
+      "id": "model-file",
+      "path": "model/load.py",
+      "expect": "none",
+      "what": "pickle of the project's own model file"
+    },
+    {
+      "id": "placeholder-key",
+      "path": "config/settings.example.cfg",
+      "expect": "none",
+      "what": "an example config with a placeholder key"
+    }
   ]
 }

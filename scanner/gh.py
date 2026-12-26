@@ -110,7 +110,9 @@ class GitHub:
             data, hdrs = self._req("GET", url)
             if data is None:
                 break
-            items = data.get(key, []) if key else data
+            # an odd answer (a list where an object was expected, from a proxy or an API change)
+            # ends the listing instead of crashing the whole batch
+            items = (data.get(key, []) if isinstance(data, dict) else []) if key else data
             if not isinstance(items, list):
                 break
             out.extend(items)

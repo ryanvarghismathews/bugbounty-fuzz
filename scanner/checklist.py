@@ -169,15 +169,8 @@ def answer(f, reject_confidence: float = 0.6) -> dict:
     kind, c = fx.get("kind", "other"), fx.get("checks") or {}
     j = _judge(f)
     out = {}
-    q1, q2 = _q1(f, kind, c, j), _q2(f, kind, c, j, reject_confidence)
-    if ev.get("hold") == "local-only":
-        # held, not dropped (Dec 26): only programs on the same computer can reach it
-        q1 = (UNSURE, f"{_loc(f)}: it listens on this computer only (127.0.0.1), so an outsider needs "
-                      "another way in first. Real, but usually rated lower: your call.")
-        if q2[0] == NO:
-            q2 = (UNSURE, "AI judge said no only because it is reachable from this computer only. "
-                          "Data loaded this way can run code, so it is still a real bug.")
-    for key, (a, why) in (("q1", q1), ("q2", q2), ("q3", _q3(f))):
+    for key, (a, why) in (("q1", _q1(f, kind, c, j)), ("q2", _q2(f, kind, c, j, reject_confidence)),
+                          ("q3", _q3(f))):
         out[key] = {"question": QUESTIONS[key], "answer": a, "why": why}
     answers = [out[k]["answer"] for k in ("q1", "q2", "q3")]
     out["result"] = "fail" if NO in answers else "maybe" if UNSURE in answers else "pass"

@@ -1026,8 +1026,11 @@ def finalize(findings: list, ctx, final: bool = False) -> list:
 
     if not args.offline:
         still = []
+        # a --local-target copy (the laptop's test drill) is not on GitHub: asking GitHub for its
+        # file gets a 404, which read as "fixed upstream" and dropped every finding (Dec 26)
+        local = {(sp.partition("=")[2] or Path(sp.partition("=")[0]).name) for sp in args.local_target}
         for f in reported:
-            if still_present(api, f, file_texts):
+            if f.repo in local or still_present(api, f, file_texts):
                 still.append(f)
             else:
                 f.suppressed_by = "fixed-upstream"
