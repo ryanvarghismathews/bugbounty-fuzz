@@ -78,6 +78,7 @@ $ItemCheck = $Menu.Items.Add("Run self-check")
 $ItemTest = $Menu.Items.Add("Send test alert")
 $ItemBig = $Menu.Items.Add("Run big scan now (up to 3 hours)")
 $ItemLog = $Menu.Items.Add("Show recent log")
+$ItemErr = $Menu.Items.Add("Show errors")
 $ItemQuit = $Menu.Items.Add("Close this icon (scanner keeps its state)")
 $Tray.ContextMenuStrip = $Menu
 
@@ -200,6 +201,11 @@ $ItemBig.Add_Click({
 $ItemLog.Add_Click({
     $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl log 40" 2>$null) -join "`r`n"
     [System.Windows.Forms.MessageBox]::Show($text, "Scanner log (last 40 lines)") | Out-Null
+})
+$ItemErr.Add_Click({
+    $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl errors 40" 2>$null) -join "`r`n"
+    if (-not $text) { $text = "No errors saved." }
+    [System.Windows.Forms.MessageBox]::Show($text, "Scanner errors (last 40)") | Out-Null
 })
 $ItemQuit.Add_Click({ Set-Awake "stopped"; $Tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })
 $Tray.Add_MouseDoubleClick({

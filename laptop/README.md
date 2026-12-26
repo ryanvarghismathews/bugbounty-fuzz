@@ -80,6 +80,12 @@ Label notifications on, Notify for every message.
 - **Send test alert:** opens a test lead on GitHub, so your phone should ping within a minute or
   two; it closes itself a minute later. Use it after any Gmail or GitHub setting change.
 - **Show recent log:** the last 40 lines of what it did.
+- **Show errors:** the last 40 error and alert lines. They're kept in their own file, so they stay
+  even after the log is trimmed.
+
+It cleans up after itself: each repo is deleted once it's checked, result files are deleted once
+they're saved in your private repo, the log stays under 10 MB, and setup's download cache is
+cleared once. The tools (about 5 GB) stay, because every scan needs them.
 
 While a scan runs, the laptop doesn't go to sleep on its idle timer (the screen still turns off).
 Closing the lid, shutting down, Freeze, Stop, or the battery / mobile-data freeze let it sleep as usual.

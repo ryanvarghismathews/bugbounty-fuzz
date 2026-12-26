@@ -421,6 +421,91 @@ class Runner(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: "may have expired" in self.alert(), 120), self.log())
         self.assertNotIn("the token is fine", self.alert())
 
+    # ---- cleanup (Dec 26): used result files, setup cache, a capped log with errors kept apart
+    def _mark_saved(self, names, bad=()):
+        st = self.bb / "priv/state/state.json"
+        st.parent.mkdir(parents=True, exist_ok=True)
+        st.write_text(json.dumps({"imported_drops": list(names), "bad_drops": list(bad)}))
+
+    def test_saved_result_files_are_deleted_after_a_save(self):
+        drops = self.bb / "drops"
+        drops.mkdir(exist_ok=True)
+        for n in ("old-a.age", "old-b.age", "waiting.age"):
+            (drops / n).write_text("x")
+        self._mark_saved(["old-a.age"], bad=["old-b.age"])
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "result file(s) already saved" in self.log(), 60), self.log())
+        self.ctl("stop")
+        left = sorted(p.name for p in drops.glob("*.age"))
+        self.assertNotIn("old-a.age", left)
+        self.assertNotIn("old-b.age", left)
+        self.assertIn("waiting.age", left)                 # not imported yet: kept
+
+    def test_nothing_deleted_when_the_save_fails(self):
+        drops = self.bb / "drops"
+        drops.mkdir(exist_ok=True)
+        (drops / "old-a.age").write_text("x")
+        self._mark_saved(["old-a.age"])
+        sh("git", "remote", "set-url", "origin", str(self.root / "missing.git"), cwd=self.bb / "priv")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "push failed 3 times" in self.log(), 90), self.log())
+        self.ctl("stop")
+        self.assertTrue((drops / "old-a.age").exists())
+
+    def test_no_import_record_deletes_nothing(self):
+        drops = self.bb / "drops"
+        drops.mkdir(exist_ok=True)
+        (drops / "old-a.age").write_text("x")
+        (self.bb / "priv/state/state.json").unlink(missing_ok=True)
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: self.log().count("import start") >= 2, 90), self.log())
+        self.ctl("stop")
+        self.assertTrue((drops / "old-a.age").exists())
+
+    def test_pip_cache_cleared_once(self):
+        cache = self.root / "pipcache"
+        (cache / "http").mkdir(parents=True)
+        (cache / "http/big").write_text("x" * 1000)
+        self.env.update(PIP_CACHE_DIR=str(cache))
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "cleared Python" in self.log(), 30), self.log())
+        self.ctl("stop")
+        self.assertFalse(cache.exists())
+        (cache / "http").mkdir(parents=True)               # a later reinstall made a new one
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: self.log().count("runner started") >= 2, 30))
+        time.sleep(2)
+        self.ctl("stop")
+        self.assertEqual(self.log().count("cleared Python"), 1)
+        self.assertTrue(cache.exists())                    # only once: never touches it again
+
+    def test_log_capped_and_errors_kept(self):
+        self.env.update(LOG_MAX="2000", STUB_401="1", ALERT_AFTER="1")   # tiny cap; every batch writes an error line
+        (self.bb / "runner.log").write_text("x" * 5000 + "\n")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: (self.bb / "runner.log.1").exists(), 60), self.log())
+        self.assertTrue(self.wait_for(lambda: "AI HTTP 401" in self.ctl("errors"), 90), self.ctl("errors"))
+        self.ctl("stop")
+        sizes = [p.stat().st_size for p in (self.bb / "runner.log", self.bb / "runner.log.1") if p.exists()]
+        self.assertLessEqual(len(sizes), 2)                # never a third copy
+        self.assertFalse((self.bb / "runner.log.2").exists())
+        errs = self.ctl("errors", "100")
+        self.assertIn("ALERT", errs)                        # the Groq alert line was kept
+        self.assertNotIn("progress ok", errs)               # only error lines
+        self.assertTrue(self.ctl("log", "5"))               # the normal log still works
+        self.assertTrue(self.ctl("alert"))
+
+    def test_error_lines_not_copied_twice(self):
+        self.env.update(STUB_401="1")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: self.log().count("import start") >= 2, 90), self.log())
+        self.ctl("stop")
+        lines = [l.split("] ", 1)[1] for l in (self.bb / "errors.log").read_text().splitlines()]
+        self.assertEqual(lines.count(lines[0]), self.log().count(lines[0]), lines[:5])
+
+    def test_errors_command_when_none(self):
+        self.assertEqual(self.ctl("errors"), "")
+
     def test_one_failure_is_not_an_alert(self):
         self.env.update(ALERT_AFTER="3")
         (self.bb / ".fail-push").write_text("1")
@@ -853,6 +938,12 @@ class TraySync(unittest.TestCase):
         self.assertIn('Invoke-Ctl "bigscan"', body)
         self.assertIn('if ($out -match "starting$")', body)        # only starts when it was stopped
         self.assertIn('(Invoke-Ctl "bigscan status") -eq "queued"', tray)  # label shows "(big scan)"
+
+    def test_show_errors_menu_item(self):
+        tray = (HERE / "tray.ps1").read_text()
+        self.assertIn('$Menu.Items.Add("Show errors")', tray)
+        body = tray.split("$ItemErr.Add_Click({", 1)[1].split("\n})", 1)[0]
+        self.assertIn('"$Ctl errors 40"', body)
 
     def test_close_command_is_one_quoted_string(self):
         tray = (HERE / "tray.ps1").read_text()

@@ -70,8 +70,8 @@ ln -sfn "$BB/scan/laptop" "$BB/laptop"
 if [ "$SKIP_TOOLS" != 1 ]; then
     say "Installing scanning tools (a few minutes; CodeQL is the big one)"
     [ -x "$BB/venv/bin/python3" ] || python3 -m venv "$BB/venv"
-    "$BB/venv/bin/pip" install -q --upgrade pip
-    "$BB/venv/bin/pip" install -q pyyaml semgrep zizmor pillow
+    "$BB/venv/bin/pip" install -q --no-cache-dir --upgrade pip
+    "$BB/venv/bin/pip" install -q --no-cache-dir pyyaml semgrep zizmor pillow
     ln -sfn "$BB/venv/bin/semgrep" "$BB/bin/semgrep"
     ln -sfn "$BB/venv/bin/zizmor" "$BB/bin/zizmor"
     cd "$BB/tmp"

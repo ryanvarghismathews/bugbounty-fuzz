@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Control the laptop runner: run | start | freeze | resume | stop | status | log | alert | check | testalert | bigscan
+# Control the laptop runner: run | start | freeze | resume | stop | status | log | alert | check | testalert | bigscan | errors
 #  freeze  = pause everything on the spot (no CPU, no network); RAM stays held for an instant resume
 #  resume  = carry on from exactly where it froze
 #  stop    = end it and free its RAM; the next start picks up from the last finished repo
@@ -62,6 +62,7 @@ case "${1:-status}" in
     status) state ;;
     log) tail -n "${2:-40}" "$BB/runner.log" 2>/dev/null ;;
     alert) cat "$BB/ALERT" 2>/dev/null ;;          # empty = nothing needs you
+    errors) cat "$BB/errors.log.1" "$BB/errors.log" 2>/dev/null | tail -n "${2:-40}" ;;   # error lines, kept apart from the trimmed log
     check) exec "$HERE/selfcheck.sh" ;;
     testalert) shift; exec "$HERE/testalert.sh" "$@" ;;   # works whether the scanner runs or not
     bigscan)   # "Run big scan now": queue a big (deep) batch for both pipelines
@@ -83,5 +84,5 @@ case "${1:-status}" in
         if cmp -s "$HERE/tray.ps1" "$dest"; then echo "tray up to date"
         else cp -f "$HERE/tray.ps1" "$dest" && echo "tray updated: close the icon and start it again, or restart Windows"; fi
         ;;
-    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert|sync-tray|bigscan"; exit 2 ;;
+    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert|sync-tray|bigscan|errors"; exit 2 ;;
 esac

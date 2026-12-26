@@ -12,6 +12,10 @@ BB="${BB:-$HOME/.bugbounty}"
 SCAN="$BB/scan"
 PRIV="$BB/priv"
 LOG="$BB/runner.log"
+ERRLOG="$BB/errors.log"                 # error and alert lines only, kept apart so trimming the log never loses them
+LOG_MAX="${LOG_MAX:-5000000}"           # runner.log + one older copy stay under 10 MB (Dec 26)
+ERRLOG_MAX="${ERRLOG_MAX:-1000000}"
+ERR_RE='ALERT|[Ee]rror|ERROR|fatal|[Ff]ailed|refused|Traceback|HTTP [45][0-9][0-9]|denied|not allowed|limit reached'
 PASS_SLEEP="${PASS_SLEEP:-120}"       # pause between passes
 IDLE_SLEEP="${IDLE_SLEEP:-1800}"      # pause when a pass found nothing new to scan
 # Batches (owner's choices, Dec 23-24). All times count only running time: a freeze or a sleeping
@@ -42,14 +46,52 @@ export MIN_FREE_GB_FULLCLONE="${MIN_FREE_GB_FULLCLONE:-5}" CODEQL_ENABLED="${COD
 export CODEQL_RAM_MB="${CODEQL_RAM_MB:-1300}"
 
 echo $$ > "$BB/runner.pid"
-trap 'echo "[runner] $(date -u +%FT%TZ) stopping" >> "$LOG"; rm -f "$BB/runner.pid"; exit 0' TERM INT
+trap 'echo "[runner] $(date -u +%FT%TZ) stopping" >> "$LOG"; type save_errors >/dev/null 2>&1 && save_errors; rm -f "$BB/runner.pid"; exit 0' TERM INT
 
 say() { echo "[runner] $(date -u +%FT%TZ) $*" >> "$LOG"; }
 
+save_errors() {   # copy new error lines from the log into errors.log (it reads on from where it stopped)
+    local pos size
+    [ -f "$LOG" ] || return 0
+    size=$(stat -c %s "$LOG" 2>/dev/null || echo 0)
+    pos=$(cat "$BB/.errpos" 2>/dev/null || echo 0)
+    [ "$pos" -le "$size" ] 2>/dev/null || pos=0
+    tail -c +$((pos + 1)) "$LOG" | grep -aE "$ERR_RE" | sed "s/^/[$(date -u +%FT%TZ)] /" >> "$ERRLOG" || true
+    echo "$size" > "$BB/.errpos"
+    if [ "$(stat -c %s "$ERRLOG" 2>/dev/null || echo 0)" -gt "$ERRLOG_MAX" ]; then mv -f "$ERRLOG" "$ERRLOG.1"; fi
+}
+
 rotate_log() {
-    if [ -f "$LOG" ] && [ "$(stat -c %s "$LOG" 2>/dev/null || echo 0)" -gt 20000000 ]; then
+    save_errors                 # first, so no error line is lost with the old log
+    if [ -f "$LOG" ] && [ "$(stat -c %s "$LOG" 2>/dev/null || echo 0)" -gt "$LOG_MAX" ]; then
         mv -f "$LOG" "$LOG.1"
+        echo 0 > "$BB/.errpos"
     fi
+}
+
+clear_pip_cache_once() {   # setup's download cache is not needed after installing (Dec 26)
+    [ -f "$BB/.pip_cache_cleared" ] && return 0
+    rm -rf "${PIP_CACHE_DIR:-$HOME/.cache/pip}"
+    touch "$BB/.pip_cache_cleared"
+    say "cleared Python's setup download cache"
+}
+
+prune_drops() {   # result files whose findings are already in the private repo are not needed here
+    "$PY" - "$PRIV/state/state.json" "$BB/drops" >> "$LOG" 2>&1 <<'PY' || true
+import json, pathlib, sys
+try:
+    s = json.loads(pathlib.Path(sys.argv[1]).read_text())
+except (OSError, ValueError):
+    sys.exit(0)                       # no import record yet: delete nothing
+saved = set(s.get("imported_drops", [])) | set(s.get("bad_drops", []))
+n = 0
+for p in pathlib.Path(sys.argv[2]).glob("*.age"):
+    if p.name in saved:
+        p.unlink()
+        n += 1
+if n:
+    print(f"[runner] deleted {n} result file(s) already saved in the private repo")
+PY
 }
 
 # ---- alerts: a problem that repeats ALERT_AFTER passes in a row is written to $BB/ALERT, which the
@@ -215,6 +257,7 @@ import_and_push() {
         exit 1
     ) > "$plog" 2>&1; then
         note_ok push "$MSG_PUSH"; note_ok push-other "$MSG_PUSH_OTHER"
+        prune_drops                 # only once the import record is safely on GitHub
     else
         # name the real cause: only a refused login is a token problem
         if grep -qiE "HTTP 40[13]|Authentication failed|could not read Username|Invalid username|Permission to .* denied|returned error: 40[13]" "$plog"; then
@@ -227,6 +270,7 @@ import_and_push() {
 }
 
 say "runner started (pid $$)"
+clear_pip_cache_once
 while true; do
     rotate_log
     wait_if_frozen
@@ -238,5 +282,6 @@ while true; do
     done
     wait_if_frozen
     import_and_push
+    save_errors
     if [ "$progressed" = 1 ]; then sleep "$PASS_SLEEP"; else say "nothing new to scan; resting"; sleep "$IDLE_SLEEP"; fi
 done
