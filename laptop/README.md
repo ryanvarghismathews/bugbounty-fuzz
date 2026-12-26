@@ -10,7 +10,11 @@ keeps working as before.
 - **RAM:** at most 2 GB (a hard limit on WSL), usually about 1 GB.
 - **CPU:** at most 2 cores, at the lowest priority.
 - **Disk:** about 5 GB for Linux and the tools, plus one repo at a time while it is scanned.
-  Each copy is deleted when its repo is done. Repos over 1 GB are skipped.
+  Each copy is deleted when its repo is done. A repo whose download takes over 15 minutes or is
+  over 1 GB is downloaded again without its files over 2 MB (models, data, images), so it still
+  gets scanned.
+- **Giving RAM back:** once Linux is idle, Windows gets back the memory it was only keeping as a
+  file cache (this costs no scan time). After an update, run `wsl --shutdown` once for it to apply.
 - **Internet:** it downloads each repo it scans. Fine on Wi-Fi; heavy on a capped plan.
 
 It works in **20-minute batches**: after 20 minutes it starts no new repo, but the repo it is on
@@ -82,6 +86,14 @@ Label notifications on, Notify for every message.
 - **Show recent log:** the last 40 lines of what it did.
 - **Show errors:** the last 40 error and alert lines. They're kept in their own file, so they stay
   even after the log is trimmed.
+- **Show RAM and CPU use:** each tool's peak RAM and CPU use, for the last batch and the highest
+  seen so far, for both scan pipelines.
+- **Run test drill (about 10 minutes):** scans a test repo with 6 planted bugs and 4 safe
+  look-alikes, with the real tools and the real AI judge, and shows "caught X of 6, false alarms Y
+  of 4". It opens nothing on GitHub and uses about 20,000 Groq tokens. Stop the scanner first.
+- **Run before/after test (about 20 minutes):** downloads one repo and scans it twice, with the old
+  memory settings and with the new ones, and shows each tool's RAM, CPU and time side by side. It
+  uses no AI tokens. Stop the scanner first.
 
 It cleans up after itself: each repo is deleted once it's checked, result files are deleted once
 they're saved in your private repo, the log stays under 10 MB, and setup's download cache is

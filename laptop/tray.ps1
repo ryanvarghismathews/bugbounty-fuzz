@@ -79,6 +79,9 @@ $ItemTest = $Menu.Items.Add("Send test alert")
 $ItemBig = $Menu.Items.Add("Run big scan now (up to 3 hours)")
 $ItemLog = $Menu.Items.Add("Show recent log")
 $ItemErr = $Menu.Items.Add("Show errors")
+$ItemUsage = $Menu.Items.Add("Show RAM and CPU use")
+$ItemDrill = $Menu.Items.Add("Run test drill (about 10 minutes)")
+$ItemBench = $Menu.Items.Add("Run before/after test (about 20 minutes)")
 $ItemQuit = $Menu.Items.Add("Close this icon (scanner keeps its state)")
 $Tray.ContextMenuStrip = $Menu
 
@@ -207,6 +210,17 @@ $ItemErr.Add_Click({
     if (-not $text) { $text = "No errors saved." }
     [System.Windows.Forms.MessageBox]::Show($text, "Scanner errors (last 40)") | Out-Null
 })
+$ItemUsage.Add_Click({
+    $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl usage" 2>$null) -join "`r`n"
+    if (-not $text) { $text = "no answer from Ubuntu (is WSL installed?)" }
+    [System.Windows.Forms.MessageBox]::Show($text, "Scanner RAM and CPU use") | Out-Null
+})
+# the drill and the before/after test run in a window you can watch; it stays open at the end
+function Start-Visible([string]$cmd) {
+    Start-Process -FilePath "wsl.exe" -ArgumentList "-d $Distro -- bash -lc `"$Ctl $cmd; echo; read -r -p 'Press Enter to close this window' _`""
+}
+$ItemDrill.Add_Click({ Start-Visible "drill" })
+$ItemBench.Add_Click({ Start-Visible "benchmark" })
 $ItemQuit.Add_Click({ Set-Awake "stopped"; $Tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })
 $Tray.Add_MouseDoubleClick({
     if ($script:State -eq "running") { [void](Invoke-Ctl "freeze") }

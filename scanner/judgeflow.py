@@ -22,6 +22,14 @@ def repo_workflows(file_texts: dict, repo: str) -> dict:
             if r == repo and p.startswith(".github/workflows/") and t}
 
 
+def local_only(f) -> bool:
+    """Unsafe deserialization from a socket that listens on this computer only (facts said so)."""
+    fx = f.evidence.get("facts") or {}
+    c = fx.get("checks") or {}
+    return fx.get("kind") == "deserial" and c.get("listen_scope") == "loopback" and \
+        bool(c.get("network_source") or c.get("network_code_in_file"))
+
+
 def _demote(f, watch: list, meta: dict, key: str, note: str) -> None:
     f.score_notes.append(note)
     meta.setdefault(key, []).append(f"{f.repo} {f.path}:{f.line} ({f.rule}) - {note[:140]}")
@@ -91,6 +99,17 @@ def run(reported: list, watch: list, known_fps: set, deepreader, file_texts: dic
             continue
         stats["judged"] += 1
         f.ai = {**(f.ai or {}), "judge": v}
+        if v["verdict"] == "no" and local_only(f):
+            # Dec 26 (CVE-2024-50050): a real bug the judge turned down because only programs on the
+            # same computer can reach the socket. Lower value, but the owner decides: it is held
+            # (the checklist answers "unsure", so it waits as a maybe lead) instead of dropped.
+            stats["held_local"] = stats.get("held_local", 0) + 1
+            f.evidence["hold"] = "local-only"
+            f.evidence["tier"] = "low"
+            f.score_notes.append("held: the judge said no only because it listens on this computer only "
+                                 "(127.0.0.1); real but lower value, so it waits for your call")
+            judged.append(f)
+            continue
         if v["verdict"] == "no" and v["confidence"] >= float(jcfg.get("reject_confidence", 0.6)):
             stats["judge_rejected"] += 1
             _demote(f, watch, meta, "judge_rejected", f"AI judge: not exploitable - {v['reason']}")

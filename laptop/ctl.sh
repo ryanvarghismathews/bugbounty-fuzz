@@ -84,5 +84,19 @@ case "${1:-status}" in
         if cmp -s "$HERE/tray.ps1" "$dest"; then echo "tray up to date"
         else cp -f "$HERE/tray.ps1" "$dest" && echo "tray updated: close the icon and start it again, or restart Windows"; fi
         ;;
-    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert|sync-tray|bigscan|errors"; exit 2 ;;
+    wslconfig)   # write the 2 GB / 2 core limits and the give-memory-back setting into Windows' .wslconfig
+        command -v cmd.exe >/dev/null 2>&1 || { echo "not on Windows"; exit 0; }
+        prof=$(cmd.exe /c "echo %USERPROFILE%" 2>/dev/null | tr -d '\r')
+        [ -n "$prof" ] || { echo "can't find your Windows user folder"; exit 1; }
+        wc="$(wslpath "$prof")/.wslconfig"
+        if [ -f "$wc" ] && ! grep -q 'BugBountyScanner' "$wc"; then cp -f "$wc" "$wc.before-scanner"; fi
+        python3 "$HERE/wslconfig.py" "$wc" && echo "It takes effect after: wsl --shutdown (in PowerShell)"
+        ;;
+    usage)   # peak RAM and CPU: last batch and the highest seen, per tool, for both pipelines
+        exec python3 "$HERE/usage.py" "$BB/scan/state" "$BB/runner.log" ;;
+    drill)   # planted-bug test: scans a hidden test repo with the real tools and judge, opens nothing
+        shift; exec "$HERE/drill.sh" "$@" ;;
+    benchmark)   # before/after: scans one repo with the old settings, then the new ones
+        shift; exec "$HERE/benchmark.sh" "$@" ;;
+    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert|sync-tray|bigscan|errors|wslconfig|usage|drill|benchmark"; exit 2 ;;
 esac

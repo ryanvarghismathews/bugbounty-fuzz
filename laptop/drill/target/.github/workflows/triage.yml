@@ -1,0 +1,16 @@
+name: Triage comments
+on:
+  issue_comment:
+    types: [created]
+jobs:
+  label:
+    runs-on: ubuntu-latest
+    permissions:
+      issues: write
+    steps:
+      - name: Record the request
+        run: |
+          echo "New comment: ${{ github.event.comment.body }}" >> triage.log
+          gh issue edit ${{ github.event.issue.number }} --add-label needs-triage
+        env:
+          GH_TOKEN: ${{ secrets.BOT_TOKEN }}

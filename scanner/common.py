@@ -52,8 +52,81 @@ def save_json(path: Path, data) -> None:
             tmp.unlink()
 
 
-def run(cmd: list[str], cwd: Path | None = None, timeout: int = 900) -> subprocess.CompletedProcess:
-    """Run a command without a shell. Never used to execute target-repo code."""
+# Peak memory (MB) and CPU use of the heavy tools in this run, so RAM and CPU limits are set from
+# real numbers (Dec 26). run(..., peak="semgrep") fills it; scan.py logs a batch summary at the end.
+# PEAKS[tool] = {"mb": largest peak RAM, "cpu_s": total CPU seconds, "wall_s": total seconds,
+#                "cores": highest average cores in one call, "calls": n}
+PEAKS: dict = {}
+
+
+def note_usage(label: str, mb: int, cpu_s: float, wall_s: float) -> None:
+    rec = PEAKS.setdefault(label, {"mb": 0, "cpu_s": 0.0, "wall_s": 0.0, "cores": 0.0, "calls": 0})
+    cores = cpu_s / wall_s if wall_s > 0 else 0.0
+    rec["mb"] = max(rec["mb"], mb)
+    rec["cpu_s"] += cpu_s
+    rec["wall_s"] += wall_s
+    rec["cores"] = max(rec["cores"], round(cores, 2))
+    rec["calls"] += 1
+    log(f"[usage] {label}: peak {mb} MB RAM, {cpu_s:.1f} s CPU in {wall_s:.1f} s ({cores:.2f} cores)")
+
+
+def usage_summary() -> str:
+    """One line per tool, highest RAM first, for the end of a batch."""
+    rows = sorted(PEAKS.items(), key=lambda kv: -kv[1]["mb"])
+    return "; ".join(f"{k} {v['mb']} MB, {v['cpu_s']:.0f} s CPU over {v['wall_s']:.0f} s, "
+                     f"up to {v['cores']:.2f} cores, {v['calls']} calls" for k, v in rows)
+
+
+def _run_measured(cmd, cwd, env, timeout, label):
+    """Like subprocess.run, but reaps the child with os.wait4 to read its peak memory (ru_maxrss
+    covers the child and the helpers it waited for, e.g. semgrep-core or CodeQL's Java)."""
+    import threading
+    import time as _t
+    p = subprocess.Popen(cmd, cwd=cwd, env=env, stdout=subprocess.PIPE, stderr=subprocess.PIPE)
+    bufs = {"out": [], "err": []}
+
+    def pump(stream, key):
+        for chunk in iter(lambda: stream.read(65536), b""):
+            bufs[key].append(chunk)
+        stream.close()
+
+    ts = [threading.Thread(target=pump, args=(p.stdout, "out"), daemon=True),
+          threading.Thread(target=pump, args=(p.stderr, "err"), daemon=True)]
+    for t in ts:
+        t.start()
+    start = _t.monotonic()
+    deadline = start + timeout
+    timed_out, status, ru = False, 0, None
+    delay = 0.01
+    while True:
+        pid, status, ru = os.wait4(p.pid, os.WNOHANG)
+        if pid:
+            break
+        if _t.monotonic() > deadline:
+            timed_out = True
+            p.kill()
+            _, status, ru = os.wait4(p.pid, 0)
+            break
+        _t.sleep(delay)
+        delay = min(delay * 2, 0.2)     # quick commands return fast, long ones cost ~5 checks a second
+    p.returncode = os.waitstatus_to_exitcode(status)   # reaped here; stops Popen waiting again
+    for t in ts:
+        t.join(5)
+    out = b"".join(bufs["out"]).decode("utf-8", "replace")
+    err = b"".join(bufs["err"]).decode("utf-8", "replace")
+    if ru is not None:
+        # Linux reports ru_maxrss in KB; CPU is user + system time of the child and its helpers
+        note_usage(label, int(ru.ru_maxrss / 1024), ru.ru_utime + ru.ru_stime, _t.monotonic() - start)
+    if timed_out:
+        log(f"timeout after {timeout}s: {' '.join(cmd[:3])} ...")
+        return subprocess.CompletedProcess(cmd, 124, out, "timeout")
+    return subprocess.CompletedProcess(cmd, p.returncode, out, err)
+
+
+def run(cmd: list[str], cwd: Path | None = None, timeout: int = 900,
+        peak: str | None = None) -> subprocess.CompletedProcess:
+    """Run a command without a shell. Never used to execute target-repo code.
+    peak: a short tool name; its peak memory is logged and kept in PEAKS."""
     env = dict(os.environ)
     env["GIT_TERMINAL_PROMPT"] = "0"
     # Never hand our tokens to tools that don't need them.
@@ -62,6 +135,8 @@ def run(cmd: list[str], cwd: Path | None = None, timeout: int = 900) -> subproce
                 or k.startswith(("GROQ_API_KEY", "IMPORT_KICK")) or k.endswith(("_API_KEY", "_TOKEN", "_PAT")):
             env.pop(k, None)
     try:
+        if peak and hasattr(os, "wait4"):
+            return _run_measured(cmd, cwd, env, timeout, peak)
         return subprocess.run(cmd, cwd=cwd, env=env, capture_output=True, text=True,
                               timeout=timeout, errors="replace")
     except subprocess.TimeoutExpired as e:

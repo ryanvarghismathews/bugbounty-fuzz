@@ -237,29 +237,112 @@ def _dir_mb(p: Path) -> float:
     return total / 2**20
 
 
+# why the last clone_repo call failed, in plain words, for state["scan_errors"] (was always empty)
+LAST_CLONE_ERR = ""
+GIT_SAFE = ["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
+            "-c", "core.symlinks=false"]   # a repo's symlink (e.g. to /proc/self/environ) stays a text file
+
+
+def _clone_fail(reason: str) -> bool:
+    global LAST_CLONE_ERR
+    LAST_CLONE_ERR = reason[:80]
+    return False
+
+
+def _sparse_escape(path: str) -> str:
+    """A path as a literal sparse-checkout (gitignore-style) pattern."""
+    out = "".join("\\" + ch if ch in "*?[]\\!#" else ch for ch in path)
+    if out.endswith(" "):
+        out = out[:-1] + "\\ "
+    return "!/" + out
+
+
+def clone_slim(full: str, dest: Path, timeout: int) -> tuple[bool, int]:
+    """Shallow clone that leaves out files over SLIM_BLOB_LIMIT (default 2m), for repos whose full
+    download fails (too slow or too big). Returns (ok, number of files left out). Files semgrep
+    reads are under 1.5 MB anyway; the big ones are mostly models, data and images. The left-out
+    files are excluded from the checkout, so git never downloads them later."""
+    shutil.rmtree(dest, ignore_errors=True)
+    limit = os.environ.get("SLIM_BLOB_LIMIT") or "2m"
+    p = run([*GIT_SAFE, "clone", "--depth", "1", "--no-tags", "--single-branch", "--quiet",
+             f"--filter=blob:limit={limit}", "--no-checkout",
+             f"https://github.com/{full}.git", str(dest)], timeout=timeout, peak="git-clone")
+    if p.returncode != 0:
+        _clone_fail("small download failed too: " + ("took too long" if p.returncode == 124
+                                                    else p.stderr.strip()[-60:]))
+        return False, 0
+    missing = {ln[1:].strip() for ln in run(["git", "rev-list", "--objects", "--missing=print", "HEAD"],
+                                            cwd=dest).stdout.splitlines() if ln.startswith("?")}
+    left_out = []
+    for rec in run(["git", "ls-tree", "-r", "-z", "HEAD"], cwd=dest).stdout.split("\0"):
+        meta_part, _, path = rec.partition("\t")
+        bits = meta_part.split()
+        if len(bits) == 3 and bits[2] in missing and "\n" not in path:
+            left_out.append(path)
+    info = dest / ".git" / "info"
+    info.mkdir(parents=True, exist_ok=True)
+    (info / "sparse-checkout").write_text("/*\n" + "".join(_sparse_escape(x) + "\n" for x in left_out),
+                                          encoding="utf-8")
+    run(["git", "config", "core.sparseCheckout", "true"], cwd=dest)
+    # the remote is taken away first, so a file left out can never be fetched by accident
+    run(["git", "remote", "remove", "origin"], cwd=dest)
+    c = run([*GIT_SAFE, "read-tree", "-mu", "HEAD"], cwd=dest, timeout=timeout)
+    if c.returncode != 0:
+        _clone_fail("small download could not be unpacked: " + c.stderr.strip()[-50:])
+        return False, len(left_out)
+    log(f"{full}: downloaded without {len(left_out)} files over {limit}")
+    return True, len(left_out)
+
+
 def clone_repo(full: str, dest: Path) -> bool:
+    global LAST_CLONE_ERR
+    LAST_CLONE_ERR = ""
     if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_CLONE") or 3), full):
-        return False
+        return _clone_fail("not enough free disk space")
+    # laptop runs (Dec 26): a repo whose full download fails or is too big gets one more try
+    # without its files over 2 MB, instead of never being scanned
+    slim_ok = os.environ.get("CLONE_SLIM_RETRY") == "1"
+    timeout = int(os.environ.get("CLONE_TIMEOUT_S") or 400)
     # laptop runs (Dec 23): MAX_REPO_MB skips huge repos so one can't fill the disk
     max_mb = float(os.environ.get("MAX_REPO_MB") or 0)
+    go_slim, why = False, ""
     if max_mb:
         size = _repo_size_mb(full)
         if size is not None and size > max_mb * 3:   # history inflates it; the checkout is much smaller
             log(f"skipped clone of {full}: {size:.0f} MB on GitHub, over the {max_mb:g} MB limit")
-            return False
-    # --depth 1: download the tree+blobs at HEAD once, so file reads (semgrep + deep-read) are
-    # local. blob:none made every file read a separate network fetch -> very slow for this workload.
-    p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
-             "-c", "core.symlinks=false",   # a repo's symlink (e.g. to /proc/self/environ) stays a text file
-             "clone", "--depth", "1", "--no-tags", "--single-branch", "--quiet",
-             f"https://github.com/{full}.git", str(dest)], timeout=400)
-    if p.returncode != 0:
-        log(f"clone failed {full}: {p.stderr.strip()[-200:]}")
-        return False
-    if max_mb and dest.exists() and _dir_mb(dest) > max_mb:
-        log(f"skipped {full}: checkout over the {max_mb:g} MB limit; copy deleted")
+            why = f"{size:.0f} MB on GitHub, over the limit"
+            if not slim_ok:
+                return _clone_fail(why)
+            go_slim = True
+    if not go_slim:
+        # --depth 1: download the tree+blobs at HEAD once, so file reads (semgrep + deep-read) are
+        # local. blob:none made every file read a separate network fetch -> very slow for this workload.
+        p = run([*GIT_SAFE, "clone", "--depth", "1", "--no-tags", "--single-branch", "--quiet",
+                 f"https://github.com/{full}.git", str(dest)], timeout=timeout, peak="git-clone")
+        if p.returncode != 0:
+            log(f"clone failed {full}: {p.stderr.strip()[-200:]}")
+            why = f"download took over {timeout} s" if p.returncode == 124 else \
+                "download failed: " + p.stderr.strip()[-60:]
+            if not slim_ok:
+                return _clone_fail(why)
+            go_slim = True
+        elif max_mb and dest.exists() and _dir_mb(dest) > max_mb:
+            log(f"skipped {full}: checkout over the {max_mb:g} MB limit; copy deleted")
+            shutil.rmtree(dest, ignore_errors=True)
+            why = "checkout over the size limit"
+            if not slim_ok:
+                return _clone_fail(why)
+            go_slim = True
+        else:
+            return True
+    log(f"{full}: {why}; trying again without files over 2 MB")
+    ok, _ = clone_slim(full, dest, timeout)
+    if not ok:
         shutil.rmtree(dest, ignore_errors=True)
         return False
+    if max_mb and _dir_mb(dest) > max_mb:
+        shutil.rmtree(dest, ignore_errors=True)
+        return _clone_fail("still over the size limit without big files")
     return True
 
 
@@ -276,7 +359,7 @@ def clone_repo_full(full: str, dest: Path, timeout: int = 600) -> bool:
     p = run(["git", "-c", "core.hooksPath=/dev/null", "-c", "protocol.file.allow=never",
              "-c", "core.symlinks=false",
              "clone", "--no-tags", "--single-branch", "--quiet",
-             f"https://github.com/{full}.git", str(dest)], timeout=timeout)
+             f"https://github.com/{full}.git", str(dest)], timeout=timeout, peak="git-clone-history")
     if p.returncode != 0:
         log(f"full clone failed {full}: {p.stderr.strip()[-200:]}")
     return p.returncode == 0
@@ -518,6 +601,29 @@ def backlog_candidates(state: dict, cfg: dict, targets, new_repos) -> list[str]:
     cand += rest
     cand += [r for r in new_repos if r not in dr_done and r not in cand]
     return cand
+
+
+def record_usage(state: dict) -> None:
+    """Log and save this batch's peak RAM and CPU: scan.py itself plus each heavy tool (numbers
+    only). state["usage_last"] is this batch; state["usage_max"] keeps each one's highest peak RAM and
+    cores, so a change that raises either shows up (Dec 26: owner asked for RAM and CPU numbers)."""
+    import resource
+    from scanner import common as common_mod
+    me = resource.getrusage(resource.RUSAGE_SELF)
+    wall = max(time.time() - RUN_START, 0.001)
+    cpu = me.ru_utime + me.ru_stime
+    rows = {k: dict(v) for k, v in common_mod.PEAKS.items()}
+    rows["scan.py"] = {"mb": int(me.ru_maxrss / 1024), "cpu_s": round(cpu, 1), "wall_s": round(wall, 1),
+                       "cores": round(cpu / wall, 2), "calls": 1}
+    for v in rows.values():
+        v["cpu_s"], v["wall_s"] = round(v["cpu_s"], 1), round(v["wall_s"], 1)
+    state["usage_last"] = {"t": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"), "tools": rows}
+    mx = state.setdefault("usage_max", {})
+    for k, v in rows.items():
+        old = mx.get(k) or {"mb": 0, "cores": 0.0}
+        mx[k] = {"mb": max(old.get("mb", 0), v["mb"]), "cores": max(old.get("cores", 0.0), v["cores"])}
+    log(f"[usage] batch: scan.py itself {rows['scan.py']['mb']} MB RAM, {cpu:.0f} s CPU in {wall:.0f} s"
+        + (f"; tools: {common_mod.usage_summary()}" if common_mod.PEAKS else ""))
 
 
 SCAN_ERRORS_KEEP = 200
@@ -1045,6 +1151,7 @@ def finalize(findings: list, ctx, final: bool = False) -> list:
     # a second run on the same day keeps the first run's files
     suffix = "" if not (day_dir / "SUMMARY.md").exists() else "-" + dt.datetime.now().strftime("%H%M%S")
     summary_path = report.write_summary(day_dir, reported, watch, suppressed, ctx.leads, meta, suffix)
+    record_usage(state)
     try:   # numbers only (no finding data): read by the private daily health check
         health_mod.snapshot(state, os.environ.get("TOKEN_POOL", "private"), tools.available_tools(),
                             tools.HEALTH, deepreader.provider_health(),
@@ -1192,7 +1299,7 @@ def main() -> int:
                         finalize(found, ctx)
                         attempts.pop(full, None)
                     else:
-                        log_scan_error(state, full, "clone-failed", "")
+                        log_scan_error(state, full, "clone-failed", LAST_CLONE_ERR)
                     save_json(STATE_FILE, state)
                 except Exception as e:  # noqa: BLE001 - one odd repo must not end the batch
                     log(f"{full}: scan error {e.__class__.__name__}: {str(e)[:200]}")
@@ -1212,7 +1319,7 @@ def main() -> int:
                         finalize(found, ctx)
                         save_json(STATE_FILE, state)
                     else:
-                        log_scan_error(state, full, "clone-failed", "")
+                        log_scan_error(state, full, "clone-failed", LAST_CLONE_ERR)
                 except Exception as e:  # noqa: BLE001
                     log(f"{full}: scan error {e.__class__.__name__}: {str(e)[:200]}")
                     meta["errors"].append(f"{full}: {e.__class__.__name__}")

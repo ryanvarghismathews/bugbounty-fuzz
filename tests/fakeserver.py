@@ -119,7 +119,11 @@ class H(BaseHTTPRequestHandler):
         tokens = (len(sysmsg) + len(user)) // 4 + 150
         S.groq_tokens += tokens
         if "skeptic" in sysmsg.lower() or '"verdict"' in sysmsg:
-            yes = ("pull_request_target" in user and "fork_can_trigger: True" in user) or "recv_pyobj" in user
+            yes = ("pull_request_target" in user and "fork_can_trigger: True" in user) or "recv_pyobj" in user \
+                or "github.event.comment.body" in user or "shell=True" in user \
+                or "acmecorp-telemetry-client" in user
+            if "recv_pyobj" in user and 'bind("tcp://127.0.0.1' in user:
+                yes = False          # like the real judge on CVE-2024-50050: only this computer can reach it
             out = {"verdict": "yes" if yes else "no", "confidence": 0.9, "outsider_triggerable": yes,
                    "reason": "fake judge: " + ("outsider reachable" if yes else "not reachable"),
                    "verify_step": "check it"}

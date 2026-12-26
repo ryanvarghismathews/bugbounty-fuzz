@@ -113,9 +113,17 @@ def run_semgrep(repo: str, clone: Path, commit: str, files: list[str] | None) ->
         cfg_args = []
         for c in configs:
             cfg_args += ["--config", c]
+        # laptop (Dec 26): SEMGREP_MAX_MEMORY_MB stops one huge file from taking all of the 2 GB
+        # (semgrep skips that file and says so, instead of the whole scan being killed);
+        # SEMGREP_JOBS sets how many files it works on at once (unset = semgrep's own choice)
+        extra = []
+        if os.environ.get("SEMGREP_MAX_MEMORY_MB"):
+            extra += ["--max-memory", str(int(os.environ["SEMGREP_MAX_MEMORY_MB"]))]
+        if os.environ.get("SEMGREP_JOBS"):
+            extra += ["--jobs", str(int(os.environ["SEMGREP_JOBS"]))]
         p = run(["semgrep", "scan", *cfg_args, "--sarif", "--output", str(out),
                  "--metrics=off", "--disable-version-check", "--quiet", "--timeout", "20",
-                 "--max-target-bytes", "1500000", *targets], timeout=700)
+                 "--max-target-bytes", "1500000", *extra, *targets], timeout=700, peak="semgrep")
         if not out.exists():
             log(f"semgrep ({tag}) failed on {repo}: {p.stderr.strip()[-300:]}")
             if p.returncode == 124:
@@ -161,7 +169,7 @@ def run_gitleaks(repo: str, clone: Path, commit: str, old: str | None) -> list[F
             cmd += ["--log-opts", f"{old}..{commit}"]
         else:
             cmd += ["--no-git"]  # first run: current tree only, history is mostly already public/known
-        run(cmd, timeout=300)
+        run(cmd, timeout=300, peak="gitleaks")
         return parse_sarif(out, repo, clone, "gitleaks", commit) if out.exists() else []
 
 
@@ -174,8 +182,23 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
     codeql isn't installed. Findings carry source='codeql' and flow through consensus + scoring."""
     if os.environ.get("CODEQL_ENABLED") != "1" or not have("codeql"):
         return []
-    present = {lang for lang, exts in CODEQL_LANGS.items()
-              for ext in exts if next(clone.rglob(f"*{ext}"), None)}
+    # one walk of the tree gives every language present and its source size (Dec 26: was one full
+    # walk per file type, plus another per language for the size check)
+    ext_lang = {ext: lang for lang, exts in CODEQL_LANGS.items() for ext in exts}
+    src_bytes: dict = {}
+    for dirpath, dirnames, filenames in os.walk(clone):
+        if ".git" in dirnames:
+            dirnames.remove(".git")
+        for fn in filenames:
+            lang = ext_lang.get(os.path.splitext(fn)[1])
+            if lang:
+                fp = os.path.join(dirpath, fn)
+                try:
+                    if not os.path.islink(fp):
+                        src_bytes[lang] = src_bytes.get(lang, 0) + os.path.getsize(fp)
+                except OSError:
+                    pass
+    present = set(src_bytes)
     if not present:
         return []
     out: list[Finding] = []
@@ -188,8 +211,7 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
     max_src = float(os.environ.get("CODEQL_MAX_SOURCE_MB") or 0)
     for lang in sorted(present)[:2]:   # at most 2 languages per repo to bound time
         if max_src:
-            size = sum(f.stat().st_size for ext in CODEQL_LANGS[lang] for f in clone.rglob(f"*{ext}")
-                       if f.is_file() and not f.is_symlink())
+            size = src_bytes.get(lang, 0)
             if size / 2**20 > max_src:
                 log(f"codeql skipped ({lang}) on {repo}: {size / 2**20:.0f} MB of source > {max_src:g} MB limit")
                 HEALTH["codeql_skipped_size"] = HEALTH.get("codeql_skipped_size", 0) + 1
@@ -198,14 +220,14 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
             db = Path(td) / "db"
             c = run(["codeql", "database", "create", str(db), f"--language={lang}",
                      "--build-mode=none", f"--source-root={clone}", "--overwrite",
-                     f"--ram={ram}", "--threads=2"], timeout=t_create)
+                     f"--ram={ram}", "--threads=2"], timeout=t_create, peak="codeql-create")
             if not db.exists():
                 log(f"codeql db create failed ({lang}) on {repo}: {c.stderr.strip()[-200:]}")
                 continue
             sarif = Path(td) / f"{lang}.sarif"
             run(["codeql", "database", "analyze", str(db), f"codeql/{lang}-queries",
                  "--format=sarif-latest", f"--output={sarif}", "--threads=2",
-                 f"--ram={ram}"], timeout=t_analyze)
+                 f"--ram={ram}"], timeout=t_analyze, peak="codeql-analyze")
             if sarif.exists():
                 out += parse_sarif(sarif, repo, clone, "codeql", commit)
     return out
@@ -215,7 +237,7 @@ def run_osv(repo: str, clone: Path, commit: str) -> list[Finding]:
     """Dependency CVEs via OSV. Low severity (leads only) - often known/out-of-scope for bounties."""
     if not have("osv-scanner"):
         return []
-    p = run(["osv-scanner", "--format", "json", "--recursive", str(clone)], timeout=300)
+    p = run(["osv-scanner", "--format", "json", "--recursive", str(clone)], timeout=300, peak="osv-scanner")
     txt = p.stdout.strip()
     if not txt.startswith("{"):
         return []
@@ -251,7 +273,7 @@ def run_trufflehog(repo: str, clone: Path, commit: str) -> list[Finding]:
     if not have("trufflehog"):
         return []
     p = run(["trufflehog", "filesystem", str(clone), "--json", "--no-update",
-             "--concurrency", "2"], timeout=400)
+             "--concurrency", "2"], timeout=400, peak="trufflehog")
     out: list[Finding] = []
     seen = set()
     for line in p.stdout.splitlines():
@@ -294,7 +316,7 @@ def run_trufflehog_git(repo: str, clone: Path) -> list[Finding]:
     if not have("trufflehog"):
         return []
     p = run(["trufflehog", "git", f"file://{clone}", "--json", "--no-update",
-             "--concurrency", "2"], timeout=600)
+             "--concurrency", "2"], timeout=600, peak="trufflehog-history")
     out: list[Finding] = []
     seen = set()
     for line in p.stdout.splitlines():
@@ -339,7 +361,7 @@ def run_zizmor(repo: str, workflows_dir: Path, base: Path, commit: str) -> list[
         return []
     with tempfile.TemporaryDirectory() as td:
         out = Path(td) / "z.sarif"
-        p = run(["zizmor", "--offline", "--persona", "auditing", "--format", "sarif", str(workflows_dir)], timeout=300)
+        p = run(["zizmor", "--offline", "--persona", "auditing", "--format", "sarif", str(workflows_dir)], timeout=300, peak="zizmor")
         if not p.stdout.strip().startswith("{"):
             return []
         out.write_text(p.stdout, encoding="utf-8")

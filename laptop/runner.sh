@@ -44,6 +44,13 @@ export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 export MAX_REPO_MB="${MAX_REPO_MB:-1000}" MIN_FREE_GB_CLONE="${MIN_FREE_GB_CLONE:-3}"
 export MIN_FREE_GB_FULLCLONE="${MIN_FREE_GB_FULLCLONE:-5}" CODEQL_ENABLED="${CODEQL_ENABLED:-1}"
 export CODEQL_RAM_MB="${CODEQL_RAM_MB:-1300}"
+# RAM (Dec 26): glibc gives each thread its own memory pool by default, which leaves memory held
+# but unused; 2 pools is plenty for these tools and costs no measurable time. Semgrep skips a single
+# file that would need over 1000 MB (logged) instead of using up the whole 2 GB.
+export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}" SEMGREP_MAX_MEMORY_MB="${SEMGREP_MAX_MEMORY_MB:-1000}"
+# big repos (Dec 26): a download gets up to 15 minutes; if it still fails or is too big, one more
+# try leaves out files over 2 MB (models, data, images), so the repo is scanned instead of skipped
+export CLONE_TIMEOUT_S="${CLONE_TIMEOUT_S:-900}" CLONE_SLIM_RETRY="${CLONE_SLIM_RETRY:-1}"
 
 echo $$ > "$BB/runner.pid"
 trap 'echo "[runner] $(date -u +%FT%TZ) stopping" >> "$LOG"; type save_errors >/dev/null 2>&1 && save_errors; rm -f "$BB/runner.pid"; exit 0' TERM INT

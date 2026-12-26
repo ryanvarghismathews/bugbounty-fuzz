@@ -155,6 +155,23 @@ def _is_route(fn) -> bool:
     return False
 
 
+_NET_READS = (".recv", ".recv_bytes", ".recv_multipart", ".recvfrom", ".read_message", "request.data",
+              "request.get_data", "request.body", "request.files", "request.stream", "websocket.receive",
+              "request.args", "request.form", "request.json", "request.values", "request.cookies")
+
+
+def _reads_network(call: ast.Call) -> bool:
+    """True when the call's first argument reads straight from a socket or a web request."""
+    if not call.args:
+        return False
+    for sub in ast.walk(call.args[0]):
+        if isinstance(sub, (ast.Call, ast.Attribute)):
+            nm = _dotted(sub.func if isinstance(sub, ast.Call) else sub)
+            if any(nm.endswith(x) or nm == x.lstrip(".") for x in _NET_READS):
+                return True
+    return False
+
+
 def python_checks(repo: str, clone: Path, files: list[str], commit: str) -> list[Finding]:
     out: list[Finding] = []
     for rel in files:
@@ -182,9 +199,23 @@ def python_checks(repo: str, clone: Path, files: list[str], commit: str) -> list
             kw = {k.arg: k.value for k in node.keywords if k.arg}
             if name in ("pickle.load", "pickle.loads", "cloudpickle.load", "cloudpickle.loads",
                         "dill.load", "dill.loads", "joblib.load", "yaml.unsafe_load"):
-                add(node, "py.unsafe-deserialization", "Unsafe deserialization", "high",
-                    f"`{name}` deserializes data that may be attacker-controlled (arbitrary code execution).",
-                    {"chain_parts": 2})
+                if _reads_network(node):
+                    # Dec 26 drill: bytes straight off a socket / request into pickle is a full chain
+                    # (outside input + code execution); as a plain "high" it scored 58 and never
+                    # reached the 70 needed to be judged
+                    add(node, "py.unsafe-deserialization", "Unsafe deserialization", "critical",
+                        f"`{name}` deserializes bytes read straight from the network (arbitrary code execution).",
+                        {"chain_parts": 4, "network_sink": True})
+                else:
+                    add(node, "py.unsafe-deserialization", "Unsafe deserialization", "high",
+                        f"`{name}` deserializes data that may be attacker-controlled (arbitrary code execution).",
+                        {"chain_parts": 2})
+            elif name.endswith(".recv_pyobj") or name == "recv_pyobj":
+                # Dec 26 drill: pyzmq's recv_pyobj() is pickle.loads() on whatever arrives on the
+                # socket (CVE-2024-50050, llama-stack); no check here or in the rules caught it
+                add(node, "py.unsafe-deserialization", "Unsafe deserialization", "critical",
+                    "`recv_pyobj()` unpickles data received on a ZeroMQ socket (arbitrary code execution "
+                    "for anyone who can send to it).", {"chain_parts": 4, "network_sink": True})
             elif name == "torch.load":
                 wo = kw.get("weights_only")
                 if not (isinstance(wo, ast.Constant) and wo.value is True):

@@ -122,31 +122,8 @@ if [ "$SKIP_WINDOWS" != 1 ] && command -v cmd.exe >/dev/null 2>&1; then
     # cap the whole WSL VM: 2 GB RAM, 2 CPU cores (keeps any other [wsl2] lines you had)
     WC="$WPROFILE/.wslconfig"
     if [ -f "$WC" ] && ! grep -q 'BugBountyScanner' "$WC"; then cp -f "$WC" "$WC.before-scanner"; fi
-    python3 - "$WC" <<'PY'
-import re, sys
-from pathlib import Path
-p = Path(sys.argv[1])
-text = p.read_text(encoding="utf-8", errors="replace") if p.exists() else ""
-want = {"memory": "2GB", "processors": "2"}
-lines = text.splitlines()
-if not any(l.strip().lower() == "[wsl2]" for l in lines):
-    lines = ["[wsl2]"] + lines
-out, in_wsl2 = [], False
-for l in lines:
-    s = l.strip().lower()
-    if s.startswith("["):
-        in_wsl2 = s == "[wsl2]"
-        out.append(l)
-        if in_wsl2:
-            out.append("# BugBountyScanner: limits for the scanner")
-            out += [f"{k}={v}" for k, v in want.items()]
-        continue
-    if in_wsl2 and (re.match(r"\s*(memory|processors)\s*=", l, re.I) or "BugBountyScanner" in l):
-        continue
-    out.append(l)
-p.write_text("\r\n".join(out) + "\r\n", encoding="utf-8")
-PY
-    echo "Tray icon added to Windows startup. WSL limited to 2 GB RAM and 2 CPU cores."
+    python3 "$BB/scan/laptop/wslconfig.py" "$WC"
+    echo "Tray icon added to Windows startup."
 fi
 
 say "Self-check"

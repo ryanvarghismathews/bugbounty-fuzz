@@ -545,16 +545,14 @@ class Runner(unittest.TestCase):
 
 @unittest.skipUnless(HERE.is_dir(), "needs the laptop/ folder (public repo)")
 class WslConfigMerge(unittest.TestCase):
-    """bootstrap.sh's .wslconfig edit keeps the owner's other settings."""
+    """The .wslconfig edit (laptop/wslconfig.py, used by bootstrap.sh) keeps the owner's other settings."""
 
     def merge(self, before: str | None) -> str:
-        src = (HERE / "bootstrap.sh").read_text()
-        code = src.split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
         d = Path(tempfile.mkdtemp())
         p = d / ".wslconfig"
         if before is not None:
             p.write_text(before)
-        sh("python3", "-c", code, str(p))
+        sh("python3", str(HERE / "wslconfig.py"), str(p))
         return p.read_text().replace("\r\n", "\n")
 
     def test_new_file(self):
@@ -566,16 +564,16 @@ class WslConfigMerge(unittest.TestCase):
         out = self.merge("[wsl2]\nmemory=6GB\nswap=0\n[experimental]\nautoMemoryReclaim=gradual\n")
         self.assertNotIn("6GB", out)
         self.assertIn("swap=0", out)
-        self.assertIn("[experimental]\nautoMemoryReclaim=gradual", out)
+        # Dec 26: the scanner now sets this one itself (memory goes back to Windows when idle)
+        self.assertIn("[experimental]\n# BugBountyScanner: limits for the scanner\nautoMemoryReclaim=dropcache", out)
+        self.assertNotIn("gradual", out)
         self.assertEqual(out.count("memory=2GB"), 1)
 
     def test_running_twice_is_stable(self):
         once = self.merge("[wsl2]\nswap=0\n")
         d = Path(tempfile.mkdtemp()) / ".wslconfig"
         d.write_text(once)
-        src = (HERE / "bootstrap.sh").read_text()
-        code = src.split("<<'PY'\n", 1)[1].split("\nPY\n", 1)[0]
-        sh("python3", "-c", code, str(d))
+        sh("python3", str(HERE / "wslconfig.py"), str(d))
         self.assertEqual(d.read_text().replace("\r\n", "\n"), once)
 
 
@@ -916,7 +914,7 @@ class TraySync(unittest.TestCase):
     def test_no_start_process_gets_an_array(self):
         tray = (HERE / "tray.ps1").read_text()
         lines = [l for l in tray.splitlines() if "Start-Process" in l and not l.strip().startswith("#")]
-        self.assertEqual(len(lines), 2, lines)          # Start and the test-alert close
+        self.assertEqual(len(lines), 3, lines)          # Start, the test-alert close, the drill/test window
         for l in lines:
             self.assertNotIn("-ArgumentList @(", l)
         self.assertTrue(any('bash -lc `"$Ctl $how`"' in l for l in lines))

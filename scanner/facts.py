@@ -360,7 +360,34 @@ def deserial_facts(f: Finding, code: str) -> dict:
     c["network_code_in_file"] = net_file
     c["source"] = "network" if c["network_source"] else "local-file"
     c["test_or_example_path"] = is_test_like(f.path)
+    c["listen_scope"] = listen_scope(code or "")
     return c
+
+
+# where the file's sockets / servers listen (Dec 26, CVE-2024-50050: llama-stack's pickle socket
+# was bound to 127.0.0.1, so the judge said "not exploitable" and a real bug was dropped)
+_BIND_RE = re.compile(r"""\.bind\(\s*(?:f?["']([a-z]+)://([^:"'/]*)|\(\s*["']([^"']*)["'])""", re.I)
+_HOST_RE = re.compile(r"""\bhost\s*=\s*["']([^"']*)["']""", re.I)
+_LOOPBACK = re.compile(r"^(127\.\d+\.\d+\.\d+|localhost|::1|\[::1\])$", re.I)
+
+
+def listen_scope(code: str) -> str:
+    """"loopback" when every listen address in the file is this computer only (127.x, localhost,
+    ::1, ipc:// or inproc://), "any" when one is open to the network (0.0.0.0, *, "", a real host),
+    "unknown" when the file names none."""
+    addrs = []
+    for m in _BIND_RE.finditer(code):
+        if m.group(1) is not None:
+            scheme, host = m.group(1).lower(), m.group(2)
+            addrs.append("loopback" if scheme in ("ipc", "inproc") else
+                         "loopback" if _LOOPBACK.match(host or "") else "any")
+        else:
+            addrs.append("loopback" if _LOOPBACK.match(m.group(3) or "") else "any")
+    for m in _HOST_RE.finditer(code):
+        addrs.append("loopback" if _LOOPBACK.match(m.group(1)) else "any")
+    if not addrs:
+        return "unknown"
+    return "loopback" if all(a == "loopback" for a in addrs) else "any"
 
 
 def deserial_reject(f: Finding, c: dict) -> str:
