@@ -56,7 +56,8 @@ class Runner(unittest.TestCase):
                     with open(pathlib.Path("state") / "calls.jsonl", "a") as c:
                         c.write(json.dumps({k: os.environ.get(k, "") for k in (
                             "STATE_FILE", "BATCH_SECONDS", "HISTORY_LATEST_START_S", "CODEQL_MAX_SOURCE_MB",
-                            "CODEQL_TIMEOUT_S")} | {"skip_orgs": "--skip-orgs" in sys.argv}) + "\\n")
+                            "CODEQL_TIMEOUT_S", "CODEQL_JAVA_OPTS", "SEMGREP_PACKS_BY_LANG", "MALLOC_ARENA_MAX")}
+                            | {"skip_orgs": "--skip-orgs" in sys.argv}) + "\\n")
                     f = pathlib.Path("reports") / d / "F1"
                     f.mkdir(parents=True)
                     (f / "x.md").write_text("lead")
@@ -211,6 +212,40 @@ class Runner(unittest.TestCase):
         self.assertFalse((self.bb / "priv" / "state" / "laptop" / "drill.txt").exists())
         self.assertIn("bench only", (self.bb / "priv" / "state" / "laptop" / "benchmark.txt").read_text())
         self.assertEqual((self.bb / ".tests_done").read_text().strip(), "id-2")
+
+    def calls(self):
+        p = self.bb / "scan" / "state" / "calls.jsonl"
+        return [json.loads(l) for l in p.read_text().splitlines()] if p.exists() else []
+
+    def test_new_settings_reach_the_scan(self):
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: self.calls()), self.log())
+        c = self.calls()[0]
+        self.assertIn("TieredStopAtLevel=1", c["CODEQL_JAVA_OPTS"])
+        self.assertEqual((c["SEMGREP_PACKS_BY_LANG"], c["MALLOC_ARENA_MAX"]), ("1", "2"))
+
+    def test_trial_with_different_findings_switches_its_setting_off(self):
+        lap = self.bb / "scan" / "laptop"
+        (lap / "drill").mkdir(parents=True)
+        (lap / "drill" / "RUN_ONCE").write_text("id-3 codeqltrial semgreptrial\n")
+        stub(lap / "codeql_trial.py", "import sys; print('CodeQL results DIFFERENT'); sys.exit(1)\n")
+        stub(lap / "semgrep_trial.py", "print('findings: exactly the same')\n")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 1 and "one-time tests finished" in self.log(), 40),
+                        self.log())
+        self.assertTrue((self.bb / ".codeql_java_off").exists())
+        self.assertFalse((self.bb / ".semgrep_by_lang_off").exists())
+        self.assertIn("CodeQL trial found different results", self.events())
+        c = self.calls()[-1]
+        self.assertEqual(c["CODEQL_JAVA_OPTS"], "")               # switched off for the scans after it
+        self.assertEqual(c["SEMGREP_PACKS_BY_LANG"], "1")
+        self.assertIn("DIFFERENT", (self.bb / "priv" / "state" / "laptop" / "codeql_trial.txt").read_text())
+
+    def test_switched_off_setting_stays_off_after_restart(self):
+        (self.bb / ".semgrep_by_lang_off").write_text("")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: self.calls()), self.log())
+        self.assertEqual(self.calls()[0]["SEMGREP_PACKS_BY_LANG"], "0")
 
     def test_no_one_time_tests_without_an_id(self):
         self.ctl("start")

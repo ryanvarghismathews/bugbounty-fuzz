@@ -7,7 +7,9 @@ keeps working as before.
 
 ## What it uses
 
-- **RAM:** at most 2 GB (a hard limit on WSL), usually about 1 GB.
+- **RAM:** at most 2 GB (a hard limit on WSL), usually about 1 GB. The biggest user is CodeQL, which
+  takes up to about 1.4 GB for under a minute per repo; lighter Java settings cut that by 7 to 17%
+  with the same results. **Show RAM and CPU use** on the dot shows each tool's numbers.
 - **CPU:** at most 2 cores, at the lowest priority.
 - **Disk:** about 5 GB for Linux and the tools, plus one repo at a time while it is scanned.
   Each copy is deleted when its repo is done. A repo whose download takes over 15 minutes or is

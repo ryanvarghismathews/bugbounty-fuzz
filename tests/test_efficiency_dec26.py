@@ -4,6 +4,7 @@ import ast
 import importlib.util
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tempfile
@@ -181,6 +182,93 @@ class CodeqlThreads(unittest.TestCase):
 
     def test_zero_means_one(self):
         self.assertIn("--threads=1", self.cmds({"CODEQL_THREADS": "0"})[0])
+
+
+class CodeqlJavaSettings(unittest.TestCase):
+    def envs(self, env):
+        d = Path(tempfile.mkdtemp())
+        (d / "a.py").write_text("x = 1\n")
+        seen = []
+        with mock.patch.dict(os.environ, dict(env, CODEQL_ENABLED="1")), \
+                mock.patch.object(tools, "have", return_value=True), \
+                mock.patch.object(tools, "run", side_effect=lambda c, **k: seen.append(k.get("env_add")) or mock.Mock(
+                    returncode=1, stderr="", stdout="")):
+            tools.run_codeql("o/r", d, "c")
+        return seen
+
+    def test_set_and_merged_with_existing(self):
+        seen = self.envs({"CODEQL_JAVA_OPTS": "-XX:TieredStopAtLevel=1", "JAVA_TOOL_OPTIONS": "-Dproxy=x"})
+        self.assertEqual(seen[0], {"JAVA_TOOL_OPTIONS": "-Dproxy=x -XX:TieredStopAtLevel=1"})
+
+    def test_empty_means_none(self):
+        self.assertEqual(self.envs({"CODEQL_JAVA_OPTS": ""})[0], None)
+
+    def test_env_add_reaches_the_program(self):
+        r = common.run([sys.executable, "-c", "import os;print(os.environ.get('JAVA_TOOL_OPTIONS'))"],
+                       env_add={"JAVA_TOOL_OPTIONS": "-Xfoo"})
+        self.assertEqual(r.stdout.strip(), "-Xfoo")
+        r = common.run([sys.executable, "-c", "import os;print(os.environ.get('JAVA_TOOL_OPTIONS'))"],
+                       env_add={"JAVA_TOOL_OPTIONS": "-Xfoo"}, peak="j")
+        self.assertEqual(r.stdout.strip(), "-Xfoo")
+
+    def test_env_add_cannot_bring_tokens_back_by_accident(self):
+        with mock.patch.dict(os.environ, {"GH_TOKEN": "s1"}):
+            r = common.run([sys.executable, "-c", "import os;print(os.environ.get('GH_TOKEN'))"], env_add={"X": "1"})
+        self.assertEqual(r.stdout.strip(), "None")
+
+    def test_laptop_default(self):
+        s = (ROOT / "laptop" / "runner.sh").read_text() if (ROOT / "laptop").exists() else ""
+        if s:
+            self.assertIn('CODEQL_JAVA_OPTS="${CODEQL_JAVA_OPTS--XX:MaxHeapFreeRatio=20 -XX:MinHeapFreeRatio=5 '
+                          '-XX:G1PeriodicGCInterval=1000 -XX:TieredStopAtLevel=1}"', s)
+
+    @unittest.skipUnless(shutil.which("codeql"), "needs CodeQL")
+    def test_same_results_with_and_without(self):
+        t = LAPTOP / "drill" / "target"
+        trial = load("codeql_trial", LAPTOP / "codeql_trial.py")
+        rows = [trial.trial(tools, common, "o/r", t, v)[2] for _, v in trial.VARIANTS]
+        self.assertEqual(len(set(rows)), 1, rows)
+
+
+class SemgrepPacksByLanguage(unittest.TestCase):
+    def repo(self, names):
+        d = Path(tempfile.mkdtemp())
+        for n in names:
+            (d / n).parent.mkdir(parents=True, exist_ok=True)
+            (d / n).write_text("x")
+        return d
+
+    def packs(self, d, files=None, on="1"):
+        with mock.patch.dict(os.environ, {"SEMGREP_PACKS_BY_LANG": on}):
+            return tools.packs_for(d, files, tools.SEMGREP_PACKS)
+
+    def test_off_means_every_pack(self):
+        self.assertEqual(self.packs(self.repo(["a.py"]), on="0"), tools.SEMGREP_PACKS)
+
+    def test_python_repo(self):
+        got = self.packs(self.repo(["src/a.py", "README.md"]))
+        self.assertIn("p/python", got)
+        for gone in ("p/java", "p/golang", "p/terraform", "p/dockerfile", "p/kubernetes", "p/javascript"):
+            self.assertNotIn(gone, got)
+        for always in ("p/security-audit", "p/secrets", "p/github-actions", "p/owasp-top-ten", "p/jwt"):
+            self.assertIn(always, got)
+
+    def test_each_language_found(self):
+        got = self.packs(self.repo(["a.go", "b.java", "infra/main.tf", "k8s/dep.yaml", "docker/Dockerfile.prod",
+                                    "web/x.tsx"]))
+        for want in ("p/golang", "p/java", "p/terraform", "p/kubernetes", "p/dockerfile", "p/typescript",
+                     "p/javascript"):
+            self.assertIn(want, got)
+
+    def test_git_folder_ignored(self):
+        self.assertNotIn("p/java", self.packs(self.repo([".git/x.java", "a.py"])))
+
+    def test_changed_files_only(self):
+        self.assertEqual([p for p in self.packs(Path("/nope"), ["a/b.go"]) if p.startswith("p/go")], ["p/golang"])
+
+    def test_every_language_pack_is_mapped(self):
+        always = {"p/security-audit", "p/secrets", "p/github-actions", "p/owasp-top-ten", "p/jwt"}
+        self.assertEqual(set(tools.SEMGREP_PACKS) - always, set(tools.PACK_FILES))
 
 
 class CodeqlOneWalk(unittest.TestCase):

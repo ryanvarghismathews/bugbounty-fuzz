@@ -124,10 +124,12 @@ def _run_measured(cmd, cwd, env, timeout, label):
 
 
 def run(cmd: list[str], cwd: Path | None = None, timeout: int = 900,
-        peak: str | None = None) -> subprocess.CompletedProcess:
+        peak: str | None = None, env_add: dict | None = None) -> subprocess.CompletedProcess:
     """Run a command without a shell. Never used to execute target-repo code.
-    peak: a short tool name; its peak memory is logged and kept in PEAKS."""
+    peak: a short tool name; its peak memory is logged and kept in PEAKS.
+    env_add: extra environment for this command only."""
     env = dict(os.environ)
+    env.update(env_add or {})
     env["GIT_TERMINAL_PROMPT"] = "0"
     # Never hand our tokens to tools that don't need them.
     for k in list(env):

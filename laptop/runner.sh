@@ -51,6 +51,18 @@ export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}" SEMGREP_MAX_MEMORY_MB="${SEMGRE
 # big repos (Dec 26): a download gets up to 15 minutes; if it still fails or is too big, one more
 # try leaves out files over 2 MB (models, data, images), so the repo is scanned instead of skipped
 export CLONE_TIMEOUT_S="${CLONE_TIMEOUT_S:-900}" CLONE_SLIM_RETRY="${CLONE_SLIM_RETRY:-1}"
+# CodeQL (Dec 26): its query engine always takes at least 1.25 GB of Java heap. These Java settings
+# hand back heap it isn't using and use the lighter compiler: 13-31% lower peak on Python repos at
+# the same speed, 8% on large JavaScript repos for a few seconds more, identical results.
+export CODEQL_JAVA_OPTS="${CODEQL_JAVA_OPTS--XX:MaxHeapFreeRatio=20 -XX:MinHeapFreeRatio=5 -XX:G1PeriodicGCInterval=1000 -XX:TieredStopAtLevel=1}"
+# semgrep (Dec 26): skip rule packs for languages the repo doesn't have (they can't match there)
+export SEMGREP_PACKS_BY_LANG="${SEMGREP_PACKS_BY_LANG:-1}"
+settings_from_trials() {   # a trial on this laptop that saw different findings turns its setting off
+    [ -f "$BB/.codeql_java_off" ] && export CODEQL_JAVA_OPTS=""
+    [ -f "$BB/.semgrep_by_lang_off" ] && export SEMGREP_PACKS_BY_LANG=0
+    return 0
+}
+settings_from_trials
 
 echo $$ > "$BB/runner.pid"
 trap 'echo "[runner] $(date -u +%FT%TZ) stopping" >> "$LOG"; echo "$(date -u +%FT%TZ) runner ended cleanly" >> "$BB/events.log"; rm -f "$BB/.alive"; type save_errors >/dev/null 2>&1 && save_errors; rm -f "$BB/runner.pid"; exit 0' TERM INT
@@ -206,6 +218,17 @@ run_pending_tests() {
     case " $which " in *" benchmark "*)
         run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/benchmark.py" --pub "$SCAN" --work "$BB/tmp" > "$out/benchmark.txt" 2>&1 ;;
     esac
+    # a trial that finds any difference in findings switches its setting back off on this laptop
+    # (exit 1 = different results); the file stays until removed, and the reason is in events.log
+    case " $which " in *" codeqltrial "*)
+        run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/codeql_trial.py" --pub "$SCAN" --work "$BB/tmp" > "$out/codeql_trial.txt" 2>&1
+        if [ $? = 1 ]; then touch "$BB/.codeql_java_off"; ev "CodeQL trial found different results: lighter Java settings switched off"; fi ;;
+    esac
+    case " $which " in *" semgreptrial "*)
+        run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/semgrep_trial.py" --pub "$SCAN" --work "$BB/tmp" > "$out/semgrep_trial.txt" 2>&1
+        if [ $? = 1 ]; then touch "$BB/.semgrep_by_lang_off"; ev "semgrep trial found different results: all rule packs again"; fi ;;
+    esac
+    settings_from_trials
     case " $which " in *" drill "*)
         run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/drill.py" --pub "$SCAN" --work "$BB/tmp" \
             --out "$BB/drill-result.txt" > "$out/drill.txt" 2>&1 ;;

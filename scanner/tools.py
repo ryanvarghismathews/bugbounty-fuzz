@@ -17,6 +17,52 @@ SEMGREP_PACKS = ["p/security-audit", "p/secrets", "p/github-actions",
                  "p/owasp-top-ten", "p/jwt", "p/terraform", "p/kubernetes",
                  "p/java", "p/typescript"]
 
+# packs whose rules only match one kind of file (Dec 26): with SEMGREP_PACKS_BY_LANG=1 a pack is
+# left out when the repo has no such file, since it can't match anything there but semgrep still
+# downloads and compiles all its rules (CPU and RAM) for every repo. The rest always run.
+PACK_FILES = {
+    "p/python": (".py", ".pyi"),
+    "p/javascript": (".js", ".jsx", ".mjs", ".cjs", ".ts", ".tsx", ".vue", ".html"),
+    "p/typescript": (".ts", ".tsx"),
+    "p/golang": (".go",),
+    "p/java": (".java",),
+    "p/terraform": (".tf", ".hcl", ".tfvars"),
+    "p/kubernetes": (".yaml", ".yml"),
+    "p/dockerfile": ("dockerfile",),          # matched against the lower-case file name too
+}
+
+
+def packs_for(clone: Path, files: list[str] | None, packs: list[str]) -> list[str]:
+    """The packs that can match something in these files (all of them when the setting is off)."""
+    if os.environ.get("SEMGREP_PACKS_BY_LANG") != "1":
+        return list(packs)
+    names = files if files is not None else None
+    exts, lowers = set(), set()
+    if names is None:
+        for dirpath, dirnames, filenames in os.walk(clone):
+            if ".git" in dirnames:
+                dirnames.remove(".git")
+            for fn in filenames:
+                lowers.add(fn.lower())
+                exts.add(os.path.splitext(fn)[1].lower())
+    else:
+        for f in names:
+            fn = os.path.basename(f)
+            lowers.add(fn.lower())
+            exts.add(os.path.splitext(fn)[1].lower())
+    keep = []
+    for pk in packs:
+        want = PACK_FILES.get(pk)
+        if want is None:
+            keep.append(pk)
+        elif pk == "p/dockerfile":
+            if any("dockerfile" in n or n.endswith(".dockerfile") for n in lowers):
+                keep.append(pk)
+        elif exts & set(want):
+            keep.append(pk)
+    return keep
+
+
 LEVEL_SEV = {"error": "high", "warning": "medium", "note": "low", "none": "low"}
 
 # zizmor audits worth a bounty report. Others (unpinned-uses, excessive-permissions...) are hygiene.
@@ -135,7 +181,7 @@ def run_semgrep(repo: str, clone: Path, commit: str, files: list[str] | None) ->
         return parse_sarif(out, repo, clone, "semgrep", commit)
 
     local = str(ROOT / "rules")
-    packs = [] if os.environ.get("SEMGREP_NO_REGISTRY") == "1" else SEMGREP_PACKS
+    packs = [] if os.environ.get("SEMGREP_NO_REGISTRY") == "1" else packs_for(clone, files, SEMGREP_PACKS)
     HEALTH["semgrep_runs"] += 1
     with tempfile.TemporaryDirectory() as td:
         # one invocation: local custom rules + public registry packs (stays within one timeout)
@@ -208,6 +254,17 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
     # CODEQL_THREADS (default 2): Dec 26 laptop numbers showed --ram does not lower CodeQL's peak
     # (1.4 GB at both 1300 and 1000), so the before/after test tries one thread instead
     threads = max(1, int(os.environ.get("CODEQL_THREADS") or 2))
+    # CODEQL_JVM_HEAP_MB: a hard cap on CodeQL's Java heap (unset = CodeQL's own choice); the
+    # laptop's CodeQL trial measures whether it lowers the peak without losing any result
+    jvm = [f"-J=-Xmx{int(os.environ['CODEQL_JVM_HEAP_MB'])}m"] if os.environ.get("CODEQL_JVM_HEAP_MB") else []
+    # CODEQL_JAVA_OPTS: Java settings for every CodeQL process, including the query engine that
+    # CodeQL starts itself with at least 1.25 GB of heap whatever --ram says (Dec 26). The laptop
+    # sets ones that hand unused heap back and use the lighter Java compiler: measured on the same
+    # CodeQL version, 13-31% lower peak on Python repos at the same speed, 8% on a large JavaScript
+    # repo for a few seconds more, and identical results.
+    opts = os.environ.get("CODEQL_JAVA_OPTS", "").strip()
+    jenv = {"JAVA_TOOL_OPTIONS": " ".join(x for x in (os.environ.get("JAVA_TOOL_OPTIONS", ""), opts) if x)} \
+        if opts else None
     # CODEQL_TIMEOUT_S: per-step limit, so CodeQL fits the laptop's 20-minute batches
     t_create = t_analyze = int(os.environ.get("CODEQL_TIMEOUT_S") or 0)
     t_create, t_analyze = (t_create or 1200), (t_analyze or 1800)
@@ -221,16 +278,17 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
                 continue
         with tempfile.TemporaryDirectory() as td:
             db = Path(td) / "db"
-            c = run(["codeql", "database", "create", str(db), f"--language={lang}",
+            c = run(["codeql", "database", "create", *jvm, str(db), f"--language={lang}",
                      "--build-mode=none", f"--source-root={clone}", "--overwrite",
-                     f"--ram={ram}", f"--threads={threads}"], timeout=t_create, peak="codeql-create")
+                     f"--ram={ram}", f"--threads={threads}"], timeout=t_create, peak="codeql-create",
+                    env_add=jenv)
             if not db.exists():
                 log(f"codeql db create failed ({lang}) on {repo}: {c.stderr.strip()[-200:]}")
                 continue
             sarif = Path(td) / f"{lang}.sarif"
-            run(["codeql", "database", "analyze", str(db), f"codeql/{lang}-queries",
+            run(["codeql", "database", "analyze", *jvm, str(db), f"codeql/{lang}-queries",
                  "--format=sarif-latest", f"--output={sarif}", f"--threads={threads}",
-                 f"--ram={ram}"], timeout=t_analyze, peak="codeql-analyze")
+                 f"--ram={ram}"], timeout=t_analyze, peak="codeql-analyze", env_add=jenv)
             if sarif.exists():
                 out += parse_sarif(sarif, repo, clone, "codeql", commit)
     return out
