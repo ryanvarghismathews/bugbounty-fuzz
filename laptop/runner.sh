@@ -31,6 +31,11 @@ PY="${PY:-$BB/venv/bin/python3}"
 # shellcheck disable=SC1091
 [ -f "$BB/env" ] && . "$BB/env"
 export PATH="$BB/bin:$BB/codeql:$PATH"
+# git needs a name for the commits that a rebase or an autostash makes. WSL has none by default, so
+# every save failed with "empty ident name" once GitHub had newer commits (seen Dec 26).
+: "${GIT_AUTHOR_NAME:=laptop-runner}" "${GIT_AUTHOR_EMAIL:=laptop-runner@users.noreply.github.com}"
+: "${GIT_COMMITTER_NAME:=$GIT_AUTHOR_NAME}" "${GIT_COMMITTER_EMAIL:=$GIT_AUTHOR_EMAIL}"
+export GIT_AUTHOR_NAME GIT_AUTHOR_EMAIL GIT_COMMITTER_NAME GIT_COMMITTER_EMAIL
 # laptop limits (see the owner's guide): one repo on disk at a time, small CodeQL budget
 export MAX_REPO_MB="${MAX_REPO_MB:-1000}" MIN_FREE_GB_CLONE="${MIN_FREE_GB_CLONE:-3}"
 export MIN_FREE_GB_FULLCLONE="${MIN_FREE_GB_FULLCLONE:-5}" CODEQL_ENABLED="${CODEQL_ENABLED:-1}"
@@ -66,6 +71,7 @@ note_ok() {     # $1 = key, $2 = the message it raised
     fi
 }
 MSG_PUSH="Can't save results to GitHub. Your GitHub token may have expired: make a new one and run the setup again."
+MSG_PUSH_OTHER="Can't save results to GitHub (the token is fine). Choose Show recent log on the dot to see why."
 MSG_IMPORT="Can't open lead Issues on GitHub. Your GitHub token may have expired or lost the Issues permission."
 MSG_GROQ="Groq keeps refusing your keys. Check them at console.groq.com and run the setup again with ASK_KEYS=1."
 
@@ -187,6 +193,7 @@ import_and_push() {
     # back up scan progress into the private repo, so a laptop wipe loses nothing
     mkdir -p "$PRIV/state/laptop"
     cp -f "$SCAN"/state/state*.json "$PRIV/state/laptop/" 2>/dev/null || true
+    local plog="$BB/tmp/push.log"
     if (
         cd "$PRIV" || exit 0
         git add reports state review 2>/dev/null
@@ -206,11 +213,17 @@ import_and_push() {
         done
         echo "[runner] push failed 3 times; it goes with the next pass"
         exit 1
-    ) >> "$LOG" 2>&1; then
-        note_ok push "$MSG_PUSH"
+    ) > "$plog" 2>&1; then
+        note_ok push "$MSG_PUSH"; note_ok push-other "$MSG_PUSH_OTHER"
     else
-        note_fail push "$MSG_PUSH"
+        # name the real cause: only a refused login is a token problem
+        if grep -qiE "HTTP 40[13]|Authentication failed|could not read Username|Invalid username|Permission to .* denied|returned error: 40[13]" "$plog"; then
+            note_ok push-other "$MSG_PUSH_OTHER"; note_fail push "$MSG_PUSH"
+        else
+            note_ok push "$MSG_PUSH"; note_fail push-other "$MSG_PUSH_OTHER"
+        fi
     fi
+    cat "$plog" >> "$LOG"
 }
 
 say "runner started (pid $$)"

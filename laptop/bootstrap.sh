@@ -53,6 +53,8 @@ clone_or_pull() {  # $1 = repo name, $2 = folder
     fi
     # keep the token out of .git/config: git asks the helper below instead
     git -C "$2" remote set-url origin "https://github.com/$OWNER/$1.git"
+    git -C "$2" config user.name laptop-runner            # rebases and pulls need a name (Dec 26)
+    git -C "$2" config user.email laptop-runner@users.noreply.github.com
     git -C "$2" config credential.helper "!f() { . \"$BB/env\"; echo username=x-access-token; echo password=\$GH_TOKEN; }; f"
 }
 clone_or_pull bugbounty-fuzz "$BB/scan"

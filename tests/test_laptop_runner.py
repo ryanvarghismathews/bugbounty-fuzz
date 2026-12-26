@@ -363,6 +363,64 @@ class Runner(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: self.alert() == "", 120), self.log())
         self.assertFalse((self.bb / "ALERT").exists())
 
+    def _no_git_identity(self):
+        # like a fresh WSL: no global git config, no name or email anywhere (the Dec 26 bug)
+        home = self.root / "home-noident"
+        home.mkdir(exist_ok=True)
+        # git takes the name from the account's full name, which is empty on WSL ("empty ident name");
+        # an empty GIT_*_NAME gives git the same empty name here, where the account has one
+        for k in ("GIT_AUTHOR_NAME", "GIT_AUTHOR_EMAIL", "GIT_COMMITTER_NAME", "GIT_COMMITTER_EMAIL"):
+            self.env[k] = ""
+        self.env.pop("EMAIL", None)
+        self.env.update(HOME=str(home), GIT_CONFIG_GLOBAL=str(home / "none"), GIT_CONFIG_NOSYSTEM="1")
+
+    def _remote_moves_on(self):
+        # someone else (Claude, or the other clone) pushed meanwhile, so the laptop's push needs a rebase
+        other = self.root / "other"
+        sh("git", "clone", "-q", str(self.root / "priv.git"), str(other))
+        (other / "elsewhere.txt").write_text("x")
+        sh("git", "add", "-A", cwd=other, env=self.git_env)
+        sh("git", "commit", "-qm", "someone else", cwd=other, env=self.git_env)
+        sh("git", "push", "-q", "origin", "HEAD:main", cwd=other, env=self.git_env)
+
+    def test_saves_without_a_git_identity_when_a_rebase_is_needed(self):
+        self._no_git_identity()
+        self._remote_moves_on()
+        self.ctl("start")
+        bare = self.root / "priv.git"
+        self.assertTrue(self.wait_for(lambda: "laptop import" in sh(
+            "git", "log", "--format=%s", "main", cwd=bare).stdout, 90), self.log())
+        self.ctl("stop")
+        msgs = sh("git", "log", "--format=%s|%an", "main", cwd=bare).stdout
+        self.assertIn("someone else", msgs)                       # rebased, nothing lost
+        self.assertIn("laptop-runner", msgs)
+        self.assertNotIn("empty ident", self.log())
+        self.assertEqual(self.alert(), "")
+
+    def test_push_failure_that_is_not_the_token_says_so(self):
+        good = sh("git", "remote", "get-url", "origin", cwd=self.bb / "priv").stdout.strip()
+        sh("git", "remote", "set-url", "origin", str(self.root / "missing.git"), cwd=self.bb / "priv")
+        self.env.update(ALERT_AFTER="2")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "the token is fine" in self.alert(), 120), self.log())
+        self.assertNotIn("may have expired", self.alert())
+        sh("git", "remote", "set-url", "origin", good, cwd=self.bb / "priv")
+        self.assertTrue(self.wait_for(lambda: self.alert() == "", 120), self.log())
+
+    def test_refused_login_is_named_as_the_token(self):
+        # a fake git in front of the real one: every push answers like GitHub does to a dead token
+        shim = self.root / "bin-git401"
+        shim.mkdir()
+        real = shutil.which("git")
+        (shim / "git").write_text('#!/bin/sh\nfor a; do [ "$a" = push ] && { echo "remote: Invalid username or token." >&2; '
+                                  'echo "fatal: Authentication failed for \'https://github.com/x/y.git/\'" >&2; exit 128; }; done\n'
+                                  f'exec {real} "$@"\n')
+        (shim / "git").chmod(0o755)
+        self.env.update(ALERT_AFTER="2", PATH=f"{shim}:{self.env['PATH']}")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "may have expired" in self.alert(), 120), self.log())
+        self.assertNotIn("the token is fine", self.alert())
+
     def test_one_failure_is_not_an_alert(self):
         self.env.update(ALERT_AFTER="3")
         (self.bb / ".fail-push").write_text("1")
