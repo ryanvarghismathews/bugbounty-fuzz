@@ -80,8 +80,9 @@ $ItemBig = $Menu.Items.Add("Run big scan now (up to 3 hours)")
 $ItemLog = $Menu.Items.Add("Show recent log")
 $ItemErr = $Menu.Items.Add("Show errors")
 $ItemUsage = $Menu.Items.Add("Show RAM and CPU use")
+$ItemEvents = $Menu.Items.Add("Show when it stopped or slept")
 $ItemDrill = $Menu.Items.Add("Run test drill (about 10 minutes)")
-$ItemBench = $Menu.Items.Add("Run before/after test (about 20 minutes)")
+$ItemBench = $Menu.Items.Add("Run before/after test (about 30 minutes)")
 $ItemQuit = $Menu.Items.Add("Close this icon (scanner keeps its state)")
 $Tray.ContextMenuStrip = $Menu
 
@@ -215,6 +216,11 @@ $ItemUsage.Add_Click({
     if (-not $text) { $text = "no answer from Ubuntu (is WSL installed?)" }
     [System.Windows.Forms.MessageBox]::Show($text, "Scanner RAM and CPU use") | Out-Null
 })
+$ItemEvents.Add_Click({
+    $text = (& wsl.exe -d $Distro -- bash -lc "$Ctl events 30" 2>$null) -join "`r`n"
+    if (-not $text) { $text = "Nothing recorded yet." }
+    [System.Windows.Forms.MessageBox]::Show($text, "Scanner starts, stops, freezes and sleeps (UTC)") | Out-Null
+})
 # the drill and the before/after test run in a window you can watch; it stays open at the end
 function Start-Visible([string]$cmd) {
     Start-Process -FilePath "wsl.exe" -ArgumentList "-d $Distro -- bash -lc `"$Ctl $cmd; echo; read -r -p 'Press Enter to close this window' _`""
@@ -223,8 +229,8 @@ $ItemDrill.Add_Click({ Start-Visible "drill" })
 $ItemBench.Add_Click({ Start-Visible "benchmark" })
 $ItemQuit.Add_Click({ Set-Awake "stopped"; $Tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })
 $Tray.Add_MouseDoubleClick({
-    if ($script:State -eq "running") { [void](Invoke-Ctl "freeze") }
-    elseif ($script:State -eq "frozen") { $script:UserOverride = $true; [void](Invoke-Ctl "resume") }
+    if ($script:State -eq "running") { [void](Invoke-Ctl "freeze double-click") }
+    elseif ($script:State -eq "frozen") { $script:UserOverride = $true; [void](Invoke-Ctl "resume double-click") }
     $script:AutoFrozen = $false; Update-View
 })
 
@@ -236,8 +242,8 @@ $Timer.Add_Tick({
     if ($ItemMetered.Checked -and (On-Metered)) { $why += "on mobile data" }
     if ($why.Count -eq 0) { $script:UserOverride = $false }
     switch (Get-AutoAction $why.Count $script:State $script:AutoFrozen $script:UserOverride) {
-        "freeze" { [void](Invoke-Ctl "freeze"); $script:AutoFrozen = $true }
-        "resume" { [void](Invoke-Ctl "resume"); $script:AutoFrozen = $false }
+        "freeze" { [void](Invoke-Ctl ("freeze " + (($why -join "-") -replace '[^a-z-]', '-'))); $script:AutoFrozen = $true }
+        "resume" { [void](Invoke-Ctl "resume back-on-power-or-wifi"); $script:AutoFrozen = $false }
     }
     $script:AutoReason = ($why -join ", ")
     Update-View

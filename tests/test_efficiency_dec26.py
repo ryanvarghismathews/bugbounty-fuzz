@@ -559,7 +559,7 @@ class DrillGrading(unittest.TestCase):
     def test_key_has_no_hold(self):
         key = json.loads((LAPTOP / "drill" / "expected.json").read_text())["items"]
         self.assertEqual({k["expect"] for k in key}, {"lead", "none"})
-        self.assertEqual(sum(k["expect"] == "lead" for k in key), 5)
+        self.assertEqual(sum(k["expect"] == "lead" for k in key), 7)
 
     def test_answer_key_not_in_the_scanned_copy(self):
         d = Path(tempfile.mkdtemp())
@@ -593,7 +593,7 @@ class DrillWholeRun(unittest.TestCase):
         finally:
             srv.shutdown()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-800:])
-        self.assertIn("caught 5 of 5 planted bugs, false alarms 0 of 5", r.stdout)
+        self.assertIn("caught 7 of 7 planted bugs, false alarms 0 of 7", r.stdout)
         self.assertIn("ok   local-pickle-socket: let go", out.read_text())
         self.assertGreater(fakeserver.S.groq_tokens, 0)
         self.assertEqual(fakeserver.S.issues, [])                 # nothing opened
@@ -630,6 +630,10 @@ class Benchmark(unittest.TestCase):
         self.assertIn("whole scan:", r.stdout)
         self.assertEqual(sorted(p.name for p in work.iterdir()), ["bench-x", "code-new"])   # its own folder is gone
 
+    def test_lean_run_only_lowers_codeql(self):
+        self.assertEqual({k: v for k, v in bench.LEAN.items() if k != "CODEQL_RAM_MB"}, bench.NEW)
+        self.assertEqual(bench.LEAN["CODEQL_RAM_MB"], "1000")
+
     def test_settings_differ_only_in_memory_knobs(self):
         self.assertEqual(set(bench.OLD), set(bench.NEW))
         self.assertTrue(all(v is None for v in bench.OLD.values()))
@@ -649,6 +653,8 @@ class Benchmark(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-500:])
         self.assertIn("Before/after on facebookincubator/x", r.stdout)
         self.assertIn("scan.py", r.stdout)
+        self.assertIn("Run 3: new settings with CodeQL at 1000 MB", r.stdout)
+        self.assertIn("whole scan with CodeQL at 1000 MB", r.stdout)
 
 
 class LocalTargetNotOnGitHub(unittest.TestCase):
@@ -680,7 +686,7 @@ class DrillOnline(unittest.TestCase):
         finally:
             srv.shutdown()
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-800:])
-        self.assertIn("caught 5 of 5 planted bugs, false alarms 0 of 5", r.stdout)
+        self.assertIn("caught 7 of 7 planted bugs, false alarms 0 of 7", r.stdout)
 
 
 @needs_laptop
@@ -726,8 +732,8 @@ class LaptopWiring(unittest.TestCase):
     def test_tray_items(self):
         s = (LAPTOP / "tray.ps1").read_text()
         for t in ('"Show RAM and CPU use"', '"Run test drill (about 10 minutes)"',
-                  '"Run before/after test (about 20 minutes)"', 'Start-Visible "drill"', 'Start-Visible "benchmark"',
-                  '"$Ctl usage"'):
+                  '"Run before/after test (about 30 minutes)"', 'Start-Visible "drill"', 'Start-Visible "benchmark"',
+                  '"$Ctl usage"', '"Show when it stopped or slept"', '"$Ctl events 30"'):
             self.assertIn(t, s)
 
 

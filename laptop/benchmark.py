@@ -28,6 +28,9 @@ USAGE_RE = re.compile(r"\[usage\] ([\w.-]+): peak (\d+) MB RAM, ([\d.]+) s CPU i
 BATCH_RE = re.compile(r"\[usage\] batch: scan\.py itself (\d+) MB RAM, (\d+) s CPU in (\d+) s")
 OLD = {"MALLOC_ARENA_MAX": None, "SEMGREP_MAX_MEMORY_MB": None}
 NEW = {"MALLOC_ARENA_MAX": "2", "SEMGREP_MAX_MEMORY_MB": "1000"}
+# a third run tries CodeQL with less memory (Dec 26: CodeQL was the largest at 967 MB on the drill),
+# so the numbers show what lowering it costs in time before it is changed for real
+LEAN = dict(NEW, CODEQL_RAM_MB="1000")
 
 
 def parse(stderr: str) -> dict:
@@ -76,6 +79,7 @@ def main(argv=None) -> int:
     ap.add_argument("--repo", default=DEFAULT_REPO)
     ap.add_argument("--offline-target", help="tests: scan this local git folder instead of downloading")
     ap.add_argument("--work")
+    ap.add_argument("--no-lean", action="store_true", help="skip the third run (CodeQL at 1000 MB)")
     a = ap.parse_args(argv)
     pub = Path(a.pub).resolve()
     base = Path(a.work) if a.work else Path(tempfile.gettempdir())
@@ -92,12 +96,16 @@ def main(argv=None) -> int:
             if r.returncode != 0:
                 print(f"Could not download {a.repo}: {r.stderr.strip()[-200:]}")
                 return 2
-        print("Run 1 of 2: old settings...", flush=True)
+        print("Run 1: old settings...", flush=True)
         old, t_old, rc1 = one_run(pub, work, target, a.repo, OLD, "old")
-        print("Run 2 of 2: new settings...", flush=True)
+        print("Run 2: new settings...", flush=True)
         new, t_new, rc2 = one_run(pub, work, target, a.repo, NEW, "new")
-        if rc1 or rc2:
-            print(f"A scan failed (exit {rc1} / {rc2}); the numbers below may be incomplete.")
+        lean, t_lean, rc3 = ({}, 0.0, 0)
+        if not a.no_lean:
+            print("Run 3: new settings with CodeQL at 1000 MB...", flush=True)
+            lean, t_lean, rc3 = one_run(pub, work, target, a.repo, LEAN, "lean")
+        if rc1 or rc2 or rc3:
+            print(f"A scan failed (exit {rc1} / {rc2} / {rc3}); the numbers below may be incomplete.")
         print(f"\nBefore/after on {a.repo} (RAM = peak, CPU and time = total):")
         print(f"  {'tool':<20}{'RAM old':>9}{'new':>7}{'':>7}{'CPU old':>10}{'new':>8}{'':>7}{'time old':>10}{'new':>8}")
         for k in sorted(set(old) | set(new), key=lambda k: -max(old.get(k, [0])[0], new.get(k, [0])[0])):
@@ -105,6 +113,12 @@ def main(argv=None) -> int:
             print(f"  {k:<20}{o[0]:>7}MB{n[0]:>5}MB{pct(o[0], n[0]):>7}{o[1]:>9.0f}s{n[1]:>7.0f}s{pct(o[1], n[1]):>7}"
                   f"{o[2]:>9.0f}s{n[2]:>7.0f}s")
         print(f"  whole scan: {t_old:.0f} s before, {t_new:.0f} s after ({pct(t_old, t_new).strip()})")
+        if lean:
+            for k in ("codeql-create", "codeql-analyze"):
+                n, l = new.get(k), lean.get(k)
+                if n and l:
+                    print(f"  {k} at 1000 MB: {l[0]} MB (was {n[0]}), {l[2]:.0f} s (was {n[2]:.0f} s)")
+            print(f"  whole scan with CodeQL at 1000 MB: {t_lean:.0f} s ({pct(t_new, t_lean).strip()} vs new)")
         return 0
     finally:
         shutil.rmtree(work, ignore_errors=True)

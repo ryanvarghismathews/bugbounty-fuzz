@@ -156,6 +156,50 @@ class Runner(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: self.log().count("scan main start") >= 2, 40), self.log())
         self.assertEqual(self.log().count("one-time tests start"), 1)
 
+    def events(self) -> str:
+        p = self.bb / "events.log"
+        return p.read_text() if p.exists() else ""
+
+    def test_events_record_why_it_stopped(self):
+        # Dec 26: the laptop stopped saving while the owner was out and nothing said why
+        self.env["STUB_SLEEP"] = "2"
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "scan main start" in self.log()), self.log())
+        self.assertEqual(self.ctl("freeze", "on-battery"), "frozen")
+        time.sleep(1)
+        self.ctl("resume", "back-on-power-or-wifi")
+        self.ctl("freeze")
+        self.ctl("resume")
+        self.assertEqual(self.ctl("stop"), "stopped")
+        ev = self.events()
+        for want in ("start", "runner started", "freeze (on-battery)", "resume (back-on-power-or-wifi)",
+                     "freeze (pressed Freeze)", "resume (pressed Resume)", "stop (pressed Stop)", "runner ended cleanly"):
+            self.assertIn(want, ev)
+        self.assertNotIn("gap:", ev)                    # a freeze is not a sleep
+        self.assertFalse((self.bb / ".alive").exists())
+        self.assertIn("runner ended cleanly", self.ctl("events", "5"))
+
+    def test_sleep_gap_is_recorded(self):
+        self.env["STUB_SLEEP"] = "3"
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "scan main start" in self.log()), self.log())
+        (self.bb / ".alive").write_text(str(int(time.time()) - 1200))    # as if the laptop slept 20 minutes
+        self.assertTrue(self.wait_for(lambda: "gap: no running time for 20 min" in self.events(), 20), self.events())
+
+    def test_unclean_end_is_recorded_on_next_start(self):
+        (self.bb / ".alive").write_text(str(int(time.time()) - 600))
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "previous run ended without a clean stop" in self.events()),
+                        self.events())
+
+    def test_events_saved_to_private_repo(self):
+        self.ctl("start")
+        bare = self.root / "priv.git"
+        saved = lambda: "state/laptop/events.txt" in sh("git", "ls-tree", "-r", "--name-only", "main", cwd=bare,
+                                                        check=False).stdout
+        self.assertTrue(self.wait_for(saved, 40), self.log())
+        self.assertIn("runner started", sh("git", "show", "main:state/laptop/events.txt", cwd=bare).stdout)
+
     def test_no_one_time_tests_without_an_id(self):
         self.ctl("start")
         self.assertTrue(self.wait_for(lambda: "scan main start" in self.log()), self.log())

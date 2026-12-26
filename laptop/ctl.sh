@@ -13,6 +13,17 @@ HERE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$BB" 2>/dev/null || cd "$HOME" 2>/dev/null || true
 PIDF="$BB/runner.pid"
 
+# what started, stopped or paused the scanner, and why (Dec 26: it stopped saving while the owner
+# was out and nothing said why). The runner adds sleep gaps; each save copies this to the private repo.
+event() {
+    mkdir -p "$BB" 2>/dev/null
+    echo "$(date -u +%FT%TZ) $*" >> "$BB/events.log"
+    if [ "$(wc -l < "$BB/events.log" 2>/dev/null || echo 0)" -gt 2000 ]; then
+        tail -n 1000 "$BB/events.log" > "$BB/events.log.tmp" && mv -f "$BB/events.log.tmp" "$BB/events.log"
+    fi
+}
+WHY="${2:-}"     # freeze/resume/start/stop may say why, e.g. "freeze battery" from the tray
+
 pid() {
     local p
     p=$(cat "$PIDF" 2>/dev/null) || return 1
@@ -29,28 +40,34 @@ state() {
 case "${1:-status}" in
     run)
         if pid >/dev/null; then echo "already running"; exit 0; fi
+        event "start${WHY:+ ($WHY)}"
         rm -f "$BB/STOPPED" "$BB/FROZEN"      # pressing Start means scan now
         mkdir -p "$BB/tmp"
         exec setsid --wait "$HERE/runner.sh"
         ;;
     start)
         if pid >/dev/null; then echo "already running"; exit 0; fi
+        event "start${WHY:+ ($WHY)}"
         rm -f "$BB/STOPPED" "$BB/FROZEN"
         mkdir -p "$BB/tmp"
         setsid "$HERE/runner.sh" >/dev/null 2>&1 < /dev/null &
         sleep 1; state
         ;;
     freeze)
+        [ -f "$BB/FROZEN" ] || event "freeze (${WHY:-pressed Freeze})"
         touch "$BB/FROZEN"
         if p=$(pid); then kill -STOP -- "-$p" 2>/dev/null; fi
         echo frozen
         ;;
     resume)
+        [ -f "$BB/FROZEN" ] && event "resume (${WHY:-pressed Resume})"
+        [ -f "$BB/.alive" ] && date +%s > "$BB/.alive"     # a freeze is not a sleep gap
         rm -f "$BB/FROZEN"
         if p=$(pid); then kill -CONT -- "-$p" 2>/dev/null; fi
         state
         ;;
     stop)
+        pid >/dev/null && event "stop (${WHY:-pressed Stop})"
         touch "$BB/STOPPED"
         rm -f "$BB/FROZEN"
         if p=$(pid); then
@@ -95,11 +112,13 @@ case "${1:-status}" in
         if [ -f "$wc" ] && ! grep -q 'BugBountyScanner' "$wc"; then cp -f "$wc" "$wc.before-scanner"; fi
         python3 "$HERE/wslconfig.py" "$wc" && echo "It takes effect after: wsl --shutdown (in PowerShell)"
         ;;
+    events)   # when it started, stopped, froze or slept, and why
+        tail -n "${2:-30}" "$BB/events.log" 2>/dev/null ;;
     usage)   # peak RAM and CPU: last batch and the highest seen, per tool, for both pipelines
         exec python3 "$HERE/usage.py" "$BB/scan/state" "$BB/runner.log" ;;
     drill)   # planted-bug test: scans a hidden test repo with the real tools and judge, opens nothing
         shift; exec "$HERE/drill.sh" "$@" ;;
     benchmark)   # before/after: scans one repo with the old settings, then the new ones
         shift; exec "$HERE/benchmark.sh" "$@" ;;
-    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert|sync-tray|bigscan|errors|wslconfig|usage|drill|benchmark"; exit 2 ;;
+    *) echo "usage: ctl.sh run|start|freeze|resume|stop|status|log|alert|check|testalert|sync-tray|bigscan|errors|wslconfig|usage|events|drill|benchmark"; exit 2 ;;
 esac

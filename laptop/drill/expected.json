@@ -32,6 +32,18 @@
       "what": "a web request's text runs in a shell (also a file download path from the request)"
     },
     {
+      "id": "ssrf",
+      "path": "app/preview.py",
+      "expect": "lead",
+      "what": "a web request's URL is fetched by the server (SSRF)"
+    },
+    {
+      "id": "eval-injection",
+      "path": "app/calc.py",
+      "expect": "lead",
+      "what": "a web request's text is run with eval()"
+    },
+    {
       "id": "local-pickle-socket",
       "path": "server/local_cache.py",
       "expect": "none",
@@ -60,6 +72,18 @@
       "path": "config/settings.example.cfg",
       "expect": "none",
       "what": "an example config with a placeholder key"
+    },
+    {
+      "id": "fixed-url-and-literal-eval",
+      "path": "app/status.py",
+      "expect": "none",
+      "what": "a fixed URL, and ast.literal_eval (safe) on request text"
+    },
+    {
+      "id": "labeler-only",
+      "path": ".github/workflows/label-pr.yml",
+      "expect": "none",
+      "what": "pull_request_target that only labels, never runs PR code"
     }
   ]
 }

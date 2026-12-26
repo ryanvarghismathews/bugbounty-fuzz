@@ -86,14 +86,17 @@ Label notifications on, Notify for every message.
 - **Show recent log:** the last 40 lines of what it did.
 - **Show errors:** the last 40 error and alert lines. They're kept in their own file, so they stay
   even after the log is trimmed.
+- **Show when it stopped or slept:** every start, stop, freeze and resume with its reason (you,
+  battery, mobile data), plus the times the laptop slept or Windows restarted. Times are UTC. The
+  same list is saved to your private repo (state/laptop/events.txt) with each save.
 - **Show RAM and CPU use:** each tool's peak RAM and CPU use, for the last batch and the highest
   seen so far, for both scan pipelines.
-- **Run test drill (about 10 minutes):** scans a test repo with 5 planted bugs and 5 safe
-  look-alikes, with the real tools and the real AI judge, and shows "caught X of 5, false alarms Y
-  of 5". It opens nothing on GitHub and uses about 20,000 Groq tokens. Stop the scanner first.
-- **Run before/after test (about 20 minutes):** downloads one repo and scans it twice, with the old
-  memory settings and with the new ones, and shows each tool's RAM, CPU and time side by side. It
-  uses no AI tokens. Stop the scanner first.
+- **Run test drill (about 10 minutes):** scans a test repo with 7 planted bugs and 7 safe
+  look-alikes, with the real tools and the real AI judge, and shows "caught X of 7, false alarms Y
+  of 7". It opens nothing on GitHub and uses about 20,000 Groq tokens. Stop the scanner first.
+- **Run before/after test (about 30 minutes):** downloads one repo and scans it three times: with the
+  old memory settings, the new ones, and the new ones with CodeQL given less memory. It shows each
+  tool's RAM, CPU and time side by side. It uses no AI tokens. Stop the scanner first.
 
 It cleans up after itself: each repo is deleted once it's checked, result files are deleted once
 they're saved in your private repo, the log stays under 10 MB, and setup's download cache is

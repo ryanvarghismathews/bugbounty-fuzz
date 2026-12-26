@@ -53,9 +53,23 @@ export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}" SEMGREP_MAX_MEMORY_MB="${SEMGRE
 export CLONE_TIMEOUT_S="${CLONE_TIMEOUT_S:-900}" CLONE_SLIM_RETRY="${CLONE_SLIM_RETRY:-1}"
 
 echo $$ > "$BB/runner.pid"
-trap 'echo "[runner] $(date -u +%FT%TZ) stopping" >> "$LOG"; type save_errors >/dev/null 2>&1 && save_errors; rm -f "$BB/runner.pid"; exit 0' TERM INT
+trap 'echo "[runner] $(date -u +%FT%TZ) stopping" >> "$LOG"; echo "$(date -u +%FT%TZ) runner ended cleanly" >> "$BB/events.log"; rm -f "$BB/.alive"; type save_errors >/dev/null 2>&1 && save_errors; rm -f "$BB/runner.pid"; exit 0' TERM INT
 
 say() { echo "[runner] $(date -u +%FT%TZ) $*" >> "$LOG"; }
+
+# ---- why it stopped saving (Dec 26). events.log gets start/stop/freeze lines from ctl.sh; here the
+# runner adds the gaps it notices: the clock jumping ahead means Windows slept or WSL was paused.
+ev() { echo "$(date -u +%FT%TZ) $*" >> "$BB/events.log"; }
+ALIVE="$BB/.alive"
+tick() {   # call often: notes a gap of over GAP_S seconds since the last call
+    local now last
+    now=$(date +%s)
+    last=$(cat "$ALIVE" 2>/dev/null || echo "$now")
+    if [ $((now - last)) -gt "${GAP_S:-300}" ] && [ ! -f "$BB/FROZEN" ]; then
+        ev "gap: no running time for $(( (now - last) / 60 )) min (from $(date -u -d "@$last" +%H:%MZ)): the laptop slept, the lid was closed or WSL was paused"
+    fi
+    echo "$now" > "$ALIVE"
+}
 
 save_errors() {   # copy new error lines from the log into errors.log (it reads on from where it stopped)
     local pos size
@@ -138,6 +152,7 @@ run_limited() {   # $1 = seconds of running time; the rest = command. Returns it
     pid=$!
     while kill -0 "$pid" 2>/dev/null; do
         sleep "$step"
+        tick
         used=$((used + step))
         if [ "$used" -ge "$limit" ]; then
             say "batch limit reached after ${used}s of running time; ending it"
@@ -151,9 +166,14 @@ run_limited() {   # $1 = seconds of running time; the rest = command. Returns it
     wait "$pid"
 }
 
+nap() {   # sleep in short steps, so a sleeping laptop shows up as a gap
+    local left="$1"
+    while [ "$left" -gt 0 ]; do sleep $(( left < 30 ? left : 30 )); left=$((left - 30)); tick; done
+}
+
 wait_if_frozen() {
     # a freeze made while nothing ran (or kept over a restart) is a flag file
-    while [ -f "$BB/FROZEN" ]; do sleep 20; done
+    while [ -f "$BB/FROZEN" ]; do sleep 20; date +%s > "$ALIVE"; done   # frozen on purpose: no gap
 }
 
 update_code() {
@@ -260,6 +280,7 @@ import_and_push() {
     # back up scan progress into the private repo, so a laptop wipe loses nothing
     mkdir -p "$PRIV/state/laptop"
     cp -f "$SCAN"/state/state*.json "$PRIV/state/laptop/" 2>/dev/null || true
+    tail -n 300 "$BB/events.log" > "$PRIV/state/laptop/events.txt" 2>/dev/null || true   # why it stopped or paused
     local plog="$BB/tmp/push.log"
     if (
         cd "$PRIV" || exit 0
@@ -294,6 +315,13 @@ import_and_push() {
     cat "$plog" >> "$LOG"
 }
 
+# a runner that ended without its exit trap (Windows restart, wsl --shutdown, window closed, crash)
+# leaves .alive behind: say so, with the last time it was seen running
+if [ -f "$ALIVE" ]; then
+    ev "previous run ended without a clean stop; last seen running at $(date -u -d "@$(cat "$ALIVE")" +%FT%TZ 2>/dev/null || echo ?) (Windows restarted or shut down, WSL was shut down, the Ubuntu window was closed, or it crashed)"
+fi
+date +%s > "$ALIVE"
+ev "runner started"
 say "runner started (pid $$)"
 clear_pip_cache_once
 while true; do
@@ -309,5 +337,5 @@ while true; do
     wait_if_frozen
     import_and_push
     save_errors
-    if [ "$progressed" = 1 ]; then sleep "$PASS_SLEEP"; else say "nothing new to scan; resting"; sleep "$IDLE_SLEEP"; fi
+    if [ "$progressed" = 1 ]; then nap "$PASS_SLEEP"; else say "nothing new to scan; resting"; nap "$IDLE_SLEEP"; fi
 done
