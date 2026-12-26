@@ -158,6 +158,31 @@ class ToolsTagged(unittest.TestCase):
         self.assertNotIn("--jobs", seen[0])
 
 
+class CodeqlThreads(unittest.TestCase):
+    def cmds(self, env):
+        d = Path(tempfile.mkdtemp())
+        (d / "a.py").write_text("x = 1\n")
+        seen = []
+        with mock.patch.dict(os.environ, dict(env, CODEQL_ENABLED="1")), \
+                mock.patch.object(tools, "have", return_value=True), \
+                mock.patch.object(tools, "run", side_effect=lambda c, **k: seen.append(c) or mock.Mock(
+                    returncode=1, stderr="", stdout="")):
+            (d / "db").mkdir()
+            tools.run_codeql("o/r", d, "c")
+        return seen
+
+    def test_default_two_threads(self):
+        env = {k: v for k, v in os.environ.items() if k != "CODEQL_THREADS"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            self.assertIn("--threads=2", self.cmds({})[0])
+
+    def test_one_thread_from_env(self):
+        self.assertIn("--threads=1", self.cmds({"CODEQL_THREADS": "1"})[0])
+
+    def test_zero_means_one(self):
+        self.assertIn("--threads=1", self.cmds({"CODEQL_THREADS": "0"})[0])
+
+
 class CodeqlOneWalk(unittest.TestCase):
     def repo(self, files):
         d = Path(tempfile.mkdtemp())
@@ -630,9 +655,9 @@ class Benchmark(unittest.TestCase):
         self.assertIn("whole scan:", r.stdout)
         self.assertEqual(sorted(p.name for p in work.iterdir()), ["bench-x", "code-new"])   # its own folder is gone
 
-    def test_lean_run_only_lowers_codeql(self):
-        self.assertEqual({k: v for k, v in bench.LEAN.items() if k != "CODEQL_RAM_MB"}, bench.NEW)
-        self.assertEqual(bench.LEAN["CODEQL_RAM_MB"], "1000")
+    def test_lean_run_only_changes_codeql_threads(self):
+        self.assertEqual({k: v for k, v in bench.LEAN.items() if k != "CODEQL_THREADS"}, bench.NEW)
+        self.assertEqual(bench.LEAN["CODEQL_THREADS"], "1")
 
     def test_settings_differ_only_in_memory_knobs(self):
         self.assertEqual(set(bench.OLD), set(bench.NEW))
@@ -653,8 +678,8 @@ class Benchmark(unittest.TestCase):
         self.assertEqual(r.returncode, 0, r.stdout + r.stderr[-500:])
         self.assertIn("Before/after on facebookincubator/x", r.stdout)
         self.assertIn("scan.py", r.stdout)
-        self.assertIn("Run 3: new settings with CodeQL at 1000 MB", r.stdout)
-        self.assertIn("whole scan with CodeQL at 1000 MB", r.stdout)
+        self.assertIn("Run 3: new settings with CodeQL on one thread", r.stdout)
+        self.assertIn("whole scan with CodeQL on one thread", r.stdout)
 
 
 class LocalTargetNotOnGitHub(unittest.TestCase):

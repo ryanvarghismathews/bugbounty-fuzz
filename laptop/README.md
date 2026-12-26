@@ -95,7 +95,7 @@ Label notifications on, Notify for every message.
   look-alikes, with the real tools and the real AI judge, and shows "caught X of 7, false alarms Y
   of 7". It opens nothing on GitHub and uses about 20,000 Groq tokens. Stop the scanner first.
 - **Run before/after test (about 30 minutes):** downloads one repo and scans it three times: with the
-  old memory settings, the new ones, and the new ones with CodeQL given less memory. It shows each
+  old memory settings, the new ones, and the new ones with CodeQL on one thread. It shows each
   tool's RAM, CPU and time side by side. It uses no AI tokens. Stop the scanner first.
 
 It cleans up after itself: each repo is deleted once it's checked, result files are deleted once

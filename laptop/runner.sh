@@ -192,18 +192,26 @@ run_pending_tests() {
     # Once per id in laptop/drill/RUN_ONCE (Dec 26, the owner asked for the before/after test and
     # the drill to be run while they were out): runs between batches, so only one scan uses the RAM
     # at a time. Results go to the private repo (state/laptop/), which the next save pushes.
-    local want have out="$PRIV/state/laptop"
-    want=$(tr -d '[:space:]' < "$SCAN/laptop/drill/RUN_ONCE" 2>/dev/null)
+    # The file holds an id, then which tests to run (default: both), e.g. "2026-12-27 benchmark".
+    local want have out="$PRIV/state/laptop" line which
+    line=$(head -n 1 "$SCAN/laptop/drill/RUN_ONCE" 2>/dev/null)
+    want=$(echo "$line" | awk '{print $1}')
+    which=$(echo "$line" | cut -s -d' ' -f2-)
+    [ -n "$which" ] || which="benchmark drill"
     [ -n "$want" ] || return 0
     have=$(cat "$BB/.tests_done" 2>/dev/null)
     [ "$want" = "$have" ] && return 0
     mkdir -p "$out" "$BB/tmp"
-    say "one-time tests start ($want): before/after test, then the test drill"
-    run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/benchmark.py" --pub "$SCAN" --work "$BB/tmp" > "$out/benchmark.txt" 2>&1
-    run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/drill.py" --pub "$SCAN" --work "$BB/tmp" \
-        --out "$BB/drill-result.txt" > "$out/drill.txt" 2>&1
+    say "one-time tests start ($want): $which"
+    case " $which " in *" benchmark "*)
+        run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/benchmark.py" --pub "$SCAN" --work "$BB/tmp" > "$out/benchmark.txt" 2>&1 ;;
+    esac
+    case " $which " in *" drill "*)
+        run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/drill.py" --pub "$SCAN" --work "$BB/tmp" \
+            --out "$BB/drill-result.txt" > "$out/drill.txt" 2>&1 ;;
+    esac
     echo "$want" > "$BB/.tests_done"
-    say "one-time tests finished: $(sed -n 2p "$out/drill.txt" 2>/dev/null | sed 's/^ *//')"
+    say "one-time tests finished ($which)"
 }
 
 scan_batch() {   # $1 = pipeline name: main | fb

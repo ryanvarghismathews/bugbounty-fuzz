@@ -205,6 +205,9 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
     # laptop runs (Dec 23) give CodeQL a small memory budget: CODEQL_RAM_MB caps it, and repos with
     # more source than CODEQL_MAX_SOURCE_MB are skipped instead of running out of memory
     ram = int(os.environ.get("CODEQL_RAM_MB") or 4000)
+    # CODEQL_THREADS (default 2): Dec 26 laptop numbers showed --ram does not lower CodeQL's peak
+    # (1.4 GB at both 1300 and 1000), so the before/after test tries one thread instead
+    threads = max(1, int(os.environ.get("CODEQL_THREADS") or 2))
     # CODEQL_TIMEOUT_S: per-step limit, so CodeQL fits the laptop's 20-minute batches
     t_create = t_analyze = int(os.environ.get("CODEQL_TIMEOUT_S") or 0)
     t_create, t_analyze = (t_create or 1200), (t_analyze or 1800)
@@ -220,13 +223,13 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
             db = Path(td) / "db"
             c = run(["codeql", "database", "create", str(db), f"--language={lang}",
                      "--build-mode=none", f"--source-root={clone}", "--overwrite",
-                     f"--ram={ram}", "--threads=2"], timeout=t_create, peak="codeql-create")
+                     f"--ram={ram}", f"--threads={threads}"], timeout=t_create, peak="codeql-create")
             if not db.exists():
                 log(f"codeql db create failed ({lang}) on {repo}: {c.stderr.strip()[-200:]}")
                 continue
             sarif = Path(td) / f"{lang}.sarif"
             run(["codeql", "database", "analyze", str(db), f"codeql/{lang}-queries",
-                 "--format=sarif-latest", f"--output={sarif}", "--threads=2",
+                 "--format=sarif-latest", f"--output={sarif}", f"--threads={threads}",
                  f"--ram={ram}"], timeout=t_analyze, peak="codeql-analyze")
             if sarif.exists():
                 out += parse_sarif(sarif, repo, clone, "codeql", commit)

@@ -28,9 +28,9 @@ USAGE_RE = re.compile(r"\[usage\] ([\w.-]+): peak (\d+) MB RAM, ([\d.]+) s CPU i
 BATCH_RE = re.compile(r"\[usage\] batch: scan\.py itself (\d+) MB RAM, (\d+) s CPU in (\d+) s")
 OLD = {"MALLOC_ARENA_MAX": None, "SEMGREP_MAX_MEMORY_MB": None}
 NEW = {"MALLOC_ARENA_MAX": "2", "SEMGREP_MAX_MEMORY_MB": "1000"}
-# a third run tries CodeQL with less memory (Dec 26: CodeQL was the largest at 967 MB on the drill),
-# so the numbers show what lowering it costs in time before it is changed for real
-LEAN = dict(NEW, CODEQL_RAM_MB="1000")
+# a third run tries CodeQL on one thread (Dec 26: CodeQL peaked at 1.4 GB, and giving it 1000 MB
+# instead of 1300 changed nothing), so the numbers show what that costs in time before it changes
+LEAN = dict(NEW, CODEQL_THREADS="1")
 
 
 def parse(stderr: str) -> dict:
@@ -79,7 +79,7 @@ def main(argv=None) -> int:
     ap.add_argument("--repo", default=DEFAULT_REPO)
     ap.add_argument("--offline-target", help="tests: scan this local git folder instead of downloading")
     ap.add_argument("--work")
-    ap.add_argument("--no-lean", action="store_true", help="skip the third run (CodeQL at 1000 MB)")
+    ap.add_argument("--no-lean", action="store_true", help="skip the third run (CodeQL on one thread)")
     a = ap.parse_args(argv)
     pub = Path(a.pub).resolve()
     base = Path(a.work) if a.work else Path(tempfile.gettempdir())
@@ -102,7 +102,7 @@ def main(argv=None) -> int:
         new, t_new, rc2 = one_run(pub, work, target, a.repo, NEW, "new")
         lean, t_lean, rc3 = ({}, 0.0, 0)
         if not a.no_lean:
-            print("Run 3: new settings with CodeQL at 1000 MB...", flush=True)
+            print("Run 3: new settings with CodeQL on one thread...", flush=True)
             lean, t_lean, rc3 = one_run(pub, work, target, a.repo, LEAN, "lean")
         if rc1 or rc2 or rc3:
             print(f"A scan failed (exit {rc1} / {rc2} / {rc3}); the numbers below may be incomplete.")
@@ -117,8 +117,8 @@ def main(argv=None) -> int:
             for k in ("codeql-create", "codeql-analyze"):
                 n, l = new.get(k), lean.get(k)
                 if n and l:
-                    print(f"  {k} at 1000 MB: {l[0]} MB (was {n[0]}), {l[2]:.0f} s (was {n[2]:.0f} s)")
-            print(f"  whole scan with CodeQL at 1000 MB: {t_lean:.0f} s ({pct(t_new, t_lean).strip()} vs new)")
+                    print(f"  {k} on one thread: {l[0]} MB (was {n[0]}), {l[2]:.0f} s (was {n[2]:.0f} s)")
+            print(f"  whole scan with CodeQL on one thread: {t_lean:.0f} s ({pct(t_new, t_lean).strip()} vs new)")
         return 0
     finally:
         shutil.rmtree(work, ignore_errors=True)

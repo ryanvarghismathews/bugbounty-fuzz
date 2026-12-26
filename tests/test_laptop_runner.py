@@ -151,7 +151,7 @@ class Runner(unittest.TestCase):
         self.assertIn("bench ok 2", sh("git", "show", "main:state/laptop/benchmark.txt", cwd=bare).stdout)
         self.assertIn("caught 5 of 5", sh("git", "show", "main:state/laptop/drill.txt", cwd=bare).stdout)
         self.assertEqual((self.bb / ".tests_done").read_text().strip(), "id-1")
-        self.assertIn("one-time tests finished: caught 5 of 5 planted bugs", self.log())
+        self.assertIn("one-time tests finished (benchmark drill)", self.log())
         # a later pass with the same id does not run them again
         self.assertTrue(self.wait_for(lambda: self.log().count("scan main start") >= 2, 40), self.log())
         self.assertEqual(self.log().count("one-time tests start"), 1)
@@ -199,6 +199,18 @@ class Runner(unittest.TestCase):
                                                         check=False).stdout
         self.assertTrue(self.wait_for(saved, 40), self.log())
         self.assertIn("runner started", sh("git", "show", "main:state/laptop/events.txt", cwd=bare).stdout)
+
+    def test_one_time_benchmark_only(self):
+        lap = self.bb / "scan" / "laptop"
+        (lap / "drill").mkdir(parents=True)
+        (lap / "drill" / "RUN_ONCE").write_text("id-2 benchmark\n")
+        stub(lap / "benchmark.py", "print('bench only')\n")
+        stub(lap / "drill.py", "raise SystemExit('drill must not run')\n")
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "one-time tests finished (benchmark)" in self.log(), 40), self.log())
+        self.assertFalse((self.bb / "priv" / "state" / "laptop" / "drill.txt").exists())
+        self.assertIn("bench only", (self.bb / "priv" / "state" / "laptop" / "benchmark.txt").read_text())
+        self.assertEqual((self.bb / ".tests_done").read_text().strip(), "id-2")
 
     def test_no_one_time_tests_without_an_id(self):
         self.ctl("start")
