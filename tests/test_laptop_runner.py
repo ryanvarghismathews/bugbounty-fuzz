@@ -48,6 +48,13 @@ class Runner(unittest.TestCase):
                     if os.environ.get("STUB_401"):
                         print("[scan] AI HTTP 401: invalid_api_key", file=sys.stderr)
                     sf = pathlib.Path("state") / os.environ["STATE_FILE"]
+                    if os.environ.get("STUB_IDLE") and sf.exists():   # nothing to scan: only the timestamps move
+                        st = json.loads(sf.read_text())
+                        st["last_run"] = str(time.time()); st["health"] = {"time": str(time.time())}
+                        sf.write_text(json.dumps(st))
+                        with open(pathlib.Path("state") / "calls.jsonl", "a") as c:
+                            c.write("{}\\n")
+                        sys.exit(0)
                     n = json.loads(sf.read_text())["n"] + 1 if sf.exists() else 1
                     sf.write_text(json.dumps({"n": n, "orgs": os.environ["ORGS"],
                                               "skip_orgs": "--skip-orgs" in sys.argv,
@@ -246,6 +253,44 @@ class Runner(unittest.TestCase):
         self.ctl("start")
         self.assertTrue(self.wait_for(lambda: self.calls()), self.log())
         self.assertEqual(self.calls()[0]["SEMGREP_PACKS_BY_LANG"], "0")
+
+    def test_pass_with_nothing_to_scan_rests(self):
+        env = {**self.env, "IDLE_SLEEP": "600"}
+        self.ctl("start", env=env)
+        self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 2), self.log())    # first pass scans
+        (self.bb / "scan" / "state" / "calls.jsonl").unlink()
+        self.ctl("stop")
+        self.ctl("start", env={**env, "STUB_IDLE": "1"})
+        self.assertTrue(self.wait_for(lambda: "nothing new to scan; resting" in self.log()), self.log())
+        time.sleep(4)
+        self.assertEqual(len(self.calls()), 2, self.log())          # one empty batch per pipeline, then rests
+
+    def test_runner_restarts_itself_on_new_code(self):
+        lap = self.root / "laptop"
+        shutil.copytree(HERE, lap)
+        env = {**self.env, "PULL_EVERY": "0", "CODEQL_JAVA_OPTS_KEEP": "x"}
+        r = sh("bash", str(lap / "ctl.sh"), "start", env=env, check=False)
+        self.assertIn("running", r.stdout)
+        self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 2), self.log())
+        pid = (self.bb / "runner.pid").read_text().strip()
+        text = (lap / "runner.sh").read_text().replace(
+            'export SEMGREP_PACKS_BY_LANG="${SEMGREP_PACKS_BY_LANG:-1}"',
+            'export SEMGREP_PACKS_BY_LANG="${SEMGREP_PACKS_BY_LANG:-7}"')
+        self.assertNotEqual(text, (lap / "runner.sh").read_text())
+        (lap / "runner.sh").write_text(text)
+        self.assertTrue(self.wait_for(lambda: "runner restarted to use new scanner code" in self.events(), 40),
+                        self.log())
+        n = len(self.calls())
+        self.assertTrue(self.wait_for(lambda: len(self.calls()) > n and self.calls()[-1].get("SEMGREP_PACKS_BY_LANG") == "7", 40),
+                        self.log())                                  # the new file's default, not the old export
+        self.assertEqual((self.bb / "runner.pid").read_text().strip(), pid)   # same process: the tray keeps it
+        ev = self.events()
+        self.assertNotIn("without a clean stop", ev)
+        self.assertEqual(ev.count("runner started"), 1)
+        self.assertEqual(ev.count("runner restarted"), 1)            # once, not on every pass
+        self.assertEqual(self.calls()[-1]["MALLOC_ARENA_MAX"], "2")
+        sh("bash", str(lap / "ctl.sh"), "stop", env=env, check=False)
+        self.assertTrue(self.wait_for(lambda: "runner ended cleanly" in self.events(), 15))
 
     def test_no_one_time_tests_without_an_id(self):
         self.ctl("start")

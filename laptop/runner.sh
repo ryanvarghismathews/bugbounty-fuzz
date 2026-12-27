@@ -9,6 +9,15 @@
 #                                 $BB/env   keys (chmod 600)   $BB/age.key / age.pub  drop key
 set -u
 BB="${BB:-$HOME/.bugbounty}"
+# new code (Dec 27): bash keeps running the runner it started with, so a pulled runner.sh (new
+# settings, new one-time tests) did nothing until someone pressed Stop and Start. After a pull that
+# changes this file, the runner restarts itself in place (same process, so the tray keeps it) with
+# the environment it was first started with, so the new file's defaults apply.
+RUNNER_SELF="$(readlink -f "${BASH_SOURCE[0]}")"
+RUNNER_MD5="$(md5sum < "$RUNNER_SELF" | cut -c1-32)"
+if [ -z "${RUNNER_REEXEC:-}" ]; then
+    mkdir -p "$BB" && export -p | grep -vE '^declare -[a-zA-Z-]* (SHELLOPTS|BASHOPTS|RUNNER_REEXEC)(=|$)' > "$BB/.runner_env0"
+fi
 SCAN="$BB/scan"
 PRIV="$BB/priv"
 LOG="$BB/runner.log"
@@ -192,11 +201,18 @@ update_code() {
     # pull new scanner code at most every 6 hours; local progress files stay (autostash)
     local stamp="$BB/.last_pull" now
     now=$(date +%s)
-    if [ ! -f "$stamp" ] || [ $((now - $(cat "$stamp"))) -gt 21600 ]; then
+    if [ ! -f "$stamp" ] || [ $((now - $(cat "$stamp"))) -gt "${PULL_EVERY:-21600}" ]; then
         git -C "$SCAN" pull -q --rebase --autostash >> "$LOG" 2>&1 || { git -C "$SCAN" rebase --abort >/dev/null 2>&1; say "scan repo pull failed; using current code"; }
         git -C "$PRIV" pull -q --rebase --autostash >> "$LOG" 2>&1 || { git -C "$PRIV" rebase --abort >/dev/null 2>&1; say "private repo pull failed; using current copy"; }
         echo "$now" > "$stamp"
         "$SCAN/laptop/ctl.sh" sync-tray >> "$LOG" 2>&1 || true    # tray fixes reach Windows too (next login)
+        if [ "$(md5sum < "$RUNNER_SELF" | cut -c1-32)" != "$RUNNER_MD5" ]; then
+            ev "runner restarted to use new scanner code"
+            say "runner.sh changed: restarting with the new code"
+            shopt -s execfail
+            exec env -i RUNNER_REEXEC=1 bash -c '. "$1" 2>/dev/null; exec bash "$2"' _ "$BB/.runner_env0" "$RUNNER_SELF"
+            say "restart failed; carrying on with the old code"
+        fi
     fi
 }
 
@@ -237,6 +253,21 @@ run_pending_tests() {
     say "one-time tests finished ($which)"
 }
 
+state_sig() {   # what this pipeline's scan progress looks like, leaving out the per-batch timestamps
+    # (Dec 27): last_run, health and usage_last change on every batch, so a batch with nothing to
+    # scan still looked like progress and the runner went round every 2 minutes all night
+    "$PY" -c '
+import hashlib, json, sys
+try:
+    s = json.load(open(sys.argv[1]))
+except Exception:
+    s = {}
+if isinstance(s, dict):
+    for k in ("last_run", "health", "usage_last"):
+        s.pop(k, None)
+print(hashlib.md5(json.dumps(s, sort_keys=True).encode()).hexdigest())' "$SCAN/state/$STATE_FILE" 2>/dev/null
+}
+
 scan_batch() {   # $1 = pipeline name: main | fb
     local p="$1" d extra bt blog state_before state_after
     if [ "$p" = "fb" ]; then
@@ -257,7 +288,7 @@ scan_batch() {   # $1 = pipeline name: main | fb
     blog="$BB/tmp/batch-$p.log"
     rm -rf "${BB:?}/tmp/scanbatch" "${SCAN:?}/.work" "${SCAN:?}/reports"
     mkdir -p "$bt"
-    state_before=$(md5sum "$SCAN/state/$STATE_FILE" 2>/dev/null | cut -c1-32)
+    state_before=$(state_sig)
     # snapshot, so a failed encrypt can undo just this batch (the laptop never commits scan state)
     cp -f "$SCAN/state/$STATE_FILE" "$BB/tmp/$STATE_FILE.before" 2>/dev/null || rm -f "$BB/tmp/$STATE_FILE.before"
     say "scan $p start${extra:+ (backlog only)}$([ "$kind" = deep ] && echo " (deep batch)")"
@@ -288,7 +319,7 @@ scan_batch() {   # $1 = pipeline name: main | fb
     rm -rf "${SCAN:?}/reports" "${SCAN:?}/.work" "${BB:?}/tmp/scanbatch"
     ( cd "$SCAN" && "$PY" scanner/write_progress.py >> "$LOG" 2>&1 ) || true
     tail -n 5 "$blog" | sed 's/^/    /' >> "$LOG"
-    state_after=$(md5sum "$SCAN/state/$STATE_FILE" 2>/dev/null | cut -c1-32)
+    state_after=$(state_sig)
     [ "$state_before" != "$state_after" ]
 }
 
@@ -348,11 +379,12 @@ import_and_push() {
 
 # a runner that ended without its exit trap (Windows restart, wsl --shutdown, window closed, crash)
 # leaves .alive behind: say so, with the last time it was seen running
-if [ -f "$ALIVE" ]; then
+if [ -f "$ALIVE" ] && [ -z "${RUNNER_REEXEC:-}" ]; then
     ev "previous run ended without a clean stop; last seen running at $(date -u -d "@$(cat "$ALIVE")" +%FT%TZ 2>/dev/null || echo ?) (Windows restarted or shut down, WSL was shut down, the Ubuntu window was closed, or it crashed)"
 fi
 date +%s > "$ALIVE"
-ev "runner started"
+[ -n "${RUNNER_REEXEC:-}" ] || ev "runner started"
+unset RUNNER_REEXEC
 say "runner started (pid $$)"
 clear_pip_cache_once
 while true; do
