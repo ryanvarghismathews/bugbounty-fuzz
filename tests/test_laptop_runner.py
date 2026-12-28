@@ -327,7 +327,8 @@ class Runner(unittest.TestCase):
         os.kill(pid, sig)
         self.assertTrue(self.wait_for(lambda: "runner ended cleanly: stopped from outside" in self.events(), 15),
                         self.events() + self.log())
-        self.assertFalse((self.bb / "runner.pid").exists())
+        # the trap writes the event line first, then removes the pid file
+        self.assertTrue(self.wait_for(lambda: not (self.bb / "runner.pid").exists(), 10))
         return self.events()
 
     def test_outside_term_named_as_the_reason(self):
@@ -1227,8 +1228,8 @@ class TraySync(unittest.TestCase):
         tray = (HERE / "tray.ps1").read_text()
         view = tray.split("function Update-View {", 1)[1].split("\n}\n", 1)[0]
         self.assertIn("Set-Awake $s", view)                       # follows every state change
-        quit_line = [l for l in tray.splitlines() if "$ItemQuit.Add_Click" in l][0]
-        self.assertIn('Set-Awake "stopped"', quit_line)          # closing the icon lets it sleep
+        quit_block = tray.split("$ItemQuit.Add_Click({", 1)[1].split("\n})", 1)[0]
+        self.assertIn('Set-Awake "stopped"', quit_block)         # closing the icon lets it sleep
         self.assertIn("[uint32]2147483649", tray)                 # ES_CONTINUOUS | ES_SYSTEM_REQUIRED
         self.assertIn("[uint32]2147483648", tray)                 # ES_CONTINUOUS only (release)
         self.assertNotIn("2147483651", tray)                      # never ES_DISPLAY_REQUIRED: the screen may go off

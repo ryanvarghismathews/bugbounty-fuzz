@@ -29,7 +29,30 @@ PACK_FILES = {
     "p/terraform": (".tf", ".hcl", ".tfvars"),
     "p/kubernetes": (".yaml", ".yml"),
     "p/dockerfile": ("dockerfile",),          # matched against the lower-case file name too
+    # Dec 28 coverage map: languages the scanned repos have that no pack covered (run apart, below)
+    "p/php": (".php",),
+    "p/ruby": (".rb", ".erb"),
+    "p/rust": (".rs",),
+    "p/kotlin": (".kt", ".kts"),
+    "p/c": (".c", ".cc", ".cpp", ".h", ".hpp"),
 }
+# Dec 28: these run in a second semgrep call, only on repos with their files, so a pack the registry
+# renames or drops can't take the main packs down with it (a failed combined run falls back to the
+# local rules only)
+SEMGREP_EXTRA_PACKS = ["p/php", "p/ruby", "p/rust", "p/kotlin", "p/c"]
+
+
+def _extra_packs_for(clone: Path, files: list[str] | None) -> list[str]:
+    """The extra packs whose files this repo has (always by language, whatever the setting)."""
+    old = os.environ.get("SEMGREP_PACKS_BY_LANG")
+    os.environ["SEMGREP_PACKS_BY_LANG"] = "1"
+    try:
+        return packs_for(clone, files, SEMGREP_EXTRA_PACKS)
+    finally:
+        if old is None:
+            os.environ.pop("SEMGREP_PACKS_BY_LANG", None)
+        else:
+            os.environ["SEMGREP_PACKS_BY_LANG"] = old
 
 
 def packs_for(clone: Path, files: list[str] | None, packs: list[str]) -> list[str]:
@@ -187,6 +210,14 @@ def run_semgrep(repo: str, clone: Path, commit: str, files: list[str] | None) ->
         # one invocation: local custom rules + public registry packs (stays within one timeout)
         res = go([local, *packs], td, "all")
         if res is not None:
+            extra = [] if os.environ.get("SEMGREP_NO_REGISTRY") == "1" else \
+                [pk for pk in _extra_packs_for(clone, files) if pk not in packs]
+            if extra:
+                more = go(extra, td, "extra")
+                if more is None:
+                    HEALTH["semgrep_extra_failed"] = HEALTH.get("semgrep_extra_failed", 0) + 1
+                    log(f"semgrep extra packs {extra} failed on {repo}; main results kept")
+                res += more or []
             return res
         # registry unreachable or a bad config: fall back to local rules only, file-by-file
         HEALTH["semgrep_combined_failed"] += 1

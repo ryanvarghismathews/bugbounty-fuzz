@@ -91,3 +91,35 @@ def hunt(gh: GitHub, orgs: list[str], cfg: dict) -> tuple[list[Finding], list[di
         leads.append(lead)
     log(f"variant hunting: {len(commits)} fix commits, {len(findings)} unfixed copies")
     return findings, leads
+
+
+def seed_hunt(gh: GitHub, orgs: list[str], seeds: list[str], limit: int = 10) -> list[Finding]:
+    """Dec 28: code lines from bugs already confirmed searched across all of Meta's orgs, since Meta
+    copies code between projects. The lines come from a file in the private repo (never this public
+    one, since a report can still be open). Each hit is a lead for the judge."""
+    out: list[Finding] = []
+    if gh.offline or not seeds:
+        return out
+    org_q = " ".join(f"org:{o}" for o in orgs)
+    for seed in seeds:
+        s = str(seed).strip()
+        if len(s) < 20 or '"' in s:
+            continue
+        for h in gh.search_code(f'"{s}" {org_q}', limit=limit) or []:
+            hrepo = (h.get("repository") or {}).get("full_name", "")
+            hpath = h.get("path", "")
+            if not hrepo or not hpath:
+                continue
+            text = gh.file_text(hrepo, hpath) or ""
+            lines = text.splitlines()
+            line = next((i for i, l in enumerate(lines, 1) if s in l), 1)
+            lo, hi = max(1, line - 8), min(len(lines), line + 10)
+            snippet = "\n".join(f"{i:>5}: {lines[i - 1]}" for i in range(lo, hi + 1)) if lines else s
+            out.append(Finding(
+                repo=hrepo, rule="variant.known-pattern", bug_class="Copy of code from a confirmed bug",
+                path=hpath, line=line, severity="medium", source="variant",
+                message=f"This file has the same code as a bug already reported: `{s}`. Check whether the bug is here too.",
+                snippet=snippet, evidence={"seed": s, "chain_parts": 2}))
+        time.sleep(6.5)   # code search: 10 requests a minute
+    log(f"variant hunting: {len(seeds)} known patterns, {len(out)} copies")
+    return out

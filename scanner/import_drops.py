@@ -292,6 +292,11 @@ def main() -> int:
                         n += _lead(fd, fj)
                     except Exception as e:  # noqa: BLE001 - a malformed lead must not stop its drop
                         log(f"{drop.name}: a lead was skipped ({e.__class__.__name__}: {e})")
+                # Dec 28: the scan's watch list (below the bar for an Issue) used to stay on the
+                # laptop; keep it so the weekly review pack can show the best of it
+                for fd in data.get("watch") or []:
+                    if isinstance(fd, dict) and not is_known(fd):
+                        _note_scan_watch(state, fd, str(data.get("date") or ""))
                 save_json(STATE_FILE, state)
         return n
 
@@ -375,6 +380,23 @@ def _note_watch(state: dict, f: Finding, why: str) -> None:
     w.append({"fp": f.fingerprint, "repo": f.repo, "path": f.path, "line": f.line, "rule": f.rule,
               "why": (why or "")[:200], "at": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d")})
     state["import_watch"] = w[-300:]
+
+
+SCAN_WATCH_KEEP = 400
+
+
+def _note_scan_watch(state: dict, fd: dict, date: str) -> None:
+    """One row per watch-list finding from a laptop scan (no code, no secrets), newest kept."""
+    w = state.setdefault("scan_watch", [])
+    fp = str(fd.get("fingerprint") or "")
+    if not fp or any(r.get("fp") == fp for r in w):
+        return
+    w.append({"fp": fp, "repo": str(fd.get("repo", ""))[:120], "path": str(fd.get("path", ""))[:300],
+              "line": int(fd.get("line") or 1) if str(fd.get("line") or "1").isdigit() else 1,
+              "rule": str(fd.get("rule", ""))[:80], "score": int(fd.get("score") or 0),
+              "severity": str(fd.get("severity", ""))[:10], "message": str(fd.get("message", ""))[:240],
+              "at": (date or dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d"))[:10]})
+    state["scan_watch"] = w[-SCAN_WATCH_KEEP:]
 
 
 def _folder_for(reports_date_dir: Path, fp: str) -> Path | None:

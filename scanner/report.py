@@ -162,6 +162,12 @@ IMPACT_T = {
     "dep.confusion-bucket": (
         "{repo} points at a cloud storage bucket that does not exist. An attacker can create a bucket with that "
         "name and serve files (models, data, installers) in its place, or collect data written to it."),
+    "php.cors-reflection": (
+        "{repo} answers cross-origin requests by echoing the caller's Origin and allowing credentials. Any "
+        "website a logged-in user visits can call the endpoint with that user's cookies and read the reply."),
+    "secret.embedded-key": (
+        "{repo} has private-key bytes written into its source. Anyone with the source has the key, and can "
+        "sign or decrypt as the product does; if devices share it, one copy covers all of them."),
     "dep.confusion-docsite": (
         "{repo}'s docs settings name a web address that points at a hosting service where no site is set up "
         "any more. An attacker can sign up there and serve their own pages on that address, which readers trust "
@@ -632,6 +638,8 @@ def _fix_hint(f: Finding) -> str:
         return "Re-register the domain, or switch the download to a host Meta controls and verify a checksum of what is downloaded."
     if r == "dep.confusion-bucket":
         return "Create the bucket under Meta's account to reserve the name, or remove the reference and use a bucket Meta owns."
+    if r == "php.cors-reflection":
+        return "Compare the Origin with a fixed allow-list before echoing it, or drop Access-Control-Allow-Credentials."
     if r == "dep.confusion-docsite":
         return "Remove the DNS record that points at the hosting service, or set the site up there again under Meta's account."
     if r == "dep.confusion":

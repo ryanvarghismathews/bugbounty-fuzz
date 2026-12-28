@@ -87,6 +87,9 @@ class Provider:
         self.model = spec["model"]
         self.token = os.environ.get(spec["key_env"], "")
         self.prime_only = bool(spec.get("prime_only", False))  # only used in the big prime sweep
+        # Dec 28: "small" = a smaller model on its own free quota, used only for mid-risk files in the
+        # aimed read; judging and report writing never use it
+        self.tier = str(spec.get("tier", "big"))
         self.exhausted = False
         self.reason = ""
 
@@ -145,12 +148,12 @@ class DeepReader:
             self.enabled = False
             log("deep-read: no provider API keys set; disabled this run")
 
-    def exhausted(self) -> bool:
-        return not any(p.available() for p in self.active)
+    def exhausted(self, tier: str = "big") -> bool:
+        return not any(p.available() for p in self.active if p.tier == tier)
 
-    def _current(self, est: int = 0, priority: str = "high", skip=()) -> Provider | None:
+    def _current(self, est: int = 0, priority: str = "high", skip=(), tier: str = "big") -> Provider | None:
         for p in self.active:
-            if not p.available() or p.name in skip:
+            if not p.available() or p.name in skip or p.tier != tier:
                 continue
             if self.budget is not None and est and not self.budget.can_spend(p.name, est, priority):
                 continue
@@ -266,28 +269,36 @@ class DeepReader:
         except json.JSONDecodeError:
             return None
 
-    def scan_file(self, repo: str, path: str, text: str, commit: str) -> list[Finding]:
-        if not self.enabled or self.files_done >= self.max_files or self.exhausted():
+    def can_read(self, tier: str = "big", est: int = 6000) -> bool:
+        """Is there a provider of this tier with quota left for one more file?"""
+        return self.enabled and self.files_done < self.max_files and \
+            self._current(est, "low", tier=tier) is not None
+
+    def scan_file(self, repo: str, path: str, text: str, commit: str, user: str | None = None,
+                  tier: str = "big") -> list[Finding]:
+        """user: a ready prompt (the aimed read's checklist and windows); tier: which models to use."""
+        if not self.enabled or self.files_done >= self.max_files or self.exhausted(tier):
             return []
         if is_test_like(path) or not text.strip():
             return []
         self.files_done += 1
-        numbered = "\n".join(f"{i}: {ln}" for i, ln in enumerate(text.split("\n"), 1))[: self.max_bytes]
-        safe = numbered.replace("</file>", "</ file>").replace("<file>", "< file>")
-        user = f"repo: {repo}\npath: {path}\n<file>\n{safe}\n</file>"
+        if user is None:
+            numbered = "\n".join(f"{i}: {ln}" for i, ln in enumerate(text.split("\n"), 1))[: self.max_bytes]
+            safe = numbered.replace("</file>", "</ file>").replace("<file>", "< file>")
+            user = f"repo: {repo}\npath: {path}\n<file>\n{safe}\n</file>"
         res = None
         tried: set[str] = set()
         from .budget import estimate_tokens
         est = estimate_tokens(SYSTEM, user)
         while True:
-            prov = self._current(est, "low", skip=tried)   # detection never eats the judge's reserve
+            prov = self._current(est, "low", skip=tried, tier=tier)   # detection never eats the judge's reserve
             if prov is None:
                 return []          # no untried provider left -> skip this file (no infinite retry)
             tried.add(prov.name)
             res = self._call(prov, user)
             if res is not None:
                 break
-            if self.exhausted():
+            if self.exhausted(tier):
                 return []
         out: list[Finding] = []
         for v in (res.get("vulns") or [])[:10]:

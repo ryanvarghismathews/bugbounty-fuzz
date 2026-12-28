@@ -79,6 +79,7 @@ NET_SOURCE_RE = re.compile(
 PLACEHOLDER_RE = re.compile(
     r"example|dummy|placeholder|changeme|your[_-]?(api|key|token|secret)|xxxx|<[a-z_ ]+>|fake|"
     r"sample|test[_-]?(key|token|secret)|not[_-]?a[_-]?real|redacted|\*\*\*", re.I)
+MASKED_RE = re.compile(r"\S{6,8}\*{4,}\S{4}")    # codechecks._secret_finding's mask: s[:8] + stars + s[-4:]
 CERT_DIR_RE = re.compile(r"(^|/)(certs?|certdata|ssl|tls|keys|testdata|fixtures?|test|tests)(/|$)", re.I)
 
 
@@ -408,7 +409,11 @@ def secret_facts(f: Finding) -> dict:
         or bool((f.evidence or {}).get("verified"))
     c["test_or_example_path"] = is_test_like(f.path) or bool(CERT_DIR_RE.search(f.path or ""))
     seg = _flagged_lines(f)
-    c["placeholder_like"] = bool((f.evidence or {}).get("placeholder")) or bool(PLACEHOLDER_RE.search(seg))
+    # Dec 28: the scanner masks every secret it copies (first 8 characters, stars, last 4), and the
+    # stars matched the "***" placeholder test, so every masked private key read as a placeholder
+    # (the PEM header "-----BEGIN RSA PRIVATE KEY-----" is itself masked). Leave our own masks out.
+    unmasked = MASKED_RE.sub("", seg)
+    c["placeholder_like"] = bool((f.evidence or {}).get("placeholder")) or bool(PLACEHOLDER_RE.search(unmasked))
     c["private_key_in_cert_dir"] = ("private-key" in f.rule or "PRIVATE KEY" in seg) and \
         bool(CERT_DIR_RE.search(f.path or ""))
     c["doc_file"] = bool(re.search(r"\.(md|rst|txt|ipynb|html)$", f.path or "", re.I))

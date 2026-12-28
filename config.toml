@@ -83,7 +83,7 @@ rules = ["ci.pwn-request", "ci.comment-command", "ci.expression-injection", "ci.
          "ci.repojacking", "ci.self-hosted-fork-pr", "secret.", "dep.confusion",
          "dep.confusion-go", "dep.confusion-domain", "dep.confusion-bucket", "dep.confusion-docsite",
          "py.command-injection", "py.code-injection", "py.ssrf", "py.path-traversal",
-         "py.unsafe-deserialization", "variant.unfixed-copy"]
+         "py.unsafe-deserialization", "variant.unfixed-copy", "php.cors-reflection", "ai."]
 # 3. severity high or critical
 min_severity = "high"
 # 4. the AI reviewed it and said exploitable = yes with at least this score
@@ -120,6 +120,8 @@ enabled = true
 lookback_days = 3
 max_fix_commits_per_run = 8
 keywords = ["security", "vulnerability", "CVE-", "sanitize", "injection", "SSRF", "path traversal", "RCE", "XSS", "escape untrusted", "GHSA-"]
+# Dec 28: lines from confirmed bugs are searched across Meta's orgs once a week. They are read from
+# variant_seeds.txt in the PRIVATE repo (one line each), never listed here, since a report may still be open.
 
 [dupcheck]
 enabled = true
@@ -142,7 +144,7 @@ detect = false        # AI does NOT detect bugs (free tiers too small); static t
 # AI is used only to WRITE report prose (title/impact/repro) for the few confirmed findings.
 max_files_per_run = 20
 max_file_bytes = 20000
-seconds_between_calls = 20
+seconds_between_calls = 40   # Dec 28: was 20; ~4K-token aimed reads stay under the free per-minute limit
 min_severity = "high"
 # Providers in priority order; each used only if its key_env secret is set.
 [[deepread.providers]]
@@ -183,6 +185,31 @@ endpoint = "https://api.cloudflare.com/client/v4/accounts/${CF_ACCOUNT_ID}/ai/v1
 model = "@cf/meta/llama-3.3-70b-instruct-fp8-fast"
 key_env = "CLOUDFLARE_API_KEY"
 
+# Dec 28: a smaller model on its own free quota, used only for mid-risk files in the aimed read
+# (judging and report writing always use the big model above). Unset keys are skipped.
+[[deepread.providers]]
+name = "groq-small"
+endpoint = "https://api.groq.com/openai/v1/chat/completions"
+model = "openai/gpt-oss-20b"
+key_env = "GROQ_API_KEY"
+tier = "small"
+[[deepread.providers]]
+name = "groq2-small"
+endpoint = "https://api.groq.com/openai/v1/chat/completions"
+model = "openai/gpt-oss-20b"
+key_env = "GROQ_API_KEY2"
+tier = "small"
+
+[aimed]
+# Dec 28: the aimed AI read (scanner/aimed.py). Riskiest files first, each with a checklist for its
+# kind (workflows, request handlers, auth/crypto, firmware, command/deserialization sinks, C parsers).
+enabled = true
+files_per_repo = 6          # most files read per repo version; the rest wait for the next batch
+max_fetch = 60              # files fetched (raw, no API quota) to rank by content
+big_model_points = 10       # at or above: the big model; from small_model_points up: the small one
+small_model_points = 6
+max_chars = 14000           # the file, or its top and the parts around risky lines (~4K tokens)
+
 [judge]
 # The stage after the strict gate (scanner/judgeflow.py): facts -> value -> AI judge -> known-bug.
 facts_reject = true        # findings the code-checked facts disprove go to watch, no AI call
@@ -200,13 +227,15 @@ low_value_orgs_for_code_bugs = ["facebookresearch"]
 [budget]
 # Free Groq: about 200,000 tokens a day per key, split between the workflows that share it.
 daily_tokens_per_key = 200000
-reserve_high_fraction = 0.5   # half of each share is kept for judging high-value leads
+reserve_high_fraction = 0.35  # this part of each share is kept for judging high-value leads (Dec 28: was 0.5;
+                              # the aimed AI read needs the rest)
 dry_retry_minutes = 60        # a key that hit its daily limit is tried again after this (or the time Groq gives)
 [budget.shares]
-code-scan = 0.35
-code-scan-fb = 0.35
-private = 0.15
-eval = 0.15
+# Dec 28: Meta's listed orgs (code-scan) get the biggest share, since only their leads can be paid
+code-scan = 0.50
+code-scan-fb = 0.20
+private = 0.22
+eval = 0.08
 
 [knownbug]
 # Before an Issue: is a public advisory (GitHub Advisory DB, OSV) already naming this file?

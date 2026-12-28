@@ -30,6 +30,13 @@ keeps working as before.
   pings like a lead alert, stops by itself and shuts WSL down to give its RAM back. The note says
   "no changes" or what it scanned, how many leads it sent, and anything only you can fix. Each note
   closes the one before it. Before the first pass is done it keeps going as before.
+- **Aimed AI read (Dec 28):** after each batch, the free AI reads each repo's riskiest files
+  (workflows, request handlers, auth and crypto, firmware settings, command and deserialization
+  code, C parsers, mobile code) with a checklist for that kind of file, straight from GitHub with no
+  download. A file is read again only when it changes. The free Groq quota covers about 30 to 40
+  files a day. `COVERAGE.md` lists every bug type and what covers it.
+- **Watch list (Dec 28):** leads below the bar for an Issue now reach the private repo, and the
+  review folder's WATCH.md shows the best 25 of the last two weeks for your free Claude reviewer.
 - **Docs sites and packages (Dec 28):** it also checks the web address each repo's docs settings
   name (taken over if it points at a hosting service with no site there any more), and what each
   repo's npm and PyPI packages ship (keys or credential files that aren't in the repo).

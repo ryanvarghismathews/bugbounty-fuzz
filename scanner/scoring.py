@@ -23,6 +23,8 @@ CLASS_BONUS = {
     "secret.private-key": 5,
     "secret.github-token": 10,
     "secret.aws-key": 10,
+    "secret.embedded-key": 8,
+    "php.cors-reflection": 8,
     "py.command-injection": 10,
     "py.code-injection": 10,
     "py.ssrf": 3,

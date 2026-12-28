@@ -333,6 +333,45 @@ def maybe_rows(state: dict) -> list[dict]:
     return sorted(rows, key=lambda r: r["since"], reverse=True)
 
 
+WATCH_SHOWN = 25
+WATCH_DAYS = 14
+# the kinds a person should look at even below the Issue bar (Dec 28: a committed signing key sat here)
+_WATCH_BOOST = ("secret.private-key", "secret.gitleaks-private-key", "secret.embedded-key", "fw.", "php.",
+                "ai.", "ci.untrusted-checkout", "variant.", "pkg.", "dep.confusion")
+
+
+def build_watch(state: dict, today: str | None = None) -> str:
+    """WATCH.md: the best leads that stayed below the bar for an Issue in the last two weeks, for the
+    free Claude reviewer to look at by hand (they were never shown to anyone before Dec 28)."""
+    import datetime as _dt
+    now = _dt.date.fromisoformat(today) if today else _dt.date.today()
+    cut = (now - _dt.timedelta(days=WATCH_DAYS)).isoformat()
+    rows = [r for r in (state.get("scan_watch") or []) if isinstance(r, dict) and str(r.get("at", "")) >= cut]
+    seen, best = set(), []
+    for r in sorted(rows, key=lambda r: (-(int(r.get("score") or 0)
+                                           + (15 if str(r.get("rule", "")).startswith(_WATCH_BOOST) else 0)),
+                                         r.get("repo", ""), r.get("path", ""))):
+        key = (r.get("repo"), r.get("path"), r.get("rule"))
+        if key in seen:
+            continue
+        seen.add(key)
+        best.append(r)
+        if len(best) >= WATCH_SHOWN:
+            break
+    out = ["# Watch list: leads below the bar for an Issue", "",
+           f"The {len(best)} most promising of {len(rows)} watch-list leads from the last {WATCH_DAYS} days. "
+           "The scanner held them back (not proven enough on its own). Review any of them like a lead: "
+           "open the link, read the code around the line, and decide whether it is a real bug.", ""]
+    if not best:
+        out.append("Nothing on the watch list in the last two weeks.")
+    for i, r in enumerate(best, 1):
+        repo, path, line = r.get("repo", ""), r.get("path", ""), int(r.get("line") or 1)
+        url = f"https://github.com/{repo}/blob/HEAD/{path}#L{line}" if "/" in repo and ":" not in path else ""
+        out.append(f"{i}. **{r.get('rule', '')}** ({r.get('severity', '')}, score {r.get('score', 0)}) "
+                   f"{repo} `{path}:{line}`: {r.get('message', '')}" + (f" {url}" if url else ""))
+    return "\n".join(out) + "\n"
+
+
 def write_pack(out_dir: Path, files: dict[str, str]) -> tuple[list[str], list[str]]:
     """Write files that changed and remove lead files no longer open. Returns (written, removed)."""
     written, removed = [], []
@@ -394,6 +433,7 @@ def build(gh, repo: str, root: Path = ROOT, out_dir: Path | None = None) -> dict
                                               reasons_by_issue, rules)
     files["INSTRUCTIONS.md"] = instructions.strip() + "\n" if instructions else \
         "Review the lead the person names. Read BACKGROUND.md first.\n"
+    files["WATCH.md"] = build_watch(state)
     files["README.md"] = README
     written, removed = write_pack(out_dir, files)
     return {"open": len(open_infos), "files": len(files), "written": written, "removed": removed,
@@ -434,6 +474,11 @@ Don't edit these files by hand (your edits would be overwritten); edit review_sr
 2. Start a chat in the Project and ask: `Review #213` (the Issue number).
 3. Claude answers Submit, Hold or Don't submit, with reasons, what to check by hand, and report fixes.
    If you close the Issue, add the `why:` label it suggests so the scanner learns.
+
+## The watch list
+
+WATCH.md lists the best leads from the last two weeks that stayed below the bar for an Issue. Once a
+week, ask: `Go through WATCH.md and tell me which ones look like real bugs`.
 
 The free plan has daily message limits and can't run commands, so the files carry the facts the scanner
 already checked, with dates. Claude's opinion is advice: you still check the bug on a copy you own.

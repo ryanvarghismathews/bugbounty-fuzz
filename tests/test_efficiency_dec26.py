@@ -268,7 +268,13 @@ class SemgrepPacksByLanguage(unittest.TestCase):
 
     def test_every_language_pack_is_mapped(self):
         always = {"p/security-audit", "p/secrets", "p/github-actions", "p/owasp-top-ten", "p/jwt"}
-        self.assertEqual(set(tools.SEMGREP_PACKS) - always, set(tools.PACK_FILES))
+        # Dec 28: the extra packs (their own semgrep call) are mapped too
+        self.assertEqual((set(tools.SEMGREP_PACKS) | set(tools.SEMGREP_EXTRA_PACKS)) - always, set(tools.PACK_FILES))
+
+    def test_extra_packs_only_where_their_files_are(self):
+        self.assertEqual(tools._extra_packs_for(Path("/nope"), ["a.php", "b.py"]), ["p/php"])
+        self.assertEqual(tools._extra_packs_for(Path("/nope"), ["b.py"]), [])
+        self.assertEqual(sorted(tools._extra_packs_for(Path("/nope"), ["x.rs", "y.kt", "z.c"])), ["p/c", "p/kotlin", "p/rust"])
 
 
 class CodeqlOneWalk(unittest.TestCase):

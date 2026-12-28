@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scanner import ai as ai_mod  # noqa: E402
 from scanner import checklist  # noqa: E402
-from scanner import ci, codechecks, depconf, depconfusion, docsite, pubpkg, deepread as deepread_mod, budget as budget_mod, dupcheck, health as health_mod, judgeflow, feedback, fixdiff, ledger, patternsweep, report, scoring, supplyext, tools, variants  # noqa: E402
+from scanner import aimed, ci, codechecks, depconf, depconfusion, docsite, extrachecks, pubpkg, deepread as deepread_mod, budget as budget_mod, dupcheck, health as health_mod, judgeflow, feedback, fixdiff, ledger, patternsweep, report, scoring, supplyext, tools, variants  # noqa: E402
 from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
@@ -75,6 +75,7 @@ def parse_args():
     ap.add_argument("--ai", choices=["groq", "ollama", "none", "github"], help="override [ai] provider")
     ap.add_argument("--date", default=dt.date.today().isoformat())
     ap.add_argument("--ai-selftest", action="store_true", help="send one test request to the AI and exit")
+    ap.add_argument("--no-aimed", action="store_true", help="skip the aimed AI read after the backlog")
     ap.add_argument("--light-recheck", action="store_true",
                     help="weekly light recheck: names, domains, buckets, docs sites and packages of every repo, no download")
     ap.add_argument("--backlog", action="store_true", help="also deep-scan in-scope repos not yet scanned (existing code)")
@@ -726,6 +727,104 @@ def light_recheck(api, cfg: dict, state: dict, meta: dict, file_texts: dict, fin
     return n
 
 
+KEY_RULES = {"secret.private-key", "secret.gitleaks-private-key", "secret.embedded-key"}
+
+
+def variant_seeds() -> list[str]:
+    """Code lines of confirmed bugs, one per line, from VARIANT_SEEDS_FILE (the laptop points it at
+    variant_seeds.txt in the private repo). Lines starting with # are notes."""
+    path = os.environ.get("VARIANT_SEEDS_FILE")
+    if not path:
+        return []
+    try:
+        lines = Path(path).read_text(encoding="utf-8", errors="replace").splitlines()
+    except OSError:
+        return []
+    return [ln.strip() for ln in lines if ln.strip() and not ln.lstrip().startswith("#")][:30]
+
+
+def aimed_pass(api, cfg: dict, state: dict, meta: dict, deepreader, file_texts: dict, finish,
+               limit_s: float | None = None) -> int:
+    """Dec 28, the aimed AI read (scanner/aimed.py): the riskiest files of each repo, read with a
+    checklist for their kind, straight from GitHub (one tree call per repo, raw files, no download).
+    A file is read again only when it changes. Listed orgs first, then by value. Returns files read."""
+    acfg = cfg.get("aimed", {})
+    if not acfg.get("enabled", True) or deepreader is None or not getattr(deepreader, "enabled", False) or api is None:
+        return 0
+    eligible = {o.lower() for o in cfg.get("scope", {}).get("eligible_orgs", [])}
+    split = bool(os.environ.get("ORGS"))
+    mine = {o.lower() for o in cfg.get("orgs", {}).get("watch", [])} if split else eligible
+    from scanner.checklist import listed_orgs
+    listed = listed_orgs()
+    rv = state.get("repo_value", {})
+    aside = set(state.get("scan_set_aside", {}) or {})
+    repos = sorted({r for org, v in (state.get("org_repos") or {}).items()
+                    if org.lower() in eligible and org.lower() in mine for r in v} - aside,
+                   key=lambda r: (r.split("/")[0].lower() in listed, rv.get(r, 0)), reverse=True)
+    done = state.setdefault("aimed_done", {})        # repo -> head whose risky files are all read
+    seen = state.setdefault("aimed_read", {})        # repo -> {path: blob sha read (or skipped)}
+    per_repo = int(acfg.get("files_per_repo", 6))
+    max_fetch = int(acfg.get("max_fetch", 60))
+    big_pts, small_pts = int(acfg.get("big_model_points", 10)), int(acfg.get("small_model_points", 6))
+    max_chars = int(acfg.get("max_chars", 14000))
+    if limit_s is None:
+        limit_s = int(os.environ.get("BATCH_SECONDS") or 1500)
+    t0, n_read, n_repos = time.time(), 0, 0
+    for full in repos:
+        if time.time() - t0 > limit_s or not (deepreader.can_read("big") or deepreader.can_read("small")):
+            break
+        # the last scanned version: when the aimed read already covered it, nothing to ask GitHub
+        # (a changed repo is rescanned by the backlog first, which moves heads on)
+        known = (state.get("heads") or {}).get(full)
+        if known and done.get(full) == known:
+            continue
+        head = remote_head(full)
+        if not head or done.get(full) == head:
+            continue
+        tree = api.get(f"/repos/{full}/git/trees/{head}?recursive=1")
+        items = tree.get("tree") if isinstance(tree, dict) else None
+        if not isinstance(items, list):
+            continue
+        n_repos += 1
+        mem = seen.setdefault(full, {})
+        ranked = []
+        for _pts, path, sha, _size in aimed.pick(items, max_fetch):
+            if mem.get(path) == sha or ".." in path.split("/"):
+                continue
+            text = _fetch_raw(full, head, path)
+            if text is None:
+                continue
+            pts, kind, hits = aimed.content_score(path, text)
+            if pts < small_pts:
+                mem[path] = sha                       # not risky enough to spend tokens on
+                continue
+            ranked.append((pts, path, sha, kind, hits, text))
+        ranked.sort(key=lambda x: -x[0])
+        left = 0
+        for pts, path, sha, kind, hits, text in ranked:
+            tier = "big" if pts >= big_pts else "small"
+            if n_read >= deepreader.max_files or time.time() - t0 > limit_s:
+                left += 1
+                continue
+            if sum(1 for x in ranked if mem.get(x[1]) == x[2]) >= per_repo or not deepreader.can_read(tier):
+                left += 1
+                continue
+            body = aimed.windows(text, hits, max_chars)
+            found = deepreader.scan_file(full, path, text, head, user=aimed.prompt_for(full, path, kind, body), tier=tier)
+            for f in found:
+                f.evidence["aimed"] = {"kind": kind, "points": pts, "model_tier": tier}
+            file_texts[(full, path)] = text
+            finish(found)
+            mem[path] = sha
+            n_read += 1
+        if not left:
+            done[full] = head
+        save_json(STATE_FILE, state)
+    meta["aimed_read"] = n_read
+    log(f"aimed read: {n_read} risky files read in {n_repos} repos")
+    return n_read
+
+
 def remote_head(full: str) -> str | None:
     """The repo's newest commit on GitHub, from one small git request (no download)."""
     p = run([*GIT_SAFE, "ls-remote", f"https://github.com/{full}.git", "HEAD"], timeout=30)
@@ -816,6 +915,7 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
 
     out: list[Finding] = []
     out += codechecks.python_checks(full, path, files, head)
+    out += extrachecks.check(full, path, files, head)     # firmware settings, C key bytes, PHP (Dec 28)
     out += (codechecks.secrets_in_tree(full, path, files, head) if baseline
             else codechecks.secrets_in_diff(full, path, old, head))
     for wf in files:
@@ -1084,8 +1184,12 @@ def strict_fail_reason(f: Finding, strict: dict) -> str:
     # For these, a lone full-chain hit is NOT enough - require corroboration (consensus / verified /
     # critical). They still land on the watch list; CI chains, dep-confusion and verified-live
     # secrets keep opening Issues on a single hit.
+    # Dec 28: a private key can't be live-tested, so waiting for that kept every committed key off the
+    # list (a committed signing key scored 77 and sat on watch). Outside test, example and
+    # cert folders, a non-placeholder private key goes on to the judge without that proof.
+    key_file = f.rule in KEY_RULES and not f.evidence.get("placeholder") and not codechecks.is_test_like(f.path)
     noisy = ("deserial" in f.rule.lower()
-             or f.rule.startswith("secret.")) and not verified_secret
+             or f.rule.startswith("secret.")) and not verified_secret and not key_file
     if noisy and not corroborated:
         return "ubiquitous false-positive-prone class, needs corroboration (watch list only)"
     if not (full_chain or corroborated):
@@ -1679,6 +1783,10 @@ def main() -> int:
                 shutil.rmtree(dest, ignore_errors=True)
                 log_repo_usage(state, full, t_repo, meta)
                 save_json(STATE_FILE, state)
+            # Dec 28: the aimed AI read gets whatever time and free quota the backlog left
+            if not args.offline and not getattr(args, "no_aimed", False):
+                aimed_pass(api, cfg, state, meta, deepreader, file_texts, lambda found: finalize(found, ctx),
+                           limit_s=max(300.0, batch_budget - (time.time() - batch_start)))
         elif not args.skip_clones and not args.offline:
             # non-backlog run: just scan targets + new repos, capped
             queue = (list(targets) + [r for r in meta["new_repos"] if r not in targets])[: int(gen.get("max_clones_per_run", 15))]
@@ -1725,6 +1833,10 @@ def main() -> int:
         if not args.skip_variants and not args.offline:
             log("variant hunting")
             vf, ctx.leads = variants.hunt(api, cfg.get("orgs", {}).get("watch", []), cfg.get("variants", {}))
+            wk = dt.date.today().isocalendar()
+            if state.get("seed_hunt_week") != f"{wk[0]}-{wk[1]}":     # the known patterns once a week
+                vf += variants.seed_hunt(api, cfg.get("orgs", {}).get("watch", []), variant_seeds())
+                state["seed_hunt_week"] = f"{wk[0]}-{wk[1]}"
             for f in vf:
                 f.new_code = True
             leftover += vf

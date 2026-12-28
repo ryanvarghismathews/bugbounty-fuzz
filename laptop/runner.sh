@@ -314,6 +314,10 @@ scan_batch() {   # $1 = pipeline name: main | fb; LIGHT=1 = the weekly light rec
     if grep -qx "$p" "$BB/DEEP_NOW" 2>/dev/null; then
         kind=deep budget="$DEEP_BUDGET" limit="$DEEP_LIMIT" hist=1800 cq_src=60 cq_t=1500 extra=""
     fi
+    # variant hunting (copies of fixed or confirmed bugs, GitHub code search) once a day, with the
+    # main pipeline's org crawl; every other batch skips it (Dec 28: it never ran on the laptop)
+    local variants="--skip-variants"
+    [ "$p" = main ] && [ -z "$extra" ] && [ "${LIGHT:-0}" != 1 ] && variants=""
     bt="$BB/tmp/scanbatch"
     blog="$BB/tmp/batch-$p.log"
     rm -rf "${BB:?}/tmp/scanbatch" "${SCAN:?}/.work" "${SCAN:?}/reports"
@@ -325,8 +329,9 @@ scan_batch() {   # $1 = pipeline name: main | fb; LIGHT=1 = the weekly light rec
     run_limited "$limit" bash -c 'cd "$1" && shift && exec "$@"' _ "$SCAN" \
         env -u GITHUB_TOKEN GITHUB_STEP_SUMMARY=/dev/null TMPDIR="$bt" BATCH_SECONDS="$budget" \
         HISTORY_LATEST_START_S="$hist" CODEQL_MAX_SOURCE_MB="${CODEQL_MAX_SOURCE_MB:-$cq_src}" \
+        VARIANT_SEEDS_FILE="$PRIV/variant_seeds.txt" \
         CODEQL_TIMEOUT_S="${CODEQL_TIMEOUT_S:-$cq_t}" \
-        nice -n 19 ionice -c3 "$PY" scan.py $work --no-issues --skip-variants $extra --date "$d" > "$blog" 2>&1
+        nice -n 19 ionice -c3 "$PY" scan.py $work --no-issues $variants $extra --date "$d" > "$blog" 2>&1
     # Groq refusing a key (401 = bad or revoked key; a 429 rate limit is normal and not an alert)
     if grep -qE "AI HTTP 401|exhausted \(401\)|unusable \(HTTP 401\)|invalid_api_key" "$blog"; then
         note_fail groq "$MSG_GROQ"
@@ -339,7 +344,11 @@ scan_batch() {   # $1 = pipeline name: main | fb; LIGHT=1 = the weekly light rec
         if [ -s "$BB/DEEP_NOW.tmp" ]; then mv -f "$BB/DEEP_NOW.tmp" "$BB/DEEP_NOW"
         else rm -f "$BB/DEEP_NOW" "$BB/DEEP_NOW.tmp"; say "big scan finished"; fi
     fi
-    if ls "$SCAN/reports/$d"/F*/ >/dev/null 2>&1; then
+    # Dec 28: also when there are only watch-list leads, so they reach the review pack
+    if ls "$SCAN/reports/$d"/F*/ >/dev/null 2>&1 || \
+            grep -q '"watch": \[ *{' "$SCAN/reports/$d/findings.json" 2>/dev/null || \
+            "$PY" -c 'import json,sys; sys.exit(0 if json.load(open(sys.argv[1])).get("watch") else 1)' \
+                "$SCAN/reports/$d/findings.json" 2>/dev/null; then
         if ! ( cd "$SCAN" && "$PY" scanner/encrypt_out.py "reports/$d" "$BB/age.pub" "$BB/drops" "$blog" >> "$LOG" 2>&1 ); then
             say "encrypt failed; putting $p progress back so these findings are found again"
             if [ -f "$BB/tmp/$STATE_FILE.before" ]; then cp -f "$BB/tmp/$STATE_FILE.before" "$SCAN/state/$STATE_FILE"
