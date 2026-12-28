@@ -603,10 +603,18 @@ def _deepread_files(full: str, path: Path, files: list, head: str, deepreader,
         return out, True
     code = sorted([f for f in files if Path(f).suffix.lower() in deepread_mod.CODE_EXT
                    and not codechecks.is_test_like(f)])
-    code.sort(key=lambda f: 0 if _SERVERISH.search(f) else 1)
+    order = lambda f: (0 if _SERVERISH.search(f) else 1, f)   # noqa: E731
+    code.sort(key=order)
     cur = state.setdefault("dr_cursor", {})
     rec = cur.get(full) if use_cursor else None
-    start = rec["n"] if (rec and rec.get("head") == head) else 0
+    # Dec 28: the cursor keeps its place across new commits (it was reset to the top whenever the
+    # repo changed, so an often-updated repo re-read its first files and never finished). It
+    # remembers the last file read, so files added or removed since don't shift it.
+    if rec and isinstance(rec.get("last"), list) and len(rec["last"]) == 2:
+        last = (rec["last"][0], rec["last"][1])
+        start = sum(1 for f in code if order(f) <= last)
+    else:
+        start = rec["n"] if (rec and rec.get("head") == head) else 0
     i = start
     while i < len(code):
         if deepreader.files_done >= deepreader.max_files or deepreader.exhausted():
@@ -623,14 +631,27 @@ def _deepread_files(full: str, path: Path, files: list, head: str, deepreader,
     if use_cursor:
         if finished:
             cur.pop(full, None)
+        elif i > 0:
+            cur[full] = {"head": head, "n": i, "last": list(order(code[i - 1]))}
         else:
-            cur[full] = {"head": head, "n": i}
+            cur[full] = {"head": head, "n": 0}
     for f in out:
         f.commit = f.commit or head
         fp = path / f.path
         if (full, f.path) not in file_texts and fp.is_file() and fp.stat().st_size < 300_000:
             file_texts[(full, f.path)] = "\n".join(read_lines(fp)) + "\n"
     return out, finished
+
+
+def _fetch_commit(path: Path, sha: str) -> bool:
+    """Fetch one commit (depth 1) from the clone's origin, if it still has one."""
+    if not re.fullmatch(r"[0-9a-f]{40}", sha or ""):
+        return False
+    if "origin" not in run(["git", "remote"], cwd=path).stdout.split():
+        return False
+    p = run([*GIT_SAFE, "fetch", "-q", "--depth=1", "--no-tags", "origin", sha], cwd=path, timeout=120,
+            peak="git-fetch")
+    return p.returncode == 0
 
 
 def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: dict,
@@ -671,7 +692,12 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
                 file_texts[(full, f.path)] = "\n".join(read_lines(fp)) + "\n"
         return res
     if old and run(["git", "cat-file", "-e", f"{old}^{{commit}}"], cwd=path).returncode != 0:
-        old = None  # history rewritten
+        # Dec 28: the download is --depth 1, so the last scanned version was never there and every
+        # rescan of a changed repo ran as a first scan (all files, all checks, a new deep-read).
+        # Fetch just that one commit; only the files that differ come over the network.
+        _fetch_commit(path, old)
+    if old and run(["git", "cat-file", "-e", f"{old}^{{commit}}"], cwd=path).returncode != 0:
+        old = None  # history rewritten, or the old commit can't be fetched
     baseline = old is None
     if baseline:
         files = run(["git", "ls-files"], cwd=path).stdout.splitlines()
@@ -697,7 +723,11 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
         out += supplyext.check(full, path, all_files, files, head, state.setdefault("pkg_exists", {}),
                                meta["_dep_budget"])
     out += tools.run_semgrep(full, path, head, None if baseline else files)
-    out += tools.run_codeql(full, path, head)      # gated on CODEQL_ENABLED=1 (weekly only)
+    # rescans: only the languages whose files changed (Dec 28: 47 of 81 runs were needed)
+    # (deleted files count as changes here: removing a file can change what CodeQL finds)
+    touched = None if baseline else (run(["git", "diff", "--name-only", old, head], cwd=path).stdout.splitlines()
+                                     or files)
+    out += tools.run_codeql(full, path, head, touched)   # gated on CODEQL_ENABLED=1
     out += tools.run_gitleaks(full, path, head, old)
     out += tools.run_trufflehog(full, path, head)
     out += tools.run_osv(full, path, head)
@@ -711,6 +741,15 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
     dr, dr_finished = _deepread_files(full, path, files, head, deepreader, file_texts, state,
                                       use_cursor=baseline)
     out += dr
+    if not baseline and full not in dr_done:
+        # the first full deep-read of this repo hasn't finished: carry it on over every file, so
+        # rescans reading only the changed files never leave the rest unread
+        just_read = set(files)
+        every = [f for f in run(["git", "ls-files"], cwd=path).stdout.splitlines()
+                 if (path / f).is_file() and f not in just_read]
+        seen = {(x.path, x.line, x.rule) for x in out}
+        more, dr_finished = _deepread_files(full, path, every, head, deepreader, file_texts, state, use_cursor=True)
+        out += [x for x in more if (x.path, x.line, x.rule) not in seen]
     if dr_finished and full not in dr_done:
         dr_done.append(full)
 

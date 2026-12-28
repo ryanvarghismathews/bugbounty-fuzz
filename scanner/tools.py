@@ -220,9 +220,13 @@ def run_gitleaks(repo: str, clone: Path, commit: str, old: str | None) -> list[F
 
 
 CODEQL_LANGS = {"python": [".py"], "javascript": [".js", ".ts", ".jsx", ".tsx"], "go": [".go"], "ruby": [".rb"]}
+# other files CodeQL's extractor reads for a language: a change to one of these re-runs that language
+# on a rescan too (so skipping an unchanged language never changes its results)
+CODEQL_ALSO = {"python": [".pyi"], "javascript": [".mjs", ".cjs", ".vue", ".html", ".htm", ".json"],
+               "go": [".mod"], "ruby": [".erb", ".rake", ".gemspec", ".ru"]}
 
 
-def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
+def run_codeql(repo: str, clone: Path, commit: str, changed: list[str] | None = None) -> list[Finding]:
     """Semantic taint analysis (deep SSRF/injection/traversal). Gated: heavy, runs only in the
     weekly workflow (CODEQL_ENABLED=1). build-mode=none for interpreted langs. Degrades to [] if
     codeql isn't installed. Findings carry source='codeql' and flow through consensus + scoring."""
@@ -269,7 +273,19 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
     t_create = t_analyze = int(os.environ.get("CODEQL_TIMEOUT_S") or 0)
     t_create, t_analyze = (t_create or 1200), (t_analyze or 1800)
     max_src = float(os.environ.get("CODEQL_MAX_SOURCE_MB") or 0)
-    for lang in sorted(present)[:2]:   # at most 2 languages per repo to bound time
+    langs = sorted(present)[:2]        # at most 2 languages per repo to bound time
+    if changed is not None:
+        # a rescan: a language none of whose files changed gives the same results as last time
+        watch = {e: l for l, es in CODEQL_ALSO.items() for e in es} | ext_lang
+        ext_changed = {watch.get(os.path.splitext(f)[1].lower()) for f in changed}
+        if any(os.path.basename(f) in ("Gemfile", "Gemfile.lock") for f in changed):
+            ext_changed.add("ruby")
+        skipped = [l for l in langs if l not in ext_changed]
+        langs = [l for l in langs if l in ext_changed]
+        if skipped:
+            log(f"codeql on {repo}: {', '.join(skipped)} unchanged since the last scan; not run again")
+            HEALTH["codeql_skipped_unchanged"] = HEALTH.get("codeql_skipped_unchanged", 0) + len(skipped)
+    for lang in langs:
         if max_src:
             size = src_bytes.get(lang, 0)
             if size / 2**20 > max_src:
