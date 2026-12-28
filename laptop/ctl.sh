@@ -32,7 +32,12 @@ pid() {
 
 state() {
     local p st
-    if ! p=$(pid); then echo stopped; return; fi
+    if ! p=$(pid); then
+        # Dec 28: "lost" = it was started and not stopped with Stop, but isn't running (ended from
+        # outside, e.g. WSL closed with the last Ubuntu window). The tray starts it again.
+        if [ -f "$BB/WANTED" ] && [ ! -f "$BB/STOPPED" ]; then echo lost; else echo stopped; fi
+        return
+    fi
     st=$(awk '{print $3}' "/proc/$p/stat" 2>/dev/null)
     if [ "$st" = "T" ] || [ -f "$BB/FROZEN" ]; then echo frozen; else echo running; fi
 }
@@ -42,6 +47,7 @@ case "${1:-status}" in
         if pid >/dev/null; then echo "already running"; exit 0; fi
         event "start${WHY:+ ($WHY)}"
         rm -f "$BB/STOPPED" "$BB/FROZEN"      # pressing Start means scan now
+        touch "$BB/WANTED"
         mkdir -p "$BB/tmp"
         exec setsid --wait "$HERE/runner.sh"
         ;;
@@ -49,6 +55,7 @@ case "${1:-status}" in
         if pid >/dev/null; then echo "already running"; exit 0; fi
         event "start${WHY:+ ($WHY)}"
         rm -f "$BB/STOPPED" "$BB/FROZEN"
+        touch "$BB/WANTED"
         mkdir -p "$BB/tmp"
         setsid "$HERE/runner.sh" >/dev/null 2>&1 < /dev/null &
         sleep 1; state
@@ -69,7 +76,7 @@ case "${1:-status}" in
     stop)
         pid >/dev/null && event "stop (${WHY:-pressed Stop})"
         touch "$BB/STOPPED"
-        rm -f "$BB/FROZEN"
+        rm -f "$BB/FROZEN" "$BB/WANTED"
         if p=$(pid); then
             kill -CONT -- "-$p" 2>/dev/null
             kill -TERM -- "-$p" 2>/dev/null

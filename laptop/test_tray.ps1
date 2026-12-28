@@ -36,6 +36,23 @@ foreach ($c in $poll) {
     $got = Get-NeedPoll $c[0] $c[1] $c[2]
     if ($got -ne $c[3]) { Write-Output "FAIL poll $($c -join ',') -> $got"; $bad++ }
 }
+$m4 = [regex]::Match($src, '(?s)function Get-RestartDecision.*?\n}\n')
+if (-not $m4.Success) { Write-Output "FAIL Get-RestartDecision not found"; exit 1 }
+Invoke-Expression $m4.Value
+$restart = @(
+    # state, sawRunning, restarts in the last hour, expected
+    @("lost",    $true,  0, "restart"),   # ended from outside while this icon had it running
+    @("lost",    $true,  4, "restart"),
+    @("lost",    $true,  5, "none"),      # 5 in an hour: stop trying
+    @("lost",    $false, 0, "none"),      # icon just started (Windows login): never start a scan by itself
+    @("stopped", $true,  0, "none"),      # you pressed Stop
+    @("running", $true,  0, "none"),
+    @("frozen",  $true,  0, "none")
+)
+foreach ($c in $restart) {
+    $got = Get-RestartDecision $c[0] $c[1] $c[2]
+    if ($got -ne $c[3]) { Write-Output "FAIL restart $($c -join ',') -> $got"; $bad++ }
+}
 $m3 = [regex]::Match($src, '(?s)function Get-AwakeChange.*?\n}\n')
 if (-not $m3.Success) { Write-Output "FAIL Get-AwakeChange not found"; exit 1 }
 Invoke-Expression $m3.Value
@@ -56,4 +73,4 @@ foreach ($c in $awake) {
 $t = $null; $e = $null
 [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot "tray.ps1"), [ref]$t, [ref]$e)
 if ($e.Count) { $e | ForEach-Object { Write-Output "FAIL parse $($_.Extent.StartLineNumber): $($_.Message)" }; $bad++ }
-if ($bad) { exit 1 } else { Write-Output "tray tests: $($cases.Count + $poll.Count + $awake.Count) cases ok, script parses"; exit 0 }
+if ($bad) { exit 1 } else { Write-Output "tray tests: $($cases.Count + $poll.Count + $awake.Count + $restart.Count) cases ok, script parses"; exit 0 }

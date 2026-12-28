@@ -320,7 +320,27 @@ class Runner(unittest.TestCase):
 
     def test_outside_term_named_as_the_reason(self):
         import signal
-        self.assertIn("(TERM:", self.outside_signal(signal.SIGTERM))
+        ev = self.outside_signal(signal.SIGTERM)
+        self.assertIn("(TERM:", ev)
+        self.assertIn("Linux init:", ev)
+        self.assertEqual(self.ctl("status"), "lost")            # the tray starts it again
+
+    def test_stop_means_stopped_not_lost(self):
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: self.calls()), self.log())
+        self.ctl("stop")
+        self.assertEqual(self.ctl("status"), "stopped")
+        self.assertFalse((self.bb / "WANTED").exists())
+
+    def test_never_started_is_stopped(self):
+        self.assertEqual(self.ctl("status"), "stopped")
+
+    def test_restart_reason_recorded(self):
+        import signal
+        self.outside_signal(signal.SIGTERM)
+        self.ctl("start", "restarted-after-an-outside-stop")
+        self.assertTrue(self.wait_for(lambda: self.ctl("status") == "running"), self.log())
+        self.assertIn("start (restarted-after-an-outside-stop)", self.events())
 
     def test_outside_hup_named_as_the_reason(self):
         import signal

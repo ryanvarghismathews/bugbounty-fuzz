@@ -48,6 +48,8 @@ $script:State = "stopped"
 $script:LastAlert = ""
 $script:Checked = $false        # asked Ubuntu at least once since the icon started
 $script:Awake = $false          # we hold Windows' "don't sleep" request right now
+$script:SawRunning = $false     # this icon has seen the scanner running since it was last stopped
+$script:Restarts = @()          # times this icon started it again after an outside stop
 
 function Start-Runner([string]$how = "run") {
     # a hidden wsl.exe keeps the Linux side alive for as long as the scanner runs
@@ -95,6 +97,14 @@ function Get-NeedPoll([string]$state, [bool]$checked, [bool]$mine) {
     return ($state -ne "stopped")
 }
 
+# Dec 28: the scanner ended from outside (not Stop), e.g. WSL closed with the last Ubuntu window.
+# Start it again, but only if this icon saw it running (so a Windows login never starts a scan on
+# its own) and at most 5 times an hour (so something that keeps ending it can't loop).
+function Get-RestartDecision([string]$state, [bool]$sawRunning, [int]$recent) {
+    if ($state -eq "lost" -and $sawRunning -and $recent -lt 5) { return "restart" }
+    return "none"
+}
+
 # "hold" the no-sleep request only while running, "release" it otherwise, "none" if it already matches
 function Get-AwakeChange([string]$state, [bool]$holding) {
     $want = ($state -eq "running")
@@ -117,7 +127,16 @@ function Update-View {
         $s = Invoke-Ctl "status"
         $script:Checked = $true
     } else { $s = "stopped" }
+    if ($s -eq "lost") {
+        $cut = (Get-Date).AddHours(-1)
+        $script:Restarts = @($script:Restarts | Where-Object { $_ -gt $cut })
+        if ((Get-RestartDecision $s $script:SawRunning $script:Restarts.Count) -eq "restart") {
+            $script:Restarts += (Get-Date)
+            Start-Runner "run restarted-after-an-outside-stop"
+        }
+    }
     if ($s -notin @("running", "frozen", "stopped")) { $s = "stopped" }
+    if ($s -in @("running", "frozen")) { $script:SawRunning = $true }
     $script:State = $s
     Set-Awake $s
     $label = @{ running = "Running"; frozen = "Frozen"; stopped = "Stopped" }[$s]
@@ -169,7 +188,7 @@ function On-Battery {
 
 $ItemFreeze.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "freeze"); Update-View })
 $ItemResume.Add_Click({ $script:AutoFrozen = $false; $script:UserOverride = $true; [void](Invoke-Ctl "resume"); Update-View })
-$ItemStop.Add_Click({ $script:AutoFrozen = $false; [void](Invoke-Ctl "stop"); Update-View })
+$ItemStop.Add_Click({ $script:AutoFrozen = $false; $script:SawRunning = $false; [void](Invoke-Ctl "stop"); Update-View })
 $ItemStart.Add_Click({ $script:AutoFrozen = $false; Start-Runner "run"
     # Ubuntu can take a while to wake up: look for up to 30 s before showing it as stopped
     for ($i = 0; $i -lt 10; $i++) { Start-Sleep -Seconds 3; Update-View; if ($script:State -ne "stopped") { break } }

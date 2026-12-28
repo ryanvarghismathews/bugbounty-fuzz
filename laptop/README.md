@@ -19,6 +19,8 @@ keeps working as before.
 - **Giving RAM back:** once Linux is idle, Windows gets back the memory it was only keeping as a
   file cache (this costs no scan time). After an update, run `wsl --shutdown` once for it to apply.
 - **Internet:** it downloads each repo it scans. Fine on Wi-Fi; heavy on a capped plan.
+- **Closing Ubuntu windows:** if the scanner is ended from outside (not by Stop), the dot starts it
+  again by itself, at most 5 times an hour, and only after it has seen it running.
 - **Updates:** it fetches new scanner code every 6 hours and restarts itself on the spot when
   the runner changes, so you never need to press Stop and Start for an update.
 - **Nothing to scan:** once every repo is scanned, it checks again every 30 minutes for new changes.

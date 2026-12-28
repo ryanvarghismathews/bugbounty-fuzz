@@ -91,7 +91,7 @@ echo $$ > "$BB/runner.pid"
 on_stop() {
     local how="$1" who
     if [ -f "$BB/STOPPED" ]; then who="Stop was pressed"
-    else who="stopped from outside the scanner ($how: WSL shut down, its window closed, or Windows ended it), not by Stop"; fi
+    else who="stopped from outside the scanner ($how: WSL shut down, its window closed, or Windows ended it; Linux init: $(cat /proc/1/comm 2>/dev/null || echo ?)), not by Stop"; fi
     echo "[runner] $(date -u +%FT%TZ) stopping ($who)" >> "$LOG"
     echo "$(date -u +%FT%TZ) runner ended cleanly: $who" >> "$BB/events.log"
     rm -f "$BB/.alive"
