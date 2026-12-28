@@ -93,12 +93,26 @@ class Routing(unittest.TestCase):
         res, slim, code = self.go("facebookincubator/x", clone_rc=124)
         code.assert_called_once()
 
-    def test_out_of_scope_big_gets_slim_then_fails_as_too_big(self):
+    def test_out_of_scope_big_also_gets_code_only(self):
         res, slim, code = self.go("facebookresearch/project_superdex")
+        self.assertTrue(res)
+        code.assert_called_once()
+        slim.assert_not_called()
+
+    def test_out_of_scope_big_without_setting_gets_slim_then_fails_as_too_big(self):
+        res, slim, code = self.go("facebookresearch/project_superdex", BIG_REPO_MB="")
         self.assertFalse(res)
         slim.assert_called_once()
         code.assert_not_called()
         self.assertEqual(scan.LAST_CLONE_ERR, "still over the size limit without big files")
+        self.assertTrue(scan.LAST_CLONE_TOO_BIG)
+
+    def test_code_only_too_big_counts_as_too_big(self):
+        def code_fail(*a, **k):
+            return scan._clone_fail("code alone is 3500 MB, over the 3000 MB big-repo limit")
+        with self.env(), mock.patch.object(scan, "_repo_size_mb", return_value=9000), \
+                mock.patch.object(scan, "clone_code_only", side_effect=code_fail):
+            self.assertFalse(scan.clone_repo("facebookresearch/huge", self.dest))
         self.assertTrue(scan.LAST_CLONE_TOO_BIG)
 
     def test_small_repo_untouched(self):

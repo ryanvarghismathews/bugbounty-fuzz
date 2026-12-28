@@ -345,7 +345,7 @@ def clone_code_only(full: str, dest: Path, timeout: int, max_mb: float) -> bool:
     if mb > max_mb:
         shutil.rmtree(dest, ignore_errors=True)
         return _clone_fail(f"code alone is {mb:.0f} MB, over the {max_mb:g} MB big-repo limit")
-    log(f"{full}: in scope and big; downloaded code and config only ({mb:.0f} MB)")
+    log(f"{full}: big repo; downloaded code and config only ({mb:.0f} MB)")
     return True
 
 
@@ -365,8 +365,11 @@ def _clone_repo(full: str, dest: Path, in_scope: bool) -> bool:
         return _clone_fail("not enough free disk space")
     # laptop runs (Dec 26): a repo whose full download fails or is too big gets one more try
     # without its files over 2 MB, instead of never being scanned
+    # Dec 28 (owner's choice): every big repo gets the code-only download, in scope or not, since it
+    # is small (a 1.8 GB repo came to 173 MB in 10 s); leads outside Meta's listed orgs are still
+    # capped and marked "ask Meta first" by the scoring and checklist
     big_mb = float(os.environ.get("BIG_REPO_MB") or 0)
-    big_ok = in_scope and big_mb > 0
+    big_ok = big_mb > 0
     slim_ok = os.environ.get("CLONE_SLIM_RETRY") == "1" or big_ok
     timeout = int(os.environ.get("CLONE_TIMEOUT_S") or 400)
     # laptop runs (Dec 23): MAX_REPO_MB skips huge repos so one can't fill the disk
@@ -406,7 +409,7 @@ def _clone_repo(full: str, dest: Path, in_scope: bool) -> bool:
         if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_BIG") or 6), full):
             LAST_CLONE_TOO_BIG = True
             return _clone_fail(f"{why}; not enough free disk for a big repo")
-        log(f"{full}: {why}; in scope, so downloading code and config only")
+        log(f"{full}: {why}; downloading code and config only{'' if in_scope else ' (outside the listed scope)'}")
         return clone_code_only(full, dest, timeout, big_mb)
     log(f"{full}: {why}; trying again without files over 2 MB")
     ok, _ = clone_slim(full, dest, timeout)

@@ -60,9 +60,10 @@ export MALLOC_ARENA_MAX="${MALLOC_ARENA_MAX:-2}" SEMGREP_MAX_MEMORY_MB="${SEMGRE
 # big repos (Dec 26): a download gets up to 15 minutes; if it still fails or is too big, one more
 # try leaves out files over 2 MB (models, data, images), so the repo is scanned instead of skipped
 export CLONE_TIMEOUT_S="${CLONE_TIMEOUT_S:-900}" CLONE_SLIM_RETRY="${CLONE_SLIM_RETRY:-1}"
-# big repos in Meta's listed scope (Dec 28, owner's choice: scope first, then size): code and config
-# only, up to 3 GB, when at least 6 GB of disk is free. Others over 1 GB: dependency files are read
-# straight from GitHub instead, so the unclaimed-package checks still run.
+# big repos (Dec 28, owner's choice): any repo over 1 GB is downloaded as code and config only, up to
+# 3 GB, when at least 6 GB of disk is free. If that fails too, its dependency files are read straight
+# from GitHub, so the unclaimed-package checks still run. Leads outside Meta's listed orgs stay
+# marked "ask Meta first".
 export BIG_REPO_MB="${BIG_REPO_MB:-3000}" MIN_FREE_GB_BIG="${MIN_FREE_GB_BIG:-6}"
 # CodeQL (Dec 26): its query engine always takes at least 1.25 GB of Java heap. These Java settings
 # hand back heap it isn't using and use the lighter compiler: 13-31% lower peak on Python repos at

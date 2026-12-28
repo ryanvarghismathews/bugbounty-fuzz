@@ -13,8 +13,9 @@ keeps working as before.
 - **CPU:** at most 2 cores, at the lowest priority.
 - **Disk:** about 5 GB for Linux and the tools, plus one repo at a time while it is scanned.
   Each copy is deleted when its repo is done. A repo whose download takes over 15 minutes or is
-  over 1 GB is downloaded again without its files over 2 MB (models, data, images), so it still
-  gets scanned.
+  over 1 GB is downloaded again as code and config only (no models, data, images or docs), up to
+  3 GB, when 6 GB of disk is free; a 1.8 GB repo came to 173 MB. If even that fails, its dependency
+  files are read straight from GitHub. Leads outside Meta's listed orgs stay "ask Meta first".
 - **Giving RAM back:** once Linux is idle, Windows gets back the memory it was only keeping as a
   file cache (this costs no scan time). After an update, run `wsl --shutdown` once for it to apply.
 - **Internet:** it downloads each repo it scans. Fine on Wi-Fi; heavy on a capped plan.
