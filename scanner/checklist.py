@@ -155,6 +155,9 @@ def _q3(f) -> tuple[str, str]:
     if org not in listed_orgs():
         return UNSURE, (f"{org or 'This org'} is a Meta org, but Meta's scope page lists only "
                         "github.com/facebook and github.com/facebookincubator: ask Meta before submitting.")
+    if ev.get("published_package"):
+        return UNSURE, (f"Found in the package {ev['published_package']} that this repo publishes. Meta's scope "
+                        "page lists the GitHub code, not the packages: ask Meta before submitting.")
     where = ("In github.com/meta, where Meta moved the repos of github.com/facebook (listed in scope)"
              if org == "meta" else "In an org Meta's scope page lists")
     if kb.get("checked") and kb.get("github_checked", True):

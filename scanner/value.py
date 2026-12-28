@@ -36,7 +36,9 @@ def value_tier(f, facts: dict | None, cfg: dict | None = None) -> tuple[str, str
     if not _match(rule, high):
         return "low", f"class `{rule}` is not on the high-value list"
     org = f.repo.split("/")[0].lower()
-    if kind == "secret" and not checks.get("verified_live"):
+    ev = getattr(f, "evidence", None) or {}
+    shipped = bool(ev.get("published_package")) and ev.get("file_in_repo") is False and not ev.get("placeholder")
+    if kind == "secret" and not checks.get("verified_live") and not shipped:
         return "low", "secret is not live-verified"
     if kind == "deserial" and not checks.get("network_source"):
         return "low", "deserialization of a local file (no network input)"

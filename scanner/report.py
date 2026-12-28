@@ -162,6 +162,10 @@ IMPACT_T = {
     "dep.confusion-bucket": (
         "{repo} points at a cloud storage bucket that does not exist. An attacker can create a bucket with that "
         "name and serve files (models, data, installers) in its place, or collect data written to it."),
+    "dep.confusion-docsite": (
+        "{repo}'s docs settings name a web address that points at a hosting service where no site is set up "
+        "any more. An attacker can sign up there and serve their own pages on that address, which readers trust "
+        "as the project's (phishing, fake install steps, cookies of the parent domain)."),
     "ci.token-in-git-url": (
         "The workflow writes a credential into .git/config. Any code that later runs in the same job, "
         "including code from the checked-out repository, can read it and act as the token's owner "
@@ -240,6 +244,11 @@ REPRO_T = {
         "Open {permalink} and note the bucket `{package}`.",
         "Request the bucket ({registry}): the cloud provider answers NoSuchBucket, so the name is free.",
         "Do NOT create the bucket. Explain that anyone could, and serve or collect data in its place.",
+    ],
+    "dep-docsite": [
+        "Open {permalink} and note the docs address `{package}`.",
+        "Look up its DNS and open it: it points at a hosting service that answers that no site is set up there.",
+        "Do NOT set up a site there. Explain that anyone could, and serve pages on this address.",
     ],
     "variant": [
         "Review Meta's security fix {fix}.",
@@ -354,7 +363,7 @@ def write_folder(day_dir: Path, idx: int, f: Finding, file_text: str | None) -> 
     if not steps:
         key = ("repojacking" if f.rule == "ci.repojacking" else "ci" if f.rule.startswith("ci.")
                else {"dep.confusion-go": "dep-go", "dep.confusion-domain": "dep-domain",
-                     "dep.confusion-bucket": "dep-bucket"}.get(f.rule, "dep") if f.rule.startswith("dep.") else "py" if f.rule.startswith("py.")
+                     "dep.confusion-bucket": "dep-bucket", "dep.confusion-docsite": "dep-docsite"}.get(f.rule, "dep") if f.rule.startswith("dep.") else "py" if f.rule.startswith("py.")
                else fam if fam in REPRO_T else "default")
         steps = [s.format(**ctx) for s in REPRO_T[key]]
     (folder / "repro_steps.md").write_text(_numbered("\n".join(str(s) for s in steps)) + "\n",
@@ -623,6 +632,8 @@ def _fix_hint(f: Finding) -> str:
         return "Re-register the domain, or switch the download to a host Meta controls and verify a checksum of what is downloaded."
     if r == "dep.confusion-bucket":
         return "Create the bucket under Meta's account to reserve the name, or remove the reference and use a bucket Meta owns."
+    if r == "dep.confusion-docsite":
+        return "Remove the DNS record that points at the hosting service, or set the site up there again under Meta's account."
     if r == "dep.confusion":
         return "Register/reserve the name on the public registry, or use a scoped/namespaced name and configure the installer to use only the private index for it."
     if r == "ci.pwn-request":

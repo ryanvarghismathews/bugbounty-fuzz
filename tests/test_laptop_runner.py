@@ -53,7 +53,8 @@ class Runner(unittest.TestCase):
                         st["last_run"] = str(time.time()); st["health"] = {"time": str(time.time())}
                         sf.write_text(json.dumps(st))
                         with open(pathlib.Path("state") / "calls.jsonl", "a") as c:
-                            c.write("{}\\n")
+                            c.write(json.dumps({"light": "--light-recheck" in sys.argv,
+                                                "skip_orgs": "--skip-orgs" in sys.argv}) + "\\n")
                         sys.exit(0)
                     n = json.loads(sf.read_text())["n"] + 1 if sf.exists() else 1
                     sf.write_text(json.dumps({"n": n, "orgs": os.environ["ORGS"],
@@ -79,6 +80,17 @@ class Runner(unittest.TestCase):
                     (out / f"drop-{time.time_ns()}.age").write_text(pathlib.Path(sys.argv[2]).read_text())
                     """)
                 stub(work / "scanner/write_progress.py", "print('progress ok')\n")
+                # Dec 28 run-once rounds: the first pass counts as done only when the test says so
+                stub(work / "laptop/round.py", """
+                    import os, sys, pathlib
+                    bb = pathlib.Path(os.environ.get("BB") or pathlib.Path.home() / ".bugbounty")
+                    with open(bb / "round_calls.txt", "a") as f:
+                        f.write(" ".join(sys.argv[1:]) + "\\n")
+                    if sys.argv[1] == "firstpass":
+                        sys.exit(0 if (bb / "STUB_FIRSTPASS").exists() else 1)
+                    if sys.argv[1] == "finish":
+                        print("sent #7")
+                    """)
                 (work / "state").mkdir()
                 (work / "state/.keep").write_text("")
             else:
@@ -324,6 +336,60 @@ class Runner(unittest.TestCase):
         self.assertIn("(TERM:", ev)
         self.assertIn("Linux init:", ev)
         self.assertEqual(self.ctl("status"), "lost")            # the tray starts it again
+
+    # ---- run-once rounds (Dec 28)
+    def round_calls(self) -> str:
+        p = self.bb / "round_calls.txt"
+        return p.read_text() if p.exists() else ""
+
+    def test_round_ends_with_a_note_and_stops_itself(self):
+        (self.bb / "STUB_FIRSTPASS").write_text("")
+        (self.bb / ".orgs-main").write_text(time.strftime("%Y-%m-%d", time.gmtime()))
+        self.env["STUB_IDLE"] = "1"
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "runner stopped by itself" in self.events(), 60),
+                        self.events() + self.log())
+        self.assertIn("round finished, note to your phone: sent #7", self.events())
+        self.assertTrue(self.wait_for(lambda: self.ctl("status") == "stopped", 10), self.ctl("status"))
+        self.assertTrue((self.bb / "STOPPED").exists())
+        self.assertFalse((self.bb / "WANTED").exists())
+        self.assertFalse((self.bb / ".in_round").exists())
+        rc = self.round_calls()
+        self.assertTrue(rc.startswith("begin\n"), rc)
+        self.assertIn("finish", rc)
+        c = self.calls()
+        self.assertFalse(c[0]["skip_orgs"], c)                  # a round looks at every repo's latest version
+        self.assertEqual([x.get("light") for x in c].count(True), 2, c)   # weekly recheck, both pipelines
+        self.assertTrue((self.bb / ".light_ran").exists())
+
+    def test_round_skips_light_recheck_when_not_due(self):
+        (self.bb / "STUB_FIRSTPASS").write_text("")
+        (self.bb / ".light_ran").write_text("")
+        self.env["STUB_IDLE"] = "1"
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "runner stopped by itself" in self.events(), 60), self.log())
+        self.assertNotIn(True, [x.get("light") for x in self.calls()])
+
+    def test_first_pass_not_done_keeps_going(self):
+        self.env["STUB_IDLE"] = "1"
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 4, 40), self.log())
+        self.assertEqual(self.ctl("status"), "running")
+        self.assertNotIn("round finished", self.events())
+        self.assertNotIn(True, [x.get("light") for x in self.calls()])
+
+    def test_round_counts_leads(self):
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: "lead 1" in self.round_calls(), 40), self.round_calls() + self.log())
+
+    def test_rounds_off_keeps_old_behaviour(self):
+        (self.bb / "STUB_FIRSTPASS").write_text("")
+        self.env["STUB_IDLE"] = "1"
+        self.env["ROUNDS"] = "0"
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: len(self.calls()) >= 4, 40), self.log())
+        self.assertEqual(self.ctl("status"), "running")
+        self.assertNotIn("round finished", self.events())
 
     def test_stop_means_stopped_not_lost(self):
         self.ctl("start")

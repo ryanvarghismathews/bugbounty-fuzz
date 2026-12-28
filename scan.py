@@ -27,7 +27,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parent))
 
 from scanner import ai as ai_mod  # noqa: E402
 from scanner import checklist  # noqa: E402
-from scanner import ci, codechecks, depconf, depconfusion, deepread as deepread_mod, budget as budget_mod, dupcheck, health as health_mod, judgeflow, feedback, fixdiff, ledger, patternsweep, report, scoring, supplyext, tools, variants  # noqa: E402
+from scanner import ci, codechecks, depconf, depconfusion, docsite, pubpkg, deepread as deepread_mod, budget as budget_mod, dupcheck, health as health_mod, judgeflow, feedback, fixdiff, ledger, patternsweep, report, scoring, supplyext, tools, variants  # noqa: E402
 from scanner.common import ROOT, Finding, load_json, load_toml, log, read_lines, run, save_json  # noqa: E402
 from scanner.gh import GitHub  # noqa: E402
 
@@ -75,6 +75,8 @@ def parse_args():
     ap.add_argument("--ai", choices=["groq", "ollama", "none", "github"], help="override [ai] provider")
     ap.add_argument("--date", default=dt.date.today().isoformat())
     ap.add_argument("--ai-selftest", action="store_true", help="send one test request to the AI and exit")
+    ap.add_argument("--light-recheck", action="store_true",
+                    help="weekly light recheck: names, domains, buckets, docs sites and packages of every repo, no download")
     ap.add_argument("--backlog", action="store_true", help="also deep-scan in-scope repos not yet scanned (existing code)")
     return ap.parse_args()
 
@@ -470,7 +472,16 @@ def _is_dep_file(path: str) -> bool:
     if "node_modules/" in path or "/vendor/" in f"/{path}" or "third_party/" in path:
         return False
     return (name.startswith("requirements") and name.endswith((".txt", ".in"))) or \
-        name in REMOTE_DEP_NAMES or name.endswith(".gemspec")
+        name in REMOTE_DEP_NAMES or name.endswith(".gemspec") or _is_docs_file(path)
+
+
+def _is_docs_file(path: str) -> bool:
+    """The docs-site settings docsite.py reads (Dec 28). Sphinx's conf.py only at the top or in docs/."""
+    name = path.rsplit("/", 1)[-1]
+    if name == "conf.py":
+        return path.count("/") <= 2 and (path == "conf.py" or path.split("/")[0] in ("doc", "docs", "website"))
+    return name == "CNAME" or name in ("mkdocs.yml", "mkdocs.yaml", "_config.yml", "_config.yaml", "book.toml") \
+        or bool(re.fullmatch(r"docusaurus\.config\.(js|ts|mjs|cjs)", name))
 
 
 def _fetch_raw(full: str, sha: str, path: str) -> str | None:
@@ -499,6 +510,14 @@ def remote_dep_check(api, full: str, state: dict, meta: dict, file_texts: dict) 
     if done.get(full) == sha:
         log(f"{full}: dependency files unchanged since the last GitHub-only check")
         return []
+    return _remote_files_check(api, full, sha, state, meta, file_texts)
+
+
+def _remote_files_check(api, full: str, sha: str, state: dict, meta: dict, file_texts: dict,
+                        light: bool = False) -> list[Finding]:
+    """The name checks on a repo's dependency and docs-site files, read from GitHub (no clone).
+    light=True is the weekly recheck: names are looked up again even if they existed last time."""
+    done = state.setdefault("remote_deps_done", {})
     tree = api.get(f"/repos/{full}/git/trees/{sha}?recursive=1")
     items = tree.get("tree") if isinstance(tree, dict) else None
     if not isinstance(items, list):
@@ -526,10 +545,14 @@ def remote_dep_check(api, full: str, state: dict, meta: dict, file_texts: dict) 
             got.append(rel)
         if not got:
             return []
-        cache, budget = state.setdefault("pkg_exists", {}), meta.setdefault("_dep_budget", [400])
+        cache = {} if light else state.setdefault("pkg_exists", {})
+        budget = meta.setdefault("_light_budget" if light else "_dep_budget", [400])
         out += depconf.check(full, root, got, got, sha, cache, budget)
         if not meta.get("_offline"):
             out += supplyext.check(full, root, got, got, sha, cache, budget)
+            out += extra_checks(full, root, got, [t["path"] for t in items if isinstance(t, dict)
+                                                  and t.get("type") == "blob" and isinstance(t.get("path"), str)],
+                                sha, state, budget, recheck=light)
         for f in out:
             fp = root / f.path
             if fp.is_file():
@@ -652,6 +675,57 @@ def _deepread_files(full: str, path: Path, files: list, head: str, deepreader,
     return out, finished
 
 
+def extra_checks(full: str, root: Path, changed: list[str], all_files: list[str], commit: str, state: dict,
+                 budget: list[int], recheck: bool = False) -> list[Finding]:
+    """Dec 28: docs-site addresses someone else could claim, and what the repo's published npm /
+    PyPI packages ship. Network lookups only; a failure in one never stops the scan."""
+    out: list[Finding] = []
+    for name, fn in (("docsite", lambda: docsite.check(full, root, changed, commit, state, budget,
+                                                       ignore_ok=recheck)),
+                     ("pubpkg", lambda: pubpkg.check(full, root, all_files, commit, state, budget))):
+        try:
+            out += fn()
+        except Exception as e:  # noqa: BLE001
+            log(f"{full}: {name} check error {e.__class__.__name__}: {str(e)[:120]}")
+    return out
+
+
+def light_recheck(api, cfg: dict, state: dict, meta: dict, file_texts: dict, finish) -> int:
+    """Dec 28, weekly light recheck: a package name, domain, bucket or docs-site address that was
+    taken when a repo was scanned can lapse later with no change to the repo. This reads only each
+    repo's dependency and docs-site files from GitHub (no download, no CodeQL, no AI) and looks the
+    names up again. Least recently checked repos first; bounded by repos, lookups and time."""
+    eligible = {o.lower() for o in cfg.get("scope", {}).get("eligible_orgs", [])}
+    split = bool(os.environ.get("ORGS"))
+    mine = {o.lower() for o in cfg.get("orgs", {}).get("watch", [])} if split else eligible
+    repos = sorted({r for org, v in (state.get("org_repos") or {}).items()
+                    if org.lower() in eligible and org.lower() in mine for r in v})
+    done = state.setdefault("light_done", {})
+    repos.sort(key=lambda r: done.get(r, 0))
+    cap = int(os.environ.get("LIGHT_MAX_REPOS") or 900)
+    limit_s = int(os.environ.get("BATCH_SECONDS") or 1500)
+    meta["_light_budget"] = [int(os.environ.get("LIGHT_LOOKUPS") or 4000)]
+    t0, n = time.time(), 0
+    for full in repos[:cap]:
+        if time.time() - t0 > limit_s or meta["_light_budget"][0] <= 0:
+            break
+        sha = remote_head(full)
+        if not sha:
+            continue
+        try:
+            finish(_remote_files_check(api, full, sha, state, meta, file_texts, light=True))
+        except Exception as e:  # noqa: BLE001
+            log(f"{full}: light recheck error {e.__class__.__name__}: {str(e)[:120]}")
+            continue
+        done[full] = time.time()
+        n += 1
+        if n % 25 == 0:
+            save_json(STATE_FILE, state)
+    meta["light_checked"] = n
+    log(f"light recheck: {n} repos looked at again ({len(repos)} in all)")
+    return n
+
+
 def remote_head(full: str) -> str | None:
     """The repo's newest commit on GitHub, from one small git request (no download)."""
     p = run([*GIT_SAFE, "ls-remote", f"https://github.com/{full}.git", "HEAD"], timeout=30)
@@ -715,6 +789,7 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
         if not meta.get("_offline"):     # every check here is a network lookup
             res += supplyext.check(full, path, all_files, all_files, head, state.setdefault("pkg_exists", {}),
                                    meta["_dep_budget"])
+            res += extra_checks(full, path, all_files, all_files, head, state, meta["_dep_budget"])
         if meta["_dep_budget"][0] > 0:
             dep_done.append(full)
         for f in res:
@@ -754,6 +829,7 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
     if not meta.get("_offline"):         # every check here is a network lookup
         out += supplyext.check(full, path, all_files, files, head, state.setdefault("pkg_exists", {}),
                                meta["_dep_budget"])
+        out += extra_checks(full, path, files, all_files, head, state, meta["_dep_budget"])
     out += tools.run_semgrep(full, path, head, None if baseline else files)
     # rescans: only the languages whose files changed (Dec 28: 47 of 81 runs were needed)
     # (deleted files count as changes here: removing a file can change what CodeQL finds)
@@ -1526,6 +1602,10 @@ def main() -> int:
             # backlog) is killed by the batch timeout, the workflow still commits this crawl progress.
             save_json(STATE_FILE, state)
             finalize(org_found, ctx)        # judge + report the crawl's leads now, not at batch end
+            save_json(STATE_FILE, state)
+
+        if getattr(args, "light_recheck", False) and not args.offline:
+            light_recheck(api, cfg, state, meta, file_texts, lambda found: finalize(found, ctx))
             save_json(STATE_FILE, state)
 
         for spec in args.local_target:

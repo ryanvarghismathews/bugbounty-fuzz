@@ -297,8 +297,9 @@ if isinstance(s, dict):
 print(hashlib.md5(json.dumps(s, sort_keys=True).encode()).hexdigest())' "$SCAN/state/$STATE_FILE" 2>/dev/null
 }
 
-scan_batch() {   # $1 = pipeline name: main | fb
-    local p="$1" d extra bt blog state_before state_after
+scan_batch() {   # $1 = pipeline name: main | fb; LIGHT=1 = the weekly light recheck instead of the backlog
+    local p="$1" d extra bt blog state_before state_after work="--backlog"
+    [ "${LIGHT:-0}" = 1 ] && work="--light-recheck"
     if [ "$p" = "fb" ]; then
         export ORGS="facebookresearch" STATE_FILE="state_fb.json" TOKEN_POOL="code-scan-fb" PROGRESS_FILE="backlog_progress-fb.txt"
     else
@@ -325,7 +326,7 @@ scan_batch() {   # $1 = pipeline name: main | fb
         env -u GITHUB_TOKEN GITHUB_STEP_SUMMARY=/dev/null TMPDIR="$bt" BATCH_SECONDS="$budget" \
         HISTORY_LATEST_START_S="$hist" CODEQL_MAX_SOURCE_MB="${CODEQL_MAX_SOURCE_MB:-$cq_src}" \
         CODEQL_TIMEOUT_S="${CODEQL_TIMEOUT_S:-$cq_t}" \
-        nice -n 19 ionice -c3 "$PY" scan.py --backlog --no-issues --skip-variants $extra --date "$d" > "$blog" 2>&1
+        nice -n 19 ionice -c3 "$PY" scan.py $work --no-issues --skip-variants $extra --date "$d" > "$blog" 2>&1
     # Groq refusing a key (401 = bad or revoked key; a 429 rate limit is normal and not an alert)
     if grep -qE "AI HTTP 401|exhausted \(401\)|unusable \(HTTP 401\)|invalid_api_key" "$blog"; then
         note_fail groq "$MSG_GROQ"
@@ -343,6 +344,8 @@ scan_batch() {   # $1 = pipeline name: main | fb
             say "encrypt failed; putting $p progress back so these findings are found again"
             if [ -f "$BB/tmp/$STATE_FILE.before" ]; then cp -f "$BB/tmp/$STATE_FILE.before" "$SCAN/state/$STATE_FILE"
             else rm -f "$SCAN/state/$STATE_FILE"; fi
+        else
+            "$PY" "$SCAN/laptop/round.py" lead "$(ls -d "$SCAN/reports/$d"/F*/ 2>/dev/null | wc -l)" >/dev/null 2>&1 || true
         fi
     fi
     rm -rf "${SCAN:?}/reports" "${SCAN:?}/.work" "${BB:?}/tmp/scanbatch"
@@ -350,6 +353,39 @@ scan_batch() {   # $1 = pipeline name: main | fb
     tail -n 5 "$blog" | sed 's/^/    /' >> "$LOG"
     state_after=$(state_sig)
     [ "$state_before" != "$state_after" ]
+}
+
+# ---- run-once rounds (Dec 28): once every repo has had its first scan and deep-read, a Start runs
+# one round (changed and new repos, plus the weekly light recheck when it's due), sends the owner a
+# note that lands on their phone, stops by itself and shuts WSL down to give the RAM back.
+ROUNDS="${ROUNDS:-1}"                       # 0 = keep running and resting as before
+LIGHT_EVERY_S="${LIGHT_EVERY_S:-604800}"    # weekly light recheck
+ROUND_WSL_SHUTDOWN="${ROUND_WSL_SHUTDOWN:-1}"
+first_pass_done() { ( cd "$SCAN" && SCAN="$SCAN" BB="$BB" "$PY" laptop/round.py firstpass >/dev/null 2>&1 ); }
+light_due() {
+    local last; last=$(stat -c %Y "$BB/.light_ran" 2>/dev/null || echo 0)
+    [ $(( $(date +%s) - last )) -ge "$LIGHT_EVERY_S" ]
+}
+finish_round() {
+    local out
+    if light_due; then
+        say "weekly light recheck: names, domains, buckets, docs sites and packages of every repo"
+        for p in main fb; do wait_if_frozen; LIGHT=1 scan_batch "$p" || true; done
+        touch "$BB/.light_ran"
+        import_and_push
+    fi
+    save_errors
+    out=$(SCAN="$SCAN" BB="$BB" GH_TOKEN="${GH_TOKEN:-}" "$PY" "$SCAN/laptop/round.py" finish 2>&1 | tail -n 1)
+    ev "round finished, note to your phone: ${out:-no answer}"
+    say "round finished: $out; stopping by itself"
+    touch "$BB/STOPPED"; rm -f "$BB/WANTED" "$BB/FROZEN" "$BB/.in_round"
+    ev "runner stopped by itself after the round"
+    rm -f "$ALIVE" "$BB/runner.pid"
+    if [ "$ROUND_WSL_SHUTDOWN" = 1 ] && command -v wsl.exe >/dev/null 2>&1; then
+        # after this script has ended, so its own files are closed; gives all of WSL's RAM back
+        setsid bash -c 'sleep 15; wsl.exe --shutdown' >/dev/null 2>&1 < /dev/null &
+    fi
+    exit 0
 }
 
 import_and_push() {
@@ -416,6 +452,13 @@ date +%s > "$ALIVE"
 # pressing Start fetches the newest scanner code first (Dec 28: the owner wanted updates without
 # waiting up to 6 hours); a restart for new code doesn't fetch again
 [ -n "${RUNNER_REEXEC:-}" ] || rm -f "$BB/.last_pull"
+if [ -z "${RUNNER_REEXEC:-}" ]; then
+    # a round counts from Start; it looks at every repo's latest version (the org crawl) right away
+    SCAN="$SCAN" BB="$BB" "$PY" "$SCAN/laptop/round.py" begin >/dev/null 2>&1 || true
+    if [ "$ROUNDS" = 1 ] && first_pass_done; then
+        echo 1 > "$BB/.in_round"; rm -f "$BB/.orgs-main" "$BB/.orgs-fb"
+    else rm -f "$BB/.in_round"; fi
+fi
 unset RUNNER_REEXEC
 say "runner started (pid $$)"
 clear_pip_cache_once
@@ -432,5 +475,9 @@ while true; do
     wait_if_frozen
     import_and_push
     save_errors
-    if [ "$progressed" = 1 ]; then nap "$PASS_SLEEP"; else say "nothing new to scan; resting"; nap "$IDLE_SLEEP"; fi
+    if [ "$progressed" = 1 ]; then nap "$PASS_SLEEP"
+    # a round started after the first pass ends once nothing is left that it can do now (a deep-read
+    # waiting on tomorrow's free AI quota carries on next round); a first pass ends when it completes
+    elif [ "$ROUNDS" = 1 ] && { [ -f "$BB/.in_round" ] || first_pass_done; }; then finish_round
+    else say "nothing new to scan; resting"; nap "$IDLE_SLEEP"; fi
 done

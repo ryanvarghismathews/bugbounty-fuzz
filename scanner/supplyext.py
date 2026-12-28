@@ -136,6 +136,9 @@ def lookup(registry: str, name: str) -> bool | None:
         return domain_registered(name)
     if r in ("s3", "gcs"):
         return bucket_exists(r, name)
+    if r == "docsite":      # Dec 28: True = nothing to claim at that docs address now
+        from . import docsite
+        return docsite.still_fine(name)
     return None
 
 

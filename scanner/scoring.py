@@ -12,6 +12,7 @@ CLASS_BONUS = {
     "dep.confusion-go": 10,
     "dep.confusion-domain": 8,
     "dep.confusion-bucket": 6,
+    "dep.confusion-docsite": 8,
     "dep.confusion": 8,
     "ci.token-in-git-url": 5,
     "ci.expression-injection": 5,

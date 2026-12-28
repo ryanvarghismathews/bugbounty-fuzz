@@ -23,7 +23,16 @@ keeps working as before.
   again by itself, at most 5 times an hour, and only after it has seen it running.
 - **Updates:** it fetches new scanner code every 6 hours and restarts itself on the spot when
   the runner changes, so you never need to press Stop and Start for an update.
-- **Nothing to scan:** once every repo is scanned, it checks again every 30 minutes for new changes.
+- **Rounds (Dec 28):** once every repo has had its first scan and AI read, each Start runs one
+  round: it looks at every repo's latest version, scans only the changed and new ones, and once a
+  week also rechecks every repo's package names, domains, buckets and docs-site addresses (no
+  download). Then it opens a short "Scanner round done" note in your private repo, so your phone
+  pings like a lead alert, stops by itself and shuts WSL down to give its RAM back. The note says
+  "no changes" or what it scanned, how many leads it sent, and anything only you can fix. Each note
+  closes the one before it. Before the first pass is done it keeps going as before.
+- **Docs sites and packages (Dec 28):** it also checks the web address each repo's docs settings
+  name (taken over if it points at a hosting service with no site there any more), and what each
+  repo's npm and PyPI packages ship (keys or credential files that aren't in the repo).
 
 It works in **20-minute batches**: after 20 minutes it starts no new repo, but the repo it is on
 gets to finish (with a safety cap of 60 more minutes). The **big scan** runs only when you right-click the dot and choose **Run big scan now**: up to

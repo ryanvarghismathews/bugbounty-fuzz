@@ -262,7 +262,7 @@ def _registry(f: Finding) -> str:
         rl = r.lower()
         if rl.startswith("npm"):
             return "npm"
-        if rl in ("crates.io", "crates", "rubygems", "gem", "go", "domain", "s3", "gcs"):
+        if rl in ("crates.io", "crates", "rubygems", "gem", "go", "domain", "s3", "gcs", "docsite"):
             return rl
         return "pypi"
     if "npm" in f.rule or f.path.endswith("package.json"):
