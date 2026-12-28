@@ -193,3 +193,6 @@ class RepoUsage(unittest.TestCase):
         self.assertIn("first scans (1): 900 MB RAM", text)
         self.assertIn("a/c: 900 MB (codeql-analyze)", text)
         self.assertEqual(m.per_repo([]), [])
+        self.assertNotIn("ran again", text)
+        rows[0]["cq_retry"] = 1
+        self.assertIn("CodeQL ran again without its memory cap on 1 repos", "\n".join(m.per_repo(rows)))

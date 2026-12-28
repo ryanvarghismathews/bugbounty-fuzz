@@ -322,6 +322,9 @@ def run_codeql(repo: str, clone: Path, commit: str, changed: list[str] | None = 
             if i + 1 < len(tries):
                 log(f"codeql ({lang}) on {repo} failed under the {cap} MB memory cap; trying once without it")
                 HEALTH["codeql_uncapped_retry"] = HEALTH.get("codeql_uncapped_retry", 0) + 1
+                from . import common as _common
+                if _common.REPO_USAGE is not None:
+                    _common.REPO_USAGE["cq_retry"] = _common.REPO_USAGE.get("cq_retry", 0) + 1
     return out
 
 

@@ -652,6 +652,27 @@ def _deepread_files(full: str, path: Path, files: list, head: str, deepreader,
     return out, finished
 
 
+def remote_head(full: str) -> str | None:
+    """The repo's newest commit on GitHub, from one small git request (no download)."""
+    p = run([*GIT_SAFE, "ls-remote", f"https://github.com/{full}.git", "HEAD"], timeout=30)
+    sha = p.stdout.split()[0] if p.returncode == 0 and p.stdout.split() else ""
+    return sha if re.fullmatch(r"[0-9a-f]{40}", sha) else None
+
+
+def nothing_to_do_without_download(full: str, state: dict, deepreader) -> bool:
+    """True when downloading the repo now could change nothing: same commit as last scan, its
+    dependency check done, and no deep-read budget left this batch to carry its deep-read on."""
+    old = state.get("heads", {}).get(full)
+    if not old or full not in state.get("depconf_done", []):
+        return False
+    can_read = (deepreader is not None and getattr(deepreader, "enabled", False)
+                and getattr(deepreader, "detect", False)
+                and deepreader.files_done < deepreader.max_files and not deepreader.exhausted())
+    if can_read:
+        return False
+    return remote_head(full) == old
+
+
 def _fetch_commit(path: Path, sha: str) -> bool:
     """Fetch one commit (depth 1) from the clone's origin, if it still has one."""
     if not re.fullmatch(r"[0-9a-f]{40}", sha or ""):
@@ -850,6 +871,8 @@ def log_repo_usage(state: dict, full: str, t0: float, meta: dict) -> None:
     row = {"r": full, "t": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
            "s": round(time.time() - t0, 1), "mb": u["mb"], "tool": u["tool"], "cpu": u["cpu_s"], "dl": u["dl_s"],
            "how": LAST_CLONE_MODE or "?", "kind": meta.pop("_scan_kind", "none"), "files": meta.pop("_scan_files", 0)}
+    if u.get("cq_retry"):
+        row["cq_retry"] = u["cq_retry"]          # CodeQL failed under its memory cap and ran again
     rows = state.setdefault("usage_repos", [])
     rows.append(row)
     del rows[:-REPO_USAGE_KEEP]
@@ -1536,6 +1559,13 @@ def main() -> int:
                     meta["errors"].append(f"batch time budget hit; deferred {len(cand[:n_back]) - cand[:n_back].index(full)} repos")
                     log_scan_error(state, full, "time-budget", "batch ran out of time; repo waits for the next batch")
                     break
+                # Dec 28: an unchanged repo that only waits for its deep-read was downloaded again each
+                # batch even with the deep-read budget used up (meta/litho: 237 s to do nothing)
+                if not args.full and nothing_to_do_without_download(full, state, deepreader):
+                    log(f"{full}: unchanged and the deep-read budget is used up; not downloaded this batch")
+                    meta.setdefault("_skipped_unchanged", 0)
+                    meta["_skipped_unchanged"] += 1
+                    continue
                 # a repo whose scan was cut off (batch killed, crash) max_tries times is set aside,
                 # so one oversized repo can't stall the whole backlog forever (Dec 14: stuck at 301)
                 if not take_scan_attempt(state, full, max_tries):

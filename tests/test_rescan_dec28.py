@@ -237,3 +237,77 @@ class CodeqlChangedLanguages(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class SkipUnchanged(unittest.TestCase):
+    class DR:
+        enabled = detect = True
+        max_files = 10
+
+        def __init__(self, done=0, out=False):
+            self.files_done, self.out = done, out
+
+        def exhausted(self):
+            return self.out
+
+    def go(self, state, dr, remote="a" * 40):
+        with mock.patch.object(scan, "remote_head", return_value=remote) as rh:
+            res = scan.nothing_to_do_without_download("o/r", state, dr)
+        return res, rh.called
+
+    def base(self):
+        return {"heads": {"o/r": "a" * 40}, "depconf_done": ["o/r"]}
+
+    def test_skipped_when_unchanged_and_no_budget(self):
+        self.assertEqual(self.go(self.base(), self.DR(done=10)), (True, True))
+        self.assertEqual(self.go(self.base(), self.DR(out=True)), (True, True))
+        self.assertEqual(self.go(self.base(), None), (True, True))
+
+    def test_downloaded_when_budget_left(self):
+        self.assertEqual(self.go(self.base(), self.DR(done=3)), (False, False))   # no network call either
+
+    def test_downloaded_when_changed_or_unknown(self):
+        self.assertEqual(self.go(self.base(), self.DR(done=10), remote="b" * 40)[0], False)
+        self.assertEqual(self.go(self.base(), self.DR(done=10), remote=None)[0], False)
+
+    def test_downloaded_when_never_scanned_or_deps_not_done(self):
+        self.assertEqual(self.go({"heads": {}, "depconf_done": ["o/r"]}, None), (False, False))
+        self.assertEqual(self.go({"heads": {"o/r": "a" * 40}, "depconf_done": []}, None), (False, False))
+
+    def test_remote_head_parsing(self):
+        with mock.patch.object(scan, "run", return_value=mock.Mock(returncode=0, stdout="c" * 40 + "\tHEAD\n")):
+            self.assertEqual(scan.remote_head("o/r"), "c" * 40)
+        for out, rc in (("", 0), ("garbage\tHEAD", 0), ("c" * 40 + "\tHEAD", 128)):
+            with mock.patch.object(scan, "run", return_value=mock.Mock(returncode=rc, stdout=out)):
+                self.assertIsNone(scan.remote_head("o/r"))
+
+    @unittest.skipUnless(os.environ.get("LIVE_GIT") == "1", "needs github.com (LIVE_GIT=1)")
+    def test_remote_head_live(self):
+        self.assertRegex(scan.remote_head("facebookresearch/hydra") or "", r"^[0-9a-f]{40}$")
+
+    def test_wired_into_backlog(self):
+        src = Path(scan.__file__).read_text()
+        self.assertIn("nothing_to_do_without_download(full, state, deepreader)", src)
+
+
+class RetryCounted(unittest.TestCase):
+    def test_cap_retry_lands_in_repo_row(self):
+        from scanner import common
+        common.repo_usage_start()
+        d = Path(tempfile.mkdtemp())
+        (d / "a.py").write_text("x")
+        n = {"a": 0}
+
+        def fake(c, **k):
+            if "create" in c:
+                Path(c[3]).mkdir(parents=True, exist_ok=True)
+                return mock.Mock(returncode=0, stderr="")
+            n["a"] += 1
+            return mock.Mock(returncode=1, stderr="oom")
+        with mock.patch.dict(os.environ, {"CODEQL_ENABLED": "1", "CODEQL_HEAP_CAP_MB": "800"}), \
+                mock.patch.object(tools, "have", return_value=True), mock.patch.object(tools, "run", side_effect=fake):
+            tools.run_codeql("o/r", d, "c")
+        scan.LAST_CLONE_MODE = "full"
+        state = {}
+        scan.log_repo_usage(state, "o/r", __import__("time").time(), {})
+        self.assertEqual(state["usage_repos"][-1]["cq_retry"], 1)
