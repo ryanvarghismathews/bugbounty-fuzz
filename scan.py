@@ -294,14 +294,80 @@ def clone_slim(full: str, dest: Path, timeout: int) -> tuple[bool, int]:
     return True, len(left_out)
 
 
-def clone_repo(full: str, dest: Path) -> bool:
-    global LAST_CLONE_ERR
+# Big repos in Meta's listed scope (Dec 28, the owner's choice: check scope first, then size). Only
+# files the checks read are downloaded: code, build and dependency files, CI and config. Models,
+# images, data, game assets and docs stay on GitHub, so a 2 GB repo is often a few hundred MB here.
+CODE_ONLY_PATTERNS = [
+    "/.github/",
+    *[f"*.{e}" for e in (
+        "py", "pyi", "pyx", "js", "jsx", "mjs", "cjs", "ts", "tsx", "vue", "svelte", "html", "htm",
+        "go", "java", "kt", "kts", "scala", "groovy", "rb", "php", "rs", "c", "cc", "cpp", "cxx", "h",
+        "hh", "hpp", "cs", "swift", "m", "mm", "sh", "bash", "zsh", "ps1", "bat", "cmd",
+        "tf", "tfvars", "hcl", "yml", "yaml", "toml", "cfg", "ini", "conf", "properties", "gradle",
+        "xml", "json", "lock", "mod", "sum", "sql", "proto", "graphql", "gemspec",
+        "env", "pem", "key", "dockerfile", "bzl", "bazel", "nix", "lua", "pl", "r")],
+    "requirements*.txt", "requirements*.in", "constraints*.txt", "CMakeLists.txt",
+    "Dockerfile*", "Makefile", "Gemfile", "Pipfile", "Jenkinsfile", "Vagrantfile", "BUILD", "WORKSPACE",
+    ".env*", ".npmrc", ".pypirc", ".yarnrc*",
+]
+LAST_CLONE_TOO_BIG = False      # the last clone_repo failure was about size (for the GitHub-only checks)
+
+
+def repo_in_scope(full: str) -> bool:
+    """The repo's org is on Meta's listed scope (config [scope].listed_orgs)."""
+    from scanner.checklist import listed_orgs
+    return full.split("/", 1)[0].lower() in {o.lower() for o in listed_orgs()}
+
+
+def clone_code_only(full: str, dest: Path, timeout: int, max_mb: float) -> bool:
+    """Shallow clone that fetches no file contents up front (--filter=blob:none), then checks out
+    only CODE_ONLY_PATTERNS, so git downloads just those files. The remote is removed afterwards,
+    so nothing else can be fetched later."""
+    shutil.rmtree(dest, ignore_errors=True)
+    p = run([*GIT_SAFE, "clone", "--depth", "1", "--no-tags", "--single-branch", "--quiet",
+             "--filter=blob:none", "--no-checkout", f"https://github.com/{full}.git", str(dest)],
+            timeout=timeout, peak="git-clone")
+    if p.returncode != 0:
+        return _clone_fail("code-only download failed: " + ("took too long" if p.returncode == 124
+                                                            else p.stderr.strip()[-60:]))
+    info = dest / ".git" / "info"
+    info.mkdir(parents=True, exist_ok=True)
+    (info / "sparse-checkout").write_text("".join(x + "\n" for x in CODE_ONLY_PATTERNS), encoding="utf-8")
+    run(["git", "config", "core.sparseCheckout", "true"], cwd=dest)
+    run(["git", "config", "core.sparseCheckoutCone", "false"], cwd=dest)
+    c = run([*GIT_SAFE, "read-tree", "-mu", "HEAD"], cwd=dest, timeout=timeout, peak="git-clone")
+    run(["git", "remote", "remove", "origin"], cwd=dest)
+    if c.returncode != 0:
+        shutil.rmtree(dest, ignore_errors=True)
+        return _clone_fail("code-only download could not be unpacked: " +
+                           ("took too long" if c.returncode == 124 else c.stderr.strip()[-50:]))
+    mb = _dir_mb(dest)
+    if mb > max_mb:
+        shutil.rmtree(dest, ignore_errors=True)
+        return _clone_fail(f"code alone is {mb:.0f} MB, over the {max_mb:g} MB big-repo limit")
+    log(f"{full}: in scope and big; downloaded code and config only ({mb:.0f} MB)")
+    return True
+
+
+def clone_repo(full: str, dest: Path, in_scope: bool = False) -> bool:
+    global LAST_CLONE_ERR, LAST_CLONE_TOO_BIG
     LAST_CLONE_ERR = ""
+    LAST_CLONE_TOO_BIG = False
+    ok = _clone_repo(full, dest, in_scope)
+    if not ok and not LAST_CLONE_TOO_BIG:
+        LAST_CLONE_TOO_BIG = any(w in LAST_CLONE_ERR for w in ("over the", "size limit", "took", "took too long"))
+    return ok
+
+
+def _clone_repo(full: str, dest: Path, in_scope: bool) -> bool:
+    global LAST_CLONE_TOO_BIG
     if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_CLONE") or 3), full):
         return _clone_fail("not enough free disk space")
     # laptop runs (Dec 26): a repo whose full download fails or is too big gets one more try
     # without its files over 2 MB, instead of never being scanned
-    slim_ok = os.environ.get("CLONE_SLIM_RETRY") == "1"
+    big_mb = float(os.environ.get("BIG_REPO_MB") or 0)
+    big_ok = in_scope and big_mb > 0
+    slim_ok = os.environ.get("CLONE_SLIM_RETRY") == "1" or big_ok
     timeout = int(os.environ.get("CLONE_TIMEOUT_S") or 400)
     # laptop runs (Dec 23): MAX_REPO_MB skips huge repos so one can't fill the disk
     max_mb = float(os.environ.get("MAX_REPO_MB") or 0)
@@ -335,6 +401,13 @@ def clone_repo(full: str, dest: Path) -> bool:
             go_slim = True
         else:
             return True
+    if big_ok:
+        # in Meta's listed scope: download code only, with a higher limit, when the disk has room
+        if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_BIG") or 6), full):
+            LAST_CLONE_TOO_BIG = True
+            return _clone_fail(f"{why}; not enough free disk for a big repo")
+        log(f"{full}: {why}; in scope, so downloading code and config only")
+        return clone_code_only(full, dest, timeout, big_mb)
     log(f"{full}: {why}; trying again without files over 2 MB")
     ok, _ = clone_slim(full, dest, timeout)
     if not ok:
@@ -344,6 +417,88 @@ def clone_repo(full: str, dest: Path) -> bool:
         shutil.rmtree(dest, ignore_errors=True)
         return _clone_fail("still over the size limit without big files")
     return True
+
+
+# Dependency files only, read straight from GitHub (Dec 28): for a repo too big to download, the
+# unclaimed-package checks (the kind of bug #204 was) still run, with no clone. A few API calls and
+# one small download per file.
+REMOTE_DEP_NAMES = ("pyproject.toml", "package.json", "setup.py", "Cargo.toml", "Gemfile", "go.mod")
+REMOTE_DEP_MAX_FILES = 60
+
+
+def _is_dep_file(path: str) -> bool:
+    name = path.rsplit("/", 1)[-1]
+    if "node_modules/" in path or "/vendor/" in f"/{path}" or "third_party/" in path:
+        return False
+    return (name.startswith("requirements") and name.endswith((".txt", ".in"))) or \
+        name in REMOTE_DEP_NAMES or name.endswith(".gemspec")
+
+
+def _fetch_raw(full: str, sha: str, path: str) -> str | None:
+    import urllib.parse
+    import urllib.request
+    url = f"https://raw.githubusercontent.com/{full}/{sha}/{urllib.parse.quote(path)}"
+    try:
+        with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": "bugbounty-scan"}),
+                                    timeout=20) as r:
+            return r.read(1_000_001).decode("utf-8", errors="replace")
+    except Exception:  # noqa: BLE001
+        return None
+
+
+def remote_dep_check(api, full: str, state: dict, meta: dict, file_texts: dict) -> list[Finding]:
+    """depconf + supplyext on a repo's dependency files, fetched from GitHub without a clone."""
+    repo = api.repo(full) if api else None
+    branch = (repo or {}).get("default_branch") if isinstance(repo, dict) else None
+    if not branch:
+        return []
+    commit = api.get(f"/repos/{full}/commits/{branch}")
+    sha = commit.get("sha") if isinstance(commit, dict) else None
+    if not sha:
+        return []
+    done = state.setdefault("remote_deps_done", {})
+    if done.get(full) == sha:
+        log(f"{full}: dependency files unchanged since the last GitHub-only check")
+        return []
+    tree = api.get(f"/repos/{full}/git/trees/{sha}?recursive=1")
+    items = tree.get("tree") if isinstance(tree, dict) else None
+    if not isinstance(items, list):
+        return []
+    paths = [t["path"] for t in items if isinstance(t, dict) and t.get("type") == "blob"
+             and isinstance(t.get("path"), str) and int(t.get("size") or 0) <= 1_000_000 and _is_dep_file(t["path"])]
+    paths = sorted(paths, key=lambda x: (x.count("/"), x))[:REMOTE_DEP_MAX_FILES]
+    if not paths:
+        done[full] = sha
+        log(f"{full}: no dependency files to check on GitHub")
+        return []
+    out: list[Finding] = []
+    with tempfile.TemporaryDirectory() as td:
+        root = Path(td)
+        got = []
+        for rel in paths:
+            if ".." in rel.split("/") or rel.startswith("/"):
+                continue
+            text = _fetch_raw(full, sha, rel)
+            if text is None:
+                continue
+            fp = root / rel
+            fp.parent.mkdir(parents=True, exist_ok=True)
+            fp.write_text(text, encoding="utf-8")
+            got.append(rel)
+        if not got:
+            return []
+        cache, budget = state.setdefault("pkg_exists", {}), meta.setdefault("_dep_budget", [400])
+        out += depconf.check(full, root, got, got, sha, cache, budget)
+        if not meta.get("_offline"):
+            out += supplyext.check(full, root, got, got, sha, cache, budget)
+        for f in out:
+            fp = root / f.path
+            if fp.is_file():
+                file_texts[(full, f.path)] = "\n".join(read_lines(fp)) + "\n"
+        if budget[0] > 0:
+            done[full] = sha
+    log(f"{full}: too big to download; checked {len(got)} dependency files on GitHub, {len(out)} findings")
+    return out
 
 
 def clone_repo_full(full: str, dest: Path, timeout: int = 600) -> bool:
@@ -1292,7 +1447,7 @@ def main() -> int:
                 save_json(STATE_FILE, state)      # counted before the work, so a kill still counts
                 dest = work / "clones" / full.replace("/", "__")
                 try:
-                    if clone_repo(full, dest):
+                    if clone_repo(full, dest, in_scope=repo_in_scope(full)):
                         found = scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
                         if not args.offline:
                             found += fixdiff.check(api, full, state)   # n-day lead from recent commits
@@ -1303,6 +1458,8 @@ def main() -> int:
                         attempts.pop(full, None)
                     else:
                         log_scan_error(state, full, "clone-failed", LAST_CLONE_ERR)
+                        if LAST_CLONE_TOO_BIG and not args.offline:
+                            finalize(remote_dep_check(api, full, state, meta, file_texts), ctx)
                     save_json(STATE_FILE, state)
                 except Exception as e:  # noqa: BLE001 - one odd repo must not end the batch
                     log(f"{full}: scan error {e.__class__.__name__}: {str(e)[:200]}")
@@ -1316,13 +1473,16 @@ def main() -> int:
             for full in queue:
                 dest = work / "clones" / full.replace("/", "__")
                 try:
-                    if clone_repo(full, dest):
+                    if clone_repo(full, dest, in_scope=repo_in_scope(full)):
                         found = scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
                         shutil.rmtree(dest, ignore_errors=True)
                         finalize(found, ctx)
                         save_json(STATE_FILE, state)
                     else:
                         log_scan_error(state, full, "clone-failed", LAST_CLONE_ERR)
+                        if LAST_CLONE_TOO_BIG:
+                            finalize(remote_dep_check(api, full, state, meta, file_texts), ctx)
+                            save_json(STATE_FILE, state)
                 except Exception as e:  # noqa: BLE001
                     log(f"{full}: scan error {e.__class__.__name__}: {str(e)[:200]}")
                     meta["errors"].append(f"{full}: {e.__class__.__name__}")
