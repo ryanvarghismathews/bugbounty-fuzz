@@ -205,7 +205,7 @@ tier = "small"
 # kind (workflows, request handlers, auth/crypto, firmware, command/deserialization sinks, C parsers).
 enabled = true
 files_per_repo = 6          # most files read per repo version; the rest wait for the next batch
-max_fetch = 60              # files fetched (raw, no API quota) to rank by content
+max_fetch = 150             # files fetched (raw, no API quota) to rank by content (Dec 28: 60 missed deep plugin files)
 big_model_points = 10       # at or above: the big model; from small_model_points up: the small one
 small_model_points = 6
 max_chars = 14000           # the file, or its top and the parts around risky lines (~4K tokens)

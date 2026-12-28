@@ -63,10 +63,11 @@ _PATH = [
     ("ci", re.compile(r"(^|/)\.github/workflows/[^/]+\.ya?ml$"), 6),
     ("firmware", re.compile(r"(^|/)(sdkconfig[^/]*|Kconfig[^/]*|partitions[^/]*\.csv|[^/]*ota[^/]*\.(c|cc|cpp|h)|"
                             r"[^/]*(boot|bootloader|flash|efuse)[^/]*\.(c|cc|cpp))$", re.I), 4),
-    ("crypto", re.compile(r"(auth|login|session|token|jwt|oauth|saml|sso|crypto|cipher|sign|verify|pair|"
+    ("crypto", re.compile(r"(auth|login|session|token|jwt|oauth|saml|sso|crypto|cipher|sign|verif|pair|"
                           r"attest|cert|tls|keystore|secret|password|credential|nonce|hmac|noise)", re.I), 3),
     ("web", re.compile(r"(api|route|router|handler|controller|endpoint|server|view|ajax|rest|webhook|"
-                       r"bridge|proxy|upload|download|admin|plugin)", re.I), 2),
+                       r"bridge|proxy|upload|download|admin|plugin|feed|callback|request|checkout|cart|"
+                       r"order|payment|offer|account|user)", re.I), 2),
     ("native", re.compile(r"(parse|parser|decode|packet|proto|ble|gatt|usb|frame|codec|message)[^/]*\."
                           r"(c|cc|cpp|h)$", re.I), 2),
     ("mobile", re.compile(r"(^|/)(AndroidManifest\.xml|Info\.plist)$|(Activity|Receiver|Provider|Service|"
@@ -75,13 +76,19 @@ _PATH = [
 # content signals: (kind, regex, points per hit, max points)
 _CONTENT = [
     ("ci", re.compile(r"pull_request_target|workflow_run|issue_comment|secrets\.[A-Z_]+"), 3, 9),
-    ("web", re.compile(r"add_action\s*\(\s*['\"](wp_ajax_nopriv|parse_request|rest_api_init|init)|register_rest_route|"
+    ("web", re.compile(r"add_action\s*\(\s*['\"](wp_ajax_|parse_request|rest_api_init|init|woocommerce_api_)|register_rest_route|"
+                       r"implements\s+(HttpGetActionInterface|HttpPostActionInterface)|->getParam\(|"
                        r"\$_(POST|GET|REQUEST|SERVER\[['\"]HTTP_)|php://input|@(app|router|bp|api)\.(get|post|put|"
                        r"delete|route)|request\.(args|form|json|data|files)|req\.(body|query|params|headers)|"
                        r"app\.(get|post|put|delete|use)\(|http\.HandleFunc|@(Get|Post|Request)Mapping|"
                        r"Access-Control-Allow", re.I), 2, 10),
-    ("crypto", re.compile(r"PRIVATE KEY|ecdsa|ecdh|ed25519|x25519|hmac|jwt\.|verify_signature|"
+    ("crypto", re.compile(r"PRIVATE KEY|ecdsa|ecdh|ed25519|x25519|hmac|\bjwt|unverified|openssl_verify|verify_signature|"
                           r"mbedtls_|psa_|uECC|EVP_|hash_equals|compare_digest|random\.(random|randint)", re.I), 2, 8),
+    # request input read in PHP plugins (handlers named ajax_*, WooCommerce/WordPress input helpers)
+    ("web", re.compile(r"function\s+ajax_\w+|get_requested_value\(|wc_clean\(|sanitize_text_field\(\s*(wp_unslash\()?\s*\$_"), 1, 3),
+    # writes that change a site's data or settings (what an unauthenticated or under-privileged caller wants)
+    ("web", re.compile(r"\b(update_option|update_post_meta|update_user_meta|wp_insert_\w+|wp_update_\w+|wp_delete_\w+|"
+                       r"set_transient|->save\(|->delete\(|->setData\(|\$wpdb->(insert|update|query))"), 1, 4),
     ("exec", re.compile(r"subprocess\.|os\.system|os\.popen|\beval\(|\bexec\(|child_process|execSync|"
                         r"pickle\.loads?|torch\.load|yaml\.load\(|unserialize\(|shell_exec|proc_open|"
                         r"Runtime\.getRuntime|ProcessBuilder|shell=True"), 2, 8),
