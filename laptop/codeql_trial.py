@@ -20,11 +20,14 @@ from pathlib import Path
 DEFAULT_REPOS = ["facebookresearch/hydra", "facebook/facebook-nodejs-business-sdk"]   # Python, JavaScript
 LEAN_JAVA = "-XX:MaxHeapFreeRatio=20 -XX:MinHeapFreeRatio=5 -XX:G1PeriodicGCInterval=1000 -XX:TieredStopAtLevel=1"
 VARIANTS = [
-    ("before (no Java settings)", {"CODEQL_RAM_MB": "1300", "CODEQL_THREADS": "2", "CODEQL_JAVA_OPTS": ""}),
-    ("now (lighter Java settings)", {"CODEQL_RAM_MB": "1300", "CODEQL_THREADS": "2", "CODEQL_JAVA_OPTS": LEAN_JAVA}),
-    ("lighter Java, 1 thread", {"CODEQL_RAM_MB": "1300", "CODEQL_THREADS": "1", "CODEQL_JAVA_OPTS": LEAN_JAVA}),
+    ("before (no Java settings)", {"CODEQL_RAM_MB": "1300", "CODEQL_THREADS": "2", "CODEQL_JAVA_OPTS": "",
+                                   "CODEQL_HEAP_CAP_MB": ""}),
+    ("lighter Java settings", {"CODEQL_RAM_MB": "1300", "CODEQL_THREADS": "2", "CODEQL_JAVA_OPTS": LEAN_JAVA,
+                               "CODEQL_HEAP_CAP_MB": ""}),
+    ("now (lighter Java + 800 MB cap)", {"CODEQL_RAM_MB": "1300", "CODEQL_THREADS": "2", "CODEQL_JAVA_OPTS": LEAN_JAVA,
+                                        "CODEQL_HEAP_CAP_MB": "800"}),
 ]
-KEYS = ("CODEQL_RAM_MB", "CODEQL_THREADS", "CODEQL_JVM_HEAP_MB", "CODEQL_JAVA_OPTS")
+KEYS = ("CODEQL_RAM_MB", "CODEQL_THREADS", "CODEQL_JVM_HEAP_MB", "CODEQL_JAVA_OPTS", "CODEQL_HEAP_CAP_MB")
 
 
 def trial(tools, common, repo: str, clone: Path, settings: dict) -> tuple[int, float, int, str]:

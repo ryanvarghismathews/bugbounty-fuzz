@@ -7,7 +7,7 @@ keeps working as before.
 
 ## What it uses
 
-- **RAM:** at most 2 GB (a hard limit on WSL), usually about 1 GB. The biggest user is CodeQL, which
+- **RAM:** at most 2 GB (a hard limit on WSL), usually under 1 GB. The biggest user is CodeQL, capped at 800 MB of Java memory (it peaks near 1 GB); without the cap it
   takes up to about 1.4 GB for under a minute per repo; lighter Java settings cut that by 7 to 17%
   with the same results. **Show RAM and CPU use** on the dot shows each tool's numbers.
 - **CPU:** at most 2 cores, at the lowest priority.

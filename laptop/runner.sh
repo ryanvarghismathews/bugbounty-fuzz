@@ -69,10 +69,14 @@ export BIG_REPO_MB="${BIG_REPO_MB:-3000}" MIN_FREE_GB_BIG="${MIN_FREE_GB_BIG:-6}
 # hand back heap it isn't using and use the lighter compiler: 13-31% lower peak on Python repos at
 # the same speed, 8% on large JavaScript repos for a few seconds more, identical results.
 export CODEQL_JAVA_OPTS="${CODEQL_JAVA_OPTS--XX:MaxHeapFreeRatio=20 -XX:MinHeapFreeRatio=5 -XX:G1PeriodicGCInterval=1000 -XX:TieredStopAtLevel=1}"
+# CodeQL memory cap (Dec 28): 800 MB for every CodeQL Java process, for up to 15 MB of source; peak
+# 1.35-1.43 GB -> 0.96-1.03 GB, 0-7% slower, same results. A step that fails under it runs once more
+# without it.
+export CODEQL_HEAP_CAP_MB="${CODEQL_HEAP_CAP_MB:-800}"
 # semgrep (Dec 26): skip rule packs for languages the repo doesn't have (they can't match there)
 export SEMGREP_PACKS_BY_LANG="${SEMGREP_PACKS_BY_LANG:-1}"
 settings_from_trials() {   # a trial on this laptop that saw different findings turns its setting off
-    [ -f "$BB/.codeql_java_off" ] && export CODEQL_JAVA_OPTS=""
+    [ -f "$BB/.codeql_java_off" ] && export CODEQL_JAVA_OPTS="" CODEQL_HEAP_CAP_MB=""
     [ -f "$BB/.semgrep_by_lang_off" ] && export SEMGREP_PACKS_BY_LANG=0
     return 0
 }
@@ -243,7 +247,7 @@ run_pending_tests() {
     # (exit 1 = different results); the file stays until removed, and the reason is in events.log
     case " $which " in *" codeqltrial "*)
         run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/codeql_trial.py" --pub "$SCAN" --work "$BB/tmp" > "$out/codeql_trial.txt" 2>&1
-        if [ $? = 1 ]; then touch "$BB/.codeql_java_off"; ev "CodeQL trial found different results: lighter Java settings switched off"; fi ;;
+        if [ $? = 1 ]; then touch "$BB/.codeql_java_off"; ev "CodeQL trial found different results: lighter Java settings and memory cap switched off"; fi ;;
     esac
     case " $which " in *" semgreptrial "*)
         run_limited 3600 nice -n 19 "$PY" "$SCAN/laptop/semgrep_trial.py" --pub "$SCAN" --work "$BB/tmp" > "$out/semgrep_trial.txt" 2>&1

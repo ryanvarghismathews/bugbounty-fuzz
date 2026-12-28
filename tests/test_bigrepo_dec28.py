@@ -73,9 +73,27 @@ class Routing(unittest.TestCase):
                                   or ok(clone_rc)), \
                 mock.patch.object(scan, "_dir_mb", return_value=checkout_mb), \
                 mock.patch.object(scan, "clone_slim", return_value=(True, 2)) as slim, \
-                mock.patch.object(scan, "clone_code_only", return_value=True) as code:
+                mock.patch.object(scan, "clone_without_assets", return_value=True) as code:
             res = scan.clone_repo(full, self.dest, in_scope=scan.repo_in_scope(full))
         return res, slim, code
+
+    def go2(self, full, size_mb=None, checkout_mb=1500, clone_rc=0, assets_ok=True, **kw):
+        calls = []
+
+        def assets(*a, **k):
+            calls.append("assets")
+            if assets_ok is True:
+                return True
+            return scan._clone_fail("without media is 3500 MB, over the 3000 MB big-repo limit"
+                                    if assets_ok is False else assets_ok)
+        with self.env(**kw), mock.patch.object(scan, "_repo_size_mb", return_value=size_mb), \
+                mock.patch.object(scan, "run", side_effect=lambda c, **k: calls.append("full") or
+                                  self.dest.mkdir(parents=True, exist_ok=True) or ok(clone_rc)), \
+                mock.patch.object(scan, "_dir_mb", return_value=checkout_mb), \
+                mock.patch.object(scan, "clone_without_assets", side_effect=assets), \
+                mock.patch.object(scan, "clone_code_only", side_effect=lambda *a, **k: calls.append("code") or True):
+            res = scan.clone_repo(full, self.dest, in_scope=scan.repo_in_scope(full))
+        return res, calls
 
     def test_in_scope_big_checkout_gets_code_only(self):
         res, slim, code = self.go("meta/relay")
@@ -107,10 +125,34 @@ class Routing(unittest.TestCase):
         self.assertEqual(scan.LAST_CLONE_ERR, "still over the size limit without big files")
         self.assertTrue(scan.LAST_CLONE_TOO_BIG)
 
+    def test_big_on_github_skips_the_full_download(self):
+        res, calls = self.go2("facebookresearch/project_superdex", size_mb=1798)
+        self.assertTrue(res)
+        self.assertEqual(calls, ["assets"])                      # no full download first
+
+    def test_unknown_size_still_tries_full_first(self):
+        res, calls = self.go2("meta/relay", size_mb=None)
+        self.assertEqual(calls, ["full", "assets"])
+
+    def test_small_on_github_full_download_only(self):
+        res, calls = self.go2("meta/small", size_mb=300, checkout_mb=200)
+        self.assertEqual((res, calls), (True, ["full"]))
+
+    def test_assets_out_too_big_falls_back_to_code_only(self):
+        res, calls = self.go2("meta/relay", size_mb=5000, assets_ok=False)
+        self.assertEqual((res, calls), (True, ["assets", "code"]))
+
+    def test_assets_out_other_failure_no_code_only(self):
+        res, calls = self.go2("meta/relay", size_mb=5000, assets_ok="filtered download failed: took too long")
+        self.assertFalse(res)
+        self.assertEqual(calls, ["assets"])
+        self.assertTrue(scan.LAST_CLONE_TOO_BIG)                  # still gets the GitHub-only dependency check
+
     def test_code_only_too_big_counts_as_too_big(self):
         def code_fail(*a, **k):
             return scan._clone_fail("code alone is 3500 MB, over the 3000 MB big-repo limit")
         with self.env(), mock.patch.object(scan, "_repo_size_mb", return_value=9000), \
+                mock.patch.object(scan, "clone_without_assets", side_effect=code_fail), \
                 mock.patch.object(scan, "clone_code_only", side_effect=code_fail):
             self.assertFalse(scan.clone_repo("facebookresearch/huge", self.dest))
         self.assertTrue(scan.LAST_CLONE_TOO_BIG)
@@ -142,6 +184,33 @@ class Routing(unittest.TestCase):
         self.assertFalse(scan.LAST_CLONE_TOO_BIG)
 
 
+class AssetsOutPatterns(unittest.TestCase):
+    def test_keep_docs_drop_media(self):
+        d = Path(tempfile.mkdtemp())
+        keep = ["README.md", "docs/guide.rst", "notes.txt", "src/a.py", "data/archive.zip", "x.svg", "a.ipynb"]
+        drop = ["assets/a.png", "A.PNG", "models/w.h5", "Content/m.uasset", "mesh/a.glb", "v.mp4", "cad/p.stp",
+                "w.safetensors", "font.ttf"]
+        for n in keep + drop:
+            (d / n).parent.mkdir(parents=True, exist_ok=True)
+            (d / n).write_text("x")
+        g = ["git", "-c", "user.name=t", "-c", "user.email=t@t"]
+        subprocess.run(["git", "init", "-q"], cwd=d, check=True)
+        subprocess.run(g + ["add", "-A"], cwd=d, check=True)
+        subprocess.run(g + ["commit", "-qm", "i"], cwd=d, check=True)
+        for n in keep + drop:
+            (d / n).unlink()
+        (d / ".git" / "index").unlink()
+        (d / ".git" / "info").mkdir(exist_ok=True)
+        (d / ".git" / "info" / "sparse-checkout").write_text("".join(x + "\n" for x in scan.ASSETS_OUT_PATTERNS))
+        subprocess.run(["git", "config", "core.sparseCheckout", "true"], cwd=d, check=True)
+        subprocess.run(["git", "config", "core.sparseCheckoutCone", "false"], cwd=d, check=True)
+        subprocess.run(["git", "read-tree", "-mu", "HEAD"], cwd=d, check=True)
+        for n in keep:
+            self.assertTrue((d / n).exists(), n)
+        for n in drop:
+            self.assertFalse((d / n).exists(), n)
+
+
 class CodeOnlyClone(unittest.TestCase):
     def setUp(self):
         self.dest = Path(tempfile.mkdtemp()) / "x"
@@ -170,7 +239,7 @@ class CodeOnlyClone(unittest.TestCase):
         with mock.patch.object(scan, "run", side_effect=fake), mock.patch.object(scan, "_dir_mb", return_value=3500):
             self.assertFalse(scan.clone_code_only("meta/x", self.dest, 900, 3000))
         self.assertFalse(self.dest.exists())
-        self.assertIn("code alone is 3500 MB", scan.LAST_CLONE_ERR)
+        self.assertIn("code and config only is 3500 MB", scan.LAST_CLONE_ERR)
 
     def test_failed_download(self):
         with mock.patch.object(scan, "run", return_value=ok(124)):

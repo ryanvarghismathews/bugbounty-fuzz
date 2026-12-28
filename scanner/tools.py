@@ -276,22 +276,50 @@ def run_codeql(repo: str, clone: Path, commit: str) -> list[Finding]:
                 log(f"codeql skipped ({lang}) on {repo}: {size / 2**20:.0f} MB of source > {max_src:g} MB limit")
                 HEALTH["codeql_skipped_size"] = HEALTH.get("codeql_skipped_size", 0) + 1
                 continue
-        with tempfile.TemporaryDirectory() as td:
-            db = Path(td) / "db"
-            c = run(["codeql", "database", "create", *jvm, str(db), f"--language={lang}",
-                     "--build-mode=none", f"--source-root={clone}", "--overwrite",
-                     f"--ram={ram}", f"--threads={threads}"], timeout=t_create, peak="codeql-create",
-                    env_add=jenv)
-            if not db.exists():
-                log(f"codeql db create failed ({lang}) on {repo}: {c.stderr.strip()[-200:]}")
-                continue
-            sarif = Path(td) / f"{lang}.sarif"
-            run(["codeql", "database", "analyze", *jvm, str(db), f"codeql/{lang}-queries",
-                 "--format=sarif-latest", f"--output={sarif}", f"--threads={threads}",
-                 f"--ram={ram}"], timeout=t_analyze, peak="codeql-analyze", env_add=jenv)
-            if sarif.exists():
-                out += parse_sarif(sarif, repo, clone, "codeql", commit)
+        # CODEQL_HEAP_CAP_MB (Dec 28): a hard cap on every CodeQL Java process, set through
+        # _JAVA_OPTIONS because it overrides the 1.25 GB heap CodeQL picks for its query engine.
+        # Measured at 800 MB, same CodeQL version: peak 1.35-1.43 GB -> 0.96-1.03 GB on Python and
+        # JavaScript repos of 2-7 MB of source, 0-7% slower, identical results. Only up to
+        # CODEQL_HEAP_CAP_MAX_SRC_MB of source (default 15, the size it was measured near); larger
+        # code runs uncapped. A step that fails under the cap runs once more without it.
+        cap = int(os.environ.get("CODEQL_HEAP_CAP_MB") or 0)
+        cap_src = float(os.environ.get("CODEQL_HEAP_CAP_MAX_SRC_MB") or 15)
+        tries = [None]
+        if cap and src_bytes.get(lang, 0) / 2**20 <= cap_src:
+            capped = dict(jenv or {})
+            capped["_JAVA_OPTIONS"] = " ".join(x for x in (os.environ.get("_JAVA_OPTIONS", ""), f"-Xmx{cap}m") if x)
+            tries = [capped, None]
+        for i, extra in enumerate(tries):
+            env = extra if extra is not None else jenv
+            res = _codeql_one(repo, clone, commit, lang, jvm, ram, threads, t_create, t_analyze, env)
+            if res is not None:
+                out += res
+                break
+            if i + 1 < len(tries):
+                log(f"codeql ({lang}) on {repo} failed under the {cap} MB memory cap; trying once without it")
+                HEALTH["codeql_uncapped_retry"] = HEALTH.get("codeql_uncapped_retry", 0) + 1
     return out
+
+
+def _codeql_one(repo, clone, commit, lang, jvm, ram, threads, t_create, t_analyze, env) -> list[Finding] | None:
+    """One database create + analyze. None when either step failed (no database or no results file)."""
+    with tempfile.TemporaryDirectory() as td:
+        db = Path(td) / "db"
+        c = run(["codeql", "database", "create", *jvm, str(db), f"--language={lang}",
+                 "--build-mode=none", f"--source-root={clone}", "--overwrite",
+                 f"--ram={ram}", f"--threads={threads}"], timeout=t_create, peak="codeql-create",
+                env_add=env)
+        if not db.exists() or c.returncode != 0:
+            log(f"codeql db create failed ({lang}) on {repo}: {c.stderr.strip()[-200:]}")
+            return None
+        sarif = Path(td) / f"{lang}.sarif"
+        a = run(["codeql", "database", "analyze", *jvm, str(db), f"codeql/{lang}-queries",
+                 "--format=sarif-latest", f"--output={sarif}", f"--threads={threads}",
+                 f"--ram={ram}"], timeout=t_analyze, peak="codeql-analyze", env_add=env)
+        if a.returncode != 0 or not sarif.exists():
+            log(f"codeql analyze failed ({lang}) on {repo}: {a.stderr.strip()[-200:]}")
+            return None
+        return parse_sarif(sarif, repo, clone, "codeql", commit)
 
 
 def run_osv(repo: str, clone: Path, commit: str) -> list[Finding]:

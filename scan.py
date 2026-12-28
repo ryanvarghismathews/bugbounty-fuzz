@@ -310,6 +310,15 @@ CODE_ONLY_PATTERNS = [
     "Dockerfile*", "Makefile", "Gemfile", "Pipfile", "Jenkinsfile", "Vagrantfile", "BUILD", "WORKSPACE",
     ".env*", ".npmrc", ".pypirc", ".yarnrc*",
 ]
+# Big repos, first try (Dec 28): everything except media, models and 3D/CAD assets, which no check
+# reads. Docs, text and archives stay, so the secret scanners see as much as in a full download.
+ASSET_EXTS = ("png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "ico", "icns", "psd", "xcf", "exr",
+              "hdr", "dds", "ktx", "ktx2", "mp4", "mov", "avi", "mkv", "webm", "m4v", "mp3", "wav", "flac",
+              "ogg", "m4a", "aac", "h5", "hdf5", "pt", "pth", "ckpt", "safetensors", "onnx", "pb", "tflite",
+              "npy", "npz", "parquet", "arrow", "feather", "tfrecord", "glb", "fbx", "obj", "stl", "stp",
+              "step", "ply", "usd", "usda", "usdc", "usdz", "uasset", "umap", "blend", "3ds", "dae",
+              "woff", "woff2", "ttf", "otf", "pdf", "mdb", "lmdb")
+ASSETS_OUT_PATTERNS = ["/*", *[f"!*.{e}" for e in ASSET_EXTS], *[f"!*.{e.upper()}" for e in ASSET_EXTS]]
 LAST_CLONE_TOO_BIG = False      # the last clone_repo failure was about size (for the GitHub-only checks)
 
 
@@ -320,32 +329,40 @@ def repo_in_scope(full: str) -> bool:
 
 
 def clone_code_only(full: str, dest: Path, timeout: int, max_mb: float) -> bool:
+    return clone_sparse(full, dest, timeout, max_mb, CODE_ONLY_PATTERNS, "code and config only")
+
+
+def clone_without_assets(full: str, dest: Path, timeout: int, max_mb: float) -> bool:
+    return clone_sparse(full, dest, timeout, max_mb, ASSETS_OUT_PATTERNS, "without media, models or 3D assets")
+
+
+def clone_sparse(full: str, dest: Path, timeout: int, max_mb: float, patterns: list[str], what: str) -> bool:
     """Shallow clone that fetches no file contents up front (--filter=blob:none), then checks out
-    only CODE_ONLY_PATTERNS, so git downloads just those files. The remote is removed afterwards,
-    so nothing else can be fetched later."""
+    only the files the patterns allow, so git downloads just those. The remote is removed
+    afterwards, so nothing else can be fetched later."""
     shutil.rmtree(dest, ignore_errors=True)
     p = run([*GIT_SAFE, "clone", "--depth", "1", "--no-tags", "--single-branch", "--quiet",
              "--filter=blob:none", "--no-checkout", f"https://github.com/{full}.git", str(dest)],
             timeout=timeout, peak="git-clone")
     if p.returncode != 0:
-        return _clone_fail("code-only download failed: " + ("took too long" if p.returncode == 124
-                                                            else p.stderr.strip()[-60:]))
+        return _clone_fail("filtered download failed: " + ("took too long" if p.returncode == 124
+                                                           else p.stderr.strip()[-60:]))
     info = dest / ".git" / "info"
     info.mkdir(parents=True, exist_ok=True)
-    (info / "sparse-checkout").write_text("".join(x + "\n" for x in CODE_ONLY_PATTERNS), encoding="utf-8")
+    (info / "sparse-checkout").write_text("".join(x + "\n" for x in patterns), encoding="utf-8")
     run(["git", "config", "core.sparseCheckout", "true"], cwd=dest)
     run(["git", "config", "core.sparseCheckoutCone", "false"], cwd=dest)
     c = run([*GIT_SAFE, "read-tree", "-mu", "HEAD"], cwd=dest, timeout=timeout, peak="git-clone")
     run(["git", "remote", "remove", "origin"], cwd=dest)
     if c.returncode != 0:
         shutil.rmtree(dest, ignore_errors=True)
-        return _clone_fail("code-only download could not be unpacked: " +
+        return _clone_fail("filtered download could not be unpacked: " +
                            ("took too long" if c.returncode == 124 else c.stderr.strip()[-50:]))
     mb = _dir_mb(dest)
     if mb > max_mb:
         shutil.rmtree(dest, ignore_errors=True)
-        return _clone_fail(f"code alone is {mb:.0f} MB, over the {max_mb:g} MB big-repo limit")
-    log(f"{full}: big repo; downloaded code and config only ({mb:.0f} MB)")
+        return _clone_fail(f"{what} is {mb:.0f} MB, over the {max_mb:g} MB big-repo limit")
+    log(f"{full}: big repo; downloaded {what} ({mb:.0f} MB)")
     return True
 
 
@@ -377,7 +394,13 @@ def _clone_repo(full: str, dest: Path, in_scope: bool) -> bool:
     go_slim, why = False, ""
     if max_mb:
         size = _repo_size_mb(full)
-        if size is not None and size > max_mb * 3:   # history inflates it; the checkout is much smaller
+        if big_ok and size is not None and size > max_mb:
+            # Dec 28: a full download of such a repo peaked at 1 GB of RAM and 46 s before the
+            # filtered one; go straight to the filtered download instead
+            why = f"{size:.0f} MB on GitHub, over the {max_mb:g} MB limit"
+            log(f"{full}: {why}; skipping the full download")
+            go_slim = True
+        elif size is not None and size > max_mb * 3:   # history inflates it; the checkout is much smaller
             log(f"skipped clone of {full}: {size:.0f} MB on GitHub, over the {max_mb:g} MB limit")
             why = f"{size:.0f} MB on GitHub, over the limit"
             if not slim_ok:
@@ -409,7 +432,11 @@ def _clone_repo(full: str, dest: Path, in_scope: bool) -> bool:
         if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_BIG") or 6), full):
             LAST_CLONE_TOO_BIG = True
             return _clone_fail(f"{why}; not enough free disk for a big repo")
-        log(f"{full}: {why}; downloading code and config only{'' if in_scope else ' (outside the listed scope)'}")
+        log(f"{full}: {why}; filtered download{'' if in_scope else ' (outside the listed scope)'}")
+        if clone_without_assets(full, dest, timeout, big_mb):
+            return True
+        if "over the" not in LAST_CLONE_ERR:
+            return False
         return clone_code_only(full, dest, timeout, big_mb)
     log(f"{full}: {why}; trying again without files over 2 MB")
     ok, _ = clone_slim(full, dest, timeout)

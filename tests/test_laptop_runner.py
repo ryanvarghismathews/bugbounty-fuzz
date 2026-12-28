@@ -63,7 +63,8 @@ class Runner(unittest.TestCase):
                     with open(pathlib.Path("state") / "calls.jsonl", "a") as c:
                         c.write(json.dumps({k: os.environ.get(k, "") for k in (
                             "STATE_FILE", "BATCH_SECONDS", "HISTORY_LATEST_START_S", "CODEQL_MAX_SOURCE_MB",
-                            "CODEQL_TIMEOUT_S", "CODEQL_JAVA_OPTS", "SEMGREP_PACKS_BY_LANG", "MALLOC_ARENA_MAX")}
+                            "CODEQL_TIMEOUT_S", "CODEQL_JAVA_OPTS", "SEMGREP_PACKS_BY_LANG", "MALLOC_ARENA_MAX",
+                            "CODEQL_HEAP_CAP_MB", "BIG_REPO_MB")}
                             | {"skip_orgs": "--skip-orgs" in sys.argv}) + "\\n")
                     f = pathlib.Path("reports") / d / "F1"
                     f.mkdir(parents=True)
@@ -230,6 +231,7 @@ class Runner(unittest.TestCase):
         c = self.calls()[0]
         self.assertIn("TieredStopAtLevel=1", c["CODEQL_JAVA_OPTS"])
         self.assertEqual((c["SEMGREP_PACKS_BY_LANG"], c["MALLOC_ARENA_MAX"]), ("1", "2"))
+        self.assertEqual((c["CODEQL_HEAP_CAP_MB"], c["BIG_REPO_MB"]), ("800", "3000"))
 
     def test_trial_with_different_findings_switches_its_setting_off(self):
         lap = self.bb / "scan" / "laptop"
@@ -245,6 +247,7 @@ class Runner(unittest.TestCase):
         self.assertIn("CodeQL trial found different results", self.events())
         c = self.calls()[-1]
         self.assertEqual(c["CODEQL_JAVA_OPTS"], "")               # switched off for the scans after it
+        self.assertEqual(c["CODEQL_HEAP_CAP_MB"], "")
         self.assertEqual(c["SEMGREP_PACKS_BY_LANG"], "1")
         self.assertIn("DIFFERENT", (self.bb / "priv" / "state" / "laptop" / "codeql_trial.txt").read_text())
 
