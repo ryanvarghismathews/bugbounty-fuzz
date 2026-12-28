@@ -64,7 +64,7 @@ class Runner(unittest.TestCase):
                         c.write(json.dumps({k: os.environ.get(k, "") for k in (
                             "STATE_FILE", "BATCH_SECONDS", "HISTORY_LATEST_START_S", "CODEQL_MAX_SOURCE_MB",
                             "CODEQL_TIMEOUT_S", "CODEQL_JAVA_OPTS", "SEMGREP_PACKS_BY_LANG", "MALLOC_ARENA_MAX",
-                            "CODEQL_HEAP_CAP_MB", "BIG_REPO_MB")}
+                            "CODEQL_HEAP_CAP_MB", "BIG_REPO_MB", "CODEQL_HEAP_CAP_SMALL_MB")}
                             | {"skip_orgs": "--skip-orgs" in sys.argv}) + "\\n")
                     f = pathlib.Path("reports") / d / "F1"
                     f.mkdir(parents=True)
@@ -231,7 +231,7 @@ class Runner(unittest.TestCase):
         c = self.calls()[0]
         self.assertIn("TieredStopAtLevel=1", c["CODEQL_JAVA_OPTS"])
         self.assertEqual((c["SEMGREP_PACKS_BY_LANG"], c["MALLOC_ARENA_MAX"]), ("1", "2"))
-        self.assertEqual((c["CODEQL_HEAP_CAP_MB"], c["BIG_REPO_MB"]), ("800", "3000"))
+        self.assertEqual((c["CODEQL_HEAP_CAP_MB"], c["BIG_REPO_MB"], c["CODEQL_HEAP_CAP_SMALL_MB"]), ("800", "3000", "500"))
 
     def test_trial_with_different_findings_switches_its_setting_off(self):
         lap = self.bb / "scan" / "laptop"
@@ -294,6 +294,12 @@ class Runner(unittest.TestCase):
         self.assertEqual(self.calls()[-1]["MALLOC_ARENA_MAX"], "2")
         sh("bash", str(lap / "ctl.sh"), "stop", env=env, check=False)
         self.assertTrue(self.wait_for(lambda: "runner ended cleanly" in self.events(), 15))
+
+    def test_start_fetches_new_code_first(self):
+        (self.bb / ".last_pull").write_text(str(int(time.time()) - 3600))   # pulled an hour ago: not due yet
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: self.calls()), self.log())
+        self.assertGreaterEqual(int((self.bb / ".last_pull").read_text()), int(time.time()) - 120)
 
     def test_no_one_time_tests_without_an_id(self):
         self.ctl("start")

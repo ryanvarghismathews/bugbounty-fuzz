@@ -57,6 +57,22 @@ def save_json(path: Path, data) -> None:
 # PEAKS[tool] = {"mb": largest peak RAM, "cpu_s": total CPU seconds, "wall_s": total seconds,
 #                "cores": highest average cores in one call, "calls": n}
 PEAKS: dict = {}
+# Dec 28: the same numbers for one repo at a time (repo_usage_start / repo_usage_end), so the
+# laptop's saved state shows what each repo cost: peak RAM and which tool, CPU, download time
+REPO_USAGE: dict | None = None
+
+
+def repo_usage_start() -> None:
+    global REPO_USAGE
+    REPO_USAGE = {"mb": 0, "tool": "", "cpu_s": 0.0, "dl_s": 0.0}
+
+
+def repo_usage_end() -> dict:
+    global REPO_USAGE
+    out = REPO_USAGE or {"mb": 0, "tool": "", "cpu_s": 0.0, "dl_s": 0.0}
+    REPO_USAGE = None
+    out["cpu_s"], out["dl_s"] = round(out["cpu_s"], 1), round(out["dl_s"], 1)
+    return out
 
 
 def note_usage(label: str, mb: int, cpu_s: float, wall_s: float) -> None:
@@ -67,6 +83,12 @@ def note_usage(label: str, mb: int, cpu_s: float, wall_s: float) -> None:
     rec["wall_s"] += wall_s
     rec["cores"] = max(rec["cores"], round(cores, 2))
     rec["calls"] += 1
+    if REPO_USAGE is not None:
+        if mb > REPO_USAGE["mb"]:
+            REPO_USAGE["mb"], REPO_USAGE["tool"] = mb, label
+        REPO_USAGE["cpu_s"] += cpu_s
+        if label.startswith("git-"):
+            REPO_USAGE["dl_s"] += wall_s
     log(f"[usage] {label}: peak {mb} MB RAM, {cpu_s:.1f} s CPU in {wall_s:.1f} s ({cores:.2f} cores)")
 
 

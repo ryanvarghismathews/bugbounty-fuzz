@@ -29,7 +29,32 @@ def describe(state: dict) -> list[str]:
         lines.append("  highest so far:")
         for k, v in sorted(mx.items(), key=lambda kv: -int(kv[1].get("mb", 0))):
             lines.append(f"    {k}: {v.get('mb', 0)} MB RAM, up to {v.get('cores', 0)} cores")
+    lines += per_repo(state.get("usage_repos") or [])
     return lines
+
+
+def _median(xs):
+    xs = sorted(xs)
+    return xs[len(xs) // 2] if xs else 0
+
+
+def per_repo(rows: list) -> list[str]:
+    """Dec 28: what each repo cost, from state["usage_repos"]: medians and the 5 heaviest."""
+    rows = [r for r in rows if isinstance(r, dict)]
+    if not rows:
+        return []
+    out = [f"  per repo, last {len(rows)} repos (middle value, then the highest):"]
+    for kind in ("first", "rescan", "unchanged"):
+        k = [r for r in rows if r.get("kind") == kind]
+        if k:
+            out.append(f"    {kind} scans ({len(k)}): {_median([r.get('mb', 0) for r in k])} MB RAM, "
+                       f"{_median([r.get('cpu', 0) for r in k])} s CPU, {_median([r.get('s', 0) for r in k])} s, "
+                       f"download {_median([r.get('dl', 0) for r in k])} s; highest {max(r.get('mb', 0) for r in k)} MB")
+    out.append("  heaviest repos:")
+    for r in sorted(rows, key=lambda r: -int(r.get("mb", 0)))[:5]:
+        out.append(f"    {r.get('r', '?')}: {r.get('mb', 0)} MB ({r.get('tool') or '?'}), {r.get('s', 0)} s, "
+                   f"{r.get('kind', '?')}, {r.get('how', '?')} download")
+    return out
 
 
 def main(argv: list[str]) -> int:

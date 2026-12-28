@@ -320,6 +320,7 @@ ASSET_EXTS = ("png", "jpg", "jpeg", "gif", "bmp", "tif", "tiff", "webp", "ico", 
               "woff", "woff2", "ttf", "otf", "pdf", "mdb", "lmdb")
 ASSETS_OUT_PATTERNS = ["/*", *[f"!*.{e}" for e in ASSET_EXTS], *[f"!*.{e.upper()}" for e in ASSET_EXTS]]
 LAST_CLONE_TOO_BIG = False      # the last clone_repo failure was about size (for the GitHub-only checks)
+LAST_CLONE_MODE = ""            # how the last clone_repo downloaded: full, without-assets, code-only, slim
 
 
 def repo_in_scope(full: str) -> bool:
@@ -329,10 +330,14 @@ def repo_in_scope(full: str) -> bool:
 
 
 def clone_code_only(full: str, dest: Path, timeout: int, max_mb: float) -> bool:
+    global LAST_CLONE_MODE
+    LAST_CLONE_MODE = "code-only"
     return clone_sparse(full, dest, timeout, max_mb, CODE_ONLY_PATTERNS, "code and config only")
 
 
 def clone_without_assets(full: str, dest: Path, timeout: int, max_mb: float) -> bool:
+    global LAST_CLONE_MODE
+    LAST_CLONE_MODE = "without-assets"
     return clone_sparse(full, dest, timeout, max_mb, ASSETS_OUT_PATTERNS, "without media, models or 3D assets")
 
 
@@ -367,17 +372,20 @@ def clone_sparse(full: str, dest: Path, timeout: int, max_mb: float, patterns: l
 
 
 def clone_repo(full: str, dest: Path, in_scope: bool = False) -> bool:
-    global LAST_CLONE_ERR, LAST_CLONE_TOO_BIG
+    global LAST_CLONE_ERR, LAST_CLONE_TOO_BIG, LAST_CLONE_MODE
     LAST_CLONE_ERR = ""
     LAST_CLONE_TOO_BIG = False
+    LAST_CLONE_MODE = "full"
     ok = _clone_repo(full, dest, in_scope)
+    if not ok:
+        LAST_CLONE_MODE = "failed"
     if not ok and not LAST_CLONE_TOO_BIG:
         LAST_CLONE_TOO_BIG = any(w in LAST_CLONE_ERR for w in ("over the", "size limit", "took", "took too long"))
     return ok
 
 
 def _clone_repo(full: str, dest: Path, in_scope: bool) -> bool:
-    global LAST_CLONE_TOO_BIG
+    global LAST_CLONE_TOO_BIG, LAST_CLONE_MODE
     if not _disk_ok(dest, float(os.environ.get("MIN_FREE_GB_CLONE") or 3), full):
         return _clone_fail("not enough free disk space")
     # laptop runs (Dec 26): a repo whose full download fails or is too big gets one more try
@@ -439,6 +447,7 @@ def _clone_repo(full: str, dest: Path, in_scope: bool) -> bool:
             return False
         return clone_code_only(full, dest, timeout, big_mb)
     log(f"{full}: {why}; trying again without files over 2 MB")
+    LAST_CLONE_MODE = "slim"
     ok, _ = clone_slim(full, dest, timeout)
     if not ok:
         shutil.rmtree(dest, ignore_errors=True)
@@ -665,6 +674,7 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
     dep_done = state.setdefault("depconf_done", [])
     dr_done = state.setdefault("deepread_done", [])
     if old == head:
+        meta["_scan_kind"], meta["_scan_files"] = "unchanged", 0
         res: list[Finding] = []
         # deep-read a repo that hasn't had a completed pass yet, even if code is unchanged
         # (e.g. the free AI quota ran out before reaching it on an earlier run)
@@ -706,6 +716,7 @@ def scan_checkout(full: str, path: Path, state: dict, full_rescan: bool, meta: d
                                 cwd=path).stdout.splitlines() if f]
     files = [f for f in files if (path / f).is_file()]
     log(f"{full}: {'baseline' if baseline else 'incremental'} scan, {len(files)} files")
+    meta["_scan_kind"], meta["_scan_files"] = ("first" if baseline else "rescan"), len(files)
 
     out: list[Finding] = []
     out += codechecks.python_checks(full, path, files, head)
@@ -825,6 +836,23 @@ def backlog_candidates(state: dict, cfg: dict, targets, new_repos) -> list[str]:
     cand += rest
     cand += [r for r in new_repos if r not in dr_done and r not in cand]
     return cand
+
+
+REPO_USAGE_KEEP = 400
+
+
+def log_repo_usage(state: dict, full: str, t0: float, meta: dict) -> None:
+    """One line per scanned repo in state["usage_repos"] (newest last, last 400 kept): time, peak RAM
+    and the tool that had it, tools' CPU, download time, how it was downloaded and what kind of scan
+    it was. The laptop saves this with the rest of the state."""
+    from scanner import common as common_mod
+    u = common_mod.repo_usage_end()
+    row = {"r": full, "t": dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+           "s": round(time.time() - t0, 1), "mb": u["mb"], "tool": u["tool"], "cpu": u["cpu_s"], "dl": u["dl_s"],
+           "how": LAST_CLONE_MODE or "?", "kind": meta.pop("_scan_kind", "none"), "files": meta.pop("_scan_files", 0)}
+    rows = state.setdefault("usage_repos", [])
+    rows.append(row)
+    del rows[:-REPO_USAGE_KEEP]
 
 
 def record_usage(state: dict) -> None:
@@ -1515,6 +1543,9 @@ def main() -> int:
                     continue
                 save_json(STATE_FILE, state)      # counted before the work, so a kill still counts
                 dest = work / "clones" / full.replace("/", "__")
+                from scanner import common as _cm
+                _cm.repo_usage_start()
+                t_repo = time.time()
                 try:
                     if clone_repo(full, dest, in_scope=repo_in_scope(full)):
                         found = scan_checkout(full, dest, state, args.full, meta, file_texts, deepreader)
@@ -1536,6 +1567,8 @@ def main() -> int:
                     log_scan_error(state, full, "scan-error", e.__class__.__name__)
                     save_json(STATE_FILE, state)
                 shutil.rmtree(dest, ignore_errors=True)
+                log_repo_usage(state, full, t_repo, meta)
+                save_json(STATE_FILE, state)
         elif not args.skip_clones and not args.offline:
             # non-backlog run: just scan targets + new repos, capped
             queue = (list(targets) + [r for r in meta["new_repos"] if r not in targets])[: int(gen.get("max_clones_per_run", 15))]

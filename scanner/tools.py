@@ -300,6 +300,14 @@ def run_codeql(repo: str, clone: Path, commit: str, changed: list[str] | None = 
         # code runs uncapped. A step that fails under the cap runs once more without it.
         cap = int(os.environ.get("CODEQL_HEAP_CAP_MB") or 0)
         cap_src = float(os.environ.get("CODEQL_HEAP_CAP_MAX_SRC_MB") or 15)
+        # CODEQL_HEAP_CAP_SMALL_MB (Dec 28): a lower cap when the repo has under
+        # CODEQL_HEAP_CAP_SMALL_SRC_MB (default 1) of code in all CodeQL languages together.
+        # Measured at 500 MB on repos of 0.2-0.7 MB: peak 697-942 -> 570-638 MB, 0-15% slower,
+        # identical results; a 1.3 MB repo took 60% longer at 500, so bigger ones keep the main cap.
+        small = int(os.environ.get("CODEQL_HEAP_CAP_SMALL_MB") or 0)
+        small_src = float(os.environ.get("CODEQL_HEAP_CAP_SMALL_SRC_MB") or 1)
+        if cap and small and sum(src_bytes.values()) / 2**20 < small_src:
+            cap = min(cap, small)
         tries = [None]
         if cap and src_bytes.get(lang, 0) / 2**20 <= cap_src:
             capped = dict(jenv or {})

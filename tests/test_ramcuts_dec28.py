@@ -87,6 +87,39 @@ class CodeqlCap(unittest.TestCase):
         self.assertEqual([c[0] for c in calls], ["create", "analyze", "create", "analyze", "create", "analyze"])
         self.assertIn("_JAVA_OPTIONS", calls[4][1])          # second language starts capped again
 
+    def test_small_repo_gets_small_cap(self):
+        res, calls = self.go({"CODEQL_HEAP_CAP_MB": "800", "CODEQL_HEAP_CAP_SMALL_MB": "500"}, src_mb=0.3)
+        self.assertEqual(calls[0][1]["_JAVA_OPTIONS"], "-Xmx500m")
+
+    def test_bigger_repo_keeps_main_cap(self):
+        res, calls = self.go({"CODEQL_HEAP_CAP_MB": "800", "CODEQL_HEAP_CAP_SMALL_MB": "500"}, src_mb=1.2)
+        self.assertEqual(calls[0][1]["_JAVA_OPTIONS"], "-Xmx800m")
+
+    def test_small_limit_counts_all_languages_together(self):
+        res, calls = self.go({"CODEQL_HEAP_CAP_MB": "800", "CODEQL_HEAP_CAP_SMALL_MB": "500"}, src_mb=0.6,
+                             langs=("a.py", "b.js"))
+        self.assertEqual(calls[0][1]["_JAVA_OPTIONS"], "-Xmx800m")         # 1.2 MB in all
+
+    def test_small_cap_needs_main_cap(self):
+        res, calls = self.go({"CODEQL_HEAP_CAP_SMALL_MB": "500"}, src_mb=0.3)
+        self.assertNotIn("_JAVA_OPTIONS", calls[0][1] or {})
+
+    def test_small_cap_retries_uncapped(self):
+        res, calls = self.go({"CODEQL_HEAP_CAP_MB": "800", "CODEQL_HEAP_CAP_SMALL_MB": "500"}, src_mb=0.3,
+                             fail={("analyze", 1)})
+        self.assertEqual(len(calls), 4)
+        self.assertNotIn("_JAVA_OPTIONS", calls[2][1] or {})
+
+    def test_small_never_raises_the_cap(self):
+        res, calls = self.go({"CODEQL_HEAP_CAP_MB": "400", "CODEQL_HEAP_CAP_SMALL_MB": "500"}, src_mb=0.3)
+        self.assertEqual(calls[0][1]["_JAVA_OPTIONS"], "-Xmx400m")
+
+    def test_laptop_small_default(self):
+        p = ROOT / "laptop" / "runner.sh"
+        if not p.exists():
+            self.skipTest("laptop folder is in the public repo only")
+        self.assertIn('CODEQL_HEAP_CAP_SMALL_MB="${CODEQL_HEAP_CAP_SMALL_MB:-500}"', p.read_text())
+
     def test_laptop_default(self):
         p = ROOT / "laptop" / "runner.sh"
         if not p.exists():
@@ -107,3 +140,56 @@ class CodeqlCap(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RepoUsage(unittest.TestCase):
+    def test_counts_one_repo(self):
+        from scanner import common
+        common.repo_usage_start()
+        common.note_usage("git-clone", 50, 1.0, 9.0)
+        common.note_usage("semgrep", 300, 10.0, 8.0)
+        common.note_usage("codeql-analyze", 620, 30.0, 15.0)
+        common.note_usage("git-fetch", 20, 0.1, 1.0)
+        u = common.repo_usage_end()
+        self.assertEqual((u["mb"], u["tool"], u["cpu_s"], u["dl_s"]), (620, "codeql-analyze", 41.1, 10.0))
+        common.note_usage("semgrep", 999, 1, 1)                     # outside a repo: not counted anywhere
+        self.assertIsNone(common.REPO_USAGE)
+
+    def test_saved_rows_and_limit(self):
+        import scan
+        from scanner import common
+        state = {"usage_repos": [{"r": f"o/{i}"} for i in range(scan.REPO_USAGE_KEEP)]}
+        common.repo_usage_start()
+        common.note_usage("codeql-analyze", 600, 20.0, 10.0)
+        scan.LAST_CLONE_MODE = "full"
+        meta = {"_scan_kind": "rescan", "_scan_files": 3}
+        scan.log_repo_usage(state, "meta/x", __import__("time").time() - 5, meta)
+        rows = state["usage_repos"]
+        self.assertEqual(len(rows), scan.REPO_USAGE_KEEP)
+        last = rows[-1]
+        self.assertEqual((last["r"], last["mb"], last["tool"], last["kind"], last["files"], last["how"]),
+                         ("meta/x", 600, "codeql-analyze", "rescan", 3, "full"))
+        self.assertGreaterEqual(last["s"], 5)
+        self.assertNotIn("_scan_kind", meta)                          # cleared for the next repo
+
+    def test_wiring(self):
+        src = (ROOT / "scan.py").read_text()
+        self.assertIn("_cm.repo_usage_start()", src)
+        self.assertIn("log_repo_usage(state, full, t_repo, meta)", src)
+
+    def test_viewer(self):
+        p = ROOT / "laptop" / "usage.py"
+        if not p.exists():
+            self.skipTest("laptop folder is in the public repo only")
+        import importlib.util
+        spec = importlib.util.spec_from_file_location("usage", p)
+        m = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(m)
+        rows = [{"r": "a/b", "mb": 600, "tool": "codeql-analyze", "cpu": 30, "s": 40, "dl": 5, "kind": "rescan", "how": "full"},
+                {"r": "a/c", "mb": 900, "tool": "codeql-analyze", "cpu": 60, "s": 80, "dl": 9, "kind": "first", "how": "full"},
+                {"r": "a/d", "mb": 200, "tool": "semgrep", "cpu": 3, "s": 9, "dl": 2, "kind": "rescan", "how": "full"}]
+        text = "\n".join(m.per_repo(rows))
+        self.assertIn("rescan scans (2): 600 MB RAM", text)
+        self.assertIn("first scans (1): 900 MB RAM", text)
+        self.assertIn("a/c: 900 MB (codeql-analyze)", text)
+        self.assertEqual(m.per_repo([]), [])

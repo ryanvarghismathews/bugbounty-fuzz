@@ -73,6 +73,8 @@ export CODEQL_JAVA_OPTS="${CODEQL_JAVA_OPTS--XX:MaxHeapFreeRatio=20 -XX:MinHeapF
 # 1.35-1.43 GB -> 0.96-1.03 GB, 0-7% slower, same results. A step that fails under it runs once more
 # without it.
 export CODEQL_HEAP_CAP_MB="${CODEQL_HEAP_CAP_MB:-800}"
+# repos under 1 MB of code get 500 MB (measured: peak 697-942 -> 570-638 MB, same results)
+export CODEQL_HEAP_CAP_SMALL_MB="${CODEQL_HEAP_CAP_SMALL_MB:-500}"
 # semgrep (Dec 26): skip rule packs for languages the repo doesn't have (they can't match there)
 export SEMGREP_PACKS_BY_LANG="${SEMGREP_PACKS_BY_LANG:-1}"
 settings_from_trials() {   # a trial on this laptop that saw different findings turns its setting off
@@ -393,6 +395,9 @@ if [ -f "$ALIVE" ] && [ -z "${RUNNER_REEXEC:-}" ]; then
 fi
 date +%s > "$ALIVE"
 [ -n "${RUNNER_REEXEC:-}" ] || ev "runner started"
+# pressing Start fetches the newest scanner code first (Dec 28: the owner wanted updates without
+# waiting up to 6 hours); a restart for new code doesn't fetch again
+[ -n "${RUNNER_REEXEC:-}" ] || rm -f "$BB/.last_pull"
 unset RUNNER_REEXEC
 say "runner started (pid $$)"
 clear_pip_cache_once
