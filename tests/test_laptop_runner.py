@@ -433,7 +433,14 @@ class Runner(unittest.TestCase):
                 where[owner] += 1
             if m and line.rstrip().endswith("})"):
                 owner = None
-        self.assertEqual(sorted(map(str, where)), ["ItemBig", "ItemStart"], where)
+        # Dec 28: the one other caller starts it again after an outside stop, and only when the
+        # restart decision says so (it needs this icon to have seen it running after a Start)
+        self.assertEqual(sorted(map(str, where)), ["ItemBig", "ItemStart", "None"], where)
+        self.assertEqual(where[None], 1, where)
+        lines = tray.splitlines()
+        i = next(n for n, l in enumerate(lines) if "Start-Runner" in l and "restarted-after-an-outside-stop" in l)
+        self.assertIn('(Get-RestartDecision $s $script:SawRunning $script:Restarts.Count) -eq "restart"', lines[i - 2])
+        self.assertIn('if ($state -eq "lost" -and $sawRunning -and $recent -lt 5) { return "restart" }', tray)
         self.assertNotIn("autostart", tray)
 
     def test_scan_failure_keeps_running(self):
