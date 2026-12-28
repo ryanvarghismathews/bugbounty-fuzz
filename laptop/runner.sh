@@ -85,7 +85,23 @@ settings_from_trials() {   # a trial on this laptop that saw different findings 
 settings_from_trials
 
 echo $$ > "$BB/runner.pid"
-trap 'echo "[runner] $(date -u +%FT%TZ) stopping" >> "$LOG"; echo "$(date -u +%FT%TZ) runner ended cleanly" >> "$BB/events.log"; rm -f "$BB/.alive"; type save_errors >/dev/null 2>&1 && save_errors; rm -f "$BB/runner.pid"; exit 0' TERM INT
+# Dec 28: say what ended it. Stop in the tray (ctl.sh stop) leaves $BB/STOPPED first; anything else is
+# a signal from outside, e.g. WSL or its window closing (it stopped 2 minutes into a scan and the
+# log only said "stopping")
+on_stop() {
+    local how="$1" who
+    if [ -f "$BB/STOPPED" ]; then who="Stop was pressed"
+    else who="stopped from outside the scanner ($how: WSL shut down, its window closed, or Windows ended it), not by Stop"; fi
+    echo "[runner] $(date -u +%FT%TZ) stopping ($who)" >> "$LOG"
+    echo "$(date -u +%FT%TZ) runner ended cleanly: $who" >> "$BB/events.log"
+    rm -f "$BB/.alive"
+    type save_errors >/dev/null 2>&1 && save_errors
+    rm -f "$BB/runner.pid"
+    exit 0
+}
+trap 'on_stop TERM' TERM
+trap 'on_stop INT' INT
+trap 'on_stop HUP' HUP
 
 say() { echo "[runner] $(date -u +%FT%TZ) $*" >> "$LOG"; }
 
@@ -262,6 +278,8 @@ run_pending_tests() {
     esac
     echo "$want" > "$BB/.tests_done"
     say "one-time tests finished ($which)"
+    # Dec 28: save the results now, not only after the next scan round, so a stop can't lose them
+    import_and_push
 }
 
 state_sig() {   # what this pipeline's scan progress looks like, leaving out the per-batch timestamps

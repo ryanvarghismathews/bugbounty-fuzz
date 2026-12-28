@@ -301,6 +301,42 @@ class Runner(unittest.TestCase):
         self.assertTrue(self.wait_for(lambda: self.calls()), self.log())
         self.assertGreaterEqual(int((self.bb / ".last_pull").read_text()), int(time.time()) - 120)
 
+    def test_stop_button_named_as_the_reason(self):
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: self.calls()), self.log())
+        self.ctl("stop")
+        self.assertTrue(self.wait_for(lambda: "runner ended cleanly: Stop was pressed" in self.events(), 15), self.events())
+        self.assertIn("stopping (Stop was pressed)", self.log())
+
+    def outside_signal(self, sig):
+        self.ctl("start")
+        self.assertTrue(self.wait_for(lambda: self.calls()), self.log())
+        pid = int((self.bb / "runner.pid").read_text())
+        os.kill(pid, sig)
+        self.assertTrue(self.wait_for(lambda: "runner ended cleanly: stopped from outside" in self.events(), 15),
+                        self.events() + self.log())
+        self.assertFalse((self.bb / "runner.pid").exists())
+        return self.events()
+
+    def test_outside_term_named_as_the_reason(self):
+        import signal
+        self.assertIn("(TERM:", self.outside_signal(signal.SIGTERM))
+
+    def test_outside_hup_named_as_the_reason(self):
+        import signal
+        self.assertIn("(HUP:", self.outside_signal(signal.SIGHUP))
+
+    def test_one_time_results_saved_before_the_scans(self):
+        lap = self.bb / "scan" / "laptop"
+        (lap / "drill").mkdir(parents=True)
+        (lap / "drill" / "RUN_ONCE").write_text("id-9 codeqltrial\n")
+        stub(lap / "codeql_trial.py", "print('trial result 42')\n")
+        self.ctl("start", env={**self.env, "STUB_SLEEP": "30"})          # the scan after it is slow
+        bare = self.root / "priv.git"
+        got = lambda: sh("git", f"--git-dir={bare}", "show", "main:state/laptop/codeql_trial.txt", check=False).stdout
+        self.assertTrue(self.wait_for(lambda: "trial result 42" in got(), 25), self.log())
+        self.assertLess(len(self.calls()), 2, "saved before the first scan round finished")
+
     def test_no_one_time_tests_without_an_id(self):
         self.ctl("start")
         self.assertTrue(self.wait_for(lambda: "scan main start" in self.log()), self.log())
