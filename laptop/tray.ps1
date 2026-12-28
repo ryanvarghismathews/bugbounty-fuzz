@@ -88,7 +88,7 @@ $ItemUsage = $Menu.Items.Add("Show RAM and CPU use")
 $ItemEvents = $Menu.Items.Add("Show when it stopped or slept")
 $ItemDrill = $Menu.Items.Add("Run test drill (about 10 minutes)")
 $ItemBench = $Menu.Items.Add("Run before/after test (about 30 minutes)")
-$ItemQuit = $Menu.Items.Add("Close this icon (scanner keeps its state)")
+$ItemQuit = $Menu.Items.Add("Close this icon (the scan pauses; reopening it within 15 minutes carries on)")
 $Tray.ContextMenuStrip = $Menu
 
 # Whether to ask Ubuntu for the state (Dec 25): asking wakes WSL, and every 30 s that would keep
