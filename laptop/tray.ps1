@@ -18,6 +18,9 @@ try {
 $SettingsDir = Join-Path $env:APPDATA "BugBountyScanner"
 New-Item -ItemType Directory -Force -Path $SettingsDir | Out-Null
 $BatteryFlag = Join-Path $SettingsDir "freeze_on_battery"
+# Dec 28: "Close this icon" while it ran leaves this, so reopening the icon right away (to load a new
+# version) carries on as before instead of showing Stopped. Older than 15 minutes, it counts for nothing.
+$ReopenFlag = Join-Path $SettingsDir "reopen_running"
 $MeteredFlag = Join-Path $SettingsDir "freeze_on_metered"
 if (-not (Test-Path (Join-Path $SettingsDir "configured"))) {
     Set-Content -Path $BatteryFlag -Value "1"; Set-Content -Path (Join-Path $SettingsDir "configured") -Value "1"
@@ -103,6 +106,11 @@ function Get-NeedPoll([string]$state, [bool]$checked, [bool]$mine) {
 function Get-RestartDecision([string]$state, [bool]$sawRunning, [int]$recent) {
     if ($state -eq "lost" -and $sawRunning -and $recent -lt 5) { return "restart" }
     return "none"
+}
+
+# True when this icon opens straight after "Close this icon" closed one that had the scanner running
+function Get-ReopenedRunning([double]$flagAgeMinutes) {
+    return ($flagAgeMinutes -ge 0 -and $flagAgeMinutes -le 15)
 }
 
 # "hold" the no-sleep request only while running, "release" it otherwise, "none" if it already matches
@@ -246,7 +254,10 @@ function Start-Visible([string]$cmd) {
 }
 $ItemDrill.Add_Click({ Start-Visible "drill" })
 $ItemBench.Add_Click({ Start-Visible "benchmark" })
-$ItemQuit.Add_Click({ Set-Awake "stopped"; $Tray.Visible = $false; [System.Windows.Forms.Application]::Exit() })
+$ItemQuit.Add_Click({
+    if ($script:State -in @("running", "frozen")) { try { Set-Content -Path $ReopenFlag -Value (Get-Date -Format o) } catch { } }
+    Set-Awake "stopped"; $Tray.Visible = $false; [System.Windows.Forms.Application]::Exit()
+})
 $Tray.Add_MouseDoubleClick({
     if ($script:State -eq "running") { [void](Invoke-Ctl "freeze double-click") }
     elseif ($script:State -eq "frozen") { $script:UserOverride = $true; [void](Invoke-Ctl "resume double-click") }
@@ -269,6 +280,11 @@ $Timer.Add_Tick({
 })
 
 # no scan at login: the icon starts grey (stopped) until you click Start
+if (Test-Path $ReopenFlag) {
+    $age = ((Get-Date) - (Get-Item $ReopenFlag).LastWriteTime).TotalMinutes
+    if (Get-ReopenedRunning $age) { $script:SawRunning = $true }
+    Remove-Item $ReopenFlag -ErrorAction SilentlyContinue
+}
 Update-View
 $Timer.Start()
 [System.Windows.Forms.Application]::Run()

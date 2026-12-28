@@ -53,6 +53,17 @@ foreach ($c in $restart) {
     $got = Get-RestartDecision $c[0] $c[1] $c[2]
     if ($got -ne $c[3]) { Write-Output "FAIL restart $($c -join ',') -> $got"; $bad++ }
 }
+$m5 = [regex]::Match($src, '(?s)function Get-ReopenedRunning.*?\n}\n')
+if (-not $m5.Success) { Write-Output "FAIL Get-ReopenedRunning not found"; exit 1 }
+Invoke-Expression $m5.Value
+$reopen = @(
+    # minutes since "Close this icon" closed a running one, expected
+    @(0.5, $true), @(15, $true), @(16, $false), @(600, $false), @(-1, $false)
+)
+foreach ($c in $reopen) {
+    $got = Get-ReopenedRunning $c[0]
+    if ($got -ne $c[1]) { Write-Output "FAIL reopen $($c -join ',') -> $got"; $bad++ }
+}
 $m3 = [regex]::Match($src, '(?s)function Get-AwakeChange.*?\n}\n')
 if (-not $m3.Success) { Write-Output "FAIL Get-AwakeChange not found"; exit 1 }
 Invoke-Expression $m3.Value
@@ -73,4 +84,4 @@ foreach ($c in $awake) {
 $t = $null; $e = $null
 [void][System.Management.Automation.Language.Parser]::ParseFile((Join-Path $PSScriptRoot "tray.ps1"), [ref]$t, [ref]$e)
 if ($e.Count) { $e | ForEach-Object { Write-Output "FAIL parse $($_.Extent.StartLineNumber): $($_.Message)" }; $bad++ }
-if ($bad) { exit 1 } else { Write-Output "tray tests: $($cases.Count + $poll.Count + $awake.Count + $restart.Count) cases ok, script parses"; exit 0 }
+if ($bad) { exit 1 } else { Write-Output "tray tests: $($cases.Count + $poll.Count + $awake.Count + $restart.Count + $reopen.Count) cases ok, script parses"; exit 0 }
